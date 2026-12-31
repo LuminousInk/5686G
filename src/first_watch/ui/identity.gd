@@ -15,7 +15,9 @@ static func mobile_text(panel, r: Rect2, words: String, font: Font, px: int, col
 	# without clipping the last letters or shrinking below 12 px.
 	if font==panel.CRT and panel.type_size(font,words,12).x>r.size.x:
 		font = panel.BODY
-	while px>12 and panel.type_size(font,words,px).x>r.size.x+.5:
+	# Even a fractional overflow drops an entire final glyph (e.g. the N
+	# in SIGN beside the indicator lamp at 320 px).
+	while px>12 and panel.type_size(font,words,px).x>floorf(r.size.x):
 		px -= 1
 	var at := Vector2(r.position.x,r.get_center().y+(font.get_ascent(px)-font.get_descent(px))*.5).round()
 	var flags := TextServer.JUSTIFICATION_WORD_BOUND | TextServer.JUSTIFICATION_KASHIDA
@@ -103,11 +105,28 @@ static func appearance(panel) -> void:
 		var field: String = panel.FIELDS[i]
 		var y: float = (i+1)*54.-1.
 		var rect: Rect2 = panel._compact_row(y)
-		if panel._compact_visible(rect) and focus==field:
+		if not panel._compact_visible(rect):
+			continue
+		if focus==field:
 			panel.box(rect,Color(panel.lime,.1),4,Color(panel.lime,.6),1)
-		panel._compact_selector(y,field)
-		if panel.targets.has(field):
-			_steps(panel,rect,field)
+		if rect.size.x<238.:
+			_narrow_choice(panel,rect,field)
+		else:
+			panel._compact_selector(y,field)
+		_steps(panel,rect,field)
+
+
+static func _narrow_choice(panel, rect: Rect2, field: String) -> void:
+	# Stack label and value between the two arrows. The entire middle
+	# target advances one step, as it does with a controller.
+	var center := rect.grow_individual(-50.,0.,-50.,0.)
+	panel.target(field,center)
+	panel.button("-"+field,Rect2(rect.position+Vector2(3,3),Vector2(44,44)),"<")
+	panel.button("+"+field,Rect2(rect.end-Vector2(47,47),Vector2(44,44)),">")
+	var info: Array = panel.INFO[field]
+	panel.ink(Rect2(center.position,Vector2(center.size.x,18)),info[0],panel.BODY,15,panel.BONE,1)
+	var value := Rect2(center.position+Vector2.DOWN*17.,Vector2(center.size.x-2.,23.))
+	panel.ink(value,info[1][panel.draft[field]],panel.CRT,16,panel.lime,1)
 
 
 static func _steps(panel, rect: Rect2, field: String) -> void:
@@ -127,7 +146,7 @@ static func _steps(panel, rect: Rect2, field: String) -> void:
 		colors = panel.Actor.DYES
 	for i in count:
 		var active: bool = panel.draft[field]==i
-		var bar := Rect2(start+i*stride+1.,rect.end.y-10.,stride-3.,4.)
+		var bar := Rect2(start+i*stride+1.,rect.end.y-(7. if rect.size.x<238. else 10.),stride-3.,4.)
 		if active:
 			panel.draw_rect(bar.grow(1.),panel.IVORY)
 		var tint: Color = Color(colors[i]) if colors else (panel.lime if active else Color(panel.dim,.28))
@@ -163,6 +182,8 @@ static func _card(panel, rect: Rect2, i: int, wide: bool) -> void:
 	if chosen:
 		panel.draw_rect(Rect2(rect.position+Vector2(0,5),Vector2(5,rect.size.y-10)),panel.lime)
 	var text := rect.grow_individual(-8.,0.,-6.,0.)
+	if rect.size.x<76.:
+		text = rect.grow_individual(-6.,0.,-2.,0.)
 	var line := text
 	var detail := rect.size.y>=51.
 	if detail:
@@ -206,7 +227,26 @@ static func _stacked(panel) -> bool:
 static func kit_line(panel) -> String:
 	var job: Dictionary = JOBS[panel.draft.job]
 	var weapon: Dictionary = panel.weapons[panel.draft.job]
-	return "%s / %s    %d damage · %d AP" % [weapon.name,job.armor,_damage(panel),weapon.energy_cost]
+	var format := "%s / %s  %d dmg · %d AP" if panel.compact_area.size.x<252. else "%s / %s    %d damage · %d AP"
+	return format % [weapon.name,job.armor,_damage(panel),weapon.energy_cost]
+
+
+static func kit_effect(panel) -> String:
+	var job: Dictionary = JOBS[panel.draft.job]
+	if panel.compact_area.size.x>=252.:
+		return job.effect
+	var bonus: Dictionary = job.bonus
+	if bonus.has("damage"):
+		return "+%d weapon dmg · take %d less per hit" % [bonus.damage,bonus.resist]
+	if bonus.has("vehicle_damage"):
+		return "+%d vehicle damage · +%d hull" % [bonus.vehicle_damage,bonus.hull]
+	if bonus.has("turret"):
+		return "+%d turret dmg · take %d less per hit" % [bonus.turret,bonus.resist]
+	if bonus.has("healing"):
+		return "+%d food healing · +%d max HP" % [bonus.healing,bonus.max_hp]
+	if bonus.has("reload"):
+		return "Reload %d ticks faster · +%d max HP" % [bonus.reload,bonus.max_hp]
+	return job.effect
 
 
 static func compact_classes(panel) -> void:
@@ -239,4 +279,4 @@ static func compact_classes(panel) -> void:
 		return
 	var line := minf(32.,kit.size.y*.5)
 	panel.ink(Rect2(kit.position,Vector2(kit.size.x,line)),kit_line(panel),panel.BODY,20,panel.lime,1)
-	panel.ink(Rect2(kit.position+Vector2.DOWN*line,Vector2(kit.size.x,line)),job.effect,panel.BODY,19,panel.IVORY,1)
+	panel.ink(Rect2(kit.position+Vector2.DOWN*line,Vector2(kit.size.x,line)),kit_effect(panel),panel.BODY,19,panel.IVORY,1)

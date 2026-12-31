@@ -160,7 +160,9 @@ func _click(id: String) -> void:
 
 
 func ink(r: Rect2, words: String, font: Font, px: int, color: Color, align := 0, shade := false) -> void:
-	if compact_layout and page<=1:
+	# The same tabs, page heading and footer stay at physical pixel size
+	# throughout registration. Leave the other pages' content styling alone.
+	if compact_layout and (page<=1 or r.end.y<=92. or r.position.y>=size.y-58.):
 		Identity.mobile_text(self,r,words,font,px,color,align,shade)
 	else:
 		super(r,words,font,px,color,align,shade)

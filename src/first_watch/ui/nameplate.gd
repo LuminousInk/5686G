@@ -169,11 +169,13 @@ func _compact_nameplate() -> void:
 	var columns := clampi(floori((width+6.)/46.),1,10)
 	var rows := ceili(float(keys.length())/columns)
 	var stacked := width<410.
+	var tight := not stacked and rows==5 and size.y<344.
 	# Two rows of 44 px actions and the 6 px gap need only 94 px.
 	# Leave room for all seven rows of keys at 320 x 480.
-	var footer := 94. if stacked else 50.
-	var header := clampf(size.y-16.-footer-rows*50.,48.,96.)
-	var step := minf(58.,(size.y-16.-header-footer)/rows)
+	var footer := 94. if stacked else (44. if tight else 50.)
+	var padding := 12. if tight else 16.
+	var header := 34. if tight else clampf(size.y-padding-footer-rows*50.,48.,96.)
+	var step := minf(58.,(size.y-padding-header-footer)/rows)
 	var stride := (width+6.)/columns
 	var y := (size.y-header-step*rows-footer)*.5
 	var separate_heading := header>=84.
@@ -182,7 +184,7 @@ func _compact_nameplate() -> void:
 		_status(Rect2(margin+width*.5,y,width*.5,32.))
 		y += 34.
 		header -= 34.
-	var field := Rect2(margin,y,width,header-10.)
+	var field := Rect2(margin,y,width,header-(6. if tight else 10.))
 	glass(field,8)
 	var text := field.grow_individual(-8.,0.,-8.,0.)
 	if not separate_heading:
@@ -205,6 +207,9 @@ func _compact_nameplate() -> void:
 	for i in actions.size():
 		var second_row := stacked and i>=3
 		var count := (2 if second_row else 3) if stacked else 5
-		var span := (width+8.)/count
+		var extra := 24. if tight else 0.
+		var span := (width+8.-extra)/count
 		var x := margin+(i-3 if second_row else i)*span
+		if i==4:
+			span += extra
 		button(actions[i],Rect2(x,foot+(50. if second_row else 0.),span-8.,44.),labels[i],i==4)
