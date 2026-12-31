@@ -36,12 +36,16 @@ func click(screen, button: int, point: Vector2) -> int:
 func paint(screen, page: Dictionary) -> void:
 	var game = screen.game
 	var worn: bool = screen.base>0
-	var touch := Front.touch and not worn
+	var touch := Front.touch
 	var contrast: bool = game.wrist.high_contrast()
 	frame = screen.size
 	revision = game.pad.revision
-	var transform: Transform2D = screen.get_viewport().get_screen_transform()*screen.get_global_transform_with_canvas()
-	var unit := 1.0 if worn else minf(minf(frame.x,frame.y)/320.,maxf(1.,1./maxf(.01,transform.y.length())))
+	var unit := 1.
+	if not worn:
+		var transform: Transform2D = screen.get_viewport().get_screen_transform()*screen.get_global_transform_with_canvas()
+		unit = minf(minf(frame.x,frame.y)/320.,maxf(1.,1./maxf(.01,transform.y.length())))
+	elif touch:
+		unit = glass_unit(game.wrist)
 	var portrait := not worn and frame.y>frame.x
 	var edge := 8.*unit
 	var bounds := Rect2(Vector2.ZERO,frame)
@@ -50,7 +54,7 @@ func paint(screen, page: Dictionary) -> void:
 		for y in range(0,int(frame.y),4):
 			screen.draw_rect(Rect2(0,y,frame.x,1),Color("00000038"))
 	var box := bounds.grow(-edge)
-	if touch:
+	if touch and not worn:
 		box.size.x -= 60.*Layout.unit(frame) if portrait else 128.*frame.y/720.
 	if worn:
 		box = bounds.grow(-24.)
@@ -66,11 +70,16 @@ func paint(screen, page: Dictionary) -> void:
 	screen.small = screen.base if worn else roundi(maxf(15.*unit,normal))
 	var previous: float = screen.dim
 	screen.dim = 1. if contrast else .78
-	var top := header(screen,box,unit)
+	# The tube has a fixed text resolution. Only the hit targets need to grow
+	# as the window gets shorter. Preserve room for two rows and the item state.
+	var spacing := 1. if worn else unit
+	var top := header(screen,box,spacing)
 	var bottom := footer(screen,box,page,portrait,unit)
 	var body := Rect2(box.position.x,top,box.size.x,bottom-top)
 	var gap := maxf(18.,8.*unit)
 	var tall: float = maxf(screen.small+13.,44.*unit+3.) if touch else screen.small+13.
+	if game.pad.tab in [3,4,5]:
+		tall = maxf(tall,screen.small*2.2+3.)
 	var list := body
 	var detail := body
 	if portrait:
@@ -82,9 +91,47 @@ func paint(screen, page: Dictionary) -> void:
 		list.size.x = (body.size.x-gap)*.48
 		detail.position.x += list.size.x+gap
 		detail.size.x -= list.size.x+gap
-	screen.draw_rows(list,page.rows,game.pad.cursor,-1,tall)
-	draw_facts(screen,detail,page.detail,unit)
+	screen.draw_rows(list,page.rows,game.pad.cursor,-1,tall,row_label)
+	draw_facts(screen,detail,page.detail,spacing)
 	screen.dim = previous
+
+
+# Convert a finger target from window pixels to tube units at the seated pose.
+# Keep a margin for the radial curve and the small roll of the forearm.
+static func glass_unit(wrist) -> float:
+	var viewport: Viewport = wrist.get_viewport()
+	var height := (viewport.get_screen_transform()*viewport.get_visible_rect()).size.y
+	var projected: float = height*wrist.GLASS.y/(2.*absf(wrist.RAISED.z)*tan(deg_to_rad(Viewmodel.LENS*.5)))
+	return clampf(1.15*wrist.PAGE.y/maxf(1.,projected),1.,1.85)
+
+
+# A long quest title or a wide setting value can use a second line without
+# changing the hit target or cutting off the selected text.
+func row_label(screen, strip: Rect2, row: Dictionary, fade: float) -> void:
+	var edge := 24. if row.mark else 12.
+	var width := strip.size.x-edge-10.
+	var x := strip.position.x+edge
+	var title: String = row.text
+	var value: String = row.value
+	var points := fit(title+("  "+value if value else ""),width,screen.small)
+	var y := strip.get_center().y
+	if points<screen.small*.86 and strip.size.y>=screen.small*1.85:
+		var line := floori(strip.size.y*.4)
+		if value.is_empty():
+			var split := title.rfind(" ",roundi(title.length()*.5))
+			if split>0:
+				value = title.substr(split+1)
+				title = title.left(split)
+		if value:
+			points = mini(screen.small,line)
+			points = mini(fit(title,width,points),fit(value,width,points))
+			var at := Vector2(x,y+points*.34)
+			HudArt.write(screen,at-Vector2(0,line*.56),title,points,fade)
+			HudArt.write(screen,at+Vector2(0,line*.56),value,points,fade,width,HORIZONTAL_ALIGNMENT_RIGHT if row.value else HORIZONTAL_ALIGNMENT_LEFT)
+			return
+	var base := Vector2(x,y+points*.34)
+	HudArt.write(screen,base,title,points,fade)
+	HudArt.write(screen,base,value,points,fade,width,HORIZONTAL_ALIGNMENT_RIGHT)
 
 
 func header(screen, box: Rect2, unit: float) -> float:
@@ -121,16 +168,17 @@ func footer(screen, box: Rect2, page: Dictionary, portrait: bool, unit: float) -
 	var help := "LB / RB   Tabs" if joy else ("Q / E   Tabs" if not Front.touch else "Tap a row to select")
 	var message: String = pad.receipt if pad.receipt else help
 	var points := fit(message+"   "+count,box.size.x,roundi(screen.small*.94))
-	var at := Vector2(box.position.x,y-6.*unit)
+	var margin := 6. if screen.base else 6.*unit
+	var at := Vector2(box.position.x,y-margin)
 	HudArt.write(screen,at,message,points,1. if pad.receipt else screen.dim)
 	HudArt.write(screen,at,count,points,screen.dim,box.size.x,HORIZONTAL_ALIGNMENT_RIGHT)
-	return at.y-screen.small-6.*unit
+	return at.y-screen.small-margin
 
 
 # Allocate by measured label width instead of growing targets into neighbours.
 func tiles(screen, box: Rect2, entries: Array, columns: int, unit: float, tabs: bool) -> float:
 	var pad = screen.game.pad
-	var gap := 5.*unit
+	var gap := 5. if screen.base else 5.*unit
 	var height: float = maxf(44.*unit,screen.small+18.) if Front.touch else screen.small+14.
 	var rows := ceili(float(entries.size())/columns)
 	var top := box.end.y-rows*(height+gap)+gap
