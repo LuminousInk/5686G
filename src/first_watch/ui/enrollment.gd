@@ -169,6 +169,8 @@ func keypress(code: int, event: InputEvent) -> bool:
 		activate("turn_left")
 	elif code==KEY_BRACKETRIGHT and page!=2:
 		activate("turn_right")
+	elif compact_layout and page in [2,3] and preload("res://first_watch/ui/convoy_registration.gd").compact_key(self,code):
+		return true
 	elif code in [KEY_LEFT,KEY_RIGHT,KEY_A,KEY_D]:
 		var key := cursor.trim_prefix("-").trim_prefix("+")
 		var way := -1 if code in [KEY_LEFT,KEY_A] else 1

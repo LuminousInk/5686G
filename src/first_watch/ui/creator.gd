@@ -242,8 +242,10 @@ func _compact_creator() -> void:
 				_compact_item(i*54.,"job%d"%i,job.title,draft.job==i,job.gun)
 			var job: Dictionary = ConvoyState.JOBS[draft.job]
 			_compact_words(270.,132.,job.title+" / "+job.armor,job.effect)
-		2: preload("res://first_watch/ui/convoy_registration.gd").compact_group(self)
-		3: preload("res://first_watch/ui/convoy_registration.gd").compact_deputies(self)
+		2:
+			preload("res://first_watch/ui/convoy_registration.gd").compact_group(self)
+		3:
+			preload("res://first_watch/ui/convoy_registration.gd").compact_deputies(self)
 		4:
 			var job: Dictionary=ConvoyState.JOBS[draft.job]
 			_compact_words(0.,118.,draft.name+" / "+job.title,job.gun+" | "+job.armor+"\nDeputy: "+Crew[draft.deputy].name)

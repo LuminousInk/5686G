@@ -153,7 +153,7 @@ func desktop() -> void:
 	check(panel.draft.deputy=="vance","Controller appoints the focused deputy")
 	for id in ConvoyState.CREW:
 		await tap(id)
-		check(panel.draft.deputy==id and panel.face.record==Cast.LOOKS[id],"Select actual survivor "+id)
+		check(panel.draft.deputy==id and panel.face.record==Cast.LOOKS[id],"Select "+ConvoyState.CREW[id].name)
 	await tap("lyle")
 	var bonus := ConvoyState.bonuses(panel.draft)
 	check(Registration.effect(ConvoyState.CREW.lyle,bonus)=="+7 metal per junk batch","Settlers and Lyle show their combined bonus")
@@ -189,7 +189,26 @@ func handheld(size: Vector2i) -> void:
 	check(await sweep(ConvoyState.CREW.keys()),"All deputies reachable at "+str(size))
 
 
+func browse(tab: String, ids: Array) -> bool:
+	var before: Dictionary = panel.draft.duplicate()
+	await tap(tab)
+	for i in ids.find(panel.cursor):
+		await pad(JOY_BUTTON_DPAD_UP)
+	for id in ids:
+		if panel.cursor!=id or not panel.targets.has(id):
+			return false
+		if id!=ids.back():
+			await pad(JOY_BUTTON_DPAD_DOWN)
+	return panel.draft==before
+
+
 func sign_and_load() -> void:
+	var ids := ["company","origin0","origin1","origin2","aim0","aim1","aim2","aim3","mark","flag","pattern"]
+	check(await browse("tab2",ids),"Controller can see each origin, aspiration and flag dial without changing the record")
+	check(await browse("tab3",ConvoyState.CREW.keys()),"Controller can see every deputy without appointing")
+	await tap("tab2")
+	await pad(JOY_BUTTON_DPAD_DOWN)
+	check(panel.cursor=="aim0" and panel.targets.has("aim0") and panel.draft.aim==3,"Compact D-pad reveals the next choice without selecting it")
 	await tap("tab2")
 	await tap("origin0")
 	check(panel.draft.origin==0,"Touch changes origin on compact layout")
@@ -212,6 +231,8 @@ func sign_and_load() -> void:
 	touch(end,false)
 	await frames()
 	check(panel.compact_scroll>0 and panel.draft.deputy=="lyle","Dragging a deputy row scrolls without appointing")
+	await pad(JOY_BUTTON_A)
+	check(panel.draft.deputy=="lyle" and panel.targets.has(panel.cursor),"Confirm cannot appoint a deputy scrolled out of view")
 	await tap("tab3")
 	await tap("vance")
 	await tap("scroll_down")
@@ -257,7 +278,10 @@ func run() -> void:
 		quit(2)
 		return
 	await desktop()
-	for size in [Vector2i(320,568),Vector2i(844,390),Vector2i(480,320)]:
+	for size in [Vector2i(320,568),Vector2i(390,844),Vector2i(844,390),Vector2i(568,320),Vector2i(480,320)]:
+		var space := Rect2(Vector2.ZERO,Vector2(size))
+		var cloth := Registration.flag_rect(space)
+		check(space.grow(.01).encloses(cloth) and is_equal_approx(cloth.size.aspect(),576./352.),"Flag keeps camp proportions at "+str(size))
 		await handheld(size)
 	await sign_and_load()
 	for kind in ["AudioStreamPlayer","AudioStreamPlayer2D","AudioStreamPlayer3D"]:

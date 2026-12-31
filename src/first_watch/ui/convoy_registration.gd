@@ -4,13 +4,14 @@ extends RefCounted
 const Flag = preload("res://first_watch/ui/colors.gd")
 const Cast = preload("res://first_watch/story/roster.gd")
 const Orders = preload("res://first_watch/play/commission.gd")
+const DIALS := ["mark","flag","pattern"]
 const EFFECTS := {
 	"healing":"+%d HP from food",
 	"damage":"+%d weapon damage",
 	"metal":"+%d metal per junk batch",
 	"turret":"+%d turret damage",
 	"max_hp":"+%d max HP",
-	"provisions":"+%d food & water per truck run",
+	"provisions":"+%d food & water per repaired truck run",
 	"reactor":"+%d power from No. 6",
 	"discount":"-%d cap per yard purchase",
 	"hull":"+%d truck hull",
@@ -114,7 +115,7 @@ static func group(ui, p: Vector2) -> void:
 	_palettes(ui,Rect2(mid.position+Vector2(0,162),Vector2(mid.size.x,44)))
 	ui.ink(Rect2(mid.position+Vector2(0,207),Vector2(mid.size.x,28)),"Raised at camp when you sign",ui.BODY,19,ui.dim,1)
 	for i in 3:
-		ui._selector(Rect2(mid.position+Vector2(0,241+i*58),Vector2(mid.size.x,54)),["mark","flag","pattern"][i],true)
+		ui._selector(Rect2(mid.position+Vector2(0,241+i*58),Vector2(mid.size.x,54)),DIALS[i],true)
 	ui.draw_rect(Rect2(right.position+Vector2(0,344),Vector2(right.size.x,1)),Color(ui.lime,.54))
 	var stock := Orders.STOCK
 	var count := ConvoyState.SIZE
@@ -187,29 +188,82 @@ static func _dial(ui, r: Rect2, id: String) -> void:
 	_text(ui,r.grow_individual(-span-50,0,-50,0),word,ui.LABEL,21,ui.lime,1)
 
 
+# Controller navigation must see the same rows as the scroll viewport.
+# Ignore the first confirm after a drag hides its original pointer target.
+static func _offsets(page: int) -> Dictionary:
+	var rows := {}
+	if page==3:
+		for id in ConvoyState.CREW:
+			rows[id] = rows.size()*54.
+		return rows
+	rows.company = 0.
+	for i in ConvoyState.ORIGINS.size():
+		rows["origin%d"%i] = 82.+i*54.
+	for i in ConvoyState.AIMS.size():
+		rows["aim%d"%i] = 272.+i*54.
+	for i in DIALS.size():
+		rows[DIALS[i]] = 516.+i*54.
+	return rows
+
+
+static func compact_key(ui, code: int) -> bool:
+	var active: String = ui.cursor.trim_prefix("-").trim_prefix("+")
+	var rows := _offsets(ui.page)
+	if not rows.has(active):
+		return false
+	var confirm: bool = code==KEY_SPACE or (ui.using_pad and code in [KEY_ENTER,KEY_KP_ENTER])
+	var horizontal := code in [KEY_LEFT,KEY_A,KEY_RIGHT,KEY_D]
+	var next := active
+	if confirm or (horizontal and active in DIALS):
+		if ui.targets.has(ui.cursor):
+			return false
+		if ui.page==3:
+			next = ui.draft.deputy
+		elif active.begins_with("origin"):
+			next = "origin%d"%ui.draft.origin
+		elif active.begins_with("aim"):
+			next = "aim%d"%ui.draft.aim
+	elif horizontal or code in [KEY_UP,KEY_W,KEY_DOWN,KEY_S,KEY_TAB]:
+		var step := -1 if code in [KEY_LEFT,KEY_A,KEY_UP,KEY_W] else 1
+		var index := rows.keys().find(active)+step
+		if index<0 or index>=rows.size():
+			return false
+		next = rows.keys()[index]
+	else:
+		return false
+	var bounds: Rect2 = ui._compact_row(rows[next]).grow(3.)
+	var shift := minf(0.,bounds.position.y-ui.compact_area.position.y)+maxf(0.,bounds.end.y-ui.compact_area.end.y)
+	ui.compact_scroll = clampf(ui.compact_scroll+shift,0.,ui.compact_max_scroll)
+	ui.select(next,true)
+	ui.queue_redraw()
+	return true
+
+
 static func compact_group(ui) -> void:
-	var name_box: Rect2 = ui._compact_row(0.)
+	var rows := _offsets(2)
+	var name_box: Rect2 = ui._compact_row(rows.company)
 	if ui._compact_visible(name_box):
 		ui.target("company",name_box)
 		var face: Rect2 = ui.relief(name_box,ui.push("company"),ui.cursor=="company")
 		_text(ui,face.grow(-6),"Convoy   /   "+ui.draft.company,ui.LABEL,22,ui.gold,1)
 	_line(ui,54.,"ORIGIN",ui.gold)
 	for i in ConvoyState.ORIGINS.size():
-		_choice(ui,ui._compact_row(82.+i*54.),"origin%d"%i,ConvoyState.ORIGINS[i],ui.draft.origin==i)
+		var id := "origin%d"%i
+		_choice(ui,ui._compact_row(rows[id]),id,ConvoyState.ORIGINS[i],ui.draft.origin==i)
 	_line(ui,244.,"ASPIRATION",ui.lime)
 	for i in ConvoyState.AIMS.size():
-		_choice(ui,ui._compact_row(272.+i*54.),"aim%d"%i,ConvoyState.AIMS[i],ui.draft.aim==i)
+		var id := "aim%d"%i
+		_choice(ui,ui._compact_row(rows[id]),id,ConvoyState.AIMS[i],ui.draft.aim==i)
 	_line(ui,488.,"FLAG   /   RAISED AT CAMP",ui.gold)
-	for i in 3:
-		_dial(ui,ui._compact_row(516.+i*54.),["mark","flag","pattern"][i])
+	for id in DIALS:
+		_dial(ui,ui._compact_row(rows[id]),id)
 
 
 static func compact_deputies(ui) -> void:
-	var i := 0
+	var rows := _offsets(3)
 	var selected: String = ui.draft.deputy
 	for id in ConvoyState.CREW:
-		_choice(ui,ui._compact_row(i*54.),id,ConvoyState.CREW[id],selected==id)
-		i += 1
+		_choice(ui,ui._compact_row(rows[id]),id,ConvoyState.CREW[id],selected==id)
 	var who: Dictionary = ConvoyState.CREW[selected]
 	_line(ui,324.,who.name+"   /   "+who.role,ui.gold)
 	_line(ui,355.,"Total   /   "+effect(who,ConvoyState.bonuses(ui.draft)),ui.lime)
