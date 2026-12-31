@@ -21,9 +21,9 @@ func act(distance: float) -> bool:
 	if rest==0 and engage(240):
 		before_stream = fired
 		brain.enter("attack")
-		shine(.3,Color("ffd070"))
 		sound("click",.7)
 		phase(SPIN,34)
+		warn(.3,Color("ffd070"))
 	elif rest==0 or not line():
 		return sidestep(brain.eyes.spot(),brain.spec.range*.55)
 	elif distance>brain.spec.range*.55:
@@ -44,7 +44,9 @@ func run() -> void:
 	brain.face(at,.03)
 	match step:
 		SPIN:
-			if left<=0:
+			if left>0:
+				warn(.3,Color("ffd070"))
+			else:
 				shine(0)
 				burst = ROUNDS
 				phase(STREAM,1)

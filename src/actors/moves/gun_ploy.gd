@@ -76,6 +76,18 @@ func crowded(distance: float) -> bool:
 	return sidestep(brain.eyes.spot(),brain.reach+1.5)
 
 
+# A direct warning grows smoothly over the last 0.3 seconds. An attack
+# aimed elsewhere has a smaller, steady light, even without colour cues.
+func warn(size: float, tint: Color) -> void:
+	var direct: bool = tracking() and marked==brain.eyes.body_of(game.player)
+	var growth := 1.0-smoothstep(0.0,18.0,float(left))
+	var width := size*(1.0+.25*growth if direct else .65)
+	if not glint or not glint.visible:
+		shine(width,tint)
+	else:
+		glint.scale = Vector3.ONE*width
+
+
 func break_aim() -> void:
 	cancel()
 	brain.enter("patrol")

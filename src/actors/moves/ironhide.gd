@@ -43,7 +43,7 @@ func run() -> void:
 	match step:
 		RAISE:
 			brain.face(brain.eyes.spot())
-			shine(.4,Color("ff9a3c"))
+			warn(.4,Color("ff9a3c"))
 			if left<=0:
 				shine(0)
 				burst = count
