@@ -147,8 +147,8 @@ func mission_heights(w) -> bool:
 
 
 func apron_heights(w) -> bool:
-	# The yard underlay differs from raw road grade. Compare the complete
-	# origin tile even when that adjustment lives in the relief sampler.
+	# Four tiles meet at the depot. Include the northeast bench
+	# at (92, -92) even when the apron lives in the relief sampler.
 	var viewport := SubViewport.new()
 	viewport.own_world_3d = true
 	root.add_child(viewport)
@@ -157,18 +157,23 @@ func apron_heights(w) -> bool:
 	for terrain in [reference,cached]:
 		terrain.setup(w.relief)
 		viewport.add_child(terrain)
-	var at := Vector3(Ground.TILE*.5,0,Ground.TILE*.5)
+	var at := Vector3.ZERO
 	cached.prefetch(at)
 	await cached.wait_for_tiles(func(): return true)
-	check(cached.tasks.is_empty() and cached.cache.is_empty() and cached.misses==1,
+	check(cached.tasks.is_empty() and cached.cache.is_empty() and cached.misses==4,
 		"cancelled prefetch joined and discarded before retry")
 	cached.prefetch(at)
 	await cached.wait_for_tiles(func(): return false)
 	reference.stream(at)
 	cached.stream(at)
-	var original: Image = reference.data.get_region(Vector2i.ZERO).height_map
-	var current: Image = cached.data.get_region(Vector2i.ZERO).height_map
-	var ok: bool = cached.cache.has(Vector2i.ZERO) and cached.relief==w.relief and original.get_data()==current.get_data()
+	var ok: bool = reference.tiles.size()==4 and cached.tiles==reference.tiles and cached.relief==w.relief
+	for tile: Vector2i in reference.tiles:
+		if not ok or not cached.cache.has(tile):
+			ok = false
+			break
+		var original: Image = reference.data.get_region(tile).height_map
+		var current: Image = cached.data.get_region(tile).height_map
+		ok = original.get_data()==current.get_data()
 	viewport.free()
 	return ok
 
@@ -232,7 +237,7 @@ func run() -> void:
 		while host.menu.loading and Time.get_ticks_msec()<deadline: await process_frame
 		if check(host.game and host.game.watch and host.game.watch.opening.phase=="treatment"
 				and not host.game.corridor.budget.travel,"New game reaches medical opening"):
-			check(await apron_heights(host.game.corridor),"buried yard apron matches uncached Caliche byte for byte")
+			check(await apron_heights(host.game.corridor),"all four yard tiles match uncached Caliche byte for byte")
 	else:
 		driver.press(host,KEY_DOWN)
 		driver.press(host,KEY_ENTER)
