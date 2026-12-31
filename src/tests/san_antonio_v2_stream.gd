@@ -23,6 +23,13 @@ func check(ok: bool,detail: String) -> void:
 
 func authored_sources(audit: Readiness) -> void:
 	check(audit.source_ready(),"source pins, 2,551 static placements, 143 fittings, 28 residents and 15 notes")
+	# Exercise the live UID lookup with a real V2 script in the public import.
+	# Never create a resource or alter the registry to simulate the private kit.
+	var path := Dispatch.VERSIONED+"flores.gd"
+	var token := FileAccess.get_file_as_string(path+".uid").strip_edges()
+	check(Readiness.mounted_uid(token,path),"registered Flores script")
+	check(not Readiness.mounted_uid(token,Dispatch.VERSIONED+"landing.gd"),"registered UID reused for another file")
+	check(audit.source_ready(true)==owner,"all 271 kit UIDs still resolve only on a verified mount")
 	check(audit.same_groups(audit.buildings,audit.fittings,audit.notes,audit.cast),"authored group counts")
 	for address: String in ["FloresBend/cafe_corner","LavacaFront/clerk","RiversideFront/corner","BakeryPassage/store"]:
 		var partial := audit.buildings.duplicate()

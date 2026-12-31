@@ -27,8 +27,7 @@ static func add(counts: Dictionary,block: String,key: String) -> void:
 	counts[address] = counts.get(address,0)+1
 
 
-# Use the authored freeway and orchard generators as well as the static
-# blocks. Only collect their role counts, without building scene nodes.
+# Count the real freeway and orchard generators without building scene nodes.
 func grade(x: float,z: float) -> float:
 	return relief.grade(x+relief.depot.x,z+relief.depot.z,lattice)
 
@@ -68,10 +67,12 @@ func _init(profile) -> void:
 
 
 static func total(counts: Dictionary) -> int:
-	var count := 0
-	for n: int in counts.values():
-		count += n
-	return count
+	return counts.values().reduce(func(sum,n): return sum+n,0)
+
+
+static func mounted_uid(token: String,path: String) -> bool:
+	var id := ResourceUID.text_to_id(token)
+	return ResourceUID.has_id(id) and ResourceUID.get_id_path(id)==path and ResourceLoader.exists(path)
 
 
 func source_roles(contract: Dictionary) -> bool:
@@ -100,14 +101,21 @@ func source_roles(contract: Dictionary) -> bool:
 	return paths.size()==16 and roles.size()==24
 
 
-func source_ready() -> bool:
+func source_ready(mounted := false) -> bool:
 	for path: String in Gate.SOURCE_PINS:
 		if FileAccess.get_sha256("res://"+path)!=Gate.SOURCE_PINS[path]:
 			printerr("HOLD Lavaca V2 changed source ",path)
 			return false
 	var contract = JSON.parse_string(FileAccess.get_file_as_string(Kit.CONTRACT))
-	return contract is Dictionary and source_roles(contract) and total(buildings)==STATIC_COUNT \
-		and total(fittings)==FITTING_COUNT and notes.size()==15 and cast.size()==28
+	if not contract is Dictionary or not source_roles(contract):
+		return false
+	if mounted:
+		if not Kit.loaded or Kit.allowed_roles!=contract.roles:
+			return false
+		for token: String in contract.uids:
+			if not mounted_uid(token,contract.uids[token]):
+				return false
+	return total(buildings)==STATIC_COUNT and total(fittings)==FITTING_COUNT and notes.size()==15 and cast.size()==28
 
 
 func same_groups(found: Dictionary,counters: Dictionary,messages: Dictionary,residents: Dictionary) -> bool:
@@ -181,16 +189,15 @@ func resident_matches(node,who: String) -> bool:
 
 
 # Only accept the finished review publisher on the original River Walk sector.
-# An open archive or another generation's SanAntonio node isn't a live result.
 func live(world) -> bool:
 	var stream = world.sectors
-	if not source_ready() or not Dispatch.v2_review_source_receipt() or not Gate.passed:
+	if not Dispatch.v2_review_source_receipt() or not Gate.passed or not source_ready(true):
 		return false
 	if world.relief.antone_generation!=Dispatch.Gate.V2_REVIEW or not stream.southern is Publisher:
 		return false
 	if stream.failed or stream.busy() or not stream.southern.finished or not stream.southern.wanted:
 		return false
-	if not Kit.loaded or Gate.OriginalKit.loaded or not Kit.stock.has_all(roles.keys()):
+	if Gate.OriginalKit.loaded or not Kit.stock.has_all(roles.keys()):
 		return false
 	if not stream.loaded.has_all(["river_walk","mission"]) or not read_book():
 		return false
