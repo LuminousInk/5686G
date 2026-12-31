@@ -175,6 +175,7 @@ static func bay(game, kind: String, cursor: int) -> Dictionary:
 			rows.append(row(label(id),"%d | %d" % [game.bag.count(id),car.trunk.count(id)],game.bag.count(id)+car.trunk.count(id)==0))
 		var id: String = game.bag.catalog.keys()[cursor]
 		page.keys = [["F","Store"],["G","Take"],["R","Repair"],["Esc","Leave"]]
+		if Front.touch:page.keys = [["Up","Previous"],["Down","Next"]]+page.keys
 		page.detail = {"title":label(id),"stats":[["Pack",str(game.bag.count(id))],["Trunk",str(car.trunk.count(id))],["Hull","%d / %d" % [car.hp,car.max_hull()]]],"text":"Repair uses 2 metal and 1 rubber."}
 		return page
 	for id in car.mods:
@@ -188,6 +189,7 @@ static func bay(game, kind: String, cursor: int) -> Dictionary:
 		page.keys.insert(3,["V",str(car.bay.owner_offer.label)])
 	elif not Front.touch and OS.get_environment("LONESTAR_OWNER_FLEET")=="1" and OS.get_environment("LONESTAR_OWNER_FLEET_CAMPAIGN_TEST")=="1" and not OS.get_environment("LONESTAR_OWNER_FLEET_VARIANT").is_empty() and game.watch!=null and game.convoy.active() and ("truck" in game.convoy.fixed) and car.owner_variant_marker.is_empty():
 		page.keys.insert(3,["V","Owner vehicle"])
+	if Front.touch:page.keys = [["Up","Previous"],["Down","Next"]]+page.keys
 	page.detail = {"title":label(pick),"stats":[["Slot",label(spec.slot)],["Damage",str(int(spec.damage))],["Hull","%d / %d" % [car.hp,car.max_hull()]]]+price(game,spec.cost),
 		"text":"Repair uses 2 metal and 1 rubber." if car.bay.near() else "Park the truck within seven metres of the terminal."}
 	return page

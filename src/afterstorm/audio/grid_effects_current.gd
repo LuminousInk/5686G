@@ -4,6 +4,7 @@ extends RefCounted
 # remain untouched. Explicit source/asset candidate setup only, no startup hook.
 const MANIFEST := "res://afterstorm/audio/current_grid_effects.json"
 const IDS := ["grid.breaker","grid.relay","grid.toggle"]
+const PublicRaw := preload("res://afterstorm/public_source_closure.gd")
 
 static func git_blob(bytes: PackedByteArray) -> String:
 	var context := HashingContext.new()
@@ -13,7 +14,8 @@ static func git_blob(bytes: PackedByteArray) -> String:
 	if context.update(header)!=OK or context.update(bytes)!=OK:return ""
 	return context.finish().hex_encode()
 
-static func install(bank: SoundBank) -> bool:
+static func install(bank: SoundBank, raw_source=null) -> bool:
+	if raw_source!=null and not raw_source is PublicRaw:return false
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
 	if not parsed is Dictionary:return false
 	var manifest: Dictionary=parsed
@@ -29,8 +31,8 @@ static func install(bank: SoundBank) -> bool:
 			if not resources.has(path):return false
 			if not String(path).begins_with("res://afterstorm/audio/grid_"):return false
 			if not ResourceLoader.exists(path,"AudioStream"):return false
-			var raw := FileAccess.get_file_as_bytes(path)
 			var pin: Dictionary = resources[path]
+			var raw: PackedByteArray = raw_source.read(path,pin) if raw_source!=null else FileAccess.get_file_as_bytes(path)
 			if raw.size()!=int(pin.get("bytes",-1)) or git_blob(raw)!=pin.get("git_blob",""):return false
 	for id in IDS:
 		if not bank.sounds.has(id):bank.sounds[id]=extra[id].duplicate(true)

@@ -3,6 +3,7 @@ extends Node3D
 
 # What the wind carries: ravens ahead of it, ground dust, grit past the eyes, tumbleweeds, and roofing that has had enough.
 const RAVEN := "res://archive/storm/raven.glb"
+const Landing := preload("res://weather/storm_tin_landing.gd")
 const DOWN := Vector3(Weather.HEADING.x,0,Weather.HEADING.y)
 var storm
 var game
@@ -152,11 +153,13 @@ func roll_weeds(delta: float) -> void:
 # It chatters, it lifts, it goes. Where it lands it stays.
 func tear(delta: float) -> void:
 	for row in tins:
-		# A landed sheet belongs to StormLand's litter; a retired reference
-		# must never be dereferenced again by this live wind loop.
+		# A landed sheet stays still under Air until actual StormLand can
+		# retain it. Retired rows are never dereferenced by the wind loop.
 		if row.down:
+			if row.get("pending_land",false):
+				Landing.keep_when_ready(self,row,storm.land,storm.dust)
 			continue
-		if not is_instance_valid(row.get("node")):
+		if not is_instance_valid(row.get("node")) or row.node.is_queued_for_deletion():
 			row.down = true
 			continue
 		var node: MeshInstance3D = row.node
@@ -180,7 +183,8 @@ func tear(delta: float) -> void:
 			if hit.normal.y>.6 and row.speed.length()<11:
 				row.down = true
 				node.global_transform = Transform3D(Basis(Vector3.UP.cross(DOWN).normalized(),.04)*Basis(Vector3.UP,node.rotation.y),hit.position+Vector3.UP*.05)
-				storm.land.keep(node)
+				row.pending_land = true
+				Landing.keep_when_ready(self,row,storm.land,storm.dust)
 				continue
 			row.speed = row.speed.bounce(hit.normal)*.42
 		else:

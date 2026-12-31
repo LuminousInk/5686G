@@ -34,7 +34,7 @@ func dispatch(event: InputEvent) -> bool:
 			if key==KEY_F1 or button==JOY_BUTTON_START:
 				w.take_break()
 			else:
-				overlay.handle(overlay.logical_event(event) if overlay==w.logbook else event)
+				overlay.handle(overlay.logical_event(event))
 			return true
 	if w.legacy() or LimboConsole.is_open():
 		return false

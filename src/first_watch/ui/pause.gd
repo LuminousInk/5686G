@@ -119,9 +119,16 @@ func _compact_pause() -> void:
 	var width := size.x-28.
 	var r := Rect2(14.,14.,width,size.y-28.)
 	casework(r)
-	glass(Rect2(r.position+Vector2(10,8),Vector2(width-20,68)))
-	ink(Rect2(r.position+Vector2(18,10),Vector2(width-36.,26.)),place,TYPE,17,dim)
-	ink(Rect2(r.position+Vector2(18,36),Vector2(width-36.,34.)),"WATCH ENDED" if lost else "PAUSED",CRT,25,lime)
+	# The narrow physical landscape can have seven real signed Day2 choices.
+	# Keep all targets accessible, with a distinct status footer. Confirmations
+	# retain their existing two-button layout.
+	var normal_columns := 1 if size.x<560. else 2
+	var normal_rows := ceili(float(list.size())/normal_columns)
+	var normal_last_hit := r.position.y+90.+maxi(0,normal_rows-1)*54.+49.
+	var short_landscape := not confirm and size.x>=440. and size.x>size.y and normal_last_hit>r.end.y-43.
+	glass(Rect2(r.position+Vector2(10,8),Vector2(width-20,56. if short_landscape else 68.)))
+	ink(Rect2(r.position+Vector2(18,10),Vector2(width-36.,20. if short_landscape else 26.)),place,TYPE,17,dim)
+	ink(Rect2(r.position+Vector2(18,32. if short_landscape else 36.),Vector2(width-36.,24. if short_landscape else 34.)),"WATCH ENDED" if lost else "PAUSED",CRT,25,lime)
 	if confirm:
 		var questions := {"title":"Return to the title?","load":"Load your last checkpoint?","quit":"Quit the game?"}
 		paragraph(Rect2(r.position+Vector2(20.,92.),Vector2(width-40.,68.)),questions[confirm],LABEL,26,IVORY)
@@ -130,13 +137,17 @@ func _compact_pause() -> void:
 		button("no",Rect2(r.position.x+14.,r.end.y-62.,half,48.),"Go back")
 		button("yes",Rect2(r.end.x-14.-half,r.end.y-62.,half,48.),list[confirm],true)
 		return
-	var columns := 1 if size.x<560. else 2
+	var columns := (3 if size.y<320. else 2) if short_landscape else normal_columns
 	var cell := (width-28.-8.*(columns-1))/columns
+	var first_y := 73. if short_landscape else 90.
+	var stride := 51. if short_landscape else 54.
+	var button_height := 44. if short_landscape else 46.
 	for i in list.size():
 		var id := String(list.keys()[i])
-		var at := r.position+Vector2(14.+(i%columns)*(cell+8.),90.+floori(float(i)/columns)*54.)
-		button(id,Rect2(at,Vector2(cell,46.)),list[id],i==0)
+		var at := r.position+Vector2(14.+(i%columns)*(cell+8.),first_y+floori(float(i)/columns)*stride)
+		button(id,Rect2(at,Vector2(cell,button_height)),list[id],i==0)
 	var msg := status
 	if not msg and not session.convoy.active():
 		msg = "The first checkpoint follows registration."
-	ink(Rect2(r.position.x+12.,r.end.y-43.,width-24.,36.),msg,BODY,18,IVORY,1,true)
+	var footer := Rect2(r.position.x+12.,r.end.y-19.,width-24.,18.) if short_landscape else Rect2(r.position.x+12.,r.end.y-43.,width-24.,36.)
+	ink(footer,msg,BODY,18,IVORY,1,true)

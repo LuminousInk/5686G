@@ -14,6 +14,8 @@ var switch_position := Vector2.INF
 
 func _ready() -> void:
 	super()
+	if OS.has_feature("mobile") or OS.get_environment("LONESTAR_TOUCH")!="" or (OS.has_feature("web") and OS.has_feature("owner_preview") and OS.has_feature("owner_web")):
+		fit_authored()
 	hide()
 
 
@@ -67,29 +69,40 @@ func _draw() -> void:
 	if cue or words or answers:
 		ramp(Rect2(0,y-234,size.x,255),Color.TRANSPARENT,Color("040705a3"))
 	if answers:
-		var width := minf(size.x-84,814.)
+		var width := minf(size.x-(28. if compact_layout else 84.),814.)
 		var row: float = 48.+Prefs.options.text*5.
-		# A short phone landscape screen cannot fit five answer rows plus speech.
-		# Keep the original choice IDs/order and use two columns when needed.
+		# Keep the original IDs/order. Physical handset rows hold wrapped words
+		# instead of shrinking whole answers into unreadable single lines.
 		var columns := 2 if size.x < 1100. and size.y < 500. and size.x > size.y and answers.size()>2 else 1
 		var gap := 8.
 		var cell := (width-gap*(columns-1))/float(columns)
+		var answer_px: int = 25+Prefs.options.text*3
+		if compact_layout:
+			answer_px = [17,19,21][Prefs.options.text] if size.x>size.y and size.y<380. else [19,21,23][Prefs.options.text]
+			for key in answers:
+				var lines := _wrapped(String(answers[key]),BODY,answer_px,maxf(24.,cell-77.))
+				row = maxf(row,ceilf(lines.size()*answer_px*1.15+10.))
 		var rows := ceili(float(answers.size())/float(columns))
 		y -= rows*(row+6.)
 		for key in answers:
 			var i := answers.keys().find(key)
 			var column := i % columns
 			var line_index := floori(float(i)/float(columns))
-			_answer(Rect2(cx-width*.5+column*(cell+gap),y+line_index*(row+6.),cell,row),key,i)
+			_answer(Rect2(cx-width*.5+column*(cell+gap),y+line_index*(row+6.),cell,row),key,i,answer_px)
 		y -= 13.
 	elif cue:
 		y -= 45
 		var qualifier := "A" if using_pad else "E"
 		var width := type_size(BODY,cue,23).x+81.
-		var pos := Rect2(cx-width*.5,y,width,42)
+		if compact_layout:
+			width = minf(width,size.x-24.)
+		var pos := Rect2(cx-width*.5,y,width,46. if compact_layout else 42.)
 		_prompt(pos,qualifier)
 		if switch_position.is_finite():
-			var switch_hit := Rect2(switch_position-Vector2.ONE*51,Vector2.ONE*102).intersection(Rect2(Vector2.ZERO,size))
+			# The 3D camera projection is viewport-local; the fitted dialogue
+			# panel may be scaled into that viewport on a real handset.
+			var at := get_global_transform_with_canvas().affine_inverse()*switch_position
+			var switch_hit := Rect2(at-Vector2.ONE*51,Vector2.ONE*102).intersection(Rect2(Vector2.ZERO,size))
 			if switch_hit.size.x >= 44. and switch_hit.size.y >= 44.:
 				target("switch_power",switch_hit,false)
 		# hit() returns the first containing target: prompt, then key, then fallback.
@@ -112,7 +125,51 @@ func _prompt(r: Rect2, key: String) -> void:
 	ink(Rect2(r.position+Vector2(53,0),r.size-Vector2(62,0)),cue,BODY,23,BONE)
 
 
+func _wrapped(text: String, face: Font, px: int, width: float) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var row := ""
+	for word in text.split(" ",false):
+		var trial := row+(" " if row else "")+word
+		if row and type_size(face,trial,px).x>width:
+			lines.append(row)
+			row = word
+		else:
+			row = trial
+	if row:
+		lines.append(row)
+	return lines
+
+
+func _caption_compact(cx: float, y: float) -> void:
+	var px: int = [21,24,27][Prefs.options.text]
+	var measure := maxf(40.,minf(size.x-56.,824.))
+	var top := 30. if speaker else 9.
+	var lines := _wrapped(words,BODY,px,measure)
+	var lead := ceilf(px*1.18)
+	var height := lead*lines.size()+top+10.
+	# On short landscape retain the complete authored caption above choices.
+	# Reduce only the compact type a little when the available height demands.
+	while height>y-6. and px>16:
+		px -= 1
+		lines = _wrapped(words,BODY,px,measure)
+		lead = ceilf(px*1.18)
+		height = lead*lines.size()+top+10.
+	var max_w := minf(220.,measure)
+	for line in lines:
+		max_w = maxf(max_w,minf(measure,type_size(BODY,line,px).x))
+	var caption := Rect2(cx-max_w*.5-16.,maxf(4.,y-height),max_w+32.,height)
+	box(caption,Color("030605") if contrast else Color("080b09e9"),5)
+	if speaker:
+		var name_tag: String = CREW[speaker].name if speaker in CREW else speaker
+		ink(Rect2(caption.position+Vector2(0,4),Vector2(caption.size.x,24)),name_tag.to_upper(),LABEL,19,gold,1)
+	for i in lines.size():
+		ink(Rect2(cx-max_w*.5,caption.position.y+top+lead*i,max_w,lead),lines[i],BODY,px,BONE,1)
+
+
 func _caption(cx: float, y: float) -> void:
+	if compact_layout:
+		_caption_compact(cx,y)
+		return
 	var px: int = [28,33,39][Prefs.options.text]
 	var measure := minf(size.x-112.,minf(1014.,28.9*px))
 	var lines := PackedStringArray()
@@ -141,7 +198,7 @@ func _caption(cx: float, y: float) -> void:
 		ink(line,lines[i],BODY,px,BONE,1)
 
 
-func _answer(r: Rect2, key: String, i: int) -> void:
+func _answer(r: Rect2, key: String, i: int, px: int) -> void:
 	var sel := key==cursor
 	target(key,r.grow(2))
 	box(r,Color("20251eff") if sel else Color("0c0e0cea"),4,gold if sel else RIM,2 if sel else 1)
@@ -151,4 +208,12 @@ func _answer(r: Rect2, key: String, i: int) -> void:
 		label = "A" if sel else "·"
 	box(n,gold if sel else Color("383b32"),3)
 	ink(n,label,LABEL,22,BLACK if sel else IVORY,1)
-	ink(r.grow_individual(-57,0,-20,0),answers[key],BODY,25+Prefs.options.text*3,IVORY if sel else BONE)
+	var label_r := r.grow_individual(-57,0,-20,0)
+	if not compact_layout:
+		ink(label_r,answers[key],BODY,px,IVORY if sel else BONE)
+		return
+	var lines := _wrapped(String(answers[key]),BODY,px,label_r.size.x)
+	var lead := px*1.15
+	var top := label_r.get_center().y-lines.size()*lead*.5
+	for j in lines.size():
+		ink(Rect2(label_r.position.x,top+j*lead,label_r.size.x,lead),lines[j],BODY,px,IVORY if sel else BONE)
