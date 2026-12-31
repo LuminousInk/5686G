@@ -1,0 +1,67 @@
+name: Exact First Watch checkpoint recovery strict ordinary native
+on:
+  push:
+    branches: [review/first-watch-checkpoint-feedback-strict-native-r005]
+    paths: [.github/workflows/first-watch-checkpoint-feedback-strict-native-r005.yml]
+permissions:
+  contents: read
+jobs:
+  ordinary-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f0bbe4bbfb0333efc6f3c8677de5804cd73b7a61
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install exact Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Exact candidate and clean source import
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 'f0bbe4bbfb0333efc6f3c8677de5804cd73b7a61'
+          test "$(git rev-parse HEAD^{tree})" = '65df94f7b71029a978afdc4d5dc4a3996248bef6'
+          test "$(git rev-parse HEAD:src/first_watch/play/watch.gd)" = 'fbfd35678df88051c12e7a188a2e310831f784a9'
+          test "$(git rev-parse HEAD:src/first_watch/ui/wayfinding.gd)" = '72882360608028ac802fe9e317661ee4732233e4'
+          test "$(git rev-parse HEAD:src/tests/save_checks.gd)" = 'a78b4c430b95bd4cbfe7daabaf4a16814426df61'
+          mkdir -p "$RUNNER_TEMP/checkpoint-evidence" "$RUNNER_TEMP/import-profile"/{home,data,config,cache}
+          export HOME="$RUNNER_TEMP/import-profile/home" XDG_DATA_HOME="$RUNNER_TEMP/import-profile/data" XDG_CONFIG_HOME="$RUNNER_TEMP/import-profile/config" XDG_CACHE_HOME="$RUNNER_TEMP/import-profile/cache"
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset V0_RELAY QA_DISPLAY_READY
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/checkpoint-evidence/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/checkpoint-evidence/import.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content assets tools
+          python -c 'import sys;sys.path.insert(0,"tools");import evidence;print("ACTUAL_CHECKPOINT_RENDER_INPUT",evidence.inputs())' | tee "$RUNNER_TEMP/checkpoint-evidence/render-input.txt"
+      - name: Actual ordinary regression without stale renderer-report gate
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/checkpoint-evidence"
+          p="$RUNNER_TEMP/native-profile"
+          mkdir -p "$p"/{home,data,config,cache}
+          export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache"
+          export ROUNDHOUSE_TEST_SAVE="$p/roundhouse-test.json"
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset V0_RELAY QA_DISPLAY_READY
+          godot --headless --path src --script res://tests/run_all.gd 2>&1 | tee "$out/ordinary-native.log"
+          grep -Eq '^RESULT passed=[1-9][0-9]* failed=0$' "$out/ordinary-native.log"
+          grep -F 'checkpoint recovery explains the actual active-wave refusal' "$out/ordinary-native.log"
+          grep -F 'checkpoint recovery stays inside compact portrait and landscape viewports' "$out/ordinary-native.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$out/ordinary-native.log"; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Checkpoint-feedback-strict-native-r005
+          path: ${{ runner.temp }}/checkpoint-evidence/
+          if-no-files-found: error
+          retention-days: 7
