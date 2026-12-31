@@ -19,33 +19,37 @@ func setup(root: Node3D, zone: Dictionary, camera: Camera3D) -> void:
 	var advanced := RenderingServer.get_current_rendering_method()=="forward_plus"
 	var sky := PhysicalSkyMaterial.new()
 	sky.rayleigh_coefficient = 2.5
-	sky.mie_coefficient = 0.012
+	# Let the warm sun scatter low across the tracks without bleaching
+	# the whole sky or coloring every shadow orange.
+	sky.mie_coefficient = .009
 	sky.mie_eccentricity = 0.82
-	sky.turbidity = 14
-	sky.energy_multiplier = 1.65
+	sky.turbidity = 10
+	sky.energy_multiplier = 1.35
 	sky.ground_color = Color("99674c")
 	env.background_mode = Environment.BG_SKY
 	env.sky = Sky.new()
 	env.sky.sky_material = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 0.54
-	env.ambient_light_sky_contribution = 0.58
-	env.ambient_light_color = Color("c4cfed")
+	env.ambient_light_sky_contribution = .46
+	env.ambient_light_color = Color("d1ccbf")
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.ssao_enabled = advanced
 	env.ssao_radius = 1.45
-	env.ssao_intensity = 2.4
+	env.ssao_intensity = 1.7
 	env.ssr_enabled = advanced
 	env.glow_enabled = true
 	env.glow_intensity = 0.16
 	env.glow_hdr_luminance_cap = 2.4
 	env.fog_enabled = true
-	env.fog_density = .0024
-	env.fog_light_color = Color("efc794")
-	env.fog_sky_affect = .15
+	# Keep the first few sidings clear. Ordinary exponential fog also
+	# carries the distant dust on renderers without the near volumes.
+	env.fog_density = .00145
+	env.fog_light_color = Color("dfbf98")
+	env.fog_sky_affect = .08
 	env.volumetric_fog_enabled = advanced
 	env.volumetric_fog_length = 36
-	env.volumetric_fog_density = 0.003
+	env.volumetric_fog_density = .00165
 	env.volumetric_fog_anisotropy = 0.62
 	env.volumetric_fog_ambient_inject = 0.12
 	env.volumetric_fog_temporal_reprojection_enabled = true
@@ -76,6 +80,12 @@ func setup(root: Node3D, zone: Dictionary, camera: Camera3D) -> void:
 	sun.light_angular_distance = 0.55
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_max_distance = 64
+	# Keep the high-resolution split on feet and rail ties near the player.
+	sun.directional_shadow_split_1 = .13
+	sun.directional_shadow_split_2 = .32
+	sun.directional_shadow_split_3 = .63
+	sun.directional_shadow_fade_start = .82
+	sun.shadow_normal_bias = 1.25
 	sun.directional_shadow_blend_splits = true
 	sun.shadow_enabled = true
 	sun.light_volumetric_fog_energy = 1.4

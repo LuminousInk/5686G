@@ -75,6 +75,9 @@ func reset() -> void:
 	reload_left = 0
 	swap_left = 0
 	stow = 0
+	if game.pad.tab>=0 or game.wrist.lift>.2:
+		stow = 1
+		hide()
 	aim = 0
 	sprint = 0
 	for id in ["shove","snap","roll","sway"]:
@@ -140,7 +143,7 @@ func _process(delta: float) -> void:
 	roll = Feel.spring(roll,260,18,delta)
 	reload_left = maxf(0,reload_left-delta)
 	swap_left = maxf(0,swap_left-delta)
-	var away: bool = (game.watch and game.watch.holstered()) or game.yard.selected>=0 or game.car.driving or game.pad.tab>=0 or game.conversation.portrait.priority>0
+	var away: bool = (game.watch and game.watch.holstered()) or game.yard.selected>=0 or game.car.driving or game.pad.tab>=0 or game.wrist.lift>.2 or game.conversation.portrait.priority>0
 	stow = move_toward(stow,1.0 if away else 0.0,delta/HOLSTER)
 	visible = stow<1
 	pose(bob,hold)

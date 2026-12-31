@@ -8,6 +8,7 @@ const BROWN := Color("5c4030")
 var storm
 var light
 var loan := StormLoan.new()
+var volume_loan := StormLoan.new()
 var billow: NoiseTexture3D
 var wall := MeshInstance3D.new()
 var paint := ShaderMaterial.new()
@@ -20,6 +21,7 @@ var next_bolt := 9.0
 var pulses := []
 var strike := Vector3.ZERO
 var cheap := false
+var detail := -1
 var bounced := 1.0
 var lamps_up := false
 var blown := 0.0
@@ -31,31 +33,27 @@ func _init(owner) -> void:
 
 func _ready() -> void:
 	light = storm.game.get_parent().lighting
-	cheap = GameSettings.value("quality")<1
+	# Keep the same cell scale, with one eighth the voxels for a Low start.
+	var side := 48 if Picture.sky_detail(storm.game)==0 else 96
 	var noise := FastNoiseLite.new()
 	noise.seed = 7
 	noise.noise_type = FastNoiseLite.TYPE_CELLULAR
 	noise.cellular_distance_function = FastNoiseLite.DISTANCE_EUCLIDEAN_SQUARED
 	noise.cellular_return_type = FastNoiseLite.RETURN_DISTANCE
-	noise.frequency = .045
+	noise.frequency = .045*96.0/side
 	noise.fractal_type = FastNoiseLite.FRACTAL_FBM
 	noise.fractal_octaves = 3
 	noise.fractal_gain = .45
 	# About one megabyte, made off the main thread, dropped when the storm is over.
 	billow = NoiseTexture3D.new()
-	billow.width = 96
-	billow.height = 96
-	billow.depth = 96
+	billow.width = side
+	billow.height = side
+	billow.depth = side
 	billow.seamless = true
 	billow.invert = true
 	billow.noise = noise
-	paint.shader = load("res://weather/shell.gdshader" if cheap else "res://weather/wall.gdshader")
-	paint.set_shader_parameter("billow",billow)
-	paint.set_shader_parameter("heading",Weather.HEADING)
 	paint.render_priority = -50
-	if not cheap:
-		paint.set_shader_parameter("steps",44 if GameSettings.value("quality")>1 else 30)
-	wall.mesh = preload("res://weather/shell_mesh.gd").build() if cheap else QuadMesh.new()
+	apply_budget()
 	cover(wall,paint)
 	air.shader = preload("res://weather/veil.gdshader")
 	air.render_priority = -90
@@ -67,7 +65,31 @@ func _ready() -> void:
 	ball.rings = 16
 	veil.mesh = ball
 	cover(veil,air)
-	if not Picture.simple() and light.env.volumetric_fog_enabled and not cheap:
+
+
+# Front can step down automatically while the wall is approaching. Keep its
+# clock, noise, lighting and gameplay intact when changing how it's drawn.
+func apply_budget() -> void:
+	var level := Picture.sky_detail(storm.game)
+	var volume: bool = level>0 and light.env.volumetric_fog_enabled
+	if level==detail and volume==(murk!=null):
+		return
+	if detail<0 or cheap!=(level==0):
+		cheap = level==0
+		paint.shader = load("res://weather/shell.gdshader" if cheap else "res://weather/wall.gdshader")
+		paint.set_shader_parameter("billow",billow)
+		paint.set_shader_parameter("heading",Weather.HEADING)
+		wall.mesh = preload("res://weather/shell_mesh.gd").build() if cheap else QuadMesh.new()
+	detail = level
+	if not cheap:
+		paint.set_shader_parameter("steps",44 if level==2 else 30)
+	if not volume and murk:
+		volume_loan.give_back()
+		murk.hide()
+		murk.queue_free()
+		murk = null
+		fog = null
+	elif volume and not murk:
 		murk = FogVolume.new()
 		murk.shape = RenderingServer.FOG_VOLUME_SHAPE_WORLD
 		fog = ShaderMaterial.new()
@@ -114,6 +136,7 @@ func lightning(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	apply_budget()
 	var clock: float = storm.clock
 	lightning(delta)
 	var eye := get_viewport().get_camera_3d()
@@ -167,8 +190,8 @@ func shade(deep: float, fade: float, night: float, sun_now: Color) -> void:
 	air.set_shader_parameter("disc",(1-buried)*(1-night)+(1-fade)*deep)
 	if murk:
 		murk.visible = clock>-6 and fade>.004
-		loan.put(env,"volumetric_fog_length",lerpf(loan.base(env,"volumetric_fog_length"),62,1.0 if murk.visible else 0.0))
-		loan.put(env,"volumetric_fog_density",loan.base(env,"volumetric_fog_density")*lerpf(1,.2,washed))
+		volume_loan.put(env,"volumetric_fog_length",62.0 if murk.visible else volume_loan.base(env,"volumetric_fog_length"))
+		volume_loan.put(env,"volumetric_fog_density",volume_loan.base(env,"volumetric_fog_density")*lerpf(1,.2,washed))
 		blown = fmod(blown+get_process_delta_time()*lerpf(6,23,storm.wind),6900)
 		fog.set_shader_parameter("front",clock*Weather.PACE)
 		fog.set_shader_parameter("thick",.105*fade)
@@ -216,6 +239,7 @@ func rest_lamps(yard: NightYard) -> void:
 
 func finish() -> void:
 	bounce(1)
+	volume_loan.give_back()
 	loan.give_back()
 	if lamps_up:
 		rest_lamps(storm.game.director.hours.yard)

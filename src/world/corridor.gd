@@ -2,7 +2,7 @@ extends Node3D
 var budget := preload("res://world/publish_budget.gd").new()
 
 const Highway = preload("res://world/highway.gd")
-const Ground = preload("res://world/caliche.gd")
+const Ground = preload("res://world/travel_tiles.gd")
 var atlas := preload("res://world/texas_map.gd").new()
 var encounters := preload("res://world/encounter_director.gd").new()
 var resolver
@@ -171,7 +171,8 @@ func protect_parked_car(at: Vector3) -> void:
 		parked_stream_frozen = false
 
 
-func refresh(at: Vector3) -> void:
+# Only the paused travel desk supplies a yielding checkpoint.
+func refresh(at: Vector3, checkpoint := Callable()) -> void:
 	protect_parked_car(at)
 	sectors.request(at)
 	cities.request(at)
@@ -184,21 +185,32 @@ func refresh(at: Vector3) -> void:
 	if distance<32 and not game.car.driving and game.car.position.length()<42:
 		shutdown()
 		return
-	var north := position.z-at.z
-	var index := clampi(floori(north/plan.chunk),-1,28)
 	if at.distance_to(last_tile_check)>120:
+		if checkpoint.is_valid():
+			# Roads use the immutable profile, independent of Terrain3D uploads.
+			terrain.prefetch(at)
+			await stream_sections(at,checkpoint)
+			await terrain.wait_for_tiles(checkpoint)
+			if await checkpoint.call(): return
 		last_tile_check = at
 		terrain.stream(at)
+		if checkpoint.is_valid() and await checkpoint.call(): return
 	terrain.set_camera(get_viewport().get_camera_3d())
 	wayside.stream(self,at)
-	if cell==index:
-		return
-	cell = index
+	await stream_sections(at,checkpoint)
+
+
+func stream_sections(at: Vector3, checkpoint: Callable) -> void:
+	var north := position.z-at.z
+	var index := clampi(floori(north/plan.chunk),-1,28)
+	if cell==index: return
+	# Invalidate until complete so rollback rebuilds the anchor's neighbours.
+	cell = 999
 	for key in chunks.keys():
-		if absi(key-cell)>2:
+		if absi(key-index)>2:
 			chunks[key].queue_free()
 			chunks.erase(key)
-	for k in range(maxi(-1,cell-2),mini(29,cell+3)):
+	for k in range(maxi(-1,index-2),mini(29,index+3)):
 		if chunks.has(k):
 			continue
 		var part := Node3D.new()
@@ -207,6 +219,10 @@ func refresh(at: Vector3) -> void:
 		chunks[k] = part
 		for road in roads:
 			road.section(part,k,plan.chunk)
+			if checkpoint.is_valid() and await checkpoint.call():
+				part.queue_free()
+				chunks.erase(k)
+				return
 		if k==floori((position.z-35)/plan.chunk):
 			var gate := Node3D.new()
 			gate.position = Vector3(68,0,35)-position
@@ -218,6 +234,8 @@ func refresh(at: Vector3) -> void:
 		for entry in plan.stations:
 			if entry.type!="depot" and floori(entry.north/plan.chunk)==k:
 				scenery.build(part,entry)
+		if checkpoint.is_valid() and await checkpoint.call(): return
+	cell = index
 	for entry in plan.stations:
 		if absf(north-entry.north)<plan.chunk and station!=entry.id:
 			station = entry.id

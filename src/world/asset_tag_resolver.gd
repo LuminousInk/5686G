@@ -145,9 +145,7 @@ func create(item: Dictionary, steps: Variant = null) -> Node3D:
 		mesh.visibility_range_end = 900 if size.y>12 else 380
 		mesh.visibility_range_end_margin = 24
 	else:
-		for part: GeometryInstance3D in visual.find_children("*","GeometryInstance3D",true,false):
-			part.visibility_range_end = 900 if size.y>12 else 380
-			part.visibility_range_end_margin = 24
+		apply_ranges(visual,size)
 	if item.collision!="none":
 		var hit := CollisionShape3D.new()
 		if not shapes.has(size):
@@ -162,6 +160,16 @@ func create(item: Dictionary, steps: Variant = null) -> Node3D:
 	var scale_xyz: Array = pose.get("scale",[1,1,1])
 	body.scale = Vector3(scale_xyz[0],scale_xyz[1],scale_xyz[2])
 	return body
+
+
+static func apply_ranges(visual: Node3D, size: Vector3) -> void:
+	for part: GeometryInstance3D in visual.find_children("*","GeometryInstance3D",true,false):
+		# A near/far pair can share a visibility parent. Clamping the far
+		# layer below its start makes the whole assembly disappear at handoff.
+		if part.visibility_range_begin>0 or part.visibility_range_end>0 or not part.visibility_parent.is_empty():
+			continue
+		part.visibility_range_end = 900 if size.y>12 else 380
+		part.visibility_range_end_margin = 24
 
 
 # Preserve the existing hero collision, baked asset and gameplay verbs until

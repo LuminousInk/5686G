@@ -91,6 +91,7 @@ func setup(session) -> bool:
 		return false
 	name="HyperrealismPreset"
 	process_priority=6 # after ordinary Hours, but never writes during Weather.
+	game.director.hours.watch_hour_set.connect(refresh.bind(0.))
 	set_process(false)
 	return true
 
@@ -120,18 +121,17 @@ func set_selected(value: bool) -> bool:
 			full_available=0
 			return false
 		if full and not build_sky():return false
-		snapshot()
 		selected=true
 		applied=false
 		air_mass=Vector2.ZERO
 		reflected_band=-1
 		last_sun=Vector3.INF
-		if rig.mode==0:
-			bind_static()
-			if game.corridor.daylight==null:cast_clear()
-		update_sky(0.)
-		set_process(true)
-		sync_legacy_visibility()
+		# A saved title choice arrives inside Session._ready, before Front
+		# sets the graphics level and the host sets its camera exposure.
+		if is_instance_valid(game.front) or is_instance_valid(game.shell):
+			activate()
+		else:
+			activate.call_deferred()
 		return true
 	selected=false
 	set_process(false)
@@ -141,6 +141,15 @@ func set_selected(value: bool) -> bool:
 	full=false
 	sync_legacy_visibility()
 	return true
+
+
+func activate() -> void:
+	if not selected or not is_instance_valid(game) or not is_inside_tree():return
+	game.director.hours.remember_day()
+	snapshot()
+	refresh(0.)
+	set_process(true)
+	sync_legacy_visibility()
 
 
 func snapshot() -> void:
@@ -324,6 +333,10 @@ func update_sky(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	refresh(delta)
+
+
+func refresh(delta: float) -> void:
 	if not selected or not is_instance_valid(game):return
 	if in_weather():
 		# Weather/StormLoan owns the currently borrowed fog/sun/ambient. Never

@@ -101,7 +101,8 @@ func _appearance(p: Vector2) -> void:
 	var pane := Rect2(p+Vector2(453,0),Vector2(700,448))
 	glass(pane)
 	var r := pane.grow(-22)
-	_head(r,"New user   /   Personal record")
+	_head(r,"Personal record")
+	Identity.hint(self,Rect2(r.end.x-320,r.position.y,320,38))
 	_name(Rect2(r.position+Vector2(0,56),Vector2(r.size.x,51)),"name","Name")
 	for i in FIELDS.size():
 		var row := Rect2(r.position+Vector2(0,111+i*50),Vector2(r.size.x,49))
@@ -143,66 +144,15 @@ func _pair(r: Rect2, y: int, label: String, value: String) -> void:
 
 
 func _jobs(p: Vector2) -> void:
-	var cells := _triptych(p,"Starting class")
-	var a: Rect2 = cells[0]
-	var b: Rect2 = cells[2]
-	for i in ConvoyState.JOBS.size():
-		var row := Rect2(a.position+Vector2(0,64+i*66),Vector2(a.size.x,60))
-		var job: Dictionary = ConvoyState.JOBS[i]
-		_item(row,"job%d"%i,job.title,i==draft.job,job.gun)
-	var job: Dictionary = ConvoyState.JOBS[draft.job]
-	var weapon: Dictionary = weapons[draft.job]
-	_head(b,job.title)
-	_pair(b,63,"Weapon",weapon.name)
-	_pair(b,103,"Armor",job.armor)
-	_pair(b,143,"Damage",str(int(weapon.game_damage)+int(ConvoyState.bonuses(draft).get("damage",0))))
-	_pair(b,183,"AP per shot",str(int(weapon.energy_cost)))
-	draw_rect(Rect2(b.position+Vector2(0,236),Vector2(b.size.x,1)),Color(lime,.48))
-	ink(Rect2(b.position+Vector2(0,250),Vector2(b.size.x,36)),"CLASS BONUS",TYPE,18,dim)
-	paragraph(b.grow_individual(0,-298,0,0),job.effect,BODY,25,BONE)
+	Identity.classes(self,_triptych(p,"Starting class"))
 
 
 func _group(p: Vector2) -> void:
-	var cells := _triptych(p,"Your people",false)
-	var a: Rect2 = cells[0]
-	var b: Rect2 = cells[1]
-	var c: Rect2 = cells[2]
-	for i in ConvoyState.ORIGINS.size():
-		var row := Rect2(a.position+Vector2(0,57+i*43),Vector2(a.size.x,41))
-		_item(row,"origin%d"%i,ConvoyState.ORIGINS[i].title,i==draft.origin,"",24)
-	ink(Rect2(a.position+Vector2(0,192),Vector2(a.size.x,42)),"ASPIRATION",CRT,21,lime)
-	for i in ConvoyState.AIMS.size():
-		var row := Rect2(a.position+Vector2(0,237+i*43),Vector2(a.size.x,41))
-		_item(row,"aim%d"%i,ConvoyState.AIMS[i].title,i==draft.aim,"",24)
-	_name(Rect2(c.position,Vector2(c.size.x,55)),"company","")
-	var banner := Rect2(b.position+Vector2(7,10),Vector2(b.size.x-14,179))
-	box(banner.grow(4),BLACK,3,RIM,1)
-	Flag.paint(self,banner,draft)
-	scan(banner)
-	for i in 3:
-		_selector(Rect2(b.position+Vector2(0,221+i*63),Vector2(b.size.x,55)),["mark","flag","pattern"][i],true)
-	_head(c.grow_individual(0,-75,0,0),ConvoyState.ORIGINS[draft.origin].title)
-	paragraph(c.grow_individual(0,-135,0,0),ConvoyState.ORIGINS[draft.origin].effect,BODY,24,BONE)
-	_head(c.grow_individual(0,-229,0,0),ConvoyState.AIMS[draft.aim].title)
-	paragraph(c.grow_individual(0,-290,0,0),ConvoyState.AIMS[draft.aim].effect,BODY,24,BONE)
+	preload("res://first_watch/ui/convoy_registration.gd").group(self,p)
 
 
 func _deputies(p: Vector2) -> void:
-	var cells := _triptych(p,"Appoint a right hand")
-	var a: Rect2 = cells[0]
-	var c: Rect2 = cells[2]
-	var idx := 0
-	for id in Crew:
-		var r := Rect2(a.position+Vector2(0,57+idx*58),Vector2(a.size.x,54))
-		_item(r,id,Crew[id].name,id==draft.deputy,Crew[id].role,24)
-		idx += 1
-	var who: Dictionary = Crew[draft.deputy]
-	_head(c,who.name)
-	paragraph(c.grow_individual(0,-62,0,0),Cast.PITCH[draft.deputy],BODY,24,BONE)
-	ink(Rect2(c.position+Vector2(0,192),Vector2(c.size.x,35)),"RIGHT HAND BONUS",TYPE,18,lime)
-	paragraph(c.grow_individual(0,-237,0,0),who.effect,BODY,23,BONE)
-	draw_rect(Rect2(c.position+Vector2(0,319),Vector2(c.size.x,1)),Color(lime,.54))
-	paragraph(c.grow_individual(0,-333,0,0),"You can follow any of the six leads, whoever stands beside you.",BODY,20,dim)
+	preload("res://first_watch/ui/convoy_registration.gd").deputies(self,p)
 
 
 func _review(p: Vector2) -> void:
@@ -259,9 +209,7 @@ func _compact_creator() -> void:
 		picture = Rect2(body.position,Vector2(wide,body.size.y))
 		compact_area = Rect2(body.position+Vector2(wide+8.,0),Vector2(body.size.x-wide-8.,body.size.y))
 	if page==2:
-		glass(picture)
-		Flag.paint(self,picture.grow(-14.),draft)
-		scan(picture.grow(-14.),.025)
+		preload("res://first_watch/ui/convoy_registration.gd").compact_banner(self,picture)
 	else:
 		_compact_preview(picture)
 	glass(compact_area)
@@ -270,34 +218,13 @@ func _compact_creator() -> void:
 	compact_scroll = clampf(compact_scroll,0.,compact_max_scroll)
 	match page:
 		0:
-			_compact_name(0.,"name","Character")
-			for i in FIELDS.size():
-				_compact_selector(54.+i*54.,FIELDS[i])
+			Identity.appearance(self)
 		1:
-			for i in ConvoyState.JOBS.size():
-				var job: Dictionary = ConvoyState.JOBS[i]
-				_compact_item(i*54.,"job%d"%i,job.title,draft.job==i,job.gun)
-			var job: Dictionary = ConvoyState.JOBS[draft.job]
-			_compact_words(270.,132.,job.title+" / "+job.armor,job.effect)
+			Identity.compact_classes(self)
 		2:
-			_compact_name(0.,"company","Convoy")
-			_compact_words(54.,26.,"ORIGIN","")
-			for i in ConvoyState.ORIGINS.size():
-				var row: Dictionary=ConvoyState.ORIGINS[i]
-				_compact_item(82.+i*54.,"origin%d"%i,row.title,draft.origin==i)
-			_compact_words(244.,26.,"ASPIRATION","")
-			for i in ConvoyState.AIMS.size():
-				var row: Dictionary=ConvoyState.AIMS[i]
-				_compact_item(272.+i*54.,"aim%d"%i,row.title,draft.aim==i)
-			for i in 3:
-				_compact_selector(488.+i*54.,["mark","flag","pattern"][i])
+			preload("res://first_watch/ui/convoy_registration.gd").compact_group(self)
 		3:
-			var i:=0
-			for id in Crew:
-				var who: Dictionary=Crew[id]
-				_compact_item(i*54.,id,who.name,draft.deputy==id,who.role)
-				i+=1
-			_compact_words(324.,136.,Crew[draft.deputy].name,Crew[draft.deputy].effect)
+			preload("res://first_watch/ui/convoy_registration.gd").compact_deputies(self)
 		4:
 			var job: Dictionary=ConvoyState.JOBS[draft.job]
 			_compact_words(0.,118.,draft.name+" / "+job.title,job.gun+" | "+job.armor+"\nDeputy: "+Crew[draft.deputy].name)

@@ -35,21 +35,37 @@ static func select(game,index: int) -> bool:
 		return false
 	var convoy = game.get("convoy")
 	if convoy is ConvoyState and convoy.first_night() and index!=convoy.profile.job:
-		game.notify("First watch: your signed starting weapon")
+		_feedback(game,game.weapon.name+" issued until dawn")
 		return false
 	var debt := owed(game,index)
 	if debt>0:
-		game.notify("%s   ·   Raids to hold: %d" % [arm.weapons[index].name,debt])
+		_feedback(game,"%s   ·   %d more %s" % [arm.weapons[index].name,debt,"raid" if debt==1 else "raids"])
 		return false
 	var prior: int = arm.weapons.find(game.weapon)
-	if not arm.equip(index):
+	# A repeated hotkey or inventory confirmation must not interrupt a live reload.
+	if prior!=index and not arm.equip(index):
 		return false
 	if game.story:
 		for which in [prior,index]:
 			if which>=0 and which<EARNED.size() and held(game)<EARNED[which]:
 				var id: String = arm.weapons[which].id
 				game.story.mark(KEEP+id)
+	# Hotkeys already have a receipt in PlayerInput. Inventory uses this one on close.
+	if game.pad.tab==0:
+		var status := "%d/%d loaded" % [game.rounds,arm.capacity()]
+		if arm.view.reload_left>0:
+			status = "Reloading"
+		elif game.rounds==0:
+			status = "Reload" if game.bag.count(game.weapon.ammo_id)>0 else "No reserve ammo"
+		_feedback(game,"%s   ·   %s" % [game.weapon.name,status])
 	return true
+
+
+static func _feedback(game, text: String) -> void:
+	if game.watch and game.convoy.first_night():
+		game.watch.notice(text)
+	else:
+		game.notify(text)
 
 
 # The next gun along that is yours, round to the first again; -1 means none other.

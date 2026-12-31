@@ -7,6 +7,9 @@ var half: float
 var terrain_profile
 var bins := {}
 const BIN := 32.0
+const CREST_WIDTH := .42
+const VERGE_WIDTH := 1.28
+const FASCIA_WIDTH := .018
 var asphalt := StandardMaterial3D.new()
 var pavement: ShaderMaterial
 var stations := PackedFloat32Array()
@@ -88,17 +91,22 @@ func drape(point: Vector3) -> Vector3:
 	return point
 
 
-func quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, paint: Color, faces: PackedVector3Array = PackedVector3Array(), solid := false, lane := Vector4.ZERO) -> void:
+func quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, paint: Color, faces: PackedVector3Array = PackedVector3Array(), solid := false, lane := Vector4.ZERO, end_widths := Vector2.INF) -> void:
 	var normal := (c-a).cross(b-a).normalized()
 	if normal.y<0:
 		normal = -normal
 	st.set_color(paint)
 	st.set_normal(normal)
 	var vertices := [a,b,c,c,b,d]
+	var widths := Vector2(lane.x,lane.y)
+	if end_widths==Vector2.INF:
+		end_widths = widths
 	for k in 6:
 		var v: Vector3 = vertices[k]
 		if lane!=Vector4.ZERO:
-			st.set_uv(Vector2(lane.x if (k<2 or k==4) else lane.y,lane.z if (k==0 or k==2 or k==3) else lane.w))
+			var start := k==0 or k==2 or k==3
+			var across := widths if start else end_widths
+			st.set_uv(Vector2(across.x if (k<2 or k==4) else across.y,lane.z if start else lane.w))
 		st.add_vertex(v)
 		if solid:
 			faces.append(v)
@@ -108,15 +116,31 @@ func apron(st: SurfaceTool, a: Vector3, b: Vector3) -> void:
 	quad(st,a,b,a-Vector3.UP*.65,b-Vector3.UP*.65,Color("584b41"))
 
 
-# Non-colliding gravel feathers into the ground outside the existing Jolt deck.
-# The heights agree at shared sample indices even across independently loaded cells.
-func shoulder(edge: Vector3, outward: Vector3) -> Vector3:
+# The first strip is compacted gravel, the second a battered earth slope.
+# Fold them into a narrow fascia over a bridge. Both are outside the Jolt
+# deck. Each section depends only on its station, including at cell seams.
+func shoulder(edge: Vector3, outward: Vector3) -> PackedVector3Array:
 	var ground: float = terrain_profile.grade(edge.x,edge.z)
 	var bridge := smoothstep(.26,.65,edge.y-ground)
-	var width := lerpf(1.28,.018,bridge)
-	var outer := edge+outward*width
-	outer.y = lerpf(terrain_profile.grade(outer.x,outer.z)-.058,edge.y-.48,bridge)
-	return outer
+	# Keep a slight outward batter on both fascia strips so their normals
+	# face away from the deck even on the mirrored side of a straight bridge.
+	var crest := edge+outward*lerpf(CREST_WIDTH,FASCIA_WIDTH*.48/.65,bridge)
+	var toe := edge+outward*lerpf(VERGE_WIDTH,FASCIA_WIDTH,bridge)
+	var floor_y: float = terrain_profile.verge_floor(toe.x,toe.z)
+	# The straight toe between two stations can bridge a low lattice
+	# corner by up to .20 m on the surveyed routes. Bury one deck depth.
+	toe.y = lerpf(floor_y-.22,edge.y-.65,bridge)
+	# Follow crossfall without building a sharp ridge above either end.
+	var rise := minf(.21,edge.y-ground)
+	var crown := lerpf(edge.y,floor_y,CREST_WIDTH/VERGE_WIDTH)+rise*.14
+	crest.y = lerpf(clampf(crown,minf(edge.y,floor_y),maxf(edge.y,floor_y)),edge.y-.48,bridge)
+	return PackedVector3Array([crest,toe])
+
+
+func shoulder_uv(edge: Vector3, section: PackedVector3Array, side: int) -> Vector2:
+	var a := section[0]-edge
+	var b := section[1]-edge
+	return side*(Vector2.ONE*half+Vector2(Vector2(a.x,a.z).length(),Vector2(b.x,b.z).length()))
 
 
 func road_finish() -> ShaderMaterial:
@@ -124,6 +148,7 @@ func road_finish() -> ShaderMaterial:
 		pavement = ShaderMaterial.new()
 		pavement.shader = preload("res://world/pavement.gdshader")
 		pavement.set_shader_parameter("road_radius",half)
+		pavement.set_shader_parameter("graded_verge",true)
 		pavement.set_shader_parameter("wear",preload("res://world/materials/wash.png"))
 		pavement.set_shader_parameter("normal_tex",preload("res://rendering/materials/soil_normal.png"))
 		pavement.set_shader_parameter("flint",preload("res://rendering/materials/concrete_color.png"))
@@ -141,6 +166,8 @@ func section(parent: Node3D, cell: int, span: float) -> void:
 	var level := .032 if half>6 else .024
 	# Paint shares the pavement vertices and therefore the wheel collision surface.
 	var cuts := [0.0,.11,.25,2.0,3.61,3.79,5.5,7.11,7.29,8.0] if half>6 else [0.0,.11,.25,2.0,4.11,4.29,5.0]
+	var last := -1
+	var verges := {}
 	for i in range(samples.size()-1):
 		var a := samples[i]
 		var b := samples[i+1]
@@ -175,10 +202,16 @@ func section(parent: Node3D, cell: int, span: float) -> void:
 					u = r
 					v = t
 				var lip := half*float(side)
-				quad(st,u,v,shoulder(u,right*side),shoulder(v,next*side),Color("584b41"),
-					faces,false,Vector4(lip,lip+side*1.28,s,end))
-				quad(st,u,v,u-Vector3.UP*.65,v-Vector3.UP*.65,Color("584b41"),
-					faces,false,Vector4(lip,lip,s,end))
+				var from: PackedVector3Array = verges[side] if last==i else shoulder(u,right*side)
+				var to := shoulder(v,next*side)
+				verges[side] = to
+				var start_uv := shoulder_uv(u,from,side)
+				var end_uv := shoulder_uv(v,to,side)
+				quad(st,u,v,from[0],to[0],Color("584b41"),faces,false,
+					Vector4(lip,start_uv.x,s,end),Vector2(lip,end_uv.x))
+				quad(st,from[0],to[0],from[1],to[1],Color("584b41"),faces,false,
+					Vector4(start_uv.x,start_uv.y,s,end),end_uv)
+			last = i+1
 		right = next
 	if faces.is_empty():
 		return

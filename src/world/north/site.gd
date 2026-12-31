@@ -8,6 +8,7 @@ var zone
 var stop: Dictionary
 var batches := {}
 var waiting: Array[String] = []
+var retained: Array[String] = []
 var live := false
 var failed := false
 var last := Vector3.INF
@@ -43,8 +44,10 @@ func refresh() -> void:
 			clear()
 	elif distance<stop.reach+65.:
 		live = true
+		failed = false
 		for key: String in batches:
 			if Library.retain(key):
+				retained.append(key)
 				waiting.append(key)
 			else:
 				failed = true
@@ -80,14 +83,16 @@ func install(wait: bool) -> void:
 	waiting.pop_front()
 	var rows: Array = batches[key]
 	var poses: Array[Transform3D] = []
+	var ids := PackedStringArray()
 	for row: Array in rows:
 		poses.append(pose(row))
+		ids.append(stop.id+"_"+row[0])
 	for i in rows.size():
 		var member := scene.instantiate() as Node3D
 		var row: Array = rows[i]
 		member.name = String(row[0])
 		member.transform = poses[i]
-		member.set_meta("placement_id",stop.id+"_"+row[0])
+		member.set_meta("placement_id",ids[i])
 		member.set_meta("mesh_path",Library.path(key))
 		member.add_to_group("north_placements")
 		var size: Vector3 = member.get_meta("bounds").size
@@ -98,9 +103,13 @@ func install(wait: bool) -> void:
 				continue
 			if rows.size()>1:
 				if i==0:
-					repeat(child,poses,reach)
+					var batch := repeat(child,poses)
+					Library.bind_visual(batch,member,key,ids)
+					finish(batch,reach)
+					add_child(batch)
 				child.free()
 			else:
+				Library.bind_visual(child,member,key,ids)
 				finish(child,reach)
 		add_child(member)
 
@@ -115,7 +124,7 @@ func pose(item: Array) -> Transform3D:
 	return Transform3D(tilt*Basis(Vector3.UP,deg_to_rad(item[4])),foot-position)
 
 
-func repeat(part: MeshInstance3D, poses: Array[Transform3D], reach: float) -> void:
+func repeat(part: MeshInstance3D, poses: Array[Transform3D]) -> MultiMeshInstance3D:
 	var group := MultiMesh.new()
 	group.transform_format = MultiMesh.TRANSFORM_3D
 	group.mesh = part.mesh
@@ -124,8 +133,7 @@ func repeat(part: MeshInstance3D, poses: Array[Transform3D], reach: float) -> vo
 		group.set_instance_transform(i,poses[i]*part.transform)
 	var visible := MultiMeshInstance3D.new()
 	visible.multimesh = group
-	finish(visible,reach)
-	add_child(visible)
+	return visible
 
 
 func finish(node: GeometryInstance3D, reach: float) -> void:
@@ -137,13 +145,18 @@ func finish(node: GeometryInstance3D, reach: float) -> void:
 func clear() -> void:
 	for part in get_children():
 		part.queue_free()
-	for key: String in batches:
+	release_parts()
+
+
+func release_parts() -> void:
+	# A failed request never acquired a reference. Another stop may have
+	# since loaded that same part, and still owns its reference.
+	for key in retained:
 		Library.release(key)
+	retained.clear()
 	waiting.clear()
 	live = false
 
 
 func _exit_tree() -> void:
-	if live:
-		for key: String in batches:
-			Library.release(key)
+	release_parts()

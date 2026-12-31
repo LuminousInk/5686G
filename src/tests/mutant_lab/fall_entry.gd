@@ -10,6 +10,7 @@ const Lane = preload("res://tests/mutant_lab/approach_lane.gd")
 const Fall = preload("res://tests/mutant_lab/fall_player.gd")
 const Bank = preload("res://tests/mutant_lab/brake_bank.gd")
 const Effects = preload("res://tests/mutant_lab/volley_fx.gd")
+const Guard = preload("res://tests/mutant_lab/guard_track.gd")
 
 var track: Fall
 var previous: Take
@@ -27,6 +28,14 @@ var waiting := false
 var settled := false
 var dial := 0.0
 var catch_angle := 0.0
+
+
+func from_guard(guard: Guard, remaining: int) -> void:
+	# A terminal contact may interrupt a deferred idle or a partial return.
+	previous = guard.motion
+	path = guard.path
+	phase = guard.displayed
+	frames = maxi(frames, remaining)
 
 
 func coast(course: Stride, route: Lane, elapsed: int, end: int, stops: Bank = null) -> void:

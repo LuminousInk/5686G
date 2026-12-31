@@ -6,13 +6,10 @@ const Query = preload("res://tests/mutant_lab/skin_query.gd")
 const RANGE = preload("res://tests/mutant_lab/range.tscn")
 
 
-class RaySession extends "res://gameplay/session.gd":
+class RaySession extends "res://tests/mutant_lab/bench_session.gd":
 	# Use the project's collision query without loading a campaign.
 	func _ready() -> void:
 		set_physics_process(false)
-		# Session creates these detached nodes before its usual startup.
-		sounds.free()
-		shake.free()
 
 
 var game := RaySession.new()

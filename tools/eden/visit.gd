@@ -91,6 +91,8 @@ func check_visit() -> bool:
 		return false
 	var sector: Node3D = world.sectors.loaded.eden
 	var first := sector.get_node("crimson_banyan_01")
+	if mode=="stock" and not check_gate_accounting():
+		return false
 	if mode!="mounted":
 		if mode=="invalid" and not check(grove and grove.failed,"unexpected file rejected"):
 			return false
@@ -119,6 +121,33 @@ func check_visit() -> bool:
 			if not check(absf(p.distance_to(ray.position)-stem.shape.radius)<.06,"trunk radius "+id):
 				return false
 	return sweep(grove)
+
+
+func check_gate_accounting() -> bool:
+	# Detached counter fixture only. The real open/restore path with the
+	# original library is exercised separately by threshold.gd --works.
+	var work := preload("res://world/eden/waterworks.gd").new()
+	work.sector = Node3D.new()
+	work.deltas = SaveManager.new()
+	work.count = 201
+	work.held.append("handwheel")
+	work._process(0.)
+	var ok := work.failed and not work.finished
+	work.deltas.record("eden","eden_vault25_door_12",{"kind":"opened"})
+	var gate := Node3D.new()
+	gate.name = "vault25_door_12"
+	work.sector.add_child(gate)
+	work._process(0.)
+	ok = ok and work.failed and not work.finished and work.held.has("handwheel")
+	gate.free()
+	work._process(0.)
+	ok = ok and work.finished and not work.failed
+	work.held.append("inspection")
+	work._process(0.)
+	ok = ok and work.failed and not work.finished
+	work.sector.free()
+	work.free()
+	return check(ok,"only the saved open gate excuses the eight missing fittings")
 
 
 func check_assets(grove) -> bool:
@@ -203,6 +232,11 @@ func verify_buffers(grove) -> bool:
 	for i in sight.members.size():
 		var records: PackedInt32Array = sight.members[i]
 		var patch := grove.crowns.patches[i] as MultiMeshInstance3D
+		var source: ArrayMesh = grove.sources[i/sight.LEVELS]
+		if not check(patch.get_meta("canopy_indices",PackedInt32Array())==records
+				and patch.get_meta("mesh_path","")==source.resource_path
+				and patch.get_meta("canopy_file","")==source.get_meta("source"),"published canopy role order"):
+			return false
 		if not check(patch.visible==(not records.is_empty()),"batch visibility"):
 			return false
 		if records.is_empty():
@@ -223,7 +257,38 @@ func verify_buffers(grove) -> bool:
 					Vector3(data[k+3],data[k+7],data[k+11]))
 			if not actual.is_equal_approx(t):
 				return check(false,"matrix "+str(id))
-	return check(seen.size()==grove.crowns.displayed,"drawn tree count")
+	return check(seen.size()==grove.crowns.displayed,"drawn tree count") and check_trunks(grove.trunks,false)
+
+
+# The public route checks each real collider block off-tree, one at a time.
+# With the canopy mounted, inspect only the blocks the player has streamed.
+func check_trunks(trunks, all_blocks: bool) -> bool:
+	var stand = trunks.stand
+	var seen := {}
+	for key: Vector2i in (stand.blocks if all_blocks else trunks.contact):
+		var body: StaticBody3D = trunks.build_block(key) if all_blocks else trunks.contact[key]
+		var ids: PackedInt32Array = body.get_meta("canopy_indices",PackedInt32Array())
+		var ok := ids.size()==body.get_shape_owners().size()
+		for slot in body.get_shape_owners():
+			var index := body.shape_owner_get_shape_index(slot,0)
+			if index>=ids.size() or ids[index] not in stand.blocks[key]:
+				ok = false
+				break
+			var id := ids[index]
+			var stem := body.shape_owner_get_shape(slot,0) as CylinderShape3D
+			if not stem or seen.has(id) or stand.ids[id].begins_with("sanctuary_"):
+				ok = false
+				break
+			var foot := body.shape_owner_get_transform(slot).origin-Vector3.UP*stem.height*.5
+			ok = ok and foot.distance_to(stand.positions[id])<.001
+			seen[id] = true
+		if all_blocks:
+			body.free()
+		if not check(ok,"trunk shape binding "+str(key)):
+			return false
+	if all_blocks:
+		print("Solid grove stem bindings ",seen.size())
+	return check(seen.size()==5185 if all_blocks else not seen.is_empty(),"solid stem count")
 
 
 func check(success: bool, description: String) -> bool:

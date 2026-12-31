@@ -82,7 +82,7 @@ func pained(hard: float, voice: bool) -> void:
 		bank.play("human.male.pain",lerpf(-7,0,hard))
 
 
-func touch(id: String, point: Variant, gain: float) -> bool:
+func touch(id: String, point: Variant, gain: float, pitch := 1.0) -> bool:
 	if id=="tick":
 		return able("impact.flesh")
 	var other: String = FEEL.get(id,"")
@@ -93,9 +93,9 @@ func touch(id: String, point: Variant, gain: float) -> bool:
 	if point is Vector3 and id in ["metal","stone","brick"] and randf()<.24:
 		bank.at("impact.ricochet",point,gain)
 	if point is Vector3:
-		bank.at(other,point,gain)
+		bank.at(other,point,gain,pitch)
 	else:
-		bank.play(other,gain)
+		bank.play(other,gain,pitch)
 	return true
 
 
@@ -152,21 +152,46 @@ func _physics_process(delta: float) -> void:
 
 func feet() -> void:
 	var at: Vector3 = game.player.global_position
-	# Only the nearest few hostiles are heard walking.
 	for body in game.targets:
-		if not is_instance_valid(body) or body.global_position.distance_to(at)>26:
+		if not is_instance_valid(body) or not body is CharacterBody3D or body.has_meta("road"):
 			continue
 		var key: int = body.get_instance_id()
-		var past: Array = paces.get(key,[body.global_position,0.0])
-		past[1] += past[0].distance_to(body.global_position)
-		past[0] = body.global_position
-		var big: bool = String(body.get_meta("enemy","")) in ["heavy","conductor","tyrant","dragoon","gandy"]
+		if not body.is_visible_in_tree() or body.global_position.distance_squared_to(at)>26*26:
+			paces.erase(key)
+			continue
+		var pos: Vector3 = body.global_position
+		var past: Array = paces.get(key,[pos,0.0])
+		var travel: Vector3 = pos-past[0]
+		# Streaming or a teleport is not a stride. Ignore vertical motion.
+		past[1] = 0.0 if travel.length_squared()>9 else past[1]+Vector2(travel.x,travel.z).length()
+		past[0] = pos
+		var enemy := String(body.get_meta("enemy",""))
+		var big := enemy in ["heavy","conductor","tyrant","dragoon","gandy"]
 		if past[1]>(2.4 if big else 1.9):
 			past[1] = 0.0
-			bank.at("step.heavy" if big else "robot.step" if body.get_meta("enemy","")=="security_bot" else "step.sand",body.global_position,0 if big else -5)
+			if not bank.mute:
+				footfall(body,big,enemy=="security_bot")
 		paces[key] = past
 	if paces.size()>60:
 		paces.clear()
+
+
+# Only cast when a nearby actor completes a stride. Share the player's
+# ground classifier and keep the heavy/robot gait where it is installed.
+func footfall(body: CharacterBody3D, big: bool, robot: bool) -> void:
+	var pos := body.global_position
+	var hit: Dictionary = game.ray(pos+Vector3.UP*.3,pos+Vector3.DOWN*.6,[body.get_rid(),game.player.get_rid()])
+	if hit.is_empty():
+		return
+	var material := YardSurfaces.ground(hit.collider,hit.position,hit.normal)
+	var cue: String = YardSurfaces.FEET.get(material,"step.dirt")
+	if big and able("step.heavy"):
+		cue = "step.heavy"
+	elif robot and able("robot.step"):
+		cue = "robot.step"
+	elif not able(cue):
+		cue = {"step.dirt":"step.sand","step.plank":"step.wood","step.ballast":"step.gravel","step.brick":"step.concrete"}.get(cue,cue)
+	bank.at(cue,hit.position,0 if cue=="step.heavy" else -5)
 
 
 func mood() -> String:
@@ -200,4 +225,25 @@ func _process(delta: float) -> void:
 		return
 	clock = .7
 	bank.music(mood(),3.0)
-	bank.ambience("ambience.night" if game.director.hours.goal in ["night","small"] else "wind.yard" if able("wind.yard") else "ambience.wind")
+	ambience(game.director.hours.goal in ["night","small"])
+
+
+func ambience(night: bool) -> void:
+	var id := ""
+	if night and able("ambience.night"):
+		id = "ambience.night"
+	elif able("wind.yard"):
+		id = "wind.yard"
+	elif able("ambience.wind"):
+		id = "ambience.wind"
+	bank.ambience(id)
+	# First Watch already supplies a looping wind when recordings are absent.
+	# Let roofs and speech affect that same player, never layer it over a bed.
+	if is_instance_valid(game.watch) and is_instance_valid(game.watch.host):
+		var engine := game.watch.host.get("engine") as AudioStreamPlayer
+		if engine:
+			engine.bus = "World"
+		var wind := game.watch.host.get("wind") as AudioStreamPlayer
+		if wind:
+			wind.bus = "Air"
+			wind.stream_paused = not id.is_empty()
