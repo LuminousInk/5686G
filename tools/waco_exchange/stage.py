@@ -136,9 +136,16 @@ def resolver_project(project):
         relative = Path(rel)
         source = src / relative
         resolved = source.resolve()
+        # The public checkout contains optional provider scripts. Their code may be
+        # required to parse another class, but their manifests/assets are never copied.
+        public_helper = (relative.suffix == ".gd" and relative.parts[:1] == ("private_preview",)
+                         and Path("src") / relative in tracked
+                         and resolved.is_relative_to(src / "private_preview")
+                         and not source.is_symlink())
         return (not relative.is_absolute() and ".." not in relative.parts
                 and resolved.is_relative_to(ROOT)
-                and (resolved in exact or any(resolved.is_relative_to(folder) for folder in roots))
+                and (public_helper or resolved in exact
+                     or any(resolved.is_relative_to(folder) for folder in roots))
                 and (Path("src") / relative in tracked or resolved.relative_to(ROOT) in tracked)
                 and source.is_file())
 
