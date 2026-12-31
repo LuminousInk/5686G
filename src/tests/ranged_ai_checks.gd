@@ -15,6 +15,7 @@ static func run(game, check: Callable) -> void:
 	await spacing(game,check)
 	await footing(game,check)
 	await release_checks(game,check)
+	await preload("res://tests/charge_ai_checks.gd").run(game,check)
 	game.player.position = before
 	floor_body.free()
 	await approach(game,check)
@@ -137,8 +138,8 @@ static func crossing(game, check: Callable) -> void:
 		"an attack on a defender has a smaller cue than one aimed at the player")
 	game.allies.erase(guard)
 	guard.free()
-	await tick(brain,8)
-	check.call(brain.eyes.prey==game.player and brain.eyes.since<=8,"retired defenders lose focus immediately on the next sight check")
+	await tick(brain)
+	check.call(brain.eyes.prey==game.player and brain.eyes.since==1,"retired defenders lose focus on the next tick")
 	clear_squad(game,squad)
 
 

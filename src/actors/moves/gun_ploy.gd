@@ -26,18 +26,8 @@ func muzzle() -> Vector3:
 	return brain.flash.global_position if brain.flash else brain.eyes.eye()
 
 
-# Eyes ignore squadmates. Both sight and the visible shot must clear them.
 func line() -> bool:
-	if not brain.eyes.sees or not is_instance_valid(brain.eyes.prey):
-		return false
-	var spot: Vector3 = brain.eyes.spot()+Vector3.UP
-	var skip := [body.get_rid()]
-	var from := muzzle()
-	# A nearby corner can split the body from the release point even
-	# while both have an unobstructed view. Move before winding up.
-	return game.ray(brain.eyes.eye(),spot,skip).get("collider")==brain.eyes.prey \
-		and (not brain.flash or game.ray(brain.eyes.eye(),from,skip).is_empty()) \
-		and game.ray(from,spot,skip).get("collider")==brain.eyes.prey
+	return brain.eyes.clear_from(muzzle())
 
 
 # The warning belongs to one target. A different defender, a lost contact
@@ -50,11 +40,7 @@ func engage(ticks: int) -> bool:
 
 
 func tracking() -> bool:
-	if not brain.eyes.sees or not is_instance_valid(marked) or marked!=brain.eyes.prey:
-		return false
-	if marked==brain.eyes.body_of(game.player):
-		return game.hp>0
-	return marked in game.allies and int(marked.get_meta("hp",0))>0
+	return brain.eyes.tracks(marked)
 
 
 # Check again at release, even between the staggered vision samples.

@@ -49,7 +49,7 @@ func eye() -> Vector3:
 
 
 func tick() -> void:
-	if brain.clock==1 or (brain.clock+serial)%EVERY==0:
+	if brain.clock==1 or (brain.clock+serial)%EVERY==0 or (sees and not tracks(prey)):
 		look()
 	if sees:
 		since += 1
@@ -114,6 +114,27 @@ func views(target: Node3D) -> bool:
 func clear(from: Vector3, body: Node3D, tall: float) -> bool:
 	var skip: Array = brain.squad.rids if brain.squad else [brain.actor.get_rid()]
 	return game.ray(from,body.position+Vector3.UP*tall,skip).get("collider")==body
+
+
+# Once a warning begins, it belongs to the defender who earned it.
+func tracks(marked) -> bool:
+	if not sees or not is_instance_valid(marked) or marked!=prey:
+		return false
+	if marked==body_of(game.player):
+		return game.hp>0
+	return marked in game.allies and int(marked.get_meta("hp",0))>0
+
+
+# Vision ignores squadmates. A released projectile cannot. A corner can
+# also split the eye from the origin when both have a view of the target.
+func clear_from(origin: Vector3) -> bool:
+	if not sees or not is_instance_valid(prey):
+		return false
+	var at := spot()+Vector3.UP
+	var skip := [brain.actor.get_rid()]
+	return game.ray(eye(),at,skip).get("collider")==prey \
+		and (origin.is_equal_approx(eye()) or game.ray(eye(),origin,skip).is_empty()) \
+		and game.ray(origin,at,skip).get("collider")==prey
 
 
 # Is this hostile somewhere the player can see it coming?

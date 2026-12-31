@@ -162,6 +162,7 @@ func scouts() -> void:
 	var water: int = game.bag.count("water")
 	var active := {}
 	var raised := false
+	var in_view := 0
 	var fired := false
 	var lanes := {}
 	for i in 4800:
@@ -171,10 +172,20 @@ func scouts() -> void:
 			var kind: String = body.get_meta("enemy")
 			active[body.get_instance_id()] = kind
 			lanes[wave.lanes[body.get_meta("lane")].name] = true
-			if kind!="heavy" or not brain.eyes.sees or brain.eyes.prey!=game.player:
+			if kind!="heavy": continue
+			if not brain.eyes.sees or brain.eyes.prey!=game.player:
+				in_view = 0
 				continue
 			if brain.ploy.step==brain.ploy.RAISE and is_instance_valid(brain.ploy.glint) and brain.ploy.glint.visible:
 				raised = true
+				var camera: Camera3D = game.player.camera
+				var cue: Vector3 = brain.ploy.glint.global_position
+				if camera.is_position_in_frustum(cue) and game.ray(camera.global_position,cue,[game.player.get_rid()]).is_empty():
+					in_view += 1
+				else:
+					in_view = 0
+			elif brain.ploy.step!=brain.ploy.BURST:
+				in_view = 0
 			if brain.ploy.step==brain.ploy.BURST and game.has_node("Slugs"):
 				for row in game.get_node("Slugs").rows:
 					if row.left>0 and row.owner==brain:
@@ -185,6 +196,7 @@ func scouts() -> void:
 	if not expect(active.values().count("heavy")==1 and active.values().count("skitter")==2,"all three authored scouts entered"): return
 	if not expect(lanes.keys()==["Front gate"],"all arrivals entered by Front gate"): return
 	if not expect(raised and fired,"Ironhide warns the player and launches its own projectile"): return
+	if not expect(in_view>=12,"direct warning before the burst has %d clear camera samples" % in_view): return
 	if not await finish_raid(): return
 	if not expect(game.bag.count("food")>=food+Front.SUPPLIES.food and game.bag.count("water")>=water+Front.SUPPLIES.water,
 		"victory supplies reach the bag"): return
