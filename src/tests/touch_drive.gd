@@ -222,4 +222,39 @@ static func defend_gate(play) -> void:
 				hits += 1
 			break
 	play.check(hits>0,"camera swipes and FIRE hit live attackers")
-	play.check(game.hp>0 and game.story.at("act1_timetable","meet"),"touch controls clear the opening defense")
+	if play.check(game.hp>0 and game.story.at("act1_timetable","meet"),"touch controls clear the opening defense"):
+		await quit_from_pause(play)
+
+
+# End the real session through the stock pause control. Losing contact or
+# dragging off the button must leave the unsaved session available.
+static func quit_from_pause(play) -> void:
+	await play.ticks(12)
+	play.tap(1,play.pad("Escape"))
+	await play.ticks(8)
+	var screen: PadScreen = play.game.hud.screen
+	var point := Vector2.INF
+	for spot in screen.spots:
+		if spot.get("key","")=="Q":
+			point = screen.get_global_transform_with_canvas()*spot.rect.get_center()
+	if not play.check(play.paused and screen.kind=="pause" and point.is_finite(),"live stock pause Quit control"):
+		return
+	play.touch(2,point,true)
+	play.touch(2,point,false,true)
+	if not play.check(play.paused and not play.beta.closing,"canceled Quit keeps the session open"):
+		return
+	play.touch(2,point,true)
+	play.tap(3,point)
+	play.check(not play.beta.closing,"second finger cannot confirm Quit")
+	play.drag(2,point,-point)
+	play.touch(2,point,false)
+	play.check(not play.beta.closing,"drag-off cancels Quit even on return")
+	play.touch(2,point,true)
+	play.t.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	play.touch(2,point,false)
+	play.check(not play.beta.closing,"focus loss cancels a pending Quit")
+	play.touch(2,point,true)
+	await play.ticks()
+	play.check(not play.beta.closing,"holding Quit waits for release")
+	play.touch(2,point,false)
+	play.check(play.beta.closing,"deliberate Quit release starts shutdown")
