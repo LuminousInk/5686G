@@ -70,6 +70,7 @@ static func run(game, check: Callable) -> void:
 	await tree.create_timer(.2).timeout
 	check.call(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music"))==SoundBank.LOUD.Music,"music comes back up after a duck")
 	await partial_recordings(game,check)
+	await voice_ambience(game,check)
 
 
 # Exact partial-install cases use in-memory silent WAV test streams, not
@@ -136,3 +137,121 @@ static func partial_recordings(game, check: Callable) -> void:
 		voice.stream = null
 	bank.queue_free()
 	await game.get_tree().process_frame
+
+
+# The world pauses while First Watch speaks. The voice may duck only its
+# existing Ambience parent, leaving all other buses and effects alone.
+static func voice_ambience(game, check: Callable) -> void:
+	const Prefs = preload("res://first_watch/ui/preferences.gd")
+	const Voice = preload("res://first_watch/audio/voice.gd")
+	var tree: SceneTree = game.get_tree()
+	var ambience := AudioServer.get_bus_index("Ambience")
+	var sfx := AudioServer.get_bus_index("SFX")
+	if ambience<0 or sfx<0:
+		check.call(false,"voice ambience existing buses are ready")
+		return
+	var speech: int = Prefs.options.speech
+	var paused := tree.paused
+	var sfx_muted := AudioServer.is_bus_mute(sfx)
+	tree.paused = true
+	Prefs.options.speech = 1
+	AudioServer.set_bus_mute(sfx,false)
+	var baseline := mix_state()
+	var effects := ambience_effects(ambience)
+	var voice := Voice.new()
+	voice.process_mode = Node.PROCESS_MODE_ALWAYS
+	game.add_child(voice)
+
+	# A caption without an installed voice must not duck.
+	var reading: float = voice.say(null,"__test_missing_voice__","Keep reading.")
+	await tree.create_timer(.18,true,false,true).timeout
+	var absent: bool = reading>0.0 and not voice.player.playing and voice.ambience_duck==null
+
+	# Actual nonmusical silent fixture stream starts on the real player.
+	var clip := AudioStreamWAV.new()
+	clip.mix_rate = 8000
+	clip.format = AudioStreamWAV.FORMAT_16_BITS
+	var data := PackedByteArray()
+	data.resize(64000)
+	clip.data = data
+	voice.player.stream = clip
+	voice.player.play()
+	await tree.create_timer(.25,true,false,true).timeout
+	var ducked: bool = voice.player.playing and duck_is(voice,-6.0)
+	var effect: AudioEffectAmplify = voice.ambience_duck
+	ducked = ducked and ambience_effects(ambience).size()==effects.size()+1 and ambience_effects(ambience).has(effect)
+	voice.park(true)
+	await tree.create_timer(.45,true,false,true).timeout
+	var parked: bool = voice.player.stream_paused and duck_is(voice,0.0)
+	voice.park(false)
+	await tree.create_timer(.25,true,false,true).timeout
+	var resumed: bool = voice.player.playing and not voice.player.stream_paused and duck_is(voice,-6.0) and voice.ambience_duck==effect
+
+	# The mixer must release for an inaudible voice and restore on resume.
+	AudioServer.set_bus_mute(sfx,true)
+	await tree.create_timer(.45,true,false,true).timeout
+	var muted: bool = duck_is(voice,0.0)
+	AudioServer.set_bus_mute(sfx,false)
+	await tree.create_timer(.25,true,false,true).timeout
+	muted = muted and voice.player.playing and duck_is(voice,-6.0)
+	Prefs.options.speech = 0
+	await tree.create_timer(.45,true,false,true).timeout
+	var preferences: bool = not voice.player.playing and duck_is(voice,0.0)
+	Prefs.options.speech = 1
+
+	# An explicit stop (including a skipped line) must also release.
+	voice.player.stream = clip
+	voice.player.play()
+	await tree.create_timer(.25,true,false,true).timeout
+	var stopped: bool = duck_is(voice,-6.0)
+	voice.stop()
+	await tree.create_timer(.45,true,false,true).timeout
+	stopped = stopped and not voice.player.playing and duck_is(voice,0.0)
+
+	# A natural player.finished signal must release without another line.
+	var one_second := clip.duplicate() as AudioStreamWAV
+	data.resize(16000)
+	one_second.data = data
+	var finished := [false]
+	voice.player.finished.connect(func(): finished[0] = true)
+	voice.player.stream = one_second
+	voice.player.play()
+	await tree.create_timer(.25,true,false,true).timeout
+	var ended: bool = voice.player.playing and duck_is(voice,-6.0)
+	await tree.create_timer(1.4,true,false,true).timeout
+	ended = ended and finished[0] and not voice.player.playing and duck_is(voice,0.0)
+
+	# Free during an active duck: the effect must leave with the voice.
+	voice.player.stream = clip
+	voice.player.play()
+	await tree.create_timer(.25,true,false,true).timeout
+	var cleaned: bool = duck_is(voice,-6.0) and ambience_effects(ambience).size()==effects.size()+1 and mix_state()==baseline
+	voice.queue_free()
+	await tree.process_frame
+	cleaned = cleaned and ambience_effects(ambience)==effects and mix_state()==baseline
+	Prefs.options.speech = speech
+	AudioServer.set_bus_mute(sfx,sfx_muted)
+	tree.paused = paused
+	check.call(absent and ducked and parked and resumed,"dialogue ambience duck follows actual speech while world is paused")
+	check.call(muted and preferences and stopped and ended,"dialogue ambience releases for mute, preference, stop and actual finished signal")
+	check.call(cleaned,"dialogue ambience removes only its own effect and preserves bus gains")
+
+
+static func duck_is(voice, db: float) -> bool:
+	return voice.ambience_duck!=null and absf(voice.ambience_duck.volume_db-db)<.05
+
+
+static func ambience_effects(bus: int) -> Array:
+	var result := []
+	for i in AudioServer.get_bus_effect_count(bus):
+		result.append(AudioServer.get_bus_effect(bus,i))
+	return result
+
+
+static func mix_state() -> Dictionary:
+	var state := {}
+	for name in ["Master","SFX","Music","Radio","Ambience","Air","Storm"]:
+		var bus := AudioServer.get_bus_index(name)
+		if bus>=0:
+			state[name] = [AudioServer.get_bus_volume_db(bus),AudioServer.is_bus_mute(bus)]
+	return state
