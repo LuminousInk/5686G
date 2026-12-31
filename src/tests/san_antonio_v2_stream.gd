@@ -68,17 +68,87 @@ func district_ready(world) -> void:
 		check(not audit.live(world) and not Kit.loaded,"public travel must not qualify V2")
 
 
+func reload_river(host,driver: Driver) -> void:
+	var game = host.game
+	# Let the player and parked vehicle settle after the travel desk returns.
+	for tick in 45:
+		await physics_frame
+	var sectors = game.corridor.sectors
+	var river: Node3D = sectors.loaded.river_walk
+	var old: WeakRef = weakref(river)
+	var static_id := 0
+	var previous_cast: Array[WeakRef] = []
+	if owner:
+		var area := river.get_node("SanAntonio")
+		static_id = area.get_instance_id()
+		for node in area.get_children():
+			if node.has_meta("san_antonio_resident"):
+				previous_cast.append(weakref(node))
+	# Never write the player's normal slot, even outside a test harness.
+	var slot := "user://lavaca-visit-%d-%d.json"%[OS.get_process_id(),Time.get_ticks_usec()]
+	if FileAccess.file_exists(slot) or FileAccess.file_exists(slot+".tmp"):
+		check(false,"isolated slot unavailable")
+		return
+	var original: String = game.saves.slot
+	game.saves.slot = slot
+	driver.press(host,KEY_F5)
+	await process_frame
+	if not FileAccess.file_exists(slot):
+		game.saves.slot = original
+		if FileAccess.file_exists(slot+".tmp"):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(slot+".tmp"))
+		check(false,"F5 River Walk save | "+game.message)
+		return
+	driver.press(host,KEY_F9)
+	await process_frame
+	game.saves.slot = original
+	check(DirAccess.remove_absolute(ProjectSettings.globalize_path(slot))==OK,"release test slot")
+	var until := Time.get_ticks_msec()+90000
+	await process_frame
+	while sectors.busy() and Time.get_ticks_msec()<until:
+		await process_frame
+	await physics_frame
+	check(not old.get_ref(),"F9 rebuilt the sector")
+	district_ready(game.corridor)
+	if failures:
+		return
+	if owner:
+		check(sectors.loaded.river_walk.get_node("SanAntonio").get_instance_id()==static_id,"reused static district")
+		for entry: WeakRef in previous_cast:
+			check(not entry.get_ref(),"discarded previous resident")
+	if failures==0:
+		print("PASS River Walk F5/F9 | owner=",owner)
+
+
 func travel(host) -> void:
 	var driver := Driver.new()
-	var front = host.menu.front_page
-	var explore: int = front.rows().find_custom(func(row): return row[1]=="explore")
-	for i in explore:
-		driver.press(host,KEY_DOWN)
-	if explore<0 or front.at!=explore:
-		check(false,"Explore Texas title row")
-		return
+	if host.startup:
+		var title = host.startup.title
+		for i in 12:
+			if "travel" in title.links:
+				break
+			await process_frame
+		for i in title.links.size():
+			if title.cursor=="travel":
+				break
+			driver.press(host,KEY_DOWN)
+		if title.cursor!="travel" or not title.visible:
+			check(false,"First Watch Travel desk title row")
+			return
+	else:
+		var front = host.menu.front_page
+		var explore: int = front.rows().find_custom(func(row): return row[1]=="explore")
+		for i in explore:
+			driver.press(host,KEY_DOWN)
+		if explore<0 or front.at!=explore:
+			check(false,"Explore Texas title row")
+			return
 	driver.press(host,KEY_ENTER)
 	var index: int = host.IDS.find("river_walk")
+	if not host.menu.exploring or index<0:
+		check(false,"travel desk unavailable")
+		return
+	print("PASS travel desk | ","First Watch" if host.startup else "Explore Texas")
 	for i in host.IDS.size():
 		if host.menu.selected==index:
 			break
@@ -95,6 +165,8 @@ func travel(host) -> void:
 		return
 	var world = host.game.corridor
 	district_ready(world)
+	if not failures:
+		await reload_river(host,driver)
 	if failures:
 		return
 	var old: WeakRef = weakref(world.sectors.loaded.river_walk)
@@ -111,6 +183,8 @@ func run() -> void:
 		printerr("HOLD Lavaca V2 | exact review receipt and companions required")
 		quit(1)
 		return
+	# Have runtime_loader attach the standard gameplay listener even headless.
+	OS.set_environment("LONESTAR_FRONT","1")
 	var host = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
 	root.add_child(host)
 	await process_frame
