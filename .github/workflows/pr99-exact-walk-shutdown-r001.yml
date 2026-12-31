@@ -1,0 +1,326 @@
+name: PR99 isolated Walk native shutdown witness
+on:
+  push:
+    branches: [review/pr99-exact-walk-shutdown-r001]
+    paths: [.github/workflows/pr99-exact-walk-shutdown-r001.yml]
+permissions:
+  contents: read
+jobs:
+  fresh-render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      FINAL_SOURCE: e30cf8c641bd4bc6a2edfe6f8ba27669b51ff65d
+      FINAL_TREE: 94a17d5b70ec336809ea0e3a47763dacf71bebb9
+      FINAL_PARENT_SHAS: '63dce7680dd5c46533d14501272f0187895b0f2b 9c86dfbb06b333f01b662f0081d7fb01796958b3 77c231bb3d176ff43cd797200a2c3998eb1ecd78 07753c5b851d73b6605b47fa2672c417633dc074 ffc09890b1c7d9059a33e6a220fac33b303e2c3c'
+      FINAL_INPUT_SHA: 45099a52cdf83970368c2ae7060b4b7ffcea3c05b19e471f28e4ccc0ff44aad0
+      QA_TIMEOUT: 2400s
+      LP_NUM_THREADS: '4'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e30cf8c641bd4bc6a2edfe6f8ba27669b51ff65d
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Confirm exact public PR99 source, five parents, canonical input and original capture tools
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$FINAL_SOURCE"
+          test "$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p' | paste -sd' ' -)" = "$FINAL_PARENT_SHAS"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test -z "$(git status --porcelain)"
+          test -z "${LONESTAR_AFTERSTORM_SERVICE-}${LONESTAR_AFTERSTORM_GAMEPLAY_ONLY-}${LONESTAR_AFTERSTORM_DIRECTIONAL_WATCH-}${LONESTAR_OWNER_FLEET-}${LONESTAR_OWNER_FLEET_OFFER-}${LONESTAR_OWNER_FLEET_VARIANT-}${LONESTAR_OWNER_FLEET_CAMPAIGN_TEST-}${LONESTAR_OWNER_FLEET_CHASSIS_TEST-}"
+          test "$(git rev-parse HEAD:tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test ! -e tools/capture_teardown.gd
+          test "$(git rev-parse HEAD:tools/render_qa.sh)" = dd7ac057c74b741a54850985c1d0be93d9983c10
+          test "$(git rev-parse HEAD:tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          test "$(git rev-parse HEAD:tools/world_budget.py)" = ca23cb10755a0fbea6e47bdb127a439f747e8fb5
+          test "$(git rev-parse HEAD:tools/check_hud.py)" = 4934656fde254e7f745f2b385866c5ae12437acf
+          test "$(git rev-parse HEAD:tools/check_budget.py)" = 1726dbc49f04f6a4cd654aef9fc28c7b14cd92b9
+          test "$(git rev-parse HEAD:tools/check_gameplay_report.py)" = b6797ca59ea10228ac97d48221aed6f65f541797
+          test "$(git cat-file blob HEAD:src/world/south/antone/v2/weather.gd | sha256sum | awk '{print $1}')" = 8b6a453a2fb0254463e2f9ccd681e52ecf75d3d7d0257bf5b74ea7675b9897ed
+          if ! git cat-file -e 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{commit}; then
+            git fetch --no-tags --depth=1 origin 78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          fi
+          test "$(git rev-parse 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{tree})" = 2c19d1d01327ae1c38f602318e203b4c07284b0a
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$FINAL_INPUT_SHA"
+          mkdir -p "$RUNNER_TEMP/current-evidence" "$RUNNER_TEMP/isolated-game-profile"/{home,data,config,cache}
+          echo "HOME=$RUNNER_TEMP/isolated-game-profile/home" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/isolated-game-profile/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/isolated-game-profile/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/isolated-game-profile/cache" >> "$GITHUB_ENV"
+          echo "ACTUAL_PR99_RENDER_SOURCE=$FINAL_SOURCE TREE=$FINAL_TREE INPUT=$FINAL_INPUT_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing Python dependencies
+        run: python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+      - name: Install software Vulkan
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+          dpkg-query -W xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | tee current-evidence/godot-version.txt
+          grep -q '^4.6.3.stable.official.7d41c59c4' current-evidence/godot-version.txt
+      - name: Exact clean public source import
+        id: source_import
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/current-evidence/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/current-evidence/import.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets
+      - name: Install exact QA-only post-disposal sync helper and observer
+        id: install_helper
+        
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/current-evidence"
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('tools/capture_bookmarks.gd')
+          s=p.read_text()
+          before='\t\tvar success: bool = await corridor_views(zone,camera)\n\t\tawait process_frame\n\t\tquit(0 if success else 1)'
+          after='\t\tvar success: bool = await corridor_views(zone,camera)\n\t\tvar lifecycle = load(get_script().resource_path.get_base_dir().path_join("capture_teardown.gd"))\n\t\tsuccess = await lifecycle.finish(self,zone,camera,success)\n\t\tquit(0 if success else 1)'
+          assert s.count(before)==1
+          s=s.replace(before,after)
+          before='\tvar file := FileAccess.open(folder.path_join(id+".json"),FileAccess.WRITE)\n\tfile.store_string(JSON.stringify(metrics))\n\treturn true'
+          after='\treturn load(get_script().resource_path.get_base_dir().path_join("capture_teardown.gd")).commit_metrics(folder,id,metrics)'
+          assert s.count(before)==1
+          s=s.replace(before,after)
+          before='\tfor id in views:\n\t\tif selected != "" and not id in selected.split(","):\n\t\t\tcontinue\n\t\tvar view: Array = views[id]'
+          after='\tfor id in views:\n\t\tif selected != "" and not id in selected.split(","):\n\t\t\tcontinue\n\t\tprint("CAPTURE_VIEW_BEGIN ",id)\n\t\tvar view: Array = views[id]'
+          assert s.count(before)==1
+          p.write_text(s.replace(before,after))
+          PY
+          cat > tools/capture_teardown.gd <<'GD'
+          extends RefCounted
+          # QA-only lifecycle witness. The normal path keeps the original one-frame quit.
+          # Optional explicit disposal happens only after original render/evidence gates.
+          
+          static func finish(tree: SceneTree, zone: Node, camera: Camera3D, success: bool) -> bool:
+          	var game = zone.get_node("Game")
+          	var world = game.corridor
+          	var defense = game.yard.defense
+          	print("CAPTURE_TEARDOWN_BEGIN success=",success,
+          		" render_loop=",RenderingServer.render_loop_enabled,
+          		" sector_jobs=",world.sectors.jobs.size()," sector_building=",world.sectors.building.size(),
+          		" sector_pending=",world.sectors.pending!=null,
+          		" city_jobs=",world.cities.jobs.size()," city_cancelled=",world.cities.cancelled.size(),
+          		" city_pending=",world.cities.kit.body!=null," defense_baking=",defense.baking)
+          	# Graphical QA uses Dummy audio, but the actual game still starts low-priority
+          	# sound synthesis workers because its guard checks the display, not audio.
+          	print("CAPTURE_AUX_TASKS_BEFORE_FRAME ",aux_tasks(zone,game))
+          	# Original capture script had exactly this await before quit.
+          	await tree.process_frame
+          	print("CAPTURE_TEARDOWN_ORIGINAL_FRAME_RETURNED")
+          	var aux:=aux_tasks(zone,game)
+          	print("CAPTURE_AUX_TASKS_AFTER_FRAME ",aux)
+          	if OS.get_environment("QA_EXPLICIT_TEARDOWN")!="1" or not success:
+          		print("CAPTURE_TEARDOWN_QUIT_REQUEST original=true success=",success)
+          		return success
+          	# Do not hide, cancel or drain incomplete work. A would-be successful capture
+          	# with unsettled state is a failing QA run and retains the original evidence.
+          	if not RenderingServer.render_loop_enabled or world.sectors.failed or world.sectors.busy() or world.cities.busy() or defense.baking:
+          		push_error("Capture teardown refused unsettled native world")
+          		return false
+          	for row: Dictionary in aux:
+          		if row.task>=0 and not row.completed:
+          			push_error("Capture teardown refused unfinished auxiliary task "+row.node)
+          			return false
+          	for item: Dictionary in world.cities.kit.bindings:
+          		if not item.get("resolved","").is_empty() and not item.has("prefetched"):
+          			push_error("Capture teardown refused uncollected optional city request")
+          			return false
+          	var utility:Dictionary=world.cities.kit.utility_cache
+          	if not utility.get("resolved","").is_empty() and not utility.has("prefetched"):
+          		push_error("Capture teardown refused uncollected optional utility request")
+          		return false
+          	# No rendering or resource changes occurred before evidence was written.
+          	# Dispose during a live SceneTree rather than inside engine finalization.
+          	zone.process_mode = Node.PROCESS_MODE_DISABLED
+          	print("CAPTURE_TEARDOWN_ZONE_QUEUE_FREE_BEGIN")
+          	zone.queue_free()
+          	for i in 8:
+          		await tree.process_frame
+          		if not is_instance_valid(zone):
+          			break
+          	if is_instance_valid(zone):
+          		push_error("Capture teardown zone not freed")
+          		return false
+          	print("CAPTURE_TEARDOWN_ZONE_FREED")
+          	camera.queue_free()
+          	await tree.process_frame
+          	if is_instance_valid(camera):
+          		push_error("Capture teardown camera not freed")
+          		return false
+          	print("CAPTURE_TEARDOWN_CAMERA_FREED")
+          	# Capture is already complete. Give the empty scene one genuine final draw,
+          	# then stop queueing window presentation before the native quit path.
+          	print("CAPTURE_TEARDOWN_EMPTY_FRAME_BEGIN")
+          	await RenderingServer.frame_post_draw
+          	print("CAPTURE_TEARDOWN_EMPTY_FRAME_DRAWN")
+          	RenderingServer.render_loop_enabled = false
+          	print("CAPTURE_TEARDOWN_RENDER_SYNC_BEGIN")
+          	RenderingServer.force_sync()
+          	print("CAPTURE_TEARDOWN_RENDER_SYNC_DONE")
+          	await tree.process_frame
+          	print("CAPTURE_TEARDOWN_NO_MORE_PRESENTS")
+          	print("CAPTURE_TEARDOWN_QUIT_REQUEST explicit=true success=true")
+          	return true
+          
+          static func commit_metrics(folder: String,id: String,metrics: Dictionary) -> bool:
+          	var path:=folder.path_join(id+".json")
+          	var file:=FileAccess.open(path,FileAccess.WRITE)
+          	if file==null:
+          		push_error("Capture metrics open failed "+id)
+          		return false
+          	var text:=JSON.stringify(metrics)
+          	file.store_string(text)
+          	var state:=file.get_error()
+          	file.close()
+          	if state!=OK or FileAccess.get_file_as_string(path)!=text:
+          		push_error("Capture metrics write failed "+id)
+          		return false
+          	print("CAPTURE_EVIDENCE_COMMITTED ",id)
+          	return true
+          
+          static func aux_tasks(zone: Node, game: Node) -> Array:
+          	var rows:Array=[]
+          	var candidates:Array=[game.sounds,game.car.get_node_or_null("Sound"),
+          		game.car.get_node_or_null("EngineVoice"),zone.find_child("RefinerySkyline",true,false)]
+          	candidates.append_array(zone.get_tree().get_nodes_in_group("eden_canopy"))
+          	for node in candidates:
+          		if not is_instance_valid(node):
+          			continue
+          		var task:int=node.task
+          		rows.append({"node":str(node.get_path()),"task":task,
+          			"completed":task<0 or WorkerThreadPool.is_task_completed(task)})
+          	return rows
+          GD
+          cat > "$out/native-observer.sh" <<'SH'
+          #!/usr/bin/env bash
+          # QA-only native child/wrapper diagnostic. No process signal except stopping
+          # its own observer after genuine child exit. Outer timeout remains mandatory.
+          set -uo pipefail
+          : "${QA_NATIVE_VIEW_LOG:?fresh actual per-view tee log path}"
+          : "${QA_NATIVE_THREAD_LOG:?fresh actual thread diagnostic path}"
+          godot "$@" &
+          native=$!
+          echo "QA_NATIVE_PID $native"
+          (
+            seen=0
+            snapshots=0
+            while kill -0 "$native" 2>/dev/null; do
+              sleep 5
+              kill -0 "$native" 2>/dev/null || break
+              if grep -Fq 'CAPTURE_EVIDENCE_COMMITTED ' "$QA_NATIVE_VIEW_LOG" 2>/dev/null; then
+                ((seen+=5))
+                if (( seen>=20 && snapshots<3 && seen%20==0 )); then
+                  {
+                    echo "QA_NATIVE_STILL_ALIVE_AFTER_CAPTURE seconds_at_least=$seen"
+                    ps -L -p "$native" -o pid,tid,stat,pcpu,wchan:32,comm || true
+                    if [[ -r /proc/$native/status ]]; then
+                      grep -E '^(Name|State|Threads|VmRSS|VmSwap|voluntary_ctxt_switches|nonvoluntary_ctxt_switches):' "/proc/$native/status" || true
+                    fi
+                  } >> "$QA_NATIVE_THREAD_LOG"
+                  ((snapshots+=1))
+                fi
+              fi
+            done
+          ) >/dev/null 2>&1 &
+          observer=$!
+          wait "$native"
+          rc=$?
+          echo "QA_NATIVE_EXIT status=$rc"
+          kill "$observer" 2>/dev/null || true
+          wait "$observer" 2>/dev/null || true
+          exit "$rc"
+          SH
+          echo '7acaf83b6a29442dd4f9c9cfb469aeac8a83467c3d4799549052d3d1bd9a7a09  tools/capture_bookmarks.gd' | sha256sum -c -
+          echo '168738d2eeca6a4a8717e0f5c873553d4f64dae4a645ba1fe85c1ae3467ce58a  tools/capture_teardown.gd' | sha256sum -c -
+          (cd "$out"; echo '91c19eb7140f0dd99003a7ddaab6602748798145129363ccbc19dc67dbe4e4fc  native-observer.sh' | sha256sum -c -)
+          bash -n "$out/native-observer.sh"
+          git diff -- tools/capture_bookmarks.gd > "$out/diagnostic.diff"
+          test "$(git diff --name-only -- src content tools assets)" = tools/capture_bookmarks.gd
+          git diff HEAD --exit-code -- src content assets
+      - name: Capture exact Walk with actual post-disposal sync
+        id: world3
+        if: ${{ !cancelled() && steps.install_helper.outcome == 'success' }}
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/current-evidence"
+          export QA_DIR="$out/world"
+          mkdir -p "$QA_DIR"
+          restore() {
+            git show HEAD:tools/capture_bookmarks.gd > tools/capture_bookmarks.gd
+            rm -f tools/capture_teardown.gd
+          }
+          trap restore EXIT
+          export QA_EXPLICIT_TEARDOWN=1
+          # Hosted public tracked assets only, no optional owner pack/feature injection.
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR QA_DISPLAY_READY CITY_PRINT
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          test -f "${icds[0]}"
+          export VK_DRIVER_FILES="${icds[0]}"
+          failed=0
+          for view in walk; do
+            export WORLD_VIEW="$view"
+            export QA_NATIVE_VIEW_LOG="$out/world-$view.log"
+            export QA_NATIVE_THREAD_LOG="$out/world-$view-threads.log"
+            set +e
+            timeout --kill-after=15s 300s xvfb-run -a bash "$out/native-observer.sh" --fixed-fps 30 --path src --resolution 1280x720 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- world 2>&1 | tee "$QA_NATIVE_VIEW_LOG"
+            statuses=("${PIPESTATUS[@]}")
+            status=${statuses[0]}
+            log_status=${statuses[1]}
+            set -e
+            echo "ACTUAL_WRAPPER_EXIT=$status" | tee -a "$QA_NATIVE_VIEW_LOG"
+            bad=0
+            test "$status" = 0 && test "$log_status" = 0 || bad=1
+            grep -Fxq 'QA_NATIVE_EXIT status=0' "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fxq 'ACTUAL_WRAPPER_EXIT=0' "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fxq "CAPTURE_VIEW_BEGIN $view" "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fxq "CAPTURE_EVIDENCE_COMMITTED $view" "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fq 'CAPTURE_TEARDOWN_BEGIN success=true render_loop=true sector_jobs=0 sector_building=0 sector_pending=false city_jobs=0 city_cancelled=0 city_pending=false defense_baking=false' "$QA_NATIVE_VIEW_LOG" || bad=1
+            for marker in CAPTURE_TEARDOWN_ORIGINAL_FRAME_RETURNED CAPTURE_TEARDOWN_ZONE_QUEUE_FREE_BEGIN CAPTURE_TEARDOWN_ZONE_FREED CAPTURE_TEARDOWN_CAMERA_FREED CAPTURE_TEARDOWN_EMPTY_FRAME_BEGIN CAPTURE_TEARDOWN_EMPTY_FRAME_DRAWN CAPTURE_TEARDOWN_RENDER_SYNC_BEGIN CAPTURE_TEARDOWN_RENDER_SYNC_DONE CAPTURE_TEARDOWN_NO_MORE_PRESENTS; do
+              grep -Fxq "$marker" "$QA_NATIVE_VIEW_LOG" || bad=1
+            done
+            grep -Fxq 'CAPTURE_TEARDOWN_QUIT_REQUEST explicit=true success=true' "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -qi llvmpipe "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fq "$view.png mean=" "$QA_NATIVE_VIEW_LOG" || bad=1
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$QA_NATIVE_VIEW_LOG"; then bad=1; fi
+            test -s "$QA_DIR/$view.png" || bad=1
+            test -s "$QA_DIR/$view.json" || bad=1
+            if (( bad != 0 )); then
+              echo "ACTUAL_VIEW_HOLD $view wrapper=$status log=$log_status" | tee -a "$out/world-status.log"
+              failed=1
+            else
+              echo "ACTUAL_VIEW_PASS $view" | tee -a "$out/world-status.log"
+            fi
+          done
+          restore
+          trap - EXIT
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          git diff HEAD --exit-code -- src content tools assets
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$FINAL_INPUT_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$(git cat-file blob HEAD:src/world/south/antone/v2/weather.gd | sha256sum | awk '{print $1}')" = 8b6a453a2fb0254463e2f9ccd681e52ecf75d3d7d0257bf5b74ea7675b9897ed
+          test "$failed" = 0
