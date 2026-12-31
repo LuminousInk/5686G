@@ -1,0 +1,291 @@
+name: PR121 normal-speed Skitter clearance candidate
+on:
+  push:
+    branches: [review/pr121-normal-skitter-clearance-r001]
+    paths: [.github/workflows/pr121-normal-skitter-clearance-r001.yml]
+permissions:
+  contents: read
+jobs:
+  fresh-render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      FINAL_SOURCE: 01872818d0a10d653b44ef46ef9d9bd0657af3e1
+      FINAL_TREE: 8731d55e90c95fa8a939a8e8b0032edac5c7bfaa
+      FINAL_PARENT_SHAS: '7c527129546f8c081e006450d561ca756ab0985b'
+      FINAL_INPUT_SHA: ''
+      QA_TIMEOUT: 2400s
+      LP_NUM_THREADS: '4'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 01872818d0a10d653b44ef46ef9d9bd0657af3e1
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Confirm exact public PR121 source, one exact parent, canonical input and original capture tools
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$FINAL_SOURCE"
+          test "$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p' | paste -sd' ' -)" = "$FINAL_PARENT_SHAS"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test -z "$(git status --porcelain)"
+          test -z "${LONESTAR_AFTERSTORM_SERVICE-}${LONESTAR_AFTERSTORM_GAMEPLAY_ONLY-}${LONESTAR_AFTERSTORM_DIRECTIONAL_WATCH-}${LONESTAR_OWNER_FLEET-}${LONESTAR_OWNER_FLEET_OFFER-}${LONESTAR_OWNER_FLEET_VARIANT-}${LONESTAR_OWNER_FLEET_CAMPAIGN_TEST-}${LONESTAR_OWNER_FLEET_CHASSIS_TEST-}"
+          test "$(git rev-parse HEAD:tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test ! -e tools/capture_teardown.gd
+          test "$(git rev-parse HEAD:tools/render_qa.sh)" = dd7ac057c74b741a54850985c1d0be93d9983c10
+          test "$(git rev-parse HEAD:tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          test "$(git rev-parse HEAD:tools/world_budget.py)" = ca23cb10755a0fbea6e47bdb127a439f747e8fb5
+          test "$(git rev-parse HEAD:tools/check_hud.py)" = 4934656fde254e7f745f2b385866c5ae12437acf
+          test "$(git rev-parse HEAD:tools/check_budget.py)" = 1726dbc49f04f6a4cd654aef9fc28c7b14cd92b9
+          test "$(git rev-parse HEAD:tools/check_gameplay_report.py)" = b6797ca59ea10228ac97d48221aed6f65f541797
+          test "$(git cat-file blob HEAD:src/world/south/antone/v2/weather.gd | sha256sum | awk '{print $1}')" = 8b6a453a2fb0254463e2f9ccd681e52ecf75d3d7d0257bf5b74ea7675b9897ed
+          if ! git cat-file -e 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{commit}; then
+            git fetch --no-tags --depth=1 origin 78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          fi
+          test "$(git rev-parse 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{tree})" = 2c19d1d01327ae1c38f602318e203b4c07284b0a
+          test "$(git rev-parse HEAD:src/world/yard_sky.gdshader)" = c463b9c21b4b2c1aa28093b3660876b56a0d4236
+          test "$(git rev-parse HEAD:src/gameplay/sound_bank.gd)" = 1b00e57d9db5224f1a698025d8b2f79ef8352a4f
+          test "$(git rev-parse HEAD:src/story/score.gd)" = 81e6ed73fcc1c276f389f80c6fa4b319dd11d518
+          test "$(git rev-parse HEAD:src/tests/sound_checks.gd)" = dc703e7257a4a4f6b565c1b16f7cf38c36730348
+          test "$(git rev-parse HEAD:src/tests/convoy_rules.gd)" = 78405d8093e4448296e77c43dde8d26fc1649e3b
+          test "$(git rev-parse HEAD:src/first_watch/play/field.gd)" = 83198ce174eae50834a5d32af2738243d5661a0f
+          test "$(git rev-parse HEAD:src/first_watch/play/opening.gd)" = a371b008a8c276617131b7c80f5ecf3318441b44
+          test "$(git rev-parse HEAD:src/first_watch/ui/creator.gd)" = ad8cd977be7272905a48ff72b64f7b37dec6c874
+          test "$(git rev-parse HEAD:src/first_watch/ui/logbook.gd)" = 808405945f5fd3ff7d47d19699fd89a480acdd4e
+          test "$(git rev-parse HEAD:src/first_watch/ui/survey.gd)" = a0c2ea92bfe41bf0b0afca929ff89c872b66d281
+          test "$(git rev-parse HEAD:src/first_watch/ui/wayfinding.gd)" = e62b2f2ce860217aa27ec4504d8c88789b7a48ac
+          test "$(git rev-parse HEAD:src/gameplay/field_pad.gd)" = 9a065bfdb2134d1b4ceb74f459be0e597868e454
+          test "$(git rev-parse HEAD:src/first_watch/audio/voice.gd)" = d3ad57017b678e52757d2bc8de5e61bf94c5fa7d
+          test "$(git rev-parse HEAD:src/gameplay/foot_sounds.gd)" = 498ca86977d575bf9c40f3f0237019ed8e6cc376
+          test "$(git rev-parse HEAD:src/core/convoy_state.gd)" = f2dc8366b53d933b9491f8005f648c7ada7d3b82
+          test "$(git rev-parse HEAD:src/first_watch/play/watch.gd)" = 755d8921f9f20b5158d893a894377d6f794b9b31
+          test "$(git rev-parse HEAD:src/tests/transaction_foley.gd)" = bec56f7c7456238a3ea8987c6a8afb5bd0bd0dc0
+          test "$(git rev-parse HEAD:src/core/camp_ledger.gd)" = c07518cd84524e83eae00b0ab27be5a25480fdb0
+          test "$(git rev-parse HEAD:src/gameplay/thumb_decisions.gd)" = 272ca790478915e41a4fa9da4a674fded77e8db7
+          test "$(git rev-parse HEAD:src/gameplay/thumbs.gd)" = b7d9125400e0a2a45402e163eb72f73857dda85e
+          test "$(git rev-parse HEAD:src/first_watch/ui/panel.gd)" = ee855e11eefce1d8979f3b704ca6109b2146e349
+          test "$(git rev-parse HEAD:src/gameplay/build_bar.gd)" = 4b789bf2a626837e05af98386af2618de3295879
+          test "$(git rev-parse HEAD:src/first_watch/ui/enrollment.gd)" = 0f7932c8bc3c8dddb030a1e4f8591fe3a25d15c2
+          test "$(git rev-parse HEAD:src/actors/brain.gd)" = 7181946c39e2eeedd400a95f049b343608d94abf
+          test "$(git rev-parse HEAD:src/actors/moves/skitter.gd)" = 4cc96ea57184bd323343766efc3109d7b8ecfcb4
+          FINAL_INPUT_SHA="$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')"
+          [[ "$FINAL_INPUT_SHA" =~ ^[0-9a-f]{64}$ ]]
+          test "$FINAL_INPUT_SHA" != 45099a52cdf83970368c2ae7060b4b7ffcea3c05b19e471f28e4ccc0ff44aad0
+          echo "FINAL_INPUT_SHA=$FINAL_INPUT_SHA" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/current-evidence" "$RUNNER_TEMP/isolated-game-profile"/{home,data,config,cache}
+          echo "HOME=$RUNNER_TEMP/isolated-game-profile/home" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/isolated-game-profile/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/isolated-game-profile/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/isolated-game-profile/cache" >> "$GITHUB_ENV"
+          echo "ACTUAL_Skitter_RENDER_SOURCE=$FINAL_SOURCE TREE=$FINAL_TREE INPUT=$FINAL_INPUT_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing Python dependencies
+        run: python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+      - name: Install software Vulkan
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+          dpkg-query -W xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | tee current-evidence/godot-version.txt
+          grep -q '^4.6.3.stable.official.7d41c59c4' current-evidence/godot-version.txt
+      - name: Actual focused normal-speed mixed-wave contact classification
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR
+          target=src/tests/skitter_normal_contact_witness.gd
+          test ! -e "$target"
+          trap 'rm -f "$target" "$target.uid"' EXIT
+          cat > "$target" <<'GD'
+          extends SceneTree
+          
+          # Focused normal-speed Front mixed-wave observation only.
+          # Same authored ordinary lane, fixture POST, seed and 10-kind composition as ai_lane_checks.
+          # No actor/AI mutation after starting the existing fixture; no source or collision changes.
+          const POST := Vector3(3,.003,14)
+          const KINDS := ["raider","ghoul","security_bot","skitter","stalker","marauder","dragoon","tyrant","heavy","gandy"]
+          var game
+          var zone:Node3D
+          
+          func _initialize() -> void:
+          	run.call_deferred()
+          
+          func contact_kind(contact:Object,brain,wave)->String:
+          	if not is_instance_valid(contact):
+          		return "none"
+          	if contact==game.player:
+          		return "player"
+          	if contact==game.car and game.car.driving:
+          		return "player_vehicle"
+          	if contact==brain.eyes.prey:
+          		return "other_current_target"
+          	if contact is CharacterBody3D and wave.squad.rids.has(contact.get_rid()):
+          		return "same_squad"
+          	if contact is Person:
+          		return "civilian_person"
+          	if contact in game.allies:
+          		return "defender"
+          	if contact in game.targets:
+          		return "other_hostile"
+          	if contact is StaticBody3D:
+          		return "static_world"
+          	if contact is CharacterBody3D:
+          		return "other_character"
+          	return "other_solid"
+          
+          func run() -> void:
+          	var version := Engine.get_version_info()
+          	if version.major!=4 or version.minor!=6 or version.patch!=3 or Engine.time_scale!=1.0 or Engine.physics_ticks_per_second!=60:
+          		print("NORMAL_LEAP_WITNESS_HOLD runtime")
+          		quit(2)
+          		return
+          	zone=(load("res://main.tscn") as PackedScene).instantiate()
+          	root.add_child(zone)
+          	for i in 15:
+          		await physics_frame
+          	game=zone.get_node("Game")
+          	var wave=game.yard.defense
+          	var lane:Dictionary=wave.lanes[2]
+          	var ready := false
+          	for i in 200:
+          		var path:PackedVector3Array=NavigationServer3D.map_get_path(wave.get_world_3d().navigation_map,wave.ground(lane.entry),wave.ground(lane.end),true)
+          		if path.size()>1 and path[-1].distance_to(wave.ground(lane.end))<.05:
+          			ready=true
+          			break
+          		OS.delay_msec(10)
+          		await physics_frame
+          	if not ready:
+          		print("NORMAL_LEAP_WITNESS_HOLD authored lane not ready")
+          		quit(2)
+          		return
+          	if game.targets.has(game.dummy):
+          		game.targets.erase(game.dummy)
+          		game.dummy.queue_free()
+          	game.people.armed=false
+          	seed(41)
+          	game.hp=game.progress.max_hp()
+          	game.invincible=true
+          	game.player.move(Vector2.ZERO)
+          	game.player.velocity=Vector3.ZERO
+          	game.player.position=POST
+          	var groups:=KINDS.map(func(id): return {"enemy_id":id,"count":1})
+          	if not wave.start_custom(groups,[2],"drill"):
+          		print("NORMAL_LEAP_WITNESS_HOLD ordinary raid refused")
+          		quit(2)
+          		return
+          	print("NORMAL_LEAP_WITNESS_BEGIN lane=",lane.name," speed=",Engine.time_scale," physics_hz=",Engine.physics_ticks_per_second," initial_actor_count=",wave.attackers.size())
+          	var wall_start:=Time.get_ticks_msec()
+          	var actor:CharacterBody3D
+          	var brain
+          	var previous_phase := -1
+          	var launches := 0
+          	var landings := 0
+          	var near_squad_blocks := 0
+          	var classes := {}
+          	var min_gap := INF
+          	var last_probe_sample := -60
+          	var blocked_probes := 0
+          	var blocked_with_lease := 0
+          	var collision_changed := false
+          	var collision_signature := {}
+          	for tick in 3600:
+          		await physics_frame
+          		if not is_instance_valid(actor):
+          			for enemy in wave.attackers:
+          				if enemy.get_meta("enemy")=="skitter":
+          					actor=enemy
+          					brain=enemy.get_node("Brain")
+          					break
+          			if not is_instance_valid(actor):
+          				continue
+          		var phase:int=brain.ploy.step
+          		var shape:CollisionShape3D=actor.get_child(0)
+          		var sig:Dictionary={"layer":actor.collision_layer,"mask":actor.collision_mask,"radius":shape.shape.radius,"height":shape.shape.height,"exceptions":actor.get_collision_exceptions().size()}
+          		if collision_signature.is_empty():
+          			collision_signature=sig
+          		else:
+          			collision_changed=collision_changed or collision_signature!=sig
+          		var probe:int=brain.ploy.last_probe
+          		if probe!=last_probe_sample:
+          			last_probe_sample=probe
+          			if brain.ploy.squad_blocked:
+          				blocked_probes+=1
+          				var held:bool=wave.squad.holders.claws.has(brain)
+          				blocked_with_lease+=int(held)
+          				if blocked_probes<=12:
+          					print("NORMAL_LEAP_BLOCKED_PROBE tick=",tick," holder=",held," phase=",phase," actor=",actor.position)
+          		var gap:float=actor.position.distance_to(game.player.position)
+          		min_gap=minf(min_gap,gap)
+          		if phase==1 and previous_phase!=1:
+          			launches+=1
+          			print("NORMAL_LEAP_LAUNCH ",JSON.stringify({"tick":tick,"position":str(actor.position),"gap":gap,"sees":brain.eyes.sees,"squad_size":wave.squad.brains.size()}))
+          		if phase==2 and previous_phase!=2:
+          			var contact:Object=brain.legs.touched
+          			var kind:=contact_kind(contact,brain,wave)
+          			classes[kind]=int(classes.get(kind,0))+1
+          			landings+=1
+          			var clear:bool=brain.eyes.clear(brain.eyes.eye(),game.player,1.0) or brain.eyes.clear(brain.eyes.eye(),game.player,1.6)
+          			var same_squad:bool=kind=="same_squad"
+          			var seeking_player:bool=brain.eyes.prey==game.player
+          			if same_squad and seeking_player and gap>brain.reach and clear:
+          				near_squad_blocks+=1
+          			var contact_id:String=str(contact.get_meta("enemy","")) if is_instance_valid(contact) and contact is Node else ""
+          			var contact_path:String=str(contact.get_path()) if is_instance_valid(contact) and contact is Node else ""
+          			print("NORMAL_LEAP_LANDING ",JSON.stringify({"tick":tick,"kind":kind,"contact_id":contact_id,"contact_node":contact_path,"gap":gap,"reach":brain.reach,"sees":brain.eyes.sees,"actual_target_ray_clear":clear,"seeking_player":seeking_player,"actor":str(actor.position),"target":str(game.player.position),"still_squad":same_squad}))
+          		previous_phase=phase
+          	var wall_ms:=Time.get_ticks_msec()-wall_start
+          	print("NORMAL_LEAP_WITNESS_SUMMARY ",JSON.stringify({"selected_lane":lane.name,"physics_frames":3600,"speed":Engine.time_scale,"physics_hz":Engine.physics_ticks_per_second,"elapsed_wall_ms":wall_ms,"launches":launches,"landings":landings,"contact_classes":classes,"clear_squad_early_landings":near_squad_blocks,"min_gap":min_gap,"blocked_probes":blocked_probes,"blocked_with_lease":blocked_with_lease,"collision_changed":collision_changed,"collision_signature":collision_signature}))
+          	# Exact ordinary raid fixture cleanup after all observation is complete.
+          	for enemy in wave.attackers.duplicate():
+          		if is_instance_valid(enemy):
+          			game.hurt(enemy,99999)
+          	for i in 3:
+          		await physics_frame
+          	Slugs.of(game).clear()
+          	game.invincible=false
+          	# Positive natural launch/landing and actual Player contact must remain.
+          	# Baseline normal-speed fixture: seven clear same-squad early landings of 14,
+          	# two actual Player contacts. No inferred win from simply never attacking.
+          	var player_contacts:int=int(classes.get("player",0))
+          	var improved:bool=launches>0 and landings>0 and near_squad_blocks<7 and near_squad_blocks*2<landings and player_contacts>=2 and blocked_probes>0 and blocked_with_lease==0 and not collision_changed
+          	print("NORMAL_LEAP_CANDIDATE_ACCEPT ",improved)
+          	quit(0 if improved else 1)
+          GD
+          test "$(git hash-object "$target")" = 23eae70e024076f514277fd69d64f53d2109f859
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$FINAL_INPUT_SHA"
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/current-evidence/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/current-evidence/import.log"; then exit 1; fi
+          log="$RUNNER_TEMP/current-evidence/normal-contact.log"
+          set +e
+          timeout --kill-after=10s 240s godot --headless --path src --script res://tests/skitter_normal_contact_witness.gd 2>&1 | tee "$log"
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          echo "NORMAL_LEAP_NATIVE_EXIT=${statuses[0]}"
+          rm -f "$target" "$target.uid"
+          trap - EXIT
+          git diff HEAD --exit-code -- src content tools assets artifacts
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$FINAL_INPUT_SHA"
+          test "${statuses[1]}" = 0
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
+          grep -q '^NORMAL_LEAP_WITNESS_SUMMARY ' "$log"
+          grep -q '^NORMAL_LEAP_CANDIDATE_ACCEPT true$' "$log"
+          exit "${statuses[0]}"
