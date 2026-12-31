@@ -14,7 +14,7 @@ varying vec3 way;
 void vertex() {
 	way = VERTEX;
 	POSITION = PROJECTION_MATRIX * vec4(mat3(VIEW_MATRIX) * VERTEX, 1.0);
-	POSITION.z = POSITION.w * 0.0000005;
+	POSITION.z = POSITION.w * mix(CLIP_SPACE_FAR, 1.0, 0.0000005);
 }
 
 float hash(vec2 p) {
