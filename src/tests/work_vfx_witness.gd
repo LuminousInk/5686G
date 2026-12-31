@@ -112,7 +112,7 @@ func run() -> void:
 	OS.delay_msec(60)
 	await process_frame
 	print("WORK_VFX_RESULT passed=%d failed=%d" % [passed,failed])
-	quit(1 if failed or passed!=59 else 0)
+	quit(1 if failed or passed!=62 else 0)
 
 
 func field_work() -> void:
@@ -147,10 +147,11 @@ func field_work() -> void:
 	await create_timer(.8).timeout
 	if not await focus("pallet"):
 		return
-	Prefs.options.motion = 1
+	Prefs.change("motion",1,game)
 	press(KEY_E)
-	check(not shop.bins.pallet.visible and effects().is_empty(),"reduced motion retains empty pallet without dust")
-	Prefs.options.motion = 0
+	check(Prefs.value("motion")=="Reduced" and not shop.bins.pallet.visible and effects().is_empty(),
+		"reduced motion retains empty pallet without dust")
+	Prefs.change("motion",-1,game)
 	if not await focus("shelter"):
 		return
 	var roof: Node3D = shop.progress.shelter.get_children().filter(
@@ -234,13 +235,13 @@ func building() -> void:
 	await physics_frame
 	await physics_frame
 	check(yard.find_children("*","CPUParticles3D",true,false).is_empty(),"undo retires the kit effects")
-	GameSettings.book.motion = 0.
+	GameSettings.change(game,"motion",0.)
 	if check(yard.place("floor",SPOT),"place floor with motion off"):
 		var visual: Node3D = yard.placed[SPOT].get_node("VisualRoot")
 		check(visual.transform==Transform3D.IDENTITY and yard.placed[SPOT].find_children("*","CPUParticles3D",true,false).is_empty(),
 			"no scaling, lift or dust with motion off")
 		yard.edit.undo()
-	GameSettings.book.motion = 2.
+	GameSettings.change(game,"motion",2.)
 	await physics_frame
 	await physics_frame
 	# Real damage invalidates placement history. Rebuild for the repair pass.
