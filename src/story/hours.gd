@@ -29,6 +29,8 @@ var ramp := GradientTexture1D.new()
 var lent := false
 # How far a raid has pulled the sun down, and where it stood.
 const SINK := 15.0
+const SHADE_POINT := .065
+const MIDTONE_POINT := .27
 var low := 0.0
 var height := 0.0
 var strength := -1.0
@@ -41,6 +43,7 @@ var ambient := 1.0
 var bounced := {}
 var colour := Color.WHITE
 var daylight_haze: Color
+var shadow_lift := 0.0
 
 
 func _init(session) -> void:
@@ -48,6 +51,8 @@ func _init(session) -> void:
 	name = "Hours"
 	daylight_haze = game.get_parent().lighting.env.fog_light_color
 	ramp.gradient = Gradient.new()
+	ramp.gradient.add_point(SHADE_POINT,Color.BLACK)
+	ramp.gradient.add_point(MIDTONE_POINT,Color.BLACK)
 	ramp.width = 128
 	ramp.use_hdr = false
 	yard = NightYard.new(session)
@@ -104,7 +109,7 @@ func _process(delta: float) -> void:
 		rest()
 		return
 	cast()
-	if watch_instant or not still or Engine.get_process_frames()%30==0:
+	if watch_instant or not still or not is_equal_approx(shadow_lift,night_shadows()) or Engine.get_process_frames()%30==0:
 		tint()
 	# The treatment pauses normal world processing before the first draw.
 	if watch_instant:
@@ -152,10 +157,24 @@ func cast() -> void:
 		above.mesh.material.set_shader_parameter("low_detail",Picture.sky_detail(game)==0)
 
 
+# Preserve the lamps, black point and midtones while separating the shaded
+# freight cars from the stalls. Only the Claude yard uses this night curve.
+func night_shadows() -> float:
+	if game.visual_preset!=0 or game.corridor.daylight!=null:
+		return 0.
+	return .028*smoothstep(.45,1.,now[8])
+
+
 func tint() -> void:
 	var light = game.get_parent().lighting
-	ramp.gradient.set_color(0,now[2])
-	ramp.gradient.set_color(1,now[3])
+	shadow_lift = night_shadows()
+	var black: Color = now[2]
+	var white: Color = now[3]
+	var lift := Color(shadow_lift,shadow_lift,shadow_lift,0.)
+	ramp.gradient.set_color(0,black)
+	ramp.gradient.set_color(1,black.lerp(white,SHADE_POINT)+lift)
+	ramp.gradient.set_color(2,black.lerp(white,MIDTONE_POINT))
+	ramp.gradient.set_color(3,white)
 	grade(light.env)
 	# What a raid borrows it borrows for the yard alone.
 	var outside = game.corridor.daylight if game.director.acting else null
