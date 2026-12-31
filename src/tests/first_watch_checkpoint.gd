@@ -196,6 +196,7 @@ func run() -> void:
 	check(await reload_supplies() and game.story.order.count("randy_reactivate")==1 and game.bag.count("circuitry")==5
 		and watch.ledger.haul().is_empty() and not watch.ledger.take("breaker") and not watch.ledger.complete("randy"),
 		"reload cannot duplicate cargo, salvage or repair")
+	await reload_mid_magazine()
 	await old_receipts()
 	await failed_writes()
 	await old_upgrades()
@@ -211,6 +212,17 @@ func reload_supplies() -> bool:
 		return false
 	await key(KEY_F9)
 	return watch.ledger.bag==game.bag and game.bag.stock==stock
+
+
+func reload_mid_magazine() -> void:
+	var stock: Dictionary = game.bag.stock.duplicate()
+	var armory: Dictionary = game.armory.snapshot()
+	game.player.camera.rotation.x = 1.3
+	if not check(game.shoot() and game.reload_weapon() and game.seat>0,"begin reloading after a shot"):
+		return
+	await key(KEY_F9)
+	check(game.seat==0 and game.delay==0 and game.bag.stock==stock and game.armory.snapshot()==armory,
+		"F9 restores ready weapon, magazine and reserve mid-reload")
 
 
 func old_receipts() -> void:

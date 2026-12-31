@@ -145,6 +145,7 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 	game.ap = int(state.ap)
 	game.armory.restore(state.armory,doc.player.equipped_weapon_id)
 	game.delay = 0
+	game.seat = 0
 	game.hit = 0
 	var pose: Array = state.pose
 	var p: FPSController = game.player
