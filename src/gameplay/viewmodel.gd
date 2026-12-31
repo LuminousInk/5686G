@@ -48,7 +48,7 @@ func setup(session) -> void:
 	game = session
 	name = "WeaponView"
 	position = HIP
-	weight = game.armory.motion
+	weight = GunMotion.new(game)
 	game.add_child(shot)
 	# A private key and rim keep the weapon readable without lighting the yard.
 	for spec in [[Vector3(-.5,.55,.35),Color("ffe2bd"),2.0,.12],[Vector3(.55,.35,-.5),Color("bcd4e6"),.7,.04]]:
@@ -76,7 +76,7 @@ func wear_hands() -> void:
 	dress(hands)
 
 
-func show_weapon(model: Node3D, swapped: bool) -> void:
+func show_weapon(index: int, swapped: bool) -> void:
 	if hands and hands.get_parent():
 		hands.get_parent().remove_child(hands)
 	for child in get_children():
@@ -92,33 +92,31 @@ func show_weapon(model: Node3D, swapped: bool) -> void:
 	var root := Visuals.pivot(self,"VisualRoot")
 	var spec: Dictionary = game.weapon
 	laser = spec.id in LASERS
-	root.add_child(model)
-	cell = model.find_child("Cell",true,false) as Node3D
-	if cell:
-		cell_home = cell.position
-		irons = Irons.new()
-		root.add_child(irons)
-		sighted = true
-	if RiggedGun.fits(spec.id,model):
-		rigged = RiggedGun.new()
-		root.add_child(rigged)
-		rigged.wear(spec.id,model)
-		reload_time = rigged.spec.reload
+	var model := Visuals.mount(root,spec,[] if RiggedGun.FITS.has(spec.id) else ["MuzzlePoint"])
+	if model:
+		cell = model.find_child("Cell",true,false)
+		if cell:
+			cell_home = cell.position
+			irons = Irons.new()
+			root.add_child(irons)
+			sighted = true
+		if RiggedGun.fits(spec.id,model):
+			rigged = RiggedGun.new()
+			root.add_child(rigged)
+			rigged.wear(spec.id,model)
+			reload_time = rigged.spec.reload
+	else:
+		game.yard.block(root,Vector3(.065,.08,.35+index*.05),Vector3(0,.09,0),Color("483f36"))
+		game.yard.block(root,Vector3(.05,.08,.08),Vector3(0,.015,.09),Color("90593c"))
+		Visuals.pivot(root,"MuzzlePoint",Vector3(0,.09,-.2-index*.025))
 	muzzle = root.find_child("MuzzlePoint",true,false)
 	shot.arm(muzzle,LASER if laser else Color("ffb364"))
 	dress(root)
-	if not rigged:
+	if model and not rigged:
 		if not hands:
 			wear_hands()
 		if hands:
 			root.add_child(hands)
-		else:
-			# Static, grip-centred props can ship without the optional hand pack.
-			var tip := root.to_local(muzzle.global_position)
-			if tip.z<-.18 and absf(tip.x)<.08:
-				var compact := tip.z>-.32
-				var contact := Vector3(0,-.022,-.028) if compact else tip*.55
-				game.armory.gloves.hold(root,game.convoy.profile,contact,compact)
 	reset()
 	swap_left = SWAP if swapped else 0.0
 
@@ -138,8 +136,10 @@ func reset() -> void:
 	sprint = 0
 	sway = Vector2.ZERO
 	shot.clear()
-	stow = 1.0 if game.armory.holstered() else 0.0
-	visible = stow<1
+	stow = 0
+	if game.pad.tab>=0 or game.wrist.lift>.2:
+		stow = 1
+		hide()
 	shown = Vector4.ZERO
 	last_look = game.player.camera.global_basis if game.player.is_inside_tree() else Basis.IDENTITY
 	weight.carry(Feel.guns.get(game.weapon.id,{}))
@@ -203,7 +203,7 @@ func _process(delta: float) -> void:
 	swap_left = maxf(0,swap_left-delta)
 	var tilt := place_reload(1-reload_left/reload_time if reload_left>0 and not rigged else 0.0,1-exp(-34*delta))
 	# Lower the weapon while placing yard pieces or driving.
-	var away: bool = game.armory.holstered()
+	var away: bool = (game.watch and game.watch.holstered()) or game.yard.selected>=0 or game.car.driving or game.pad.tab>=0 or game.wrist.lift>.2 or game.conversation.portrait.priority>0
 	stow = move_toward(stow,1.0 if away else 0.0,delta/HOLSTER)
 	visible = stow<1
 	var drop := smoothstep(0,1,maxf(swap_left/SWAP,stow))
@@ -251,8 +251,6 @@ func place_reload(phase: float, ease_by: float) -> float:
 		cell.position = cell_home+cell.get_parent().transform.basis.inverse()*travel
 	if hands:
 		hands.support(shown.x,travel)
-	elif not rigged:
-		game.armory.gloves.release(shown.x,travel)
 	return shown.x-.25*shown.w
 
 

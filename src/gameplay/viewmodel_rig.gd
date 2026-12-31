@@ -8,14 +8,14 @@ const SWAP := .24
 const RELOAD := 1.1
 const HOLSTER := .22
 const LAYER := 1<<10
-const Kit = preload("res://gameplay/weapon_kit.gd")
+# The authored rifle is posed by its stock instead of its centre.
+const LONG_HIP := Vector3(.185,-.229,-.245)
+const LONG_ADS := Vector3(0,-.181,-.335)
 var game
 var muzzle: Node3D
-var hands: Skeleton3D
 var hip := Vector3.ZERO
 var ads := Vector3.ZERO
 var long_gun := false
-var sighted := false
 var lamps := []
 var aim := 0.0
 var sprint := 0.0
@@ -38,7 +38,7 @@ var weight: GunMotion
 func setup(session) -> void:
 	game = session
 	name = "WeaponView"
-	weight = game.armory.motion
+	weight = GunMotion.new(game)
 	# A private key and rim keep the weapon readable without lighting the yard.
 	for spec in [[Vector3(-.5,.55,.35),Color("ffe2bd"),2.0,.12],[Vector3(.55,.35,-.5),Color("bcd4e6"),.7,.04]]:
 		var lamp := OmniLight3D.new()
@@ -53,40 +53,31 @@ func setup(session) -> void:
 		add_child(lamp)
 
 
-# Archive art is absent. Reuse one pair of hands across the issued kit.
-func show_kit(swapped: bool) -> void:
-	var previous := get_node_or_null("VisualRoot")
-	if previous:
-		previous.free()
-	var root := Visuals.pivot(self,"VisualRoot")
-	var fit: Dictionary = Kit.KITS.get(game.weapon.id,{})
-	var model := Kit.mount(root,fit,true) if fit else null
-	sighted = model!=null
-	if model:
-		hip = fit.hip
-		ads = Kit.aimed(fit)
-		long_gun = fit.prop!="pistol"
-		muzzle = root.get_node("MuzzlePoint")
-		var contact: Vector3 = model.transform*Kit.MARKS[fit.prop].support
-		hands = game.armory.gloves.hold(self,game.convoy.profile,contact,not long_gun)
-	else:
-		# A stripped build still needs a valid effect origin. Never show stale hands.
-		if hands:
-			hands.hide()
-		hip = Vector3(.18,-.2,-.35)
-		ads = Vector3(0,-.07,-.33)
-		long_gun = false
-		muzzle = Visuals.pivot(root,"MuzzlePoint",Vector3(0,.05,-.2))
+# A fresh weapon was built under this rig.
+func adopt(root: Node3D, tip: Node3D, authored: bool, swapped: bool) -> void:
+	muzzle = tip
+	long_gun = authored and root.find_child("Cell",true,false)!=null
+	if long_gun:
+		hip = LONG_HIP
+		ads = LONG_ADS
 	dress(root)
 	reset()
 	swap_left = SWAP if swapped else 0.0
 
 
+func clear() -> void:
+	for child in get_children():
+		if child not in lamps:
+			child.free()
+
+
 func reset() -> void:
 	reload_left = 0
 	swap_left = 0
-	stow = 1.0 if game.armory.holstered() else 0.0
-	visible = stow<1
+	stow = 0
+	if game.pad.tab>=0 or game.wrist.lift>.2:
+		stow = 1
+		hide()
 	aim = 0
 	sprint = 0
 	for id in ["shove","snap","roll","sway"]:
@@ -152,7 +143,7 @@ func _process(delta: float) -> void:
 	roll = Feel.spring(roll,260,18,delta)
 	reload_left = maxf(0,reload_left-delta)
 	swap_left = maxf(0,swap_left-delta)
-	var away: bool = game.armory.holstered()
+	var away: bool = (game.watch and game.watch.holstered()) or game.yard.selected>=0 or game.car.driving or game.pad.tab>=0 or game.wrist.lift>.2 or game.conversation.portrait.priority>0
 	stow = move_toward(stow,1.0 if away else 0.0,delta/HOLSTER)
 	visible = stow<1
 	pose(bob,hold)
@@ -164,18 +155,13 @@ func pose(bob: Vector3, hold: float) -> void:
 	var phase := 1-reload_left/reload_duration if reload_left>0 else 0.0
 	var tilt := smoothstep(0,.2,phase)*(1-smoothstep(.76,1,phase))
 	var seat := smoothstep(.62,.66,phase)*(1-smoothstep(.66,.78,phase))
-	var reach := smoothstep(.07,.33,phase)*(1-smoothstep(.68,.95,phase))
-	var low := smoothstep(.26,.46,phase)*(1-smoothstep(.48,.64,phase))
-	game.armory.gloves.release(reach,Vector3(-.045,-.095,.018)*low)
 	var drop := smoothstep(0,1,maxf(swap_left/SWAP,stow))
 	var turn := Vector3(.046,.165,-.05) if long_gun else Vector3(.01,.05,-.02)
 	position = hip.lerp(ads,aim)+bob+weight.at+Vector3(-sway.x*.5,sway.y*.4,shove.x*lerpf(1,.6,aim))
-	# Keep the holding hand in frame as the support hand lets go.
-	var lift := lerpf(.05 if long_gun else .015,-.025,aim)
-	position += Vector3(-.05,lift+.018*seat,-.16)*tilt+Vector3(0,-.3,.08)*drop+Vector3(.02,-.03,-.03)*sprint
+	position += Vector3(-.01,-.05+.018*seat,.03)*tilt+Vector3(0,-.3,.08)*drop+Vector3(.02,-.03,-.03)*sprint
 	rotation = turn.lerp(Vector3.ZERO,aim)+weight.turn+Vector3(sway.y,sway.x,-sway.x*.8)*hold
 	rotation += Vector3(snap.x*lerpf(1.0,.32,aim),-roll.x*.12,roll.x*lerpf(1,.35,aim))
-	rotation += Vector3(.14-.07*seat,-.025,-.38)*tilt+Vector3(-.75,.1,0)*drop+Vector3(-.22,.62,.12)*sprint
+	rotation += Vector3(.3-.07*seat,-.12,-.5)*tilt+Vector3(-.75,.1,0)*drop+Vector3(-.22,.62,.12)*sprint
 
 
 # While a talk camera eases in or out, the weapon stays with the eye.

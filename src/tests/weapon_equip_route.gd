@@ -3,7 +3,6 @@ extends SceneTree
 # Run with an empty XDG_DATA_HOME, LONESTAR_FRONT=1, LONESTAR_FIRST_WATCH=1,
 # LONESTAR_WEAPON_EQUIP_FIXTURE=1 and --fixed-fps 60. Signing saves automatically.
 # Set LONESTAR_WEAPON_JOB to 0–4 for other registrations. Railwright runs the full reload route.
-const MESHES := ["Rifle","SMG","Shotgun","Pistol","Rifle"]
 var job := 2
 var issued: String
 var game
@@ -22,7 +21,7 @@ func check(ok: bool, label: String) -> bool:
 func run() -> void:
 	var requested := OS.get_environment("LONESTAR_WEAPON_JOB")
 	if not requested.is_empty():
-		if not requested.is_valid_int() or int(requested) not in range(MESHES.size()):
+		if not requested.is_valid_int() or int(requested) not in range(ConvoyState.JOBS.size()):
 			quit(2)
 			return
 		job = int(requested)
@@ -64,18 +63,23 @@ func press(code: Key) -> void:
 		await process_frame
 
 
-func carrying(mesh: String) -> bool:
+func carrying() -> bool:
 	var view = game.armory.view
 	var art: Node = view.get_node("VisualRoot")
 	if not view.visible or not art.is_ancestor_of(game.armory.muzzle):
 		return false
-	if view is Viewmodel:
-		for child in art.find_children("*","Node3D",true,false):
-			if child.scene_file_path==game.weapon.mesh_path:
-				return true
+	if game.armory.has_new_source(game.weapon):
+		return view is Viewmodel and art.find_children("*","Node3D",true,false).any(
+			func(node): return node.scene_file_path==game.weapon.mesh_path)
+	if not view is ViewmodelRig:
 		return false
-	var prop := art.find_child(mesh,true,false) as MeshInstance3D
-	return prop and prop.is_visible_in_tree() and prop.mesh and view.hands and view.hands.is_visible_in_tree()
+	# The canonical legacy fallback has a direct marker and camera meshes.
+	# An incomplete optional source must never introduce an unrelated scene.
+	for child in art.find_children("*","Node3D",true,false):
+		if child.scene_file_path and child.scene_file_path!=game.weapon.mesh_path:
+			return false
+	return not art.find_children("*","MeshInstance3D",true,false).is_empty() and (
+			ResourceLoader.exists(game.weapon.mesh_path) or game.armory.muzzle.get_parent()==art)
 
 
 func inventory(index: int) -> bool:
@@ -187,14 +191,14 @@ func first_watch() -> bool:
 func switch_weapons() -> bool:
 	var arm = game.armory
 	var reserve: int = game.bag.count("ammo")
-	if not check(carrying(MESHES[job]),"issued "+issued+" visible after dawn"):
+	if not check(carrying(),"issued "+issued+" uses its canonical view after dawn"):
 		return false
 	if job!=2:
 		await press(KEY_1)
-		if not check(game.weapon.id=="ember" and carrying("Rifle"),"default item available after dawn"):
+		if not check(game.weapon.id=="ember" and carrying(),"default item available after dawn"):
 			return false
 		await press(KEY_1+job)
-		return check(game.weapon.name==issued and carrying(MESHES[job]) and game.rounds==12 and \
+		return check(game.weapon.name==issued and carrying() and game.rounds==12 and \
 				game.bag.count("ammo")==reserve,"returned to "+issued+" and the original clip")
 	await press(KEY_2)
 	if not check(game.weapon.id=="sundog" and game.message=="Rattler   ·   1 more raid","unearned item stays locked after dawn"):
@@ -225,7 +229,7 @@ func switch_weapons() -> bool:
 		if arm.view.reload_left<=0 and game.seat==0:
 			break
 		await physics_frame
-	if not check(arm.view.reload_left<=0 and carrying("Rifle"),"reload completes with Ember in hand"):
+	if not check(arm.view.reload_left<=0 and carrying(),"reload completes with Ember in hand"):
 		return false
 	# Look up and use one ordinary click so the two clips have different counts.
 	var motion := InputEventMouseMotion.new()
@@ -249,8 +253,18 @@ func switch_weapons() -> bool:
 	await press(KEY_ENTER)
 	if not check(not arm.view.visible and arm.view.stow==1,"inventory switch keeps weapon holstered"):
 		return false
+	for frame in 20:
+		await process_frame
+		if arm.view.visible:
+			return check(false,"weapon raised while inventory remained open")
 	await press(KEY_ESCAPE)
 	if not check(game.message=="Sundog   ·   12/12 loaded","inventory confirms the equipped clip"):
+		return false
+	for frame in 45:
+		await process_frame
+		if arm.view.stow==0:
+			break
+	if not check(arm.view.stow==0 and carrying(),"canonical view returns when inventory closes"):
 		return false
 	if not check(game.pad.tab<0 and game.weapon.id=="sundog" and game.rounds==12 and arm.clips.ember==loaded-1 and \
 			game.bag.count("ammo")==reserve-loaded and arm.view.is_ancestor_of(arm.muzzle),"inventory switch preserves both clips and reserve"):
@@ -260,7 +274,7 @@ func switch_weapons() -> bool:
 	if not check(game.weapon.id=="ember" and game.rounds==loaded-1,"the partial clip survives a return trip"):
 		return false
 	await press(KEY_F9)
-	if not check(carrying("Shotgun"),"restored Sundog mounted with its own effect origin"):
+	if not check(carrying(),"restored Sundog mounted with its own effect origin"):
 		return false
 	return check(game.weapon.id=="sundog" and game.rounds==12 and arm.clips.ember==loaded-1 and \
 			game.bag.count("ammo")==reserve-loaded and arm.view.is_ancestor_of(arm.muzzle),"checkpoint restores signed weapon and both clips")

@@ -10,7 +10,8 @@ const AIM := 24
 # Metres inside which a guard does not miss.
 const SURE := 14.0
 const RIFLE := "res://archive/weapon/ember.glb"
-const Kit = preload("res://gameplay/weapon_kit.gd")
+# From the wrist to the middle of the rifle, in the figure's own space.
+const GRIP := Vector3(.03,.03,-.18)
 const Rig = preload("res://actors/humanoid.gd")
 var game
 var rows := []
@@ -94,29 +95,33 @@ func figure(faction: String, guard: Dictionary, at: Vector3, colours: Dictionary
 	if turret:
 		glare.position = Vector3(0,.85,.75)
 	body.add_child(glare)
-	var held := not turret and arm(model,glare)
+	var held := not turret and arm(model)
 	Rig.animate(body,"aim" if held else "idle")
-	if held and glare.get_parent()==body:
+	if held:
 		glare.position = Vector3(-.13,1.44,1.12)
 	body.rotation.y = atan2(at.x,at.z)
 	return {"body":body,"guard":guard,"wait":0,"dark":0,"fuse":-1,"target":null,"flash":glare,"high":.95 if turret else 1.5,"turret":turret,"plot":plot,"out":true}
 
 
 # A rifle in the right hand, set once against the aiming pose so it follows the hand from there.
-static func arm(model: Node3D, glare: Node3D = null) -> bool:
-	if not model:
+static func arm(model: Node3D) -> bool:
+	if not model or not ResourceLoader.exists(RIFLE,"PackedScene"):
 		return false
 	var bones := model.find_children("*","Skeleton3D",true,false)
 	var players := model.find_children("*","AnimationPlayer",true,false)
-	if bones.is_empty() or players.is_empty() or not players[0].has_animation("aim"):
+	if bones.is_empty() or players.is_empty() or not players[0].has_animation("aim") or bones[0].find_bone("RightHand")<0:
 		return false
 	var sk: Skeleton3D = bones[0]
-	var joint := "RightHand" if sk.find_bone("RightHand")>=0 else "hand_r"
-	if sk.find_bone(joint)<0:
-		return false
 	players[0].play("aim")
 	players[0].advance(0)
-	return Kit.guard(sk,joint,RIFLE,glare)
+	var hand := sk.get_bone_global_pose(sk.find_bone("RightHand"))
+	var hook := BoneAttachment3D.new()
+	sk.add_child(hook)
+	hook.bone_name = "RightHand"
+	var gun: Node3D = (load(RIFLE) as PackedScene).instantiate()
+	hook.add_child(gun)
+	gun.transform = hand.affine_inverse()*Transform3D(Basis(Vector3.UP,PI),hand.origin+GRIP)
+	return true
 
 
 # A garrison with no roof or no power stands down at once; the rest keep their posts.
