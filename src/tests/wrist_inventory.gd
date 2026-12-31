@@ -15,15 +15,6 @@ func tap(point: Vector2) -> void:
 		root.push_input(event,true)
 
 
-func mouse(point: Vector2, button: int) -> void:
-	for down in [true,false]:
-		var event := InputEventMouseButton.new()
-		event.position = point
-		event.button_index = button
-		event.pressed = down
-		root.push_input(event,true)
-
-
 func spot(field: String, value: Variant) -> Vector2:
 	for cell in screen.spots:
 		if cell.has(field) and cell[field]==value:
@@ -284,6 +275,7 @@ func run() -> void:
 	screen = game.hud.screen
 	await controls()
 	await motion()
+	supply_cards()
 	if Front.touch:
 		await tube_layout()
 		await touch_route()

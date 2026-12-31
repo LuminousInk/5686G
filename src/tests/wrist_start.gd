@@ -27,6 +27,15 @@ func joy(button: int) -> void:
 		e.pressed = down
 		root.push_input(e,true)
 
+func mouse(point: Vector2, button: int) -> void:
+	for down in [true,false]:
+		var event := InputEventMouseButton.new()
+		event.position = point
+		event.button_index = button
+		event.pressed = down
+		root.push_input(event,true)
+
+
 func enter_first_watch() -> bool:
 	var scratch := OS.get_environment("XDG_DATA_HOME").trim_suffix("/")
 	if scratch.is_empty() or not ProjectSettings.globalize_path("user://").begins_with(scratch+"/") or FileAccess.file_exists(ConvoyState.SLOT) or FileAccess.file_exists(Front.SETTINGS):
@@ -107,6 +116,33 @@ func enter_first_watch() -> bool:
 func settle() -> void:
 	for i in 4:
 		await process_frame
+
+
+func supply_cards() -> void:
+	var before: Dictionary = game.bag.stock.duplicate()
+	var health: int = game.hp
+	var energy: int = game.ap
+	game.hp = game.progress.max_hp()-2
+	game.ap = 94
+	key(KEY_I)
+	for i in game.convoy.profile.job+2:
+		key(KEY_UP)
+	check(["HP now","+2"] in PadPages.build(game,"pad",game.pad.cursor).detail.stats,"Food previews the actual room for healing")
+	key(KEY_DOWN)
+	check(["AP now","+6"] in PadPages.build(game,"pad",game.pad.cursor).detail.stats,"Water previews the capped gain")
+	game.ap = 100
+	key(KEY_E)
+	for i in InventoryState.RESOURCES.find("water"):
+		key(KEY_DOWN)
+	check(["AP now","Full"] in PadPages.build(game,"pad",game.pad.cursor).detail.stats,"Resources explains a full AP bar")
+	game.bag.exchange({"water":-before.water})
+	game.ap = 0
+	check(["AP now","Empty"] in PadPages.build(game,"pad",game.pad.cursor).detail.stats,"No gain is promised for an empty stack")
+	game.bag.exchange({"water":before.water})
+	game.hp = health
+	game.ap = energy
+	key(KEY_I)
+	check(game.bag.stock==before,"Reading both supply cards leaves stock unchanged")
 
 
 func check_redraws(screen: PadScreen) -> void:

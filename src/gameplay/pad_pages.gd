@@ -10,8 +10,7 @@ const PERKS := {
 }
 const USES := {
 	"wood_scrap":"Yard walls, barricades and magazines.","metal_scrap":"Weapon mods, yard pieces and repairs.",
-	"circuitry":"Optics, turrets and vehicle guns.","rubber":"Receivers, compensators and repairs.",
-	"food":"Restores health.","water":"Restores up to 45 AP."
+	"circuitry":"Optics, turrets and vehicle guns.","rubber":"Receivers, compensators and repairs."
 }
 const HELP := {"sensitivity":"How far the view turns for each move of the mouse.","motion":"Steps, landings and leaning move the view. Aim is never affected.","fov":"Wider shows more at the edges. Aiming still narrows it.",
 	"master":"Everything at once.","sfx":"Weapons, vehicles, footsteps and menus.","music":"Score.","radio":"Broadcasts and signals.",
@@ -90,9 +89,24 @@ static func items(game, cursor: int) -> Dictionary:
 	if cursor<game.armory.weapons.size()+2:
 		var id: String = ["food","water"][cursor-game.armory.weapons.size()]
 		keys.push_front(["Enter","Eat" if id=="food" else "Drink"])
-		var gain := ["HP","+%d" % (int(game.bag.catalog.food.restore_hp)+game.progress.bonus("healing"))] if id=="food" else ["AP","+45"]
-		return {"rows":rows,"keys":keys,"detail":{"title":label(id),"stats":[["Carried",str(game.bag.count(id))],gain],"text":USES[id]}}
+		return {"rows":rows,"keys":keys,"detail":supply(game,id)}
 	return {"rows":rows,"keys":keys,"detail":scrap_preview(game)}
+
+
+# Preview what one unit can restore now. The live session still decides whether
+# the exchange succeeds and the receipt measures the actual change.
+static func supply(game, id: String, resource := false) -> Dictionary:
+	var food := id=="food"
+	var stat := "HP" if food else "AP"
+	var amount: int = int(game.bag.catalog.food.restore_hp)+game.progress.bonus("healing") if food else 45
+	var room: int = game.progress.max_hp()-game.hp if food else 100-game.ap
+	var count: int = game.bag.count(id)
+	var gain := "Empty" if count==0 else ("Full" if room<=0 else "+%d" % mini(room,amount))
+	var stock := "%d/%d" % [count,game.bag.limit(id)] if resource else str(count)
+	var stats := [["Carried",stock],[stat+" now",gain]]
+	if resource:
+		stats.append(["VAL",str(int(game.bag.catalog[id].value_caps))])
+	return {"title":label(id),"stats":stats,"text":"Restores up to %d %s." % [amount,stat]}
 
 
 # X always processes the whole batch. Preview all returns and the first stack
@@ -129,6 +143,8 @@ static func resources(game, cursor: int) -> Dictionary:
 			actions.push_front(["H","Eat"] if id=="food" else ["J","Drink"])
 	if game.pad.junk:
 		actions.append(["X","Scrap all"])
+	if id in ["food","water"]:
+		return {"rows":rows,"keys":actions,"detail":supply(game,id,true)}
 	return {"rows":rows,"keys":actions,"detail":{"title":label(id),
 		"stats":[["Carried","%d/%d" % [game.bag.count(id),game.bag.limit(id)]],["VAL",str(int(game.bag.catalog[id].value_caps))]],"text":USES[id]}}
 
