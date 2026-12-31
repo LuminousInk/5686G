@@ -20,9 +20,18 @@ var posing := true
 
 
 static func attach(actor, id: String):
-	if id not in ["deacon","pilar"]:
+	# Lyle stands at the breaker and uses the same embedded turn cycle as
+	# Deacon. Only Deacon can enter the qualified original-visual path.
+	if id not in ["deacon","pilar","lyle"]:
 		return null
 	var s: Skeleton3D = actor.skel
+	if id=="lyle":
+		for clip in ["rest","walk","talk"]:
+			if not actor.anim.has_animation(clip):
+				return null
+		for leg in ["foot_l","ball_l","foot_r","ball_r"]:
+			if s.find_bone(leg)<0:
+				return null
 	for bone in ["pelvis","spine_01","upperarm_r","lowerarm_r","hand_r","upperarm_l","lowerarm_l","hand_l"]:
 		if s.find_bone(bone)<0:
 			return null
