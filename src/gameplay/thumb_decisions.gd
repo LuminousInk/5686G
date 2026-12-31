@@ -1,4 +1,5 @@
 extends RefCounted
+const Posts = preload("res://first_watch/story/posts.gd")
 
 # Irreversible touch choices keep one physical owner. Existing keyboard,
 # mouse and all other touch actions still use Thumbs' original dispatch.
@@ -10,6 +11,33 @@ func reset()->void:
 	finger=-1
 	picked.clear()
 	valid=false
+
+
+static func find_enabled(t)->bool:
+	return t.mode=="walk" and is_instance_valid(t.game.watch) and t.game.convoy.active() and not t.game.watch.legacy() and not LimboConsole.is_open() and not t.game.yard.defense.active
+
+
+static func active_find(t)->String:
+	if not find_enabled(t):return ""
+	# The existing walk layout already queries the real visible interaction.
+	# Match its exact original, unique FINDS action without another world ray.
+	for id: String in Posts.FINDS:
+		if t.game.watch.camp.usable(id) and t.walk_focus==Posts.action(id,true):
+			return id
+	return ""
+
+
+static func walk_target(t,at:Vector2)->Dictionary:
+	var find_id:=active_find(t)
+	var bell:bool=not t.game.yard.defense.active and t.game.director.ready_to_ring()
+	for item in t.pads:
+		if at.distance_to(item.at)<=item.r*1.18:
+			if item.id=="E" and not find_id.is_empty():
+				return {"kind":"salvage","mode":t.mode,"size":t.size,"find":find_id,"at":item.at,"r":item.r}
+			if bell and item.id=="V" and item.text=="BELL":
+				return {"kind":"bell","mode":t.mode,"size":t.size,"due":t.game.director.due(),"at":item.at,"r":item.r}
+			return {}
+	return {}
 
 
 static func target(t,at:Vector2)->Dictionary:
@@ -28,14 +56,16 @@ static func target(t,at:Vector2)->Dictionary:
 			if not found.is_empty() or spot.get("key","") not in ["F5","F9"]:return {}
 			found={"kind":"pause","key":spot.key,"rect":spot.rect,"size":screen.size}
 		return found
-	elif t.mode in ["walk","map"] and not t.game.yard.defense.active and t.game.director.ready_to_ring():
+	elif t.mode in ["walk","map"] and (find_enabled(t) or (not t.game.yard.defense.active and t.game.director.ready_to_ring())):
 		t.lay()
-		for item in t.pads:
-			if at.distance_to(item.at)<=item.r*1.18:
-				if item.id=="V" and item.text=="BELL":
-					return {"kind":"bell","mode":t.mode,"size":t.size,"due":t.game.director.due(),"at":item.at,"r":item.r}
-				return {}
+		return walk_target(t,at)
 	return {}
+
+
+func validate(t)->void:
+	# The caller has just rebuilt the same visible layout, with no extra ray.
+	if valid and picked.get("kind","")=="salvage" and (t.current()!=t.mode or walk_target(t,picked.at)!=picked):
+		valid=false
 
 
 func advance(t,event:InputEvent)->bool:
@@ -47,20 +77,25 @@ func advance(t,event:InputEvent)->bool:
 		return death
 	if not event is InputEventScreenTouch:return false
 	if event.pressed and not event.canceled:
+		if event.index==finger and picked.get("kind","")=="salvage":
+			if target(t,event.position)!=picked:valid=false
+			return true
 		var found:=target(t,event.position)
 		if found.is_empty():return death
 		if finger<0 and not t.held.has(event.index) and event.index!=t.stick and event.index!=t.gaze:
 			finger=event.index;picked=found;valid=true
 			if picked.kind=="bell":t.held[finger]="V"
+			if picked.kind=="salvage":t.held[finger]="E"
 		return true
 	if event.index!=finger:return death
 	var commit:bool=valid and not event.canceled and target(t,event.position)==picked
 	var choice:Dictionary=picked.duplicate()
-	if choice.kind=="bell":t.held.erase(finger)
+	if choice.kind in ["bell","salvage"]:t.held.erase(finger)
 	reset()
 	if commit:
 		match choice.kind:
 			"bell":t.key(KEY_V)
+			"salvage":t.key(KEY_E)
 			"death":t.key(int(choice.key))
 			"pause":t.click(event.position)
 	return true

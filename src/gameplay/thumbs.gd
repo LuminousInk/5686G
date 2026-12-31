@@ -19,6 +19,7 @@ var held := {}
 var decisions := preload("res://gameplay/thumb_decisions.gd").new()
 var pads := []
 var mode := ""
+var walk_focus := ""
 static var keys: RegEx
 
 
@@ -82,6 +83,7 @@ func _notification(what: int) -> void:
 func _process(_delta: float) -> void:
 	if current()!=mode:release()
 	lay()
+	decisions.validate(self)
 	queue_redraw()
 
 
@@ -123,9 +125,11 @@ func pad(id: String, text: String, x: float, y: float, r: float) -> void:
 
 func lay() -> void:
 	pads.clear()
+	walk_focus = ""
 	match mode:
 		"walk":
 			var act: String = game.yard.focus() if game.yard.focus() else game.focus()
+			walk_focus = act
 			pad("fire","FIRE",165,265,66)
 			pad("aim","AIM",315,215,46)
 			pad("R","LOAD",325,325,40)
