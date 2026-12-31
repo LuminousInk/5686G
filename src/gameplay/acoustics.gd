@@ -48,8 +48,14 @@ func _ready() -> void:
 	hall.wet = .17
 	hall.predelay_msec = 22
 	add_bus("Hall","World",hall)
-	add_bus("Air","Ambience",AudioEffectLowPassFilter.new())
-	hush = AudioServer.get_bus_effect(AudioServer.get_bus_index("Air"),0)
+	# AudioServer outlives the yard. A new campaign opens paused, so restore
+	# the first opening's filter and gain before the first live weather tick.
+	var fresh := AudioEffectLowPassFilter.new()
+	add_bus("Air","Ambience",fresh)
+	var air := AudioServer.get_bus_index("Air")
+	hush = AudioServer.get_bus_effect(air,0)
+	hush.cutoff_hz = fresh.cutoff_hz
+	AudioServer.set_bus_volume_db(air,0.0)
 	for i in TAILS:
 		var voice := AudioStreamPlayer.new()
 		voice.bus = "SFX"
@@ -133,6 +139,9 @@ func whip(from: Vector3, to: Vector3) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# A paused dialogue or menu camera is not a new place to stand.
+	if get_tree().paused:
+		return
 	beat += 1
 	if beat%6:
 		return
