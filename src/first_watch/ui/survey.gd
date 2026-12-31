@@ -152,9 +152,16 @@ func quote(r: Rect2) -> void:
 	ink(Rect2(p+Vector2(0,110),Vector2(wid,31)),clue[2].to_upper()+"    /    "+clue[3].to_upper(),TYPE,18,dim)
 	var copy: String = note.arrival if state.visited and state.route==selected else note.pitch
 	paragraph(Rect2(p+Vector2(0,156),Vector2(wid,141)),copy,BODY,25,BONE)
-	var brief := "ROUTE CARGO" if selected!=state.route else "SELECTED ROUTE"
+	var brief := "NEXT RUN CARGO" if selected==state.route else "PLANNED CARGO" if state.first_night() else "ROUTE NOT CHOSEN"
 	ink(Rect2(p+Vector2(0,326),Vector2(wid,33)),brief,TYPE,18,dim)
-	ink(Rect2(p+Vector2(0,360),Vector2(wid,42)),CampLedger.describe(ConvoyState.LOADS[selected]),BODY,25,lime)
+	ink(Rect2(p+Vector2(0,360),Vector2(wid,42)),_route_cargo(selected),BODY,25,lime)
+
+
+func _route_cargo(id: String) -> String:
+	if state.day>1 and id!=state.route:
+		return "Route not chosen at dawn."
+	var cargo := ledger.haul_for(id)
+	return CampLedger.describe(cargo).replace("   /   "," / ") if cargo else "Repair the truck for another run."
 
 
 func order(r: Rect2) -> void:

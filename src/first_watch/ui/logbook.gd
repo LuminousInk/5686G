@@ -289,7 +289,10 @@ func _compact_logbook() -> void:
 func _compact_detail(r: Rect2) -> void:
 	var p := r.position+Vector2(12.,6.)
 	var width := r.size.x-24.
-	ink(Rect2(p,Vector2(width,30.)),Posts.label(selected) if selected else PAGES[tab],LABEL,22,lime)
+	var title := Posts.label(selected) if selected else PAGES[tab]
+	if tab==1 and selected in state.heard:
+		title += " / Cargo"
+	ink(Rect2(p,Vector2(width,30.)),title,LABEL,22,lime)
 	if tab==0:
 		survey(r.grow_individual(-10.,-42.,-10.,-12.))
 		for id in targets.keys():
@@ -319,14 +322,30 @@ func _compact_detail(r: Rect2) -> void:
 	paragraph(Rect2(p+Vector2(0.,35.),Vector2(width,r.size.y-49.)),copy,BODY,20,BONE)
 
 
-# Same original survey/quote content; compact view keeps the deciding destination
-# and base route cargo visible while preserving the authored pitch/arrival.
-# Unheard leads do not reveal their faction, destination or cargo.
+# Keep each distinct cargo item intact and reserve at most two readable rows.
+func _compact_cargo(copy: String,width: float) -> Dictionary:
+	var parts := copy.split(" / ")
+	for px in [17,16,15,14]:
+		if type_size(BODY,copy,px).x<=width:
+			return {"rows":[copy],"px":px}
+		for i in range(1,parts.size()):
+			var one := " / ".join(parts.slice(0,i))
+			var two := " / ".join(parts.slice(i))
+			if maxf(type_size(BODY,one,px).x,type_size(BODY,two,px).x)<=width:
+				return {"rows":[one,two],"px":px}
+	# Never silently truncate a cargo list on an unusually narrow viewport.
+	return {"rows":[copy if parts.size()==1 else "See exact forecast at fire"],"px":14}
+
+
+# Same survey/quote content; compact view keeps the actual projected cargo and
+# existing authored pitch/arrival. Unheard leads reveal neither location nor cargo.
 func _compact_lead_detail(r: Rect2,p: Vector2,width: float) -> void:
 	var known: bool = selected in state.heard
 	var note: Dictionary = w.book.leads[selected]
 	var clue: Array = Cast.CLAIMS[selected]
-	var footer_y := r.end.y-32.
+	var cargo: Dictionary = _compact_cargo(_route_cargo(selected),width) if known else {}
+	var two_rows: bool = known and cargo.rows.size()==2
+	var footer_y := r.end.y-(48. if two_rows else 32.)
 	var body_offset := 54.
 	var copy: String = Cast.PITCH[selected]
 	if known:
@@ -337,15 +356,17 @@ func _compact_lead_detail(r: Rect2,p: Vector2,width: float) -> void:
 			ink(Rect2(p+Vector2(0.,54.),Vector2(width,22.)),clue[0]+" / "+clue[3],BODY,16,dim)
 			body_offset = 80.
 		copy = note.arrival if state.visited and state.route==selected else note.pitch
-		var cargo := ("Selected route" if selected==state.route else "Route cargo")+": "+CampLedger.describe(ConvoyState.LOADS[selected])
-		ink(Rect2(p.x,footer_y,width,25.),cargo,BODY,17,lime)
+		var row_height := 22. if two_rows else 25.
+		for i in cargo.rows.size():
+			ink(Rect2(p.x,footer_y+i*row_height,width,row_height),cargo.rows[i],BODY,int(cargo.px),lime)
 	else:
 		ink(Rect2(p+Vector2(0.,29.),Vector2(width,25.)),Crew[selected].role,LABEL,19,gold)
 		var status := "Ask for their lead tonight." if state.first_night() else "This lead went cold at dawn."
 		ink(Rect2(p.x,footer_y,width,25.),status,BODY,17,dim)
 	var body_y := p.y+body_offset
 	var available := maxf(0.,footer_y-body_y-4.)
-	paragraph(Rect2(p.x,body_y,width,available),copy,BODY,20 if available>=100. else 18,BONE)
+	var copy_px := 16 if two_rows else (20 if available>=100. else 18)
+	paragraph(Rect2(p.x,body_y,width,available),copy,BODY,copy_px,BONE)
 
 
 func _row_label(id: String) -> String:
