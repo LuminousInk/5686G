@@ -10,12 +10,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      SOURCE_SHA: e3e9885cb87a798f3e357e5e27452870f8585340
-      SOURCE_TREE: cd3b51a9cea51444fa1041762850ee170ce355b1
+      SOURCE_SHA: a1d057b7aa79ed4054188327ed9c856b1b2621a3
+      SOURCE_TREE: 48be8cf171cde37ffcca85fb26ecf95abb8f96ee
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: e3e9885cb87a798f3e357e5e27452870f8585340
+          ref: a1d057b7aa79ed4054188327ed9c856b1b2621a3
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -37,9 +37,9 @@ jobs:
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
           test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
           git diff --exit-code
-          test "$(git hash-object src/gameplay/pad_screen.gd)" = "ffd38d1e32f178b90b90039cf470a0119ca52064"
+          test "$(git hash-object src/gameplay/pad_screen.gd)" = "eed201e2bec94c1c4fa1e64f7094f6d6c3003f7e"
           test "$(git hash-object src/gameplay/pad_pages.gd)" = "09887b030f02222f5613a5ac68289d6d4de5a2cc"
-          test "$(git hash-object src/tests/vehicle_mobile_bay.gd)" = "fb7683d4bb224e8f0b63d1d2bfdca32030ccccec"
+          test "$(git hash-object src/tests/vehicle_mobile_bay.gd)" = "2f82a93e69e01cf070bed249b8ba3ba6233583fd"
           test "$(git hash-object src/gameplay/pad_pause_actions.gd)" = "823435e0ce35ea39275dc08412a6026397454a5a"
           test "$(git hash-object src/gameplay/pad_ink.gd)" = "26380c69d8d58c5544dea51833680c353e31a165"
           test "$(git hash-object src/gameplay/thumbs.gd)" = "3d4a2e6d2c8e84223a07c1abe2734f02b81158b2"
@@ -48,7 +48,8 @@ jobs:
           test "$(git hash-object src/gameplay/player_input.gd)" = "47f39a900e99665e7a0f72d94529c2f0ef14268f"
           test "$(git hash-object src/beta/start.gd)" = "e89ebab6baf4674ad044b15a93f75b943874d482"
           test "$(git hash-object src/beta/title_page.gd)" = "ce4d6a5220cff759c4bd3760cd32b14690b372c1"
-          echo 'EXACT_VEHICLE_TOUCH_SOURCE_PINS_PASS 11'
+          test "$(git hash-object src/vehicles/vehicle_touch_actions.gd)" = "3a2d9bfb179164dc9d4805e5561b934bd416a4f9"
+          echo 'EXACT_VEHICLE_TOUCH_SOURCE_PINS_PASS 12'
           out="$RUNNER_TEMP/vehicle-touch-evidence"; profile="$RUNNER_TEMP/vehicle-touch-profile"
           mkdir -p "$out" "$profile"/{home,data,config,cache,runtime}
           chmod 700 "$profile/runtime"
@@ -61,7 +62,7 @@ jobs:
           if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error|VEHICLE_TOUCH_HOLD' "$out/actual.log"; then exit 1; fi
           grep -F 'VEHICLE_TOUCH_RENDERER X11 gl_compatibility' "$out/actual.log"
           grep -qi llvmpipe "$out/actual.log"
-          grep -F 'VEHICLE_TOUCH_NATIVE_PASS assertions=54 stock_actual_taps=true sizes=320x568,480x320,844x390' "$out/actual.log"
+          grep -F 'VEHICLE_TOUCH_NATIVE_PASS assertions=60 stock_actual_taps=true sizes=320x568,480x320,844x390' "$out/actual.log"
           python - "$out" "$SOURCE_SHA" <<'PY'
           import hashlib,json,pathlib,sys
           from PIL import Image,ImageStat
