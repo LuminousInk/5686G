@@ -141,11 +141,19 @@ func update_info(game, turn := -1) -> void:
 	elif line and not building:
 		line = "E) "+line
 	var wide := minf(620*unit,size.x-edge*2)
-	var deep := put("prompt",line if clear else "",Vector2((size.x-wide)*.5,size.y*((.54 if size.y>size.x else .74) if building else .7 if driving else .6)),wide,points,HORIZONTAL_ALIGNMENT_CENTER)
-	# Building, the last line stops short of the bar however many lines there are.
-	if building and clear and size.x>=size.y:
-		game.yard.bar.place()
-		labels.prompt.position.y = roundf(game.yard.bar.box.position.y-20*unit-deep)
+	if building and clear and game.yard.bar.short_landscape():
+		# Keep the hint above the compact bar and left of the top touch pads.
+		var bar = game.yard.bar
+		bar.place()
+		wide = minf(wide,bar.short_prompt_width())
+		var deep := put("prompt",line,Vector2(bar.box.position.x,0.),wide,points,HORIZONTAL_ALIGNMENT_CENTER)
+		labels.prompt.position.y = roundf(maxf(2.,bar.box.position.y-6.-deep))
+	else:
+		var deep := put("prompt",line if clear else "",Vector2((size.x-wide)*.5,size.y*((.54 if size.y>size.x else .74) if building else .7 if driving else .6)),wide,points,HORIZONTAL_ALIGNMENT_CENTER)
+		# Building, the last line stops short of the bar however many lines there are.
+		if building and clear and size.x>=size.y:
+			game.yard.bar.place()
+			labels.prompt.position.y = roundf(game.yard.bar.box.position.y-20*unit-deep)
 	# Aimed, the irons do the pointing.
 	art.sight = clear and (game.car.guns.armed() if driving else game.armory.view.aim<.55 or not game.armory.sighted())
 	art.spread = game.car.guns.kick*9+5 if driving else 3+tan(game.armory.spread())/tan(deg_to_rad(game.player.camera.fov*.5))*size.y*.5

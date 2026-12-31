@@ -74,6 +74,31 @@ func bounce(at: Vector3, color: Color, energy: float) -> void:
 	add_child(lamp)
 
 
+# One retired obstruction keeps its original dressing slot, never a body or AI cover.
+func _tower_stack_retired() -> bool:
+	if game.plots.plan.get("yard_layout")!="claude_long" or not YardMoves.ready() or game.cover_stacks.is_empty():
+		return false
+	var yard: Dictionary = game.plots.plan.yard
+	var origin := Vector2(-36.6,3)
+	var target := Vector2(9.4,19.6)
+	var first: Array = game.cover_stacks[0]
+	if Vector2(first[0],first[1]).distance_to(Vector2(-25.8,19))>=.01:
+		return false
+	var moved: bool = yard.stacks_moved.any(func(row):return Vector2(row[0],row[1]).distance_to(origin)<.01 and Vector2(row[2],row[3]).distance_to(target)<.01)
+	var gone: bool = yard.stacks_gone.any(func(row):return Vector2(row[0],row[1]).distance_to(target)<.01)
+	var active: bool = game.cover_stacks.any(func(row):return Vector2(row[0],row[1]).distance_to(origin)<.01 or Vector2(row[0],row[1]).distance_to(target)<.01)
+	return moved and gone and not active
+
+
+# Keep the old footprint only for deterministic brush/drift/plant dressing.
+# It never enters game.cover_stacks, a collider, or a mounted container.
+func _dressing_stacks() -> Array:
+	var rows: Array = game.cover_stacks.duplicate()
+	if _tower_stack_retired():
+		rows.push_front([9.4,19.6,false,1,"Turquoise"])
+	return rows
+
+
 func freight() -> bool:
 	if game.plots.plan.get("yard_layout")!="claude_long" or not YardMoves.ready():
 		return false
@@ -81,12 +106,14 @@ func freight() -> bool:
 		# The bay tracks are sunk level with the shed floor.
 		place(YardMoves.model(row[0]),Vector3(row[1],-YardBays.DROP if YardBays.inside(Vector3(row[1],0,row[2])) else 0.0,row[2]),row[3])
 	var stacks: Array = game.cover_stacks
+	var slot_offset: int = int(_tower_stack_retired())
 	for i in stacks.size():
 		var row: Array = stacks[i]
+		var slot := i+slot_offset
 		for level in int(row[3]):
 			# A stack is rarely one colour, and rarely square.
-			var tone: String = COLORS[row[4]] if level==0 else ["oxide","ochre","teal"][i%3]
-			var turn := (90.0 if row[2] else 0.0)+(180.0 if (i+level)%2 else 0.0)+(.9 if level else 0.0)
+			var tone: String = COLORS[row[4]] if level==0 else ["oxide","ochre","teal"][slot%3]
+			var turn := (90.0 if row[2] else 0.0)+(180.0 if (slot+level)%2 else 0.0)+(.9 if level else 0.0)
 			var at:=Vector3(row[0],level*2.58,row[1])
 			# Preserve actual moved/retained cover stack positions and the existing physical boxes.
 			var original:=preload("res://private_preview/authentic_container_visual.gd").mount_plot(self,tone,Vector3(6.03,2.58,2.4),at.y,turn)
@@ -167,7 +194,7 @@ func country() -> void:
 	if zone.lighting.hybrid.scanned and YardPlants.ready():
 		dress()
 		return
-	for patch in YardLand.brush(zone.get_node("Sidings/Mesh").mesh,game.cover_stacks+YardMoves.keep_clear(game.plots.plan)):
+	for patch in YardLand.brush(zone.get_node("Sidings/Mesh").mesh,_dressing_stacks()+YardMoves.keep_clear(game.plots.plan)):
 		add_child(patch)
 
 # Capture exactly the properties differing in the two existing looks. Store
@@ -340,7 +367,8 @@ func dress() -> void:
 		if skin is ShaderMaterial:
 			skin.set_shader_parameter("marks",marks.get_texture())
 	var boxes := []
-	for row in game.cover_stacks:
+	var dressing := _dressing_stacks()
+	for row in dressing:
 		boxes.append([Vector2(row[0],row[1]),Vector2(3.03,1.22),PI*.5 if row[2] else 0.0])
 	var bank := MeshInstance3D.new()
 	bank.name = "Drifts"
@@ -353,7 +381,7 @@ func dress() -> void:
 	var taken := {}
 	for p in zone.get_node("Sidings/Mesh").mesh.get_faces():
 		taken[Vector2i(floori(p.x),floori(p.z))] = true
-	var clear: Array = game.cover_stacks+YardMoves.keep_clear(game.plots.plan)
+	var clear: Array = dressing+YardMoves.keep_clear(game.plots.plan)
 	var blocked := func(at: Vector2) -> bool:
 		if at.y<-9 and absf(at.x)<31 and at.y>-36 or at.distance_to(Vector2(8,14))<4 or at.distance_to(Vector2(13,14.4))<4.5 or YardLot.covers(game.plots.plan,at,.6):
 			return true

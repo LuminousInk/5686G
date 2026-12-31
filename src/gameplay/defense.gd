@@ -237,7 +237,12 @@ func pursue(enemy: CharacterBody3D) -> void:
 	var ploy: Ploy = brain.ploy
 	if enemy.has_meta("pursuing") or brain.eyes.sees or int(enemy.get_meta("next"))>=enemy.get_meta("path").size() \
 			or squad.known.distance_to(enemy.position)<20:
-		brain.legs.go(ploy.destination(),ploy.pace,ploy.weave)
+		var arrived: bool = brain.legs.go(ploy.destination(),ploy.pace,ploy.weave)
+		# An unobserved rumour may already be within the arrival radius. Legs.go
+		# returns before creating pursuit state in that case; begin the ordinary
+		# search on the next tick instead of standing until a new rumour.
+		if arrived and not brain.eyes.sees and squad.fresh>=Squad.LOST and not enemy.has_meta("pursuing") and not enemy.has_meta("job"):
+			enemy.set_meta("pursuing",true)
 	else:
 		brain.legs.follow(maxf(ploy.pace,Arrival.pace(brain.spec)) if enemy.has_meta("coming") else ploy.pace,ploy.weave)
 

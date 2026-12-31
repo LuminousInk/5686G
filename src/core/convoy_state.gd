@@ -30,7 +30,7 @@ const AIMS := [
 ]
 const CREW := {
 	"ticket":{"name":"Mara Vale","role":"Quartermaster","bonus":{"discount":1},
-		"effect":"Pay 1 cap less per item at the yard store.","place":"stockyards"},
+		"effect":"Pay 1 cap less per lot at the yard store.","place":"stockyards"},
 	"vance":{"name":"Doc Vance","role":"Surgeon","bonus":{"healing":6},
 		"effect":"Recover 6 more health when you eat.","place":"mission"},
 	"pilar":{"name":"Pilar Reyes","role":"Driver","bonus":{"hull":25},
