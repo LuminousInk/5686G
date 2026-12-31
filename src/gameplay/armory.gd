@@ -22,6 +22,8 @@ var bloom := 0.0
 var mark := ""
 var mark_left := 0.0
 var view
+var motion: GunMotion
+var gloves := preload("res://gameplay/weapon_grip.gd").new()
 var vfx := WeaponVfxPool.new()
 var muzzle: Node3D
 var bench: StaticBody3D
@@ -44,6 +46,7 @@ func _ready() -> void:
 	vfx.arrived.connect(func(kind, at): game.sounds.at(kind,at))
 	# The shared lens only drives depth of field. Keep held weapons in focus.
 	game.get_parent().lighting.exposure.frustum_focal_length = 4
+	motion = GunMotion.new(game)
 	equip(0)
 	var zone = game.get_parent()
 	var top := BoxMesh.new()
@@ -68,7 +71,9 @@ func equip(index: int) -> bool:
 	game.weapon = weapons[index]
 	game.rounds = clips[game.weapon.id]
 	aiming = aiming and not changed
-	var model := authored_model(game.weapon)
+	var model := Kit.authored(game.weapon)
+	if model or view is Viewmodel:
+		gloves.park(self)
 	if not is_instance_valid(view) or (model!=null) != (view is Viewmodel):
 		if is_instance_valid(view):
 			if view is Viewmodel and is_instance_valid(view.shot):
@@ -86,23 +91,6 @@ func equip(index: int) -> bool:
 		game.seat = mini(game.seat,12)
 		game.sounds.cue("click",3,.8)
 	return true
-
-
-# Keep the validated instance. Switching should never load the same scene twice.
-func authored_model(spec: Dictionary) -> Node3D:
-	var path: String = spec.get("mesh_path","")
-	if path.is_empty() or not ResourceLoader.exists(path,"PackedScene"):
-		return null
-	var packed := load(path) as PackedScene
-	var raw: Node = packed.instantiate() if packed else null
-	var model := raw as Node3D
-	if not model:
-		if is_instance_valid(raw):raw.free()
-		return null
-	if Kit.has_mesh(model) and RiggedGun.compatible(spec.id,model):
-		return model
-	model.free()
-	return null
 
 
 func sighted() -> bool:

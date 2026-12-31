@@ -2,7 +2,10 @@ extends SceneTree
 
 # Run with an empty XDG_DATA_HOME, LONESTAR_FRONT=1, LONESTAR_FIRST_WATCH=1,
 # LONESTAR_WEAPON_EQUIP_FIXTURE=1 and --fixed-fps 60. Signing saves automatically.
-# Use only player commands, including the signed kit and the first dawn.
+# Set LONESTAR_WEAPON_JOB to 0–4 for other registrations. Railwright runs the full reload route.
+const MESHES := ["Rifle","SMG","Shotgun","Pistol","Rifle"]
+var job := 2
+var issued: String
 var game
 var watch
 
@@ -17,6 +20,13 @@ func check(ok: bool, label: String) -> bool:
 
 
 func run() -> void:
+	var requested := OS.get_environment("LONESTAR_WEAPON_JOB")
+	if not requested.is_empty():
+		if not requested.is_valid_int() or int(requested) not in range(MESHES.size()):
+			quit(2)
+			return
+		job = int(requested)
+	issued = ConvoyState.JOBS[job].gun
 	var home := OS.get_environment("XDG_DATA_HOME").trim_suffix("/")
 	if OS.get_environment("LONESTAR_WEAPON_EQUIP_FIXTURE")!="1" or home.is_empty() or \
 			not ProjectSettings.globalize_path("user://").begins_with(home+"/") or FileAccess.file_exists(ConvoyState.SLOT):
@@ -123,9 +133,11 @@ func register() -> bool:
 			await process_frame
 	if not check(watch.creator.visible and watch.creator.page==0,"opened registration from the TX-77"):
 		return false
-	for code in [KEY_E,KEY_DOWN,KEY_DOWN,KEY_SPACE]:
-		await press(code)
-	if not check(watch.creator.page==1 and watch.creator.draft.job==2,"chose Railwright"):
+	await press(KEY_E)
+	for step in job:
+		await press(KEY_DOWN)
+	await press(KEY_SPACE)
+	if not check(watch.creator.page==1 and watch.creator.draft.job==job,"chose "+ConvoyState.JOBS[job].title):
 		return false
 	for i in 4:
 		await press(KEY_E)
@@ -133,22 +145,23 @@ func register() -> bool:
 		if watch.opening.phase!="debrief":
 			break
 		await press(KEY_ENTER)
-	return check(game.convoy.first_night() and game.convoy.profile.job==2 and game.weapon.id=="sundog" and \
-			game.rounds==12 and game.bag.count("ammo")==24 and not watch.busy(),"signed Sundog and stock")
+	return check(game.convoy.first_night() and game.convoy.profile.job==job and game.weapon.name==issued and \
+			game.rounds==12 and game.bag.count("ammo")==24 and not watch.busy(),"signed "+issued+" and stock")
 
 
 func first_watch() -> bool:
 	var original: int = game.armory.view.get_node("VisualRoot").get_instance_id()
-	await press(KEY_1)
-	if not check(game.weapon.id=="sundog" and "Sundog" in watch.overlay.report,"number key keeps issued kit"):
+	var locked := 1 if job==0 else 0
+	await press(KEY_1+locked)
+	if not check(game.weapon.name==issued and issued in watch.overlay.report,"number key keeps issued kit"):
 		return false
-	if not check(await inventory(0),"opened inventory and selected Ember"):
+	if not check(await inventory(locked),"selected a different item in inventory"):
 		return false
 	await press(KEY_ENTER)
 	await press(KEY_ESCAPE)
-	if not check(watch.overlay.visible and "Sundog issued until dawn" in watch.overlay.report,"inventory lock reaches the watch overlay"):
+	if not check(watch.overlay.visible and issued+" issued until dawn" in watch.overlay.report,"inventory lock reaches the watch overlay"):
 		return false
-	if not check(game.pad.tab<0 and game.weapon.id=="sundog" and game.armory.view.get_node("VisualRoot").get_instance_id()==original and \
+	if not check(game.pad.tab<0 and game.weapon.name==issued and game.armory.view.get_node("VisualRoot").get_instance_id()==original and \
 			game.rounds==12 and game.bag.count("ammo")==24,"inventory respects the first-night lock"):
 		return false
 	# Mark Mara's route, then ask her about that route to open the watch review.
@@ -168,14 +181,21 @@ func first_watch() -> bool:
 		return false
 	await press(KEY_1)
 	await press(KEY_2)
-	return check(game.convoy.day==2 and not watch.busy() and not watch.holstered() and game.weapon.id=="sundog","stood watch until dawn")
+	return check(game.convoy.day==2 and not watch.busy() and not watch.holstered() and game.weapon.name==issued,"stood watch until dawn")
 
 
 func switch_weapons() -> bool:
 	var arm = game.armory
 	var reserve: int = game.bag.count("ammo")
-	if not check(carrying("Shotgun"),"issued Sundog visible after dawn"):
+	if not check(carrying(MESHES[job]),"issued "+issued+" visible after dawn"):
 		return false
+	if job!=2:
+		await press(KEY_1)
+		if not check(game.weapon.id=="ember" and carrying("Rifle"),"default item available after dawn"):
+			return false
+		await press(KEY_1+job)
+		return check(game.weapon.name==issued and carrying(MESHES[job]) and game.rounds==12 and \
+				game.bag.count("ammo")==reserve,"returned to "+issued+" and the original clip")
 	await press(KEY_2)
 	if not check(game.weapon.id=="sundog" and game.message=="Rattler   ·   1 more raid","unearned item stays locked after dawn"):
 		return false

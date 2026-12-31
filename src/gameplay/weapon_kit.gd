@@ -26,6 +26,23 @@ static func has_mesh(model: Node3D) -> bool:
 	return meshes.any(func(part): return part.mesh and part.mesh.get_surface_count()>0)
 
 
+# Keep the validated instance. Switching should never load the same scene twice.
+static func authored(spec: Dictionary) -> Node3D:
+	var path: String = spec.get("mesh_path","")
+	if path.is_empty() or not ResourceLoader.exists(path,"PackedScene"):
+		return null
+	var packed := load(path) as PackedScene
+	var raw: Node = packed.instantiate() if packed else null
+	var model := raw as Node3D
+	if not model:
+		if is_instance_valid(raw):raw.free()
+		return null
+	if has_mesh(model) and RiggedGun.compatible(spec.id,model):
+		return model
+	model.free()
+	return null
+
+
 static func _prop(parent: Node3D, path: String) -> Node3D:
 	var model := Visuals.mount(parent,{"mesh_path":path})
 	if model and not has_mesh(model):

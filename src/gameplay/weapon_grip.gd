@@ -4,11 +4,36 @@ extends RefCounted
 # Keep only those meshes, and pose once per equip in camera rig space.
 const Reach = preload("res://first_watch/actors/reach.gd")
 const Actor = preload("res://first_watch/actors/actor.gd")
+var outfit := Vector2i(-1,-1)
+var hands: Skeleton3D
 
 
-static func mount(parent: Node3D, profile: Dictionary) -> Skeleton3D:
-	var body: int = profile.get("body",ConvoyState.DEFAULT.body)
-	var path := "res://first_watch/actors/%s.glb" % Actor.BODIES[body]
+# Park outside the outgoing view while a different model supplies its own hands.
+func park(owner: Node3D) -> void:
+	if is_instance_valid(hands) and hands.get_parent()!=owner:
+		hands.hide()
+		hands.reparent(owner,false)
+
+
+func hold(parent: Node3D, profile: Dictionary, support: Vector3, compact: bool) -> Skeleton3D:
+	var look := Vector2i(profile.get("body",ConvoyState.DEFAULT.body),profile.get("dye",ConvoyState.DEFAULT.dye))
+	if is_instance_valid(hands) and look!=outfit:
+		hands.free()
+	if not is_instance_valid(hands):
+		outfit = look
+		hands = mount(parent,look)
+		if not hands:
+			return null
+		ViewmodelRig.dress(hands)
+	elif hands.get_parent()!=parent:
+		hands.reparent(parent,false)
+	pose(hands,support,compact)
+	hands.show()
+	return hands
+
+
+static func mount(parent: Node3D, look: Vector2i) -> Skeleton3D:
+	var path := "res://first_watch/actors/%s.glb" % Actor.BODIES[look.x]
 	if not ResourceLoader.exists(path,"PackedScene"):
 		return null
 	var scene := (load(path) as PackedScene).instantiate()
@@ -28,7 +53,7 @@ static func mount(parent: Node3D, profile: Dictionary) -> Skeleton3D:
 		paint.roughness = .74
 		paint.albedo_color = Color("594a3e") if part.name==&"Hands" else Color("48392d")
 		if String(part.name).begins_with("Sleeve"):
-			paint.albedo_color = Color(Actor.DYES[profile.get("dye",ConvoyState.DEFAULT.dye)])
+			paint.albedo_color = Color(Actor.DYES[look.y])
 		part.material_override = paint
 		part.extra_cull_margin = 2
 	parent.add_child(rig)

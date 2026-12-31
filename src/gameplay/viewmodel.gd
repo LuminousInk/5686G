@@ -48,7 +48,7 @@ func setup(session) -> void:
 	game = session
 	name = "WeaponView"
 	position = HIP
-	weight = GunMotion.new(game)
+	weight = game.armory.motion
 	game.add_child(shot)
 	# A private key and rim keep the weapon readable without lighting the yard.
 	for spec in [[Vector3(-.5,.55,.35),Color("ffe2bd"),2.0,.12],[Vector3(.55,.35,-.5),Color("bcd4e6"),.7,.04]]:
@@ -112,6 +112,13 @@ func show_weapon(model: Node3D, swapped: bool) -> void:
 			wear_hands()
 		if hands:
 			root.add_child(hands)
+		else:
+			# Static, grip-centred props can ship without the optional hand pack.
+			var tip := root.to_local(muzzle.global_position)
+			if tip.z<-.18 and absf(tip.x)<.08:
+				var compact := tip.z>-.32
+				var contact := Vector3(0,-.022,-.028) if compact else tip*.55
+				game.armory.gloves.hold(root,game.convoy.profile,contact,compact)
 	reset()
 	swap_left = SWAP if swapped else 0.0
 

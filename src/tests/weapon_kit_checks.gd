@@ -44,7 +44,7 @@ func run() -> void:
 			if not check(arm.equip(i) and arm.view is ViewmodelRig,"kit equipped "+arm.weapons[i].id):
 				continue
 			var view: ViewmodelRig = arm.view
-			if not check(view.hands and view.hands.visible and view.outfit==Vector2i(body,body+2),"selected body and dye"):
+			if not check(view.hands and view.hands.visible and arm.gloves.outfit==Vector2i(body,body+2),"selected body and dye"):
 				continue
 			if not hands_id:
 				hands_id = view.hands.get_instance_id()
@@ -52,6 +52,7 @@ func run() -> void:
 			check_prop(view,game.weapon.id)
 	check(stock==arm.snapshot() and reserve==game.bag.count("ammo"),"switching both outfits leaves clips, upgrades and reserve unchanged")
 	check(not Kit.has_mesh(arm.view.get_node("VisualRoot/MuzzlePoint")),"empty nodes cannot qualify as a model")
+	mixed_switches(game)
 	await guard("male")
 	await guard("female")
 	current_scene.free()
@@ -59,6 +60,35 @@ func run() -> void:
 		await process_frame
 	print("WEAPON_KIT_RESULT ",passed,"/",failed)
 	quit(1 if failed else 0)
+
+
+# Wrap the real tracked longarm and its fitted marker in memory only. This
+# exercises the static scene contract without loading or shadowing private art.
+func mixed_switches(game) -> void:
+	var arm = game.armory
+	var mount := Node3D.new()
+	Kit.mount(mount,Kit.KITS.ember,true)
+	for child in mount.get_children():
+		child.owner = mount
+	var scene := PackedScene.new()
+	var packed := scene.pack(mount)
+	mount.free()
+	if not check(packed==OK,"bundled longarm and marker packed in memory"):
+		return
+	scene.take_over_path("res://tests/weapon_kit_%d.tscn"%scene.get_instance_id())
+	arm.weapons[0].mesh_path = scene.resource_path
+	var landings: int = game.player.landed.get_connections().size()
+	var pair: Skeleton3D = arm.gloves.hands
+	var stock: Dictionary = arm.snapshot()
+	for i in 4:
+		if not check(arm.equip(0) and arm.view is Viewmodel and arm.view.is_ancestor_of(arm.muzzle),"static prop takes priority"):
+			return
+		check(arm.view.hands!=null or arm.view.is_ancestor_of(pair),"static prop has its hand pack or the selected gloves")
+		if not check(arm.equip(1) and arm.view is ViewmodelRig and arm.view.hands==pair,"return to kit reuses existing gloves"):
+			return
+		check(game.player.landed.get_connections().size()==landings,"landing listeners remain constant")
+	check(stock==arm.snapshot() and game.player.camera.find_children("WeaponView*","Node3D",true,false).size()==1,"mixed switches retain one view and all stock")
+	arm.weapons[0].mesh_path = ""
 
 
 func check_prop(view: ViewmodelRig, id: String) -> void:

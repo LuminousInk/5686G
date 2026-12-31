@@ -9,11 +9,9 @@ const RELOAD := 1.1
 const HOLSTER := .22
 const LAYER := 1<<10
 const Kit = preload("res://gameplay/weapon_kit.gd")
-const Grip = preload("res://gameplay/weapon_grip.gd")
 var game
 var muzzle: Node3D
 var hands: Skeleton3D
-var outfit := Vector2i(-1,-1)
 var hip := Vector3.ZERO
 var ads := Vector3.ZERO
 var long_gun := false
@@ -40,7 +38,7 @@ var weight: GunMotion
 func setup(session) -> void:
 	game = session
 	name = "WeaponView"
-	weight = GunMotion.new(game)
+	weight = game.armory.motion
 	# A private key and rim keep the weapon readable without lighting the yard.
 	for spec in [[Vector3(-.5,.55,.35),Color("ffe2bd"),2.0,.12],[Vector3(.55,.35,-.5),Color("bcd4e6"),.7,.04]]:
 		var lamp := OmniLight3D.new()
@@ -69,18 +67,8 @@ func show_kit(swapped: bool) -> void:
 		ads = Kit.aimed(fit)
 		long_gun = fit.prop!="pistol"
 		muzzle = root.get_node("MuzzlePoint")
-		var profile: Dictionary = game.convoy.profile
-		var look := Vector2i(profile.get("body",ConvoyState.DEFAULT.body),profile.get("dye",ConvoyState.DEFAULT.dye))
-		if hands and outfit!=look:
-			hands.free()
-		if not hands:
-			outfit = look
-			hands = Grip.mount(self,profile)
-			if hands:
-				dress(hands)
-		if hands:
-			Grip.pose(hands,model.transform*Kit.MARKS[fit.prop].support,not long_gun)
-			hands.show()
+		var contact: Vector3 = model.transform*Kit.MARKS[fit.prop].support
+		hands = game.armory.gloves.hold(self,game.convoy.profile,contact,not long_gun)
 	else:
 		# A stripped build still needs a valid effect origin. Never show stale hands.
 		if hands:
