@@ -1,0 +1,188 @@
+name: Afterstorm exact public source PCK closure probe
+on:
+  push:
+    branches: [review/afterstorm-pck-closure-r001]
+    paths: [.github/workflows/afterstorm-pck-closure-r001.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      SOURCE_SHA: 65046361fa24bad1ccae8adb6cc454beeb80bcb4
+      SOURCE_TREE: 8408ee8b1d9393b2efc404f5bc4860aa2efb5fd5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 65046361fa24bad1ccae8adb6cc454beeb80bcb4
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify immutable source and stage only exact public authored files
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(git rev-parse HEAD:src/afterstorm/current_service_asset_pins.json)" = 5a879110c3a4c4e328f135fc929cc1757bd1c18b
+          test "$(git rev-parse HEAD:src/afterstorm/audio/current_grid_effects.json)" = 216fcf2d95971f9e874950424a3ed6068ef8f796
+          mkdir -p "$RUNNER_TEMP/pck-probe-project" "$RUNNER_TEMP/pck-probe-packages" "$RUNNER_TEMP/pck-probe-empty" "$RUNNER_TEMP/pck-probe-evidence"
+          python - "$RUNNER_TEMP/pck-probe-project" <<'PY'
+          import hashlib,json,pathlib,sys
+          root=pathlib.Path(sys.argv[1]); entries={}
+          for manifest in ("src/afterstorm/current_service_asset_pins.json","src/afterstorm/audio/current_grid_effects.json"):
+              doc=json.loads(pathlib.Path(manifest).read_text())
+              assert doc["source_commit"]=="73a0bcfeb1a81918ac922349561c7493d3c4f55e"
+              for name,pin in doc["resources"].items():
+                  assert name.startswith("res://afterstorm/") and name not in entries
+                  rel=pathlib.PurePosixPath(name[6:])
+                  assert ".." not in rel.parts
+                  raw=pathlib.Path("src").joinpath(rel).read_bytes()
+                  git=hashlib.sha1(("blob %d\0"%len(raw)).encode()+raw).hexdigest()
+                  assert len(raw)==pin["bytes"] and git==pin["git_blob"],name
+                  dest=root.joinpath(rel);dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(raw)
+                  entries[name]=pin
+          assert len(entries)==22 and sum(p["bytes"] for p in entries.values())==26180806
+          (root/"exact_public_probe.json").write_text(json.dumps(entries),encoding="utf-8")
+          print("ABSOLUTE_SOURCE_CLOSURE_PINNED artifacts=22 bytes=26180806 public_only=true")
+          PY
+          p="$RUNNER_TEMP/pck-probe-project"
+          cat > "$p/project.godot" <<'GODOT_PROJECT'
+          config_version=5
+          [application]
+          config/name="AfterstormPublicClosureProbe"
+          run/main_scene="res://probe.tscn"
+          [rendering]
+          renderer/rendering_method="gl_compatibility"
+          GODOT_PROJECT
+          cat > "$p/probe.tscn" <<'GODOT_SCENE'
+          [gd_scene load_steps=2 format=3]
+          [ext_resource type="Script" path="res://probe.gd" id="1"]
+          [node name="Probe" type="Node"]
+          script = ExtResource("1")
+          GODOT_SCENE
+          cat > "$p/probe.gd" <<'GODOT_SCRIPT'
+          extends Node
+
+          func git_blob(bytes: PackedByteArray) -> String:
+          	var hash := HashingContext.new()
+          	hash.start(HashingContext.HASH_SHA1)
+          	hash.update(("blob %d"%bytes.size()).to_utf8_buffer())
+          	hash.update(PackedByteArray([0]))
+          	hash.update(bytes)
+          	return hash.finish().hex_encode()
+
+          func _ready() -> void:
+          	var args := OS.get_cmdline_user_args()
+          	var tag: String = args[0] if args.size()>0 else "unlabelled"
+          	var entries: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://exact_public_probe.json"))
+          	if not entries is Dictionary or entries.size()!=22:
+          		print("PCK_PROBE_HOLD manifest missing")
+          		get_tree().quit(2)
+          		return
+          	var raw_ok := 0
+          	var import_ok := 0
+          	var import_total := 0
+          	for path: String in entries:
+          		var row: Dictionary = entries[path]
+          		var raw := FileAccess.get_file_as_bytes(path) if FileAccess.file_exists(path) else PackedByteArray()
+          		var valid := raw.size()==int(row.bytes) and git_blob(raw)==row.git_blob
+          		if valid:raw_ok+=1
+          		var ext := path.get_extension()
+          		var loaded := false
+          		if ext!="bin":
+          			import_total+=1
+          			var resource := ResourceLoader.load(path) if ResourceLoader.exists(path) else null
+          			loaded = (resource is PackedScene if ext=="gltf" else (resource is Texture2D if ext=="png" else resource is AudioStream and (resource as AudioStream).get_length()>0.0))
+          			if loaded:import_ok+=1
+          		print("PCK_PROBE_RESOURCE ",tag," ",path," raw_exact=",valid," import_ok=",loaded," raw_bytes=",raw.size())
+          	print("PCK_CLOSURE_PROBE ",tag," raw=",raw_ok,"/22 imports=",import_ok,"/",import_total," owner_first_watch_feature=",OS.has_feature("owner_first_watch")," raw_closure=",raw_ok==22)
+          	var ok := import_total==17 and import_ok==17
+          	if tag=="source":ok=ok and raw_ok==22
+          	get_tree().quit(0 if ok else 2)
+          GODOT_SCRIPT
+          cat > "$p/export_presets.cfg" <<'GODOT_EXPORT'
+          [preset.0]
+          name="LinuxExisting"
+          platform="Linux"
+          runnable=true
+          custom_features="owner_first_watch"
+          export_filter="all_resources"
+          include_filter="*.json,*.bin,*.dialogue,content/*"
+          exclude_filter=""
+          export_path=""
+          script_export_mode=2
+          [preset.0.options]
+          binary_format/architecture="x86_64"
+          binary_format/embed_pck=false
+          texture_format/s3tc_bptc=true
+          texture_format/etc2_astc=false
+
+          [preset.1]
+          name="LinuxExactInclude"
+          platform="Linux"
+          runnable=true
+          custom_features="owner_first_watch"
+          export_filter="all_resources"
+          include_filter="*.json,*.bin,*.dialogue,content/*,afterstorm/workshop/*.gltf,afterstorm/workshop/*.png,afterstorm/weather/outflow.png,afterstorm/audio/grid_*.ogg"
+          exclude_filter=""
+          export_path=""
+          script_export_mode=2
+          [preset.1.options]
+          binary_format/architecture="x86_64"
+          binary_format/embed_pck=false
+          texture_format/s3tc_bptc=true
+          texture_format/etc2_astc=false
+          GODOT_EXPORT
+      - name: Install official Godot 4.6.3
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --silent --show-error https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot-engine"
+          chmod +x "$RUNNER_TEMP/godot-engine/Godot_v4.6.3-stable_linux.x86_64"
+          ln -s "$RUNNER_TEMP/godot-engine/Godot_v4.6.3-stable_linux.x86_64" "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Actual source baseline import and closure
+        run: |
+          set -euo pipefail
+          p="$RUNNER_TEMP/pck-probe-project"; out="$RUNNER_TEMP/pck-probe-evidence"
+          godot --version | tee "$out/version.log"
+          godot --headless --path "$p" --import 2>&1 | tee "$out/source-import.log"
+          if grep -Eq 'SCRIPT ERROR|Parse Error:|ERROR:' "$out/source-import.log"; then exit 2; fi
+          godot --headless --path "$p" -- source 2>&1 | tee "$out/source.log"
+          grep -q '^PCK_CLOSURE_PROBE source raw=22/22 imports=17/17 ' "$out/source.log"
+      - name: Actual existing include export and isolated PCK readback
+        run: |
+          set -euo pipefail
+          p="$RUNNER_TEMP/pck-probe-project"; pk="$RUNNER_TEMP/pck-probe-packages/existing.pck"; out="$RUNNER_TEMP/pck-probe-evidence"
+          godot --headless --path "$p" --export-pack LinuxExisting "$pk" 2>&1 | tee "$out/existing-export.log"
+          test -s "$pk"
+          sha256sum "$pk" | sed 's|  .*|  existing.pck|' > "$out/existing-pck.sha256"
+          (cd "$RUNNER_TEMP/pck-probe-empty" && godot --headless --main-pack "$pk" -- existing) 2>&1 | tee "$out/existing-readback.log"
+          grep -q '^PCK_CLOSURE_PROBE existing raw=[0-9]*/22 imports=17/17 ' "$out/existing-readback.log"
+      - name: Actual exact resource include export and isolated PCK readback
+        run: |
+          set -euo pipefail
+          p="$RUNNER_TEMP/pck-probe-project"; pk="$RUNNER_TEMP/pck-probe-packages/exact.pck"; out="$RUNNER_TEMP/pck-probe-evidence"
+          godot --headless --path "$p" --export-pack LinuxExactInclude "$pk" 2>&1 | tee "$out/exact-export.log"
+          test -s "$pk"
+          sha256sum "$pk" | sed 's|  .*|  exact.pck|' > "$out/exact-pck.sha256"
+          (cd "$RUNNER_TEMP/pck-probe-empty" && godot --headless --main-pack "$pk" -- exact) 2>&1 | tee "$out/exact-readback.log"
+          grep -q '^PCK_CLOSURE_PROBE exact raw=[0-9]*/22 imports=17/17 ' "$out/exact-readback.log"
+      - name: Preserve only logs and hashes, not packages or source assets
+        if: always()
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git diff HEAD --exit-code -- src content assets tools
+          printf '%s\n' "$SOURCE_SHA" "$SOURCE_TREE" > "$RUNNER_TEMP/pck-probe-evidence/source.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Afterstorm-public-PCK-exact-source-closure
+          path: ${{ runner.temp }}/pck-probe-evidence/
+          if-no-files-found: error
+          retention-days: 7
