@@ -50,18 +50,21 @@ static func read() -> Dictionary:
 				accepted.append(item)
 		if not accepted.is_empty():
 			validated[id] = {"paths":accepted,"credit":credit}
-	if validated.is_empty() or not audio_pack_only() or not ProjectSettings.load_resource_pack(PACK,false):
+	if validated.is_empty():
+		return {}
+	var pack_members := audio_pack_members()
+	if pack_members.is_empty() or not ProjectSettings.load_resource_pack(PACK,false):
 		return {}
 	# Never advertise an unavailable imported stream as playable.
 	for id in validated:
 		var loaded := []
 		for path in validated[id].paths:
 			var remap := ConfigFile.new()
-			if remap.load(path+".import")!=OK:
+			if not pack_members.has((path+".import").trim_prefix("res://")) or remap.load(path+".import")!=OK:
 				continue
 			var target := str(remap.get_value("remap","path",""))
 			var kind := str(remap.get_value("remap","type",""))
-			if not target.begins_with("res://.godot/imported/") or target.contains("..") or target.get_extension() not in ["sample","oggvorbisstr","mp3str"] or kind not in ["AudioStreamWAV","AudioStreamOggVorbis","AudioStreamMP3"]:
+			if not pack_members.has(target.trim_prefix("res://")) or not target.begins_with("res://.godot/imported/") or target.contains("..") or target.get_extension() not in ["sample","oggvorbisstr","mp3str"] or kind not in ["AudioStreamWAV","AudioStreamOggVorbis","AudioStreamMP3"]:
 				continue
 			if ResourceLoader.exists(path,"AudioStream"):
 				var stream = ResourceLoader.load(path,"AudioStream")
@@ -75,48 +78,48 @@ static func read() -> Dictionary:
 # Godot 4.6 PCK format v3, ordinary relative, unencrypted entries only.
 # Inspect member names before mounting: no project/script/scene/other file
 # can be supplied by this audio-only mount, even with a matching digest.
-static func audio_pack_only() -> bool:
+static func audio_pack_members() -> Dictionary:
 	var file := FileAccess.open(PACK,FileAccess.READ)
 	if not file or file.get_length()<44 or file.get_length()>32*1024*1024:
-		return false
+		return {}
 	if file.get_buffer(4).get_string_from_ascii()!="GDPC" or file.get_32()!=3:
-		return false
+		return {}
 	if file.get_32()!=4 or file.get_32()!=6 or file.get_32()!=3 or file.get_32()!=2:
-		return false
+		return {}
 	var data_start := file.get_64()
 	var index_at := file.get_64()
 	if data_start<40 or index_at<data_start or index_at>file.get_length()-4:
-		return false
+		return {}
 	file.seek(index_at)
 	var count := file.get_32()
 	if count<1 or count>512:
-		return false
+		return {}
 	var seen := {}
 	for n in count:
 		if file.get_position()>file.get_length()-4:
-			return false
+			return {}
 		var width := file.get_32()
 		if width<4 or width>1024 or width%4!=0 or file.get_position()>file.get_length()-width-36:
-			return false
+			return {}
 		var raw := file.get_buffer(width)
 		var zero := raw.find(0)
 		if zero>=0:
 			for i in range(zero,width):
 				if raw[i]!=0:
-					return false
+					return {}
 			raw = raw.slice(0,zero)
 		var path := raw.get_string_from_utf8()
 		if path.is_empty() or path.contains("..") or path.contains("\\") or path.contains(":") or path.contains("//"):
-			return false
+			return {}
 		var ext := path.get_extension()
 		var imported := path.begins_with(".godot/imported/") and ext in ["sample","oggvorbisstr","mp3str"]
-		var metadata := path.begins_with("owner_preview/audio/") and ext in ["import","txt","pdf"]
+		var metadata := path.begins_with("owner_preview/audio/") and (ext in ["txt","pdf"] or (ext=="import" and path.trim_suffix(".import").get_extension() in ["wav","ogg","mp3"]))
 		if not (imported or metadata) or seen.has(path) or FileAccess.file_exists("res://"+path):
-			return false
+			return {}
 		seen[path] = true
 		var offset := file.get_64()
 		var bytes := file.get_64()
 		file.get_buffer(16)
 		if file.get_32()!=0 or offset<0 or bytes<1 or offset>index_at-data_start or bytes>index_at-data_start-offset:
-			return false
-	return file.get_position()==file.get_length()
+			return {}
+	return seen if file.get_position()==file.get_length() else {}
