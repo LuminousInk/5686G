@@ -48,10 +48,15 @@ func update(delta: float) -> void:
 	guidance_hint = ""
 	# Optional guidance only: the signed convoy has no tracked marker until the
 	# player chooses one. Offer the actual authored lead, never write a route.
-	if record.first_night() and not record.tracked and Prefs.options.guidance:
-		if record.route:
+	if record.first_night() and Prefs.options.guidance:
+		if record.tracked:
+			guidance_hint = tracked_goal(record.tracked,record.fixed)
+		elif record.route:
 			pin = "fire"
 			guidance_hint = "Return to the fire when ready"
+		elif "breaker" in record.found and not w.ledger.requirement("randy") and w.camp.usable("randy"):
+			pin = "randy"
+			guidance_hint = tracked_goal(pin,record.fixed)
 		elif record.heard.is_empty() and record.profile.deputy in ConvoyState.CREW and w.camp.usable(record.profile.deputy):
 			pin = record.profile.deputy
 			guidance_hint = "Speak to "+ConvoyState.CREW[pin].name
@@ -186,6 +191,16 @@ func _checkpoint_fault(rect: Rect2) -> void:
 	var row_height := rect.size.y/maxf(1.,float(lines.size()))
 	for i in lines.size():
 		ink(Rect2(rect.position+Vector2(padding,i*row_height),Vector2(rect.size.x-padding*2.,row_height)),lines[i],BODY,font_size,ALERT,1)
+
+
+static func tracked_goal(id: String, fixed: Array) -> String:
+	if id=="fire":
+		return "Return to the campfire"
+	if id in Posts.FINDS:
+		return "Salvage "+Posts.label(id).to_lower()
+	if id=="truck" and id in fixed:
+		return "Locate the convoy truck"
+	return Posts.action(id,true)
 
 
 func _heading(record: ConvoyState) -> void:

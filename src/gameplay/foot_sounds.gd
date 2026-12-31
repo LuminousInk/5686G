@@ -52,6 +52,10 @@ func land(speed: float) -> void:
 
 
 func _process(delta: float) -> void:
+	# Score stays alive during dialogue/menu pauses; do not spend or queue
+	# the player's gameplay breathing cooldown while the world is stopped.
+	if get_tree().paused:
+		return
 	breath -= delta
 	var effort: float = game.player.effort
 	if breath>0 or effort<.3 or game.hp<=0 or game.car.driving:

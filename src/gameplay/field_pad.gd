@@ -55,13 +55,22 @@ func collect(id: String) -> bool:
 	if game.watch and game.convoy.active():
 		hint = "PAD to scrap" if Front.touch else "I to scrap"
 	game.notify(items[id].name+"   •   "+hint)
+	# One successful pickup; active First Watch keeps the panel-sounds preference.
+	if game.watch and game.convoy.active():
+		game.watch.cue("salvage")
+	elif is_instance_valid(game.score) and game.score.able("pickup"):
+		game.score.bank.play("pickup")
 	return true
 
 
 func scrap_junk() -> bool:
-	if not game.bag.scrap(junk.map(func(id): return items[id].yields),game.progress.bonus("metal")):
+	var before: int = game.bag.count("metal_scrap")
+	var extra: int = game.progress.bonus("metal")
+	if not game.bag.scrap(junk.map(func(id): return items[id].yields),extra):
 		return false
 	junk.clear()
+	if extra>0:
+		game.notify("Junk scrapped  /  +%d metal (includes +%d bonus)" % [game.bag.count("metal_scrap")-before,extra])
 	return true
 
 

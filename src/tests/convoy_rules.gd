@@ -62,6 +62,7 @@ static func run(game, check: Callable) -> void:
 	_check_supply(camp,game,check)
 	_check_damage(camp.record,check)
 	_check_first_watch_repair(game,check)
+	check_first_repair(open_ledger(game),check)
 
 
 static func _check_first_watch_repair(game, check: Callable) -> void:
@@ -125,6 +126,22 @@ static func _check_first_watch_repair(game, check: Callable) -> void:
 		and alternate.count("circuitry")==0 and alternate.record.found==["pallet"]
 		and alternate.record.fixed==["shelter"] and alternate.record.available_power()==1,
 		"Pallet-only shelter is a real alternative first success without circuitry")
+
+
+static func check_first_repair(camp: CampLedger, check: Callable) -> void:
+	var profile := camp.record.profile.duplicate()
+	profile.deputy = "lyle"
+	profile.origin = 2
+	var metal := int(ConvoyState.bonuses(profile).get("metal",0))
+	check.call(metal==7 and camp.take("breaker") and camp.count("metal_scrap")==11
+		and camp.count("circuitry")==3 and not camp.take("breaker"),
+		"Settlers and Lyle stack on junk batches, not on a fixed breaker cache")
+	check.call(camp.requirement("reactor")=="Wake Randy first" and camp.complete("randy")
+		and camp.count("circuitry")==0 and not camp.complete("randy")
+		and camp.requirement("reactor").begins_with("Need "),
+		"One breaker wakes Randy once and reveals the remaining reactor costs")
+	check.call(camp.bag.scrap([{"metal_scrap":1},{"metal_scrap":2}],metal)
+		and camp.count("metal_scrap")==21,"The combined bonus applies once per batch")
 
 
 static func open_ledger(game) -> CampLedger:

@@ -22,7 +22,9 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	resized.connect(queue_redraw)
+	resized.connect(func():
+		_release()
+		queue_redraw())
 	visibility_changed.connect(_release)
 	set_process(false)
 
@@ -34,6 +36,12 @@ func _release() -> void:
 	spring_left = 0
 	stick = Vector2.ZERO
 	set_process(false)
+
+
+func _notification(what: int) -> void:
+	if is_node_ready() and what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED]:
+		_release()
+		queue_redraw()
 
 
 func _process(delta: float) -> void:
@@ -195,6 +203,12 @@ func key_for(e: InputEvent) -> int:
 func handle(event: InputEvent) -> void:
 	if blocked:
 		return
+	if event is InputEventScreenDrag:
+		# Keep the original finger until lift, but never re-arm after leaving.
+		if event.index==pointer_owner and not pressed.is_empty() and hit(event.position)!=pressed:
+			pressed = ""
+			queue_redraw()
+		return
 	if event is InputEventMouseMotion:
 		if event.relative.length_squared() > 0:
 			using_pad = false
@@ -216,7 +230,7 @@ func handle(event: InputEvent) -> void:
 			pressed = id
 			select(id)
 		elif pointer_owner==owner:
-			var fire: bool = pressed == id and not event.canceled
+			var fire: bool = not pressed.is_empty() and pressed == id and not event.canceled
 			pressed = ""
 			pointer_owner = -2
 			if fire:
