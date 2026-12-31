@@ -1,0 +1,259 @@
+name: Public Compatibility actual corridor route witness
+on:
+  push:
+    branches: [dot/public-compat-corridor-68f66-r001]
+    paths: [.github/workflows/public-compat-corridor-68f66-r001.yml]
+permissions:
+  contents: read
+jobs:
+  actual_compat_route:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SOURCE_SHA: 68f66cabe0230d1420ac244cc476117772b28771
+      SOURCE_TREE: 854517ba22b445365972961ea8f5ae7fd4c75998
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 68f66cabe0230d1420ac244cc476117772b28771
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install official pinned Godot and software graphics
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 libgl1-mesa-dri fonts-dejavu-core
+          python -m pip install Pillow==13.0.0
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Exact source actual ordinary stock route over exterior boundary and return
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git diff --exit-code
+          test "$(git hash-object src/weather/storm_sky.gd)" = "96dc73522181b1bf786c3841bffe04f8c8ba0afa"
+          test "$(git hash-object src/world/garden.gd)" = "95a7735e6df17a4d82698322f3edb798cc15c712"
+          test "$(git hash-object src/world/south/antone/v2/review_gate.gd)" = "4af9a18e7e1e706862d72a2dbf344c710cea0700"
+          test "$(git hash-object src/world/south/antone/v2/weather.gd)" = "cd9405d5d79b575980a60cbd5cea2479c23c1882"
+          test "$(git hash-object src/world/south/antone/weather.gd)" = "d21ad384b234a818051083522eae39f121f1ac32"
+          test "$(git hash-object src/beta/start.gd)" = "e89ebab6baf4674ad044b15a93f75b943874d482"
+          test "$(git hash-object src/beta/title_page.gd)" = "ce4d6a5220cff759c4bd3760cd32b14690b372c1"
+          test "$(git hash-object src/beta/desk.gd)" = "7082a44948ad7d994bec16a59915113d57e3dd75"
+          test "$(git hash-object src/gameplay/player_input.gd)" = "47f39a900e99665e7a0f72d94529c2f0ef14268f"
+          test "$(git hash-object src/gameplay/fps_controller.gd)" = "ce25d5b77c5acd527dbddd521fa9a7cbf6980356"
+          test "$(git hash-object src/world/corridor.gd)" = "d4283a0f110541bb29ddb363e09fa994bc530d23"
+          test "$(git hash-object src/world/biome_director.gd)" = "22769fd692dfbe2026656dda41a6a6051fb6788e"
+          test "$(git hash-object src/gameplay/yard_show.gd)" = "458ceca2774844370104dbf80599bdb946aabf32"
+          test "$(git hash-object src/gameplay/picture.gd)" = "5845c10f389ce400dcebfd886a7c50727dbb0fdb"
+          test "$(git hash-object src/weather/weather.gd)" = "77ebba518ad069c66612cf85fae21ccfdd4bc9ba"
+          echo 'EXACT_COMPAT_SOURCE_PINS_PASS 15'
+          out="$RUNNER_TEMP/public-compat-route-evidence"; profile="$RUNNER_TEMP/public-compat-route-profile"
+          mkdir -p "$out" "$profile"/{home,data,config,cache,runtime}
+          chmod 700 "$profile/runtime"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime"
+          if env | grep -Eq '^LONESTAR_'; then echo 'unexpected profile/override env'; exit 1; fi
+          export LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2
+          timeout --kill-after=15s 180s godot --headless --path src --import 2>&1 | tee "$out/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error' "$out/import.log"; then exit 1; fi
+          observer="$PWD/tools/review_public_compat_corridor.gd"
+          test ! -e "$observer"
+          trap 'rm -f "$observer"' EXIT
+          cat > "$observer" <<'GD'
+          extends SceneTree
+          
+          # Stock built-up Boneyard's actual menu, keyboard movement only.
+          # No player/car transforms, teleport, corridor.refresh/travel/sky_outside, or weather forcing.
+          var beta:Node
+          var out:=""
+          var travel_distance:=0.0
+          var blocker:=""
+          
+          func _initialize()->void:
+          	run.call_deferred()
+          
+          func fail(why:String)->void:
+          	print("COMPAT_ROUTE_HOLD ",why)
+          	quit(2)
+          
+          func frame()->void:
+          	await process_frame
+          	await RenderingServer.frame_post_draw
+          	await process_frame
+          
+          func key_event(key:int, pressed:bool)->InputEventKey:
+          	var e:=InputEventKey.new()
+          	e.keycode=key
+          	e.physical_keycode=key
+          	e.pressed=pressed
+          	return e
+          
+          func ui_key(key:int)->void:
+          	root.push_input(key_event(key,true),true)
+          	await process_frame
+          	root.push_input(key_event(key,false),true)
+          	await frame()
+          
+          func physical(key:int, down:bool)->void:
+          	Input.parse_input_event(key_event(key,down))
+          
+          func release(key:int)->void:
+          	physical(key,false)
+          	physical(KEY_SHIFT,false)
+          
+          func shot(name:String)->bool:
+          	await frame()
+          	var im:=root.get_texture().get_image()
+          	return im!=null and not im.is_empty() and im.get_size()==Vector2i(480,320) and im.save_png(out.path_join(name+".png"))==OK
+          
+          func walk_to(p:FPSController,key:int,axis:int,goal:float,sign_value:float,ticks:int,sprint:bool)->bool:
+          	var start:Vector3=p.position
+          	var prev:Vector3=start
+          	var best:float=sign_value*start[axis]
+          	var last_progress:=0
+          	physical(key,true)
+          	if sprint:physical(KEY_SHIFT,true)
+          	await physics_frame
+          	if not Input.is_physical_key_pressed(key):
+          		release(key)
+          		blocker="physical key state did not accept actual input"
+          		return false
+          	var reached:=false
+          	for t in ticks:
+          		await physics_frame
+          		if not is_instance_valid(p) or not is_instance_valid(beta.game) or beta.game.hp<=0 or paused or beta.game.modal or beta.game.car.driving:
+          			blocker="ordinary movement lost playable state"
+          			break
+          		var here:Vector3=p.position
+          		var step:=here.distance_to(prev)
+          		if not is_finite(step) or step>1.5:
+          			blocker="unexpected displacement, not ordinary continuous travel"
+          			break
+          		travel_distance+=step
+          		prev=here
+          		var progress:float=sign_value*here[axis]
+          		if progress>=sign_value*goal:
+          			reached=true
+          			break
+          		if progress>best+.08:
+          			best=progress
+          			last_progress=t
+          		elif t-last_progress>180:
+          			blocker="physical obstruction/no progress at "+str(here)
+          			break
+          	release(key)
+          	for i in 10:await physics_frame
+          	print("COMPAT_ROUTE_SEGMENT key=",key," start=",start," end=",p.position," travel=",travel_distance," reached=",reached)
+          	if not reached and blocker.is_empty():blocker="ordinary route time/frame bound at "+str(p.position)
+          	return reached
+          
+          func run()->void:
+          	var args:=OS.get_cmdline_user_args()
+          	if args.size()!=1:
+          		fail("expected isolated output directory");return
+          	out=args[0]
+          	if DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="gl_compatibility" or root.size!=Vector2i(480,320) or not Picture.simple():
+          		fail("not actual graphical Compatibility at 480x320");return
+          	print("COMPAT_ROUTE_RENDERER ",DisplayServer.get_name()," ",RenderingServer.get_current_rendering_method()," ",RenderingServer.get_video_adapter_name())
+          	if FileAccess.file_exists("user://relief.v1.json") or FileAccess.file_exists("user://built_up.v1.json") or FileAccess.file_exists("user://settings.cfg"):
+          		fail("not fresh isolated profile");return
+          	if change_scene_to_file("res://beta/start.tscn")!=OK:
+          		fail("beta startup");return
+          	await scene_changed
+          	beta=current_scene
+          	await frame()
+          	if beta.startup!=null or not beta.menu.opened or beta.menu.front_page.rows().size()<2 or beta.menu.front_page.rows()[1][1]!="built":
+          		fail("actual stock Built-up menu absent");return
+          	await ui_key(KEY_DOWN)
+          	if beta.menu.front_page.at!=1:
+          		fail("actual menu navigation did not select Built-up Boneyard");return
+          	await ui_key(KEY_ENTER)
+          	for i in 1800:
+          		if is_instance_valid(beta.game) and beta.menu.running and not beta.menu.loading and not beta.menu.opened and not paused:break
+          		await process_frame
+          	if not is_instance_valid(beta.game) or not beta.menu.running or beta.menu.loading or beta.menu.opened or paused or not beta.menu.front_page.built:
+          		fail("actual stock Built-up Boneyard did not launch");return
+          	var game=beta.game
+          	var p:FPSController=game.player
+          	var corridor=game.corridor
+          	var weather=game.storm
+          	var biome=corridor.director
+          	var sky_node:WorldEnvironment=game.get_parent().get_node("Sky") as WorldEnvironment
+          	var yard_env:Environment=game.get_parent().lighting.env
+          	for i in 12:await physics_frame
+          	if game.watch!=null or game.news.reading() or game.car.driving or game.modal or root.get_camera_3d()!=p.camera or not p.is_on_floor() or absf(p.rotation.y)>.05 or absf(p.position.x+3.)>1.2 or absf(p.position.z-11.)>1.2:
+          		fail("ordinary initial player state mismatch "+str(p.position));return
+          	if not is_instance_valid(weather) or not is_instance_valid(biome) or sky_node.environment!=yard_env or corridor.daylight!=null:
+          		fail("initial yard Environment/Weather/Biome identity absent");return
+          	var wid:int=weather.get_instance_id()
+          	var bid:int=biome.get_instance_id()
+          	var eid:int=sky_node.get_instance_id()
+          	var start_clock:float=biome.clock
+          	print("COMPAT_ROUTE_ACTUAL_START stock_built_up=true at=",p.position)
+          	# Authored south crossing center x=0; approach by actual D; then S through gate z44/53 and exterior boundary radius165.
+          	if not await walk_to(p,KEY_D,0,0.0,1.,180,false):
+          		fail(blocker);return
+          	if absf(p.position.x)>1.5:
+          		fail("could not align ordinary south crossing lane");return
+          	if not await walk_to(p,KEY_S,2,172.,1.,2100,true):
+          		fail(blocker);return
+          	var radius:=Vector2(p.position.x,p.position.z).length()
+          	if radius<=165. or not corridor.active or not is_instance_valid(corridor.daylight) or travel_distance<155.:
+          		fail("ordinary movement never entered real exterior sky");return
+          	var ext:Environment=corridor.daylight.environment
+          	if not is_instance_valid(ext) or ext==yard_env or sky_node.environment!=null or ext.volumetric_fog_enabled or not ext.fog_enabled or ext.fog_density<=0. or weather.get_instance_id()!=wid or game.storm.get_instance_id()!=wid or corridor.director.get_instance_id()!=bid or sky_node.get_instance_id()!=eid or biome.clock<=start_clock:
+          		fail("actual outside Environment/ordinary fog/Weather/Biome ownership mismatch");return
+          	for part in weather.parts:
+          		if part is StormSky and is_instance_valid(part.murk):
+          			fail("unsupported actual volumetric storm murk in Compatibility");return
+          	if root.get_camera_3d()!=p.camera or not await shot("public-compat-actual-exterior"):
+          		fail("actual exterior player postdraw frame unavailable");return
+          	print("COMPAT_ROUTE_OUTSIDE_PASS radius=",radius," travel=",travel_distance," volumetric=false ordinary_fog=true density=",ext.fog_density," same_weather=true same_biome=true")
+          	# Real W return crosses back under 165, restoring current yard light without any source forcing. No whole-town travel claim.
+          	if not await walk_to(p,KEY_W,2,153.,-1.,450,true):
+          		fail("return "+blocker);return
+          	var returned:=Vector2(p.position.x,p.position.z).length()
+          	if returned>=165. or corridor.daylight!=null or sky_node.environment!=yard_env or game.storm.get_instance_id()!=wid or corridor.director.get_instance_id()!=bid or sky_node.get_instance_id()!=eid:
+          		fail("normal return did not restore existing yard Environment and shared controllers");return
+          	if root.get_camera_3d()!=p.camera or not await shot("public-compat-actual-return"):
+          		fail("actual return player postdraw frame unavailable");return
+          	print("COMPAT_ROUTE_RETURN_PASS radius=",returned," total_continuous_travel=",travel_distance," original_yard_environment_restored=true same_weather=true same_biome=true")
+          	beta.shutdown()
+          GD
+          timeout --kill-after=15s 600s xvfb-run -a godot --fixed-fps 15 --path src --resolution 480x320 --audio-driver Dummy --rendering-method gl_compatibility --script "$observer" -- "$out" 2>&1 | tee "$out/actual.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|COMPAT_ROUTE_HOLD' "$out/actual.log"; then exit 1; fi
+          grep -F 'COMPAT_ROUTE_RENDERER X11 gl_compatibility' "$out/actual.log"
+          grep -qi llvmpipe "$out/actual.log"
+          grep -F 'COMPAT_ROUTE_ACTUAL_START' "$out/actual.log"
+          grep -F 'COMPAT_ROUTE_OUTSIDE_PASS' "$out/actual.log"
+          grep -F 'COMPAT_ROUTE_RETURN_PASS' "$out/actual.log"
+          python - "$out" "$SOURCE_SHA" "$SOURCE_TREE" <<'PY'
+          import hashlib,json,pathlib,sys
+          from PIL import Image,ImageStat
+          r=pathlib.Path(sys.argv[1]);result={"source":sys.argv[2],"tree":sys.argv[3],"profile":"public stock Built-up Boneyard graphical software Compatibility; ordinary physical input; not owner art, physical GPU, South V2 runtime or performance benchmark","images":{}}
+          for n in ("public-compat-actual-exterior.png","public-compat-actual-return.png"):
+           p=r/n
+           with Image.open(p) as im:
+            im.load();assert im.size==(480,320),n
+            gray=im.convert("L");s=ImageStat.Stat(gray);lo,hi=gray.getextrema();assert hi-lo>=35 and s.stddev[0]>=5 and 3<s.mean[0]<252,n
+            result["images"][n]={"sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"bytes":p.stat().st_size,"dimensions":list(im.size),"mean":s.mean[0],"stddev":s.stddev[0]}
+          (r/"receipt.json").write_text(json.dumps(result,indent=2)+"\n")
+          print(json.dumps(result))
+          PY
+          git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact-public-compat-corridor-ordinary-route
+          path: |
+            ${{ runner.temp }}/public-compat-route-evidence/public-compat-actual-exterior.png
+            ${{ runner.temp }}/public-compat-route-evidence/public-compat-actual-return.png
+            ${{ runner.temp }}/public-compat-route-evidence/receipt.json
+            ${{ runner.temp }}/public-compat-route-evidence/actual.log
+            ${{ runner.temp }}/public-compat-route-evidence/import.log
+          retention-days: 7
+          if-no-files-found: error
