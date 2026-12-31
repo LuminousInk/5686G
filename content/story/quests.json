@@ -28,9 +28,9 @@
     },
     {
      "id": "pilot",
-     "objective": "Read No. 6's maintenance tag. Return to your quartermaster and decide where spare power goes.",
+     "objective": "Repair Randy, have him inspect No. 6, then report to your quartermaster and decide where spare power goes.",
      "at": [
-      "no6!tag_read",
+      "randy!tag_read",
       "ticket"
      ]
     },
@@ -149,7 +149,7 @@
       "caps": 0,
       "reputation": {}
      },
-     "summary": "The group looks to you. Your quartermaster keeps the supplies moving while Randy is offline.",
+     "summary": "The group looks to you. Your quartermaster keeps the supplies moving.",
      "event": "quest:pilot_accept"
     },
     {
@@ -162,7 +162,7 @@
       "caps": 0,
       "reputation": {}
      },
-     "summary": "No. 6 still has a live reactor. Somebody has punched a time in the tag.",
+     "summary": "No. 6 still has a live reactor. Someone left a star-marked gate-change entry.",
      "event": "quest:pilot_done"
     },
     {
@@ -426,14 +426,14 @@
     },
     {
      "id": "inspect",
-     "objective": "Read the maintenance tag on Locomotive No. 6.",
+     "objective": "Repair Randy, then have him inspect Locomotive No. 6.",
      "at": [
-      "no6"
+      "randy"
      ]
     },
     {
      "id": "report",
-     "objective": "Report the tag to your quartermaster.",
+     "objective": "Report the engine findings (6:40, star mark) to your quartermaster.",
      "at": [
       "ticket"
      ]
@@ -486,7 +486,7 @@
       "caps": 0,
       "reputation": {}
      },
-     "summary": "Reactor live. Pilot out. And a small star-shaped hole punched beside the words GATE CHANGES 6:40.",
+     "summary": "Reactor live. Pilot out. Spare power for one load. An extra entry marked GATE CHANGES 6:40 bears a star.",
      "event": "tag_read"
     },
     {

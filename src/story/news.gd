@@ -115,6 +115,7 @@ func paint() -> void:
 	var lesson: String = game.director.opening.lesson() if not said else ""
 	if lesson and not game.hud.labels.prompt.visible:
 		HudArt.write(art,Vector2(0,size.y*.68),lesson,roundi(20*unit),1,size.x,HORIZONTAL_ALIGNMENT_CENTER)
+	var card := objective_card(size,unit)
 	if said and not game.conversation.active:
 		var points := roundi(20*unit)
 		# On a phone the thumbs own the corners, so words keep to the middle, under the sights.
@@ -123,15 +124,101 @@ func paint() -> void:
 		var text: String = (said.who+": " if said.who else "")+said.text
 		var tall := HudArt.font().get_multiline_string_size(text,HORIZONTAL_ALIGNMENT_CENTER,wide,points).y
 		var y := size.y*((.8 if flat else .575) if Front.touch else (.8 if flat else .7))-tall
-		block(Vector2((size.x-wide)*.5,y),text,points,wide,clampf(said.left*3,0,1),HORIZONTAL_ALIGNMENT_CENTER)
+		var origin := Vector2((size.x-wide)*.5,y)
+		var compact := short_walk_caption(size,text,points,card.get("box",Rect2()))
+		if compact.has_area():
+			origin = compact.position
+			wide = compact.size.x
+		block(origin,text,points,wide,clampf(said.left*3,0,1),HORIZONTAL_ALIGNMENT_CENTER)
 	# One location for arrival guidance and actual quest-change feedback. Never takes input.
-	var card := objective_card(size,unit)
 	if not card.is_empty():
 		var box: Rect2 = card.box
 		var fade: float = card.fade
 		HudArt.write(art,box.position+Vector2(0,card.heading_size),card.heading,card.heading_size,fade,box.size.x,HORIZONTAL_ALIGNMENT_RIGHT)
 		HudArt.line(art,Rect2(box.position+Vector2(box.size.x*.35,card.heading_size+5*unit),Vector2(box.size.x*.65,1.6*unit)),fade)
 		block(box.position+Vector2(0,card.heading_size+10*unit),card.text,card.points,box.size.x,fade,HORIZONTAL_ALIGNMENT_RIGHT)
+
+
+# On the shortest landscape walk screens, the old caption strip can cover
+# the actual action prompt and aim buttons. Reserve real HUD/control geometry
+# and keep the full existing line, font size and reading time.
+static func short_walk_caption_size(size: Vector2) -> bool:
+	return size.x>=480. and size.x<=760. and size.y>=320. and size.y<=429. and size.x>=size.y
+
+
+func short_walk_caption(size: Vector2, text: String, points: int, objective: Rect2) -> Rect2:
+	if not Front.touch or not short_walk_caption_size(size) or not game.front or not is_instance_valid(game.front.thumbs):
+		return Rect2()
+	var thumbs = game.front.thumbs
+	if not thumbs.is_visible_in_tree() or thumbs.mode!="walk":
+		return Rect2()
+	var blocked: Array[Rect2] = []
+	if objective.has_area():
+		blocked.append(objective)
+	var to_news := art.get_global_transform_with_canvas().affine_inverse()
+	var hud_art: HudArt = game.hud.art
+	if hud_art.is_visible_in_tree():
+		var hud_local := to_news*hud_art.get_global_transform_with_canvas()
+		for box in [hud_art.left,hud_art.right]:
+			if box.has_area():
+				blocked.append(hud_local*box)
+		# Damage direction is live feedback, not empty screen space.
+		var mid := (hud_art.size*.5).floor()
+		var reach := minf(hud_art.size.x,hud_art.size.y)*.23
+		for wound in hud_art.wounds:
+			var way := wrapf(wound.x-hud_art.heading,-PI,PI)-PI/2.
+			var arc := Rect2(mid+Vector2.from_angle(way-.3375)*reach,Vector2.ZERO)
+			for i in 9:
+				arc = arc.expand(mid+Vector2.from_angle(way+(i-4.5)*.075+.08)*reach)
+			blocked.append(hud_local*arc.grow(6.*hud_art.unit))
+	for id in ["notice","status","prompt","supplies","weapon","hp","caps","ap","ammo"]:
+		var label: Label = game.hud.labels.get(id)
+		if is_instance_valid(label) and label.is_visible_in_tree() and not label.text.is_empty():
+			var local: Rect2 = (to_news*label.get_global_transform_with_canvas())*Rect2(Vector2.ZERO,label.size)
+			blocked.append(local)
+	var to_local: Transform2D = to_news*thumbs.get_global_transform_with_canvas()
+	for item in thumbs.pads:
+		var radius: float = item.r*1.18
+		blocked.append(to_local*Rect2(item.at-Vector2.ONE*radius,Vector2.ONE*radius*2.))
+	var layout := preload("res://gameplay/thumbs_portrait_layout.gd")
+	var stick_at: Vector2 = thumbs.root if thumbs.stick>=0 else layout.stick_center(thumbs.size)
+	var stick_radius: float = layout.stick_radius(thumbs.size)
+	blocked.append(to_local*Rect2(stick_at-Vector2.ONE*stick_radius,Vector2.ONE*stick_radius*2.))
+	return compact_caption_rect(size,text,points,HudArt.font(),blocked)
+
+
+# A measured empty strip above the reticle, not another fixed overlay.
+# Return empty when no full-size line fits; keep the existing caption rather
+# than clipping or dropping words. This helper has no input/state side effects.
+static func compact_caption_rect(size: Vector2, text: String, points: int, face: Font, blocked: Array[Rect2]) -> Rect2:
+	if not short_walk_caption_size(size) or text.is_empty() or not face:
+		return Rect2()
+	var ceiling := size.y*.46
+	var margin := 14.
+	var outline := 6.
+	var screen := Rect2(Vector2.ZERO,Vector2(size.x,ceiling))
+	var widths: Array[float] = [size.x*.68,size.x*.60,size.x*.52]
+	for wide in widths:
+		wide = floorf(minf(wide,size.x-margin*2.))
+		var tall := ceilf(face.get_multiline_string_size(text,HORIZONTAL_ALIGNMENT_CENTER,wide,points).y)
+		var last := floorf(ceiling-tall-outline)
+		if last<outline:
+			continue
+		var tops: Array[float] = [roundf(size.y*.29),last,outline]
+		for hit in blocked:
+			tops.append(ceilf(hit.end.y+outline))
+		var target := size.y*.29
+		tops.sort_custom(func(a,b):return absf(a-target)<absf(b-target))
+		var xs: Array[float] = [roundf((size.x-wide)*.5),margin,floorf(size.x-wide-margin)]
+		for top in tops:
+			if top<outline or top>last:
+				continue
+			for x in xs:
+				var rect := Rect2(x,top,wide,tall)
+				var footprint := rect.grow(outline)
+				if screen.encloses(footprint) and not blocked.any(func(hit: Rect2):return hit.intersects(footprint)):
+					return rect
+	return Rect2()
 
 
 # This is presentation only: the existing story owns every step, including the initial objective.

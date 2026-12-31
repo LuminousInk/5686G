@@ -142,7 +142,11 @@
 				"res://archive/audio/sfx/impact_flesh_3.ogg",
 				"res://archive/audio/sfx/impact_flesh_4.ogg"
 			],
-			"bus": "SFX"
+			"bus": "SFX",
+			"recovered_files": [
+				"res://archive/audio/sfx/cc0_untamedpixels/impact_meat_48kHz_16bit_0.5s_01_s44.wav"
+			],
+			"recovered_credit": "Impact by qubodup, in 800 Free Game Sound Effects by untamedpixels (CC0 1.0)"
 		},
 		"impact.metal": {
 			"gain": -7,
@@ -1235,7 +1239,12 @@
 			"gain": -19,
 			"bus": "SFX",
 			"reach": 28,
-			"credit": "Fantozzi's Footsteps (Grass/Sand & Stone) by Fantozzi (CC0 1.0); Footsteps, leather, cloth, armor by HaelDB (CC0 1.0); Sound Effects Pack by OwlishMedia (CC0 1.0)"
+			"credit": "Fantozzi's Footsteps (Grass/Sand & Stone) by Fantozzi (CC0 1.0); Footsteps, leather, cloth, armor by HaelDB (CC0 1.0); Sound Effects Pack by OwlishMedia (CC0 1.0)",
+			"recovered_files": [
+				"res://archive/feel/cc0_untamedpixels/soil_single_trim_01_from_s32.wav",
+				"res://archive/feel/cc0_untamedpixels/soil_single_trim_02_from_s32.wav"
+			],
+			"recovered_credit": "Vehicle Fantasy Sound Effects (Tinysized SFX), in 800 Free Game Sound Effects by untamedpixels (CC0 1.0); source-derived single-footstep trims"
 		},
 		"step.ballast": {
 			"files": [
@@ -1291,7 +1300,12 @@
 			"gain": -27,
 			"bus": "SFX",
 			"reach": 10,
-			"credit": "Sound Effects Pack by OwlishMedia (CC0 1.0)"
+			"credit": "Sound Effects Pack by OwlishMedia (CC0 1.0)",
+			"recovered_files": [
+				"res://archive/feel/cc0_untamedpixels/cloth_48kHz_16bit_0.41s_01_s35.wav",
+				"res://archive/feel/cc0_untamedpixels/cloth_48kHz_16bit_1.55s_01_s26.wav"
+			],
+			"recovered_credit": "800 Free Game Sound Effects by untamedpixels; artisticdude RPG Sound Pack and OwlishMedia 202 More Sound Effects (CC0 1.0)"
 		},
 		"gear.rattle": {
 			"files": [
