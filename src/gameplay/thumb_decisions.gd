@@ -63,7 +63,9 @@ static func target(t,at:Vector2)->Dictionary:
 		var found:Dictionary={}
 		for spot in screen.spots:
 			if not spot.rect.has_point(at):continue
-			if not found.is_empty() or spot.get("key","") not in ["F5","F9"]:return {}
+			# Quit can discard unsaved progress. Require the same owner and
+			# matching release as Save and Load before dispatching the click.
+			if not found.is_empty() or spot.get("key","") not in ["F5","F9","Q"]:return {}
 			found={"kind":"pause","key":spot.key,"rect":spot.rect,"size":screen.size}
 		return found
 	elif t.mode in ["walk","map"] and (find_enabled(t) or (not t.game.yard.defense.active and t.game.director.ready_to_ring())):
