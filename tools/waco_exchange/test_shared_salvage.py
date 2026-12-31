@@ -69,6 +69,22 @@ class Bindings(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Shared model"):
             subset()
 
+    def test_later_district_pickup_cannot_fall_through_to_iron(self):
+        item = next(row for rows in self.rows.values() for row in rows
+                    if row["instance_id"] == "dealey_last_coach_radio")
+        for field in ("archive_key", "asset_tag"):
+            key = item[field]
+            previous = self.manifest["slots"].get(key)
+            self.manifest["slots"][key] = {"mesh_path": "res://assets/archive/LS-6903686B3A.glb"}
+            for public_only in (True, False):
+                with self.assertRaisesRegex(ValueError, "Indirect Iron"):
+                    list(stage.bound_models(stage.ROOT, self.rows, self.manifest, public_only))
+            if previous is None:
+                del self.manifest["slots"][key]
+            else:
+                self.manifest["slots"][key] = previous
+        self.assertEqual(len(self.bound()), 83)
+
     def test_exact_shares(self):
         bound = self.bound()
         for instance, code in stage.SHARED_SALVAGE.items():
