@@ -5,6 +5,7 @@ extends Node3D
 # Current normal E/touch/joy-A goes through Interact; First Watch keeps its L log.
 const Bridge := preload("res://afterstorm/current_service_bridge.gd")
 const GridEffects := preload("res://afterstorm/audio/grid_effects_current.gd")
+const PublicRaw := preload("res://afterstorm/public_source_closure.gd")
 const PINS := "res://afterstorm/current_service_asset_pins.json"
 const ANCHORS := [Vector3(-8.27,.003,.13),Vector3(8.27,.003,.13)]
 const TURNS := [.49,-.49]
@@ -68,7 +69,8 @@ func hint(body: Object) -> String:
 func use(body: Object) -> bool:
 	return owns(body) and open_moment() and bridge.use_breaker(body)
 
-func exact_assets() -> bool:
+func exact_assets(raw_source=null) -> bool:
+	if raw_source!=null and not raw_source is PublicRaw:return false
 	var raw: Variant=JSON.parse_string(FileAccess.get_file_as_string(PINS))
 	if not raw is Dictionary:return false
 	var data: Dictionary=raw
@@ -77,8 +79,8 @@ func exact_assets() -> bool:
 	if resources.size()!=15:return false
 	for path in resources:
 		if not String(path).begins_with("res://afterstorm/"):return false
-		var bytes := FileAccess.get_file_as_bytes(path)
 		var row: Dictionary=resources[path]
+		var bytes: PackedByteArray = raw_source.read(path,row) if raw_source!=null else FileAccess.get_file_as_bytes(path)
 		if bytes.size()!=int(row.get("bytes",-1)) or GridEffects.git_blob(bytes)!=row.get("git_blob",""):return false
 	return Bridge.source_available()
 

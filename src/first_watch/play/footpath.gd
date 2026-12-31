@@ -36,11 +36,47 @@ func _clear(a: Vector2, b: Vector2, stop := 0.) -> bool:
 	var dist := a.distance_to(b)
 	if dist<=stop+.01:
 		return true
-	shape.transform = Transform3D(Basis.IDENTITY,_point(a))
-	shape.motion = (_point(b)-_point(a))*(1.-stop/dist)
+	var origin := _point(a)
+	var motion := (_point(b)-origin)*(1.-stop/dist)
+	shape.transform = Transform3D(Basis.IDENTITY,origin)
+	shape.motion = Vector3.ZERO
+	# cast_motion deliberately ignores bodies already overlapping the query.
+	# A guide capsule slightly wider than the player can start at contact.
+	# Accept only a short outward escape, never a shortcut through that body.
+	var initial := space.intersect_shape(shape,16)
+	if not initial.is_empty():
+		if initial.size()!=1:
+			return false
+		var direction := motion.normalized()
+		var contact := space.get_rest_info(shape)
+		if not _outward(contact,initial[0],direction):
+			return false
+		var limit := minf(.18,motion.length())
+		var escaped := false
+		var step := 0.
+		for i in range(1,ceili(limit/.02)+1):
+			step = minf(float(i)*.02,limit)
+			shape.transform = Transform3D(Basis.IDENTITY,origin+direction*step)
+			var overlaps := space.intersect_shape(shape,16)
+			if overlaps.is_empty():
+				escaped = true
+				break
+			if overlaps.size()!=1 or overlaps[0].rid!=initial[0].rid or overlaps[0].shape!=initial[0].shape:
+				return false
+			if not _outward(space.get_rest_info(shape),initial[0],direction):
+				return false
+		if not escaped:
+			return false
+		motion -= direction*step
+		if motion.length_squared()<.0000001:
+			return true
+	shape.motion = motion
 	var fraction := space.cast_motion(shape)
 	return fraction.size()>=1 and fraction[0]>.998
 
+
+func _outward(contact: Dictionary, initial: Dictionary, direction: Vector3) -> bool:
+	return not contact.is_empty() and contact.get("rid") == initial.rid and contact.get("shape") == initial.shape and direction.dot(contact.normal)>.025
 
 func _graph(extra := PackedVector2Array()) -> void:
 	graph.clear()

@@ -4,6 +4,7 @@ extends "res://afterstorm/current_service_access.gd"
 # private asset namespace, or second Weather authority is activated here.
 const GameplayBridge := preload("res://afterstorm/current_gameplay_service_bridge.gd")
 const Profile := preload("res://afterstorm/gameplay_service_profile.gd")
+var public_source := PublicRaw.new()
 var partial_routes: Array[PackedVector3Array]=[]
 var partial_retry_at := Vector3.INF
 
@@ -25,12 +26,12 @@ func _physics_process(delta: float) -> void:
 	wait=3.
 	if not assets_checked:
 		assets_checked=true
-		assets_ok=exact_assets()
+		assets_ok=exact_assets(public_source)
 		if not assets_ok:push_warning("Afterstorm gameplay service: original source resources not available.")
 	if not assets_ok or not current_support() or not current_route_clear():return
 	var node := GameplayBridge.new()
 	add_child(node)
-	if not node.setup_gameplay_only(game,true,true,true):
+	if not node.setup_gameplay_only(game,true,true,true,public_source):
 		node.queue_free()
 		print("AFTERSTORM_GAMEPLAY_SERVICE_HOLD exact Grid streams or active source profile unavailable")
 		return

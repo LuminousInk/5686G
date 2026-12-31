@@ -6,6 +6,7 @@ const StrictBridge := preload("res://afterstorm/current_service_bridge.gd")
 const ExactGrid := preload("res://afterstorm/audio/grid_effects_current.gd")
 const Grid := preload("res://afterstorm/current_gameplay_grid.gd")
 const Profile := preload("res://afterstorm/gameplay_service_profile.gd")
+const PublicRaw := preload("res://afterstorm/public_source_closure.gd")
 
 # The original manual line sequence now uses the existing current Weather.
 # The authored campaign still owns its due front, timing, mark and raid.
@@ -29,8 +30,8 @@ class GameplayStorm:
 func setup(_session, _exact_asset_closure_verified: bool, _route_geometry_verified: bool) -> bool:
 	return false
 
-func setup_gameplay_only(session, exact_gameplay_asset_closure_verified: bool, route_geometry_verified: bool, roof_and_post_support_verified: bool) -> bool:
-	if not Profile.wants_gameplay() or game!=null:
+func setup_gameplay_only(session, exact_gameplay_asset_closure_verified: bool, route_geometry_verified: bool, roof_and_post_support_verified: bool, raw_source) -> bool:
+	if not Profile.wants_gameplay() or game!=null or not raw_source is PublicRaw:
 		return false
 	if not exact_gameplay_asset_closure_verified or not route_geometry_verified or not roof_and_post_support_verified or not StrictBridge.source_available():
 		return false
@@ -57,7 +58,7 @@ func setup_gameplay_only(session, exact_gameplay_asset_closure_verified: bool, r
 			if not path.begins_with("res://afterstorm/audio/grid_"):return false
 			var stream := ResourceLoader.load(path,"AudioStream") as AudioStream
 			if not stream or stream.get_length()<=0. or (bank.streams.has(path) and bank.streams[path]!=stream):return false
-	if not ExactGrid.install(bank):return false
+	if not ExactGrid.install(bank,raw_source):return false
 	game=session
 	name="AfterstormServiceBridge"
 	weather=GameplayStorm.new(game)
