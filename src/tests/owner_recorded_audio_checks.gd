@@ -30,14 +30,34 @@ func witness() -> void:
 		print("SLOT ",id," ", "PASS" if ok else "HOLD"," loaded=",expected," distinct=",distinct.size())
 		count += int(ok)
 		bad += int(not ok)
-	# Existing installed primary wins even where a recovery stream is available.
-	var primary: String = bank.sounds["step.concrete"].files[0]
-	var installed = AudioStreamWAV.new()
-	installed.mix_rate=8000
-	installed.format=AudioStreamWAV.FORMAT_8_BITS
+	# A separate explicit-book bank isolates precedence from any extra original
+	# files in this installation: two primary choices, one recovery candidate.
+	var normal_a := "res://test-original-a.wav"
+	var normal_b := "res://test-original-b.wav"
+	var recovered := "res://test-recovered.wav"
+	var probe := SoundBank.new({"sounds":{"test":{"files":[normal_a,normal_b],"recovered_files":[recovered],"gain":0,"bus":"SFX"}}})
+	probe.mute = false
+	var installed := AudioStreamWAV.new()
+	installed.mix_rate = 8000
+	installed.format = AudioStreamWAV.FORMAT_8_BITS
 	installed.data = PackedByteArray([0,1,2,3])
-	bank.streams[primary] = installed
-	var precedence: bool = bank.installed_recordings("step.concrete") == [primary] and bank.pick("step.concrete")==installed
+	var second = installed.duplicate() as AudioStreamWAV
+	var recovery = installed.duplicate() as AudioStreamWAV
+	probe.streams[normal_a] = installed
+	probe.streams[normal_b] = second
+	probe.streams[recovered] = recovery
+	var precedence: bool = probe.installed_recordings("test") == [normal_a,normal_b]
+	var chosen := {}
+	for i in 8:
+		var selected := probe.pick("test")
+		precedence = precedence and selected in [installed,second]
+		chosen[selected] = true
+	precedence = precedence and chosen.size()==2
+	# If original files cannot load, fall back to the installed recovery.
+	probe.streams[normal_a] = null
+	probe.streams[normal_b] = null
+	precedence = precedence and probe.installed_recordings("test")==[recovered] and probe.pick("test")==recovery
+	probe.free()
 	print("ORIGINAL_PRIORITY ",precedence)
 	bad+=int(not precedence)
 	for id in ["ambience.wind","ambience.night"]:
