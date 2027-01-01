@@ -175,7 +175,7 @@ func run() -> void:
 	zone.process_mode=Node.PROCESS_MODE_INHERIT
 	await physics_frame
 	var point := Vector3(-3,0,11)
-	var hit := zone.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(point+Vector3.UP*2,point-Vector3.UP*2,[game.player.get_rid()]))
+	var hit := zone.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(point+Vector3.UP*2,point-Vector3.UP*2,0xffffffff,[game.player.get_rid()]))
 	check(not hit.is_empty() and hit.normal.y>.75 and absf(hit.position.y)<.3,"actual spawn ground contact")
 	check(mobile.compat_packs.is_empty() and mobile.compat_terrain.array_cache.is_empty(),"never constructed mobile arrays")
 	print("MOBILE_DEPOT_RESULT ",checked-failed,"/",checked," failed=",failed)
