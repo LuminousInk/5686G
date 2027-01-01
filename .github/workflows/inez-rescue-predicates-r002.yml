@@ -1,0 +1,56 @@
+name: Inez rescue logic detached native qualification
+on:
+  push:
+    branches: [review/inez-rescue-predicates-r002]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '3379ee55314e59e36ae3e1c3059a359d6dbd50a9'
+      - name: Pin exact public source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '3379ee55314e59e36ae3e1c3059a359d6dbd50a9'
+          test "$(git rev-parse HEAD^{tree})" = 'e16d4fe1bae546697a17ce0461f484df0516aa7b'
+          test "$(git rev-parse HEAD:content/story/quests.json)" = '80ffff8caef62ce0b678f7be290de3e5a94e99ed'
+          test "$(git rev-parse HEAD:content/story/talk/jo.dialogue)" = '52e9b47d8273303823bc3e8b588b3eed8a19e53b'
+          test "$(git rev-parse HEAD:content/story/talk/ticket.dialogue)" = 'f117614da8015926ada9d71a5862b885144a08f1'
+          test "$(git rev-parse HEAD:content/story/talk/inez.dialogue)" = '143a2a4041b870b49935025525d86bf789fa2dcb'
+          test "$(git rev-parse HEAD:src/tests/inez_rescue_predicates.gd)" = '1c550f646d8b91c13172c664beac4f4b5ad1bcf8'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Content schema
+        run: |
+          python -m pip install jsonschema
+          python tools/validate.py
+      - name: Exact official Godot 4.6.3
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Import official source, no private inputs
+        run: |
+          set -euo pipefail
+          godot --version | grep '^4.6.3.stable'
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/inez-rescue-import.log"
+          ! grep -Eq 'SCRIPT ERROR|Parse Error:|^ERROR:' "$RUNNER_TEMP/inez-rescue-import.log"
+      - name: Detached actual Story and native dialogue predicates; no cast
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          env HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" timeout 120s godot --headless --path src --script res://tests/inez_rescue_predicates.gd 2>&1 | tee "$RUNNER_TEMP/inez-rescue-predicates.log"
+          grep -Fq 'INEZ_RESCUE_SOURCE_RESULT 38/0; no current Inez cast or physical-play claim' "$RUNNER_TEMP/inez-rescue-predicates.log"
+          ! grep -Eq '^INEZ_RESCUE_FAIL|SCRIPT ERROR|Parse Error:|^ERROR:' "$RUNNER_TEMP/inez-rescue-predicates.log"
