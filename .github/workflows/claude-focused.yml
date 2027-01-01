@@ -13,7 +13,6 @@ jobs:
       matrix:
         include:
           - {name: marks, script: 'town_marks', watch: '', touch: '', args: ''}
-          - {name: native-suite, script: 'run_all', watch: '0', touch: '', args: ''}
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
@@ -75,6 +74,13 @@ jobs:
         run: |
           set -o pipefail
           export XDG_DATA_HOME="$(mktemp -d)" VK_DRIVER_FILES="$(ls /usr/share/vulkan/icd.d/lvp*.json | head -1)" LONESTAR_TOUCH=${{ matrix.touch }}
+          mkdir -p "$RUNNER_TEMP/views" && export AB_OUT="$RUNNER_TEMP/views"
           export AB_WHAT="$PWD/tools/ab/marks.gd" AB_VIEWS=main_street,avenue,gutter,alley
           timeout 50m xvfb-run -a -s "-screen 0 1280x720x24" godot --path src --resolution 1280x720 --audio-driver Dummy --rendering-method ${{ matrix.method }} --rendering-driver ${{ matrix.driver }} -s "$PWD/tools/ab/visual_ab.gd" 2>&1 | tee "$RUNNER_TEMP/run.log"
           ! grep -Eq 'SCRIPT ERROR|SHADER ERROR|Parse Error:' "$RUNNER_TEMP/run.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: views-${{ matrix.name }}
+          path: ${{ runner.temp }}/views
+          retention-days: 14

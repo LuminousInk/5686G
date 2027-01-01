@@ -94,6 +94,11 @@ func run() -> void:
 		await shot()
 		var on := await shot()
 		var after := cost()
+		var out := OS.get_environment("AB_OUT")
+		if out!="":
+			var side := "%s_%s" % [id,"phone" if Picture.simple() else "desktop"]
+			off.save_png(out.path_join(side+"_before.png"))
+			on.save_png(out.path_join(side+"_after.png"))
 		print("AB %s noise: %s" % [id,compare(still,off)])
 		print("AB %s effect: %s" % [id,compare(off,on)])
 		print("AB %s draws %d -> %d  primitives %d -> %d  memory %d -> %d MB" % [id,before[0],after[0],before[1],after[1],before[2],after[2]])
