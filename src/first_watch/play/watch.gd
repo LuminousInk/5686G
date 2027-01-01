@@ -260,7 +260,7 @@ func game_over(reason: String) -> void:
 func cue(sound: String, point: Variant = null) -> void:
 	# Keep existing panel sound preferences and haptics. Use the recorded
 	# success cue when available, otherwise retain the existing startup cue.
-	var recorded: String = {"salvage":"pickup","trade":"caps","repair":"work.hammer","build":"work.hammer","diagnostic":"ui.confirm"}.get(sound,"")
+	var recorded: String = {"salvage":"pickup","trade":"caps","repair":"work.hammer","build":"work.hammer","diagnostic":"ui.confirm","discover":"ui.tick","plan":"ui.confirm"}.get(sound,"")
 	var spatial := sound in ["repair","build"]
 	var audible: bool = bool(Prefs.options.cues) and not recorded.is_empty() and is_instance_valid(game.score) and game.score.able(recorded)
 	if audible and (not spatial or (point is Vector3 and point.is_finite())):
