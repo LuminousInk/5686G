@@ -1,0 +1,99 @@
+name: Public synthetic default-off material aging R003
+on:
+  push:
+    branches: [review/material-age-synthetic-r003-r002]
+    paths: [.github/workflows/material-age-synthetic-r003-r002.yml]
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      CANONICAL: 1df53c5e422cc10ca74e735b3fb4e69422c3f012
+      CANONICAL_TREE: c0319425b302a25a6ceda690b73873311a83f7e2
+      LONESTAR_R003_HOSTED_ROOT_GRANTED: '1'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      LP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1df53c5e422cc10ca74e735b3fb4e69422c3f012
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact canonical and immutable public synthetic bundle admission
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANONICAL"
+          test "$(git rev-parse HEAD^{tree})" = "$CANONICAL_TREE"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          test "$(git cat-file -p "$GITHUB_SHA" | sed -n '1,/^$/s/^parent //p' | paste -sd' ' -)" = "$CANONICAL"
+          test "$(git diff --name-only "$CANONICAL" "$GITHUB_SHA" | sort | paste -sd' ' -)" = '.github/workflows/material-age-synthetic-r003-r002.yml tools/qa/material-age-synthetic-r003/candidate-r003.json tools/qa/material-age-synthetic-r003/compare_controls-r003.py tools/qa/material-age-synthetic-r003/held_hosted_variant_r003.sh tools/qa/material-age-synthetic-r003/project.godot.template tools/qa/material-age-synthetic-r003/stage_public_r003.py tools/qa/material-age-synthetic-r003/synthetic_control-r003.gd'
+          bundle="$RUNNER_TEMP/material-r003-bundle"
+          mkdir "$bundle"
+          git show "$GITHUB_SHA:tools/qa/material-age-synthetic-r003/candidate-r003.json" > "$bundle/candidate-r003.json"
+          printf '%s  %s\n' 'd439f4e7edbdffd6b60ae0f5152be2648b25c061fd11cefdb966a3994152d3e1' "$bundle/candidate-r003.json" | sha256sum -c -
+          git show "$GITHUB_SHA:tools/qa/material-age-synthetic-r003/synthetic_control-r003.gd" > "$bundle/synthetic_control-r003.gd"
+          printf '%s  %s\n' 'd45a2b8698d9cea4e01cee551cc0b4a324e59af36dec1cc0eac5fcc1c8fabc5c' "$bundle/synthetic_control-r003.gd" | sha256sum -c -
+          git show "$GITHUB_SHA:tools/qa/material-age-synthetic-r003/compare_controls-r003.py" > "$bundle/compare_controls-r003.py"
+          printf '%s  %s\n' '0a6bf61cd0777fe8f90c9576d95881e4b35e853d3520e2332f927cb01720457e' "$bundle/compare_controls-r003.py" | sha256sum -c -
+          git show "$GITHUB_SHA:tools/qa/material-age-synthetic-r003/project.godot.template" > "$bundle/project.godot.template"
+          printf '%s  %s\n' '4ed94b85b3de1a8679d34b0173d09bfc0ea78035e16b5d4b14689073e608332f' "$bundle/project.godot.template" | sha256sum -c -
+          git show "$GITHUB_SHA:tools/qa/material-age-synthetic-r003/stage_public_r003.py" > "$bundle/stage_public_r003.py"
+          printf '%s  %s\n' '15c7f8babd8e6d127e921b95a94f612d4adb20f5ede193ad7fa6466046f4a5a9' "$bundle/stage_public_r003.py" | sha256sum -c -
+          git show "$GITHUB_SHA:tools/qa/material-age-synthetic-r003/held_hosted_variant_r003.sh" > "$bundle/held_hosted_variant_r003.sh"
+          printf '%s  %s\n' '88962800641f9d3aeacbac2cf8e2cbec99cc4f9a2f198a3be83fe88f4cf2a1d1' "$bundle/held_hosted_variant_r003.sh" | sha256sum -c -
+          test "$(find "$bundle" -maxdepth 1 -type f | wc -l)" -eq 6
+          git diff HEAD --exit-code
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing Mesa software and synthetic numerical dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 libgl1-mesa-dri fonts-dejavu-core
+          python3 -m pip install Pillow==13.0.0 numpy==2.3.5
+      - name: Install official Godot 4.6.3 and verify exact executable
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo 'f64d4ed19fc9df9440321653fcc80df8c6e365ba7b6de0a29e2cfa9fa71bfeb3  godot' | sha256sum -c -
+          ./godot --version
+      - name: Isolate exact public baseline and default-off candidate
+        run: |
+          set -euo pipefail
+          bundle="$RUNNER_TEMP/material-r003-bundle"
+          stage="$RUNNER_TEMP/material-r003-isolated"
+          PYTHONDONTWRITEBYTECODE=1 python3 -B "$bundle/stage_public_r003.py" --public-checkout "$PWD" --accepted-canonical-sha "$CANONICAL" --stage-root "$stage"
+          test -s "$stage/stage-receipt.json"
+          git diff HEAD --exit-code
+      - name: Actual sequential synthetic Forward plus, Compatibility atlas and desktop direct-mobile shader controls
+        timeout-minutes: 22
+        run: |
+          set -euo pipefail
+          bundle="$RUNNER_TEMP/material-r003-bundle"
+          stage="$RUNNER_TEMP/material-r003-isolated"
+          sha="$(sha256sum "$stage/stage-receipt.json" | cut -d' ' -f1)"
+          for variant in forward compat_atlas_plain mobile_atlas_plain; do
+            out="$RUNNER_TEMP/material-r003-$variant"
+            echo "PUBLIC_SYNTHETIC_VARIANT_BEGIN $variant"
+            if ! bash "$bundle/held_hosted_variant_r003.sh" "$stage" "$sha" "$RUNNER_TEMP/godot" "$variant" "$out"; then
+              echo "PUBLIC_SYNTHETIC_VARIANT_HOLD $variant"
+              if test -d "$out"; then find "$out" -type f \( -name parser.log -o -name native.log -o -name comparison.json \) -print -exec cat {} \;; fi
+              exit 1
+            fi
+            test -s "$out/comparison.json"
+            echo "PUBLIC_SYNTHETIC_VARIANT_COMPLETE $variant"
+          done
+          git diff HEAD --exit-code
+          echo 'PUBLIC_SYNTHETIC_3_VARIANTS_COMPLETE; NO CURRENT ART OR PHYSICAL DEVICE CLAIM'
