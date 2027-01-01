@@ -12,12 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: mail-baseline, base: true, script: night_mail_touch, watch: '1', args: ''}
-          - {name: mail-candidate, script: night_mail_touch, watch: '1', args: ''}
-          - {name: touch-watch, script: touch_play, watch: '1', args: ''}
-          - {name: touch-stock, script: touch_play, watch: '0', args: ''}
-          - {name: touch-travel, script: touch_play, watch: '1', args: '-- --touch-travel'}
-          - {name: desktop-smoke, script: '', watch: '0', args: '-- --beta-smoke'}
+          - {name: desktop-smoke-main, base: true, script: '', watch: '0', args: '-- --beta-smoke'}
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
