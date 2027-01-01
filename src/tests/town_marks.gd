@@ -70,7 +70,7 @@ func run() -> void:
 		else:
 			steep += int(absf(up.y)>.01 or row[1].basis.z.y>-.99)
 			# It sits on the face of a lot, looking away from the middle of it.
-			var held := town.plan.lots.any(func(lot):
+			var held: bool = town.plan.lots.any(func(lot):
 				var design: Dictionary = town.plan.designs[lot.design]
 				var local: Transform3D = town.get_node(String(lot.id)).transform.affine_inverse()*row[1]
 				var half: float = design.bays*town.plan.bay*.5
