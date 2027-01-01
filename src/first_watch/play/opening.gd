@@ -57,6 +57,7 @@ func _intro_action(action: String) -> void:
 		w.sub.speak("","","Continue")
 	elif phase=="treatment":
 		close_intro()
+		w.sub.hide()
 		_begin_treatment()
 
 
