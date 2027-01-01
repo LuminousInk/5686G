@@ -3,6 +3,7 @@ extends Node
 # The host still owns the world streamer. A campaign and the free travel desk
 # have separate save slots and distinct entry points into the same scene.
 const Prefs = preload("res://first_watch/ui/preferences.gd")
+const ConvoyIntro = preload("res://first_watch/play/convoy_intro.gd")
 const FleetChoice = preload("res://vehicles/owner_fleet_choice.gd")
 const ARCHIVE_PREFIX := "first-watch.archive."
 var title := preload("res://first_watch/ui/title.gd").new()
@@ -52,6 +53,11 @@ func pick(mode: String) -> void:
 		"new","continue":
 			if pending:
 				return
+			if mode=="new" and ConvoyIntro.requested():
+				var intro_refusal := ConvoyIntro.refusal()
+				if not intro_refusal.is_empty():
+					home(intro_refusal)
+					return
 			if mode=="new" and not archive_before_new():
 				home("Could not preserve your existing checkpoint. New game was not started.")
 				return
@@ -178,7 +184,7 @@ func arrive() -> bool:
 	host.game.watch = watch
 	host.game.add_child(watch)
 	if not watch.start(host,mode,reviewed_checkpoint):
-		exit_to_title("Can't read this checkpoint. Your original file is still safe.")
+		exit_to_title("The requested convoy cinematic could not start. Your original file is still safe." if watch.opening.intro_failed else "Can't read this checkpoint. Your original file is still safe.")
 	return true
 
 

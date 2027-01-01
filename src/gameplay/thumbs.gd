@@ -142,7 +142,8 @@ func lay() -> void:
 	walk_focus = ""
 	match mode:
 		"walk":
-			var act: String = game.yard.focus() if game.yard.focus() else game.focus()
+			var yard_action: String = game.yard.focus()
+			var act: String = yard_action if yard_action else game.focus()
 			walk_focus = act
 			pad("fire","FIRE",165,265,66)
 			pad("aim","AIM",315,215,46)
@@ -151,7 +152,7 @@ func lay() -> void:
 				pad("swap","GUN",430,215,38)
 			pad("Space","JUMP",70,390,40)
 			if act:
-				pad("E","TALK" if act.begins_with("Talk") else "TAKE" if act.begins_with("Collect") or act.begins_with("Loot") else "DRIVE" if act.begins_with("Drive") else act.get_slice(" ",0).to_upper() if game.yard.focus() else "USE",230,405,46)
+				pad("E","TALK" if act.begins_with("Talk") else "TAKE" if act.begins_with("Collect") or act.begins_with("Loot") else "DRIVE" if act.begins_with("Drive") else act.get_slice(" ",0).to_upper() if yard_action else "USE",230,405,46)
 			if act.begins_with("Drive"):
 				pad("T","TRUNK",340,430,40)
 			pad("Escape","MENU",70,-62,38)
