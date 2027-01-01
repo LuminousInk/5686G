@@ -1,0 +1,54 @@
+name: PR166 native signed plot Foley component
+on:
+  push:
+    branches: [review/pr166-plot-foley-native-r001]
+    paths: [.github/workflows/pr166-plot-foley-native-r001.yml]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 74c51ab02051df386f3fb4bcf2285fcdbaf1a4e1
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact source-only component
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 74c51ab02051df386f3fb4bcf2285fcdbaf1a4e1
+          test "$(git rev-parse HEAD^{tree})" = c340e30570f991dbd510c976e4c45085f16cb91f
+          test "$(git rev-parse HEAD:src/gameplay/plots.gd)" = 48b479a67a07ad1b932d5cbd386b351f8b6e7398
+          test "$(git rev-parse HEAD:src/tests/plot_foley.gd)" = 01ca411696f4436a0d44dafa171ffec9d752c03d
+          test -z "$(git status --porcelain)"
+      - name: Official exact Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | grep '^4.6.3.stable.official.7d41c59c4'
+      - name: Clean public import
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"; mkdir -p "$p"/{home,data,config,cache}
+          HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" LONESTAR_PRIVATE_RECORDED_AUDIO=0 godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/plot-import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/plot-import.log"; then exit 1; fi
+      - name: Actual signed plot stock and existing SoundBank with silent fixture streams
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"; mkdir -p "$p"/{home,data,config,cache}
+          HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" LONESTAR_PRIVATE_RECORDED_AUDIO=0 LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_PLOT_FOLEY_FIXTURE=1 godot --headless --path src --script res://tests/plot_foley.gd 2>&1 | tee "$RUNNER_TEMP/plot-foley.log"
+          grep -Fx 'PLOT_FOLEY_RESULT passed=10 failed=0' "$RUNNER_TEMP/plot-foley.log"
+          if grep -E 'PLOT_FOLEY_FAIL|SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/plot-foley.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets artifacts
