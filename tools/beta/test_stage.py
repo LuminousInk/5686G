@@ -48,6 +48,40 @@ class AtomicStageTests(unittest.TestCase):
         self.assertIn('name="Linux"', (self.out / "export_presets.cfg").read_text())
         self.assertEqual(list(self.root.glob(".lone-star-stage-*")), [])
 
+    def test_nested_story_books_are_packaged_without_changing_source(self):
+        books = {
+            "dialogue/sample.dialogue": b"sample",
+            "story/talk/jo.dialogue": b"~ greeting\nJo: Welcome.\n",
+            "story/talk/ticket.dialogue": b"~ greeting\nQuartermaster: Report.\n",
+        }
+        for name, data in books.items():
+            self.write(self.repo / "content" / name, data)
+        self.write(self.repo / "content/story/keep.txt", b"existing text")
+        self.assertEqual(self.build(), 3)
+        for name, data in books.items():
+            original = self.repo / "content" / name
+            staged = self.out / "content" / name
+            self.assertEqual(original.read_bytes(), data)
+            self.assertFalse(staged.exists())
+            self.assertEqual(staged.with_suffix(".txt").read_bytes(), data)
+        self.assertEqual((self.out / "content/story/keep.txt").read_bytes(), b"existing text")
+        self.assertEqual(list((self.out / "content").rglob("*.dialogue")), [])
+
+    def test_nested_alias_collision_leaves_source_and_output_untouched(self):
+        book = self.repo / "content/story/talk/jo.dialogue"
+        alias = book.with_suffix(".txt")
+        self.write(book, b"original book")
+        self.write(alias, b"existing alias")
+        with self.assertRaisesRegex(FileExistsError, "Dialogue alias already exists"):
+            self.build()
+        self.no_partial()
+        self.assertEqual(book.read_bytes(), b"original book")
+        self.assertEqual(alias.read_bytes(), b"existing alias")
+        self.assertEqual((self.repo / "content/dialogue/sample.dialogue").read_bytes(), b"sample")
+        alias.unlink()
+        self.assertEqual(self.build(), 3)
+        self.assertEqual((self.out / "content/story/talk/jo.txt").read_bytes(), b"original book")
+
     def test_real_copy_failure_leaves_no_final_or_temp(self):
         (self.repo / "src").rename(self.repo / "missing")
         with self.assertRaises(FileNotFoundError):

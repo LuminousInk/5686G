@@ -46,6 +46,9 @@ func _ready() -> void:
 	player.position = vector(zone.player)
 	add_child(player)
 	lighting = preload("res://rendering/lighting.gd").new()
+	if not lighting.hybrid.compat_ready:
+		push_error("COMPAT_TERRAIN_HOLD exact scanned material arrays cannot be bound without losing source art")
+		return
 	lighting.setup(self, zone, player.camera)
 	var game := preload("res://gameplay/session.gd").new()
 	game.name = "Game"

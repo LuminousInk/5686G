@@ -17,6 +17,7 @@ else
 ~ staying
 do story.mark("asked_lottie")
 Lottie: Two drunks, a preacher, and Room Six. Six is out at present.
+Lottie: Depot men used to take rooms after their shifts. I still keep the room book. A name on a list ought to mean someone notices if you're gone.
 => start_again
 
 ~ start_again
