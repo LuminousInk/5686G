@@ -72,7 +72,7 @@ func pick(mode: String) -> void:
 		"travel":
 			title.hide()
 			host.menu.exploring = true
-			host.menu.hint = "Esc   Return to title"
+			host.menu.hint = "" if host.menu.LOADING.touch_loading() else "Esc   Return to title"
 			host.menu.opened = true
 			host.menu.show()
 			host.menu.queue_redraw()
