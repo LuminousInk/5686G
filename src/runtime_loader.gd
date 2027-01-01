@@ -7,6 +7,14 @@ const ZONE = "zones/roundhouse_greybox.json"
 
 
 func _ready() -> void:
+	var regional_binding=preload("res://private_preview/owner_regional_data_binding.gd")
+	if regional_binding.requested():
+		var regional_guard=preload("res://private_preview/owner_regional_data_guard.gd")
+		var regional_admission: int=regional_guard.prepare(true,regional_binding.trusted())
+		set_meta("owner_regional_data_admission",regional_admission)
+		if regional_admission==regional_guard.Admission.HOLD:
+			set_meta("owner_regional_data_refusal","Regional data could not verify. Close and reopen the app; your checkpoint is unchanged.")
+			return
 	var path := preload("res://content_path.gd").file(ZONE)
 	var parser := JSON.new()
 	if not FileAccess.file_exists(path) or parser.parse(FileAccess.get_file_as_string(path)) != OK:

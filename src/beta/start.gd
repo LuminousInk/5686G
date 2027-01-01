@@ -347,6 +347,9 @@ func launch(index):
 		# shell must never become the visible game or bind a checkpoint.
 		if session==null or not is_instance_valid(rig) or not is_instance_valid(hybrid) or not bool(hybrid.get("compat_ready")):
 			var failure: String = OWNER_PROFILE_REFUSAL if owner_yard_requested() else GRAPHICS_REFUSAL
+			var regional_refusal: String = str(scene.get_meta("owner_regional_data_refusal",""))
+			if not regional_refusal.is_empty():
+				failure=regional_refusal
 			if startup:
 				startup.exit_to_title(failure)
 			else:
