@@ -26,6 +26,15 @@ const FEET := {
 const COUNTER := {"lane2":[-.88,.955,1.18,0.],"basket":[-.81,.967,-.30,87.]}
 
 
+# JSON numbers are floats. Godot compares array element types strictly,
+# including a 64-bit asset ID decoded from the private receipt.
+static func match_selection(key: String, id: String, selection: Variant) -> bool:
+	if not MEMBERS.has(key) or not selection is Array or selection.size()!=3:
+		return false
+	var expected: Array = MEMBERS[key]
+	return selection[0]==int(id.get_slice(":",1)) and selection[1]==expected[1] and selection[2]==expected[2]
+
+
 static func records(resolver) -> Dictionary:
 	var receipt := ROOT+"index.json"
 	if not FileAccess.file_exists(receipt):
@@ -41,7 +50,7 @@ static func records(resolver) -> Dictionary:
 		if not row is Dictionary or row.get("ls_tag")!=expected[0] or not ref.has("provider_id"):
 			return {}
 		var id: String = ref.provider_id
-		if row.get("provider_id")!=id or row.get("s")!=[int(id.get_slice(":",1)),expected[1],expected[2]]:
+		if row.get("provider_id")!=id or not match_selection(key,id,row.get("s")):
 			return {}
 		var path := ROOT+key+".glb"
 		if not resolver.mounted.has(path) or not FileAccess.file_exists(path):

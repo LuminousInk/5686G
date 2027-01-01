@@ -2,6 +2,7 @@ extends "play.gd"
 
 # Use a fresh XDG_DATA_HOME. No synthetic house sources, test doubles or
 # manifest changes. Run the same test against the optional private project.
+const Frontage = preload("frontage.gd")
 const Store = preload("res://world/taylor/store.gd")
 const Stock = preload("res://world/taylor/stock.gd")
 const Plat = preload("res://world/taylor/plat.gd")
@@ -111,13 +112,7 @@ func run() -> void:
 		sector.add_child(preview)
 		Streets.build(preview,plat)
 		check_roads(preview)
-	# Reject a real unrelated imported mesh. Never put it on the map.
-	const SAMPLE := "res://first_watch/kit/barrel.glb"
-	var sample := Stock.inspect(load(SAMPLE))
-	expect(Plat.current_import(SAMPLE,FileAccess.get_sha256(SAMPLE))
-		and not Plat.current_import(SAMPLE,Plat.SHA256[Plat.EMPTY]),"Source and import digest gate")
-	expect(not sample.is_empty() and not Stock.fitted(sample,Plat.CABIN)
-		and not Stock.fitted(sample,Plat.EMPTY) and Stock.upper_cover(sample)>0.,"Bad geometry admission")
+	preload("controls.gd").verify(get_script().resource_path.get_base_dir(),world.resolver,expect)
 	check_lots()
 	expect(Store.poses(plat).size()==Store.MEMBERS.size(),"Store fixtures do not fit this terrain")
 	if live and stream.forecourts.has("wattz"):
@@ -169,6 +164,7 @@ func floor_y(at: Vector3) -> float:
 
 
 func check_roads(site: Marker3D) -> void:
+	Frontage.verify(site,plat,expect)
 	var streets: MeshInstance3D = site.get_node("TaylorStreets")
 	var faces := streets.mesh.get_faces()
 	var count := 0
@@ -251,9 +247,7 @@ func walk_loop(base: Vector3) -> void:
 	for child in player.get_children():
 		if child.get_script()==preload("res://gameplay/player_input.gd"):
 			child.process_mode = Node.PROCESS_MODE_DISABLED
-	for mark in [[115,73],[115,111],[115,73],[65,73],[65,89],[65,51],[115,51],
-			[115,22],[103,25],[86,26],[79,21],[74,10],[78,7],[78,-2],[84,-5],
-			[84,-47],[84,-108],[54,-108]]:
+	for mark in Frontage.WALK:
 		var goal := Vector2(mark[0],mark[1])
 		var arrived := false
 		for tick in 1000:

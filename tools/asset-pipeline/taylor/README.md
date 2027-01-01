@@ -15,7 +15,7 @@ godot --headless --fixed-fps 60 --path "$PROJECT" --script "$KIT/check.gd" -- dr
 godot --path "$PROJECT" --script "$KIT/play.gd"
 ```
 
-The focused test takes the desk’s Capitol trip and places the player once on the gate road. It walks the block and checks truck fit, grade, sector unload and re-entry. The second run boards the stock truck, drives south from the gate, turns west through the shift rows, checks for impacts and gets out. In a source-only checkout the test briefly builds the authored road surfaces for inspection. No replacement house, store or collision is generated. The game holds the extension when the housing sources are absent.
+The focused test takes the desk’s Capitol trip and places the player once on the gate road. It walks to all ten front paths and the store queue, checks 270 pavement heights across the approaches, then verifies grade, truck fit, sector unload and re-entry. Keep the original sibling `forecourts/models.json` with the test kit. The fixture control checks all seven selections against that file. The second run boards the stock truck, drives south from the gate, turns west through the shift rows, checks for impacts and gets out. In a source-only checkout the test briefly builds the authored road surfaces for inspection. No replacement house, store or collision is generated. The game holds the extension when the housing sources are absent.
 
 The shared integrator can attach the runtime with this call in `src/world/corridor.gd` inside `_ready()`, after the Eden binding. The same listener is safe to bind twice. It uses the existing Wattz sector queue and unloads with that sector.
 
