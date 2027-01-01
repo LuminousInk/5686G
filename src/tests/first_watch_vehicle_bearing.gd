@@ -146,8 +146,15 @@ func exercise() -> bool:
 	var state: ConvoyState = game.convoy
 	if not await board_actual():
 		return false
+	# The normal board input changes camera/visibility on the next update.
+	for i in 8:
+		await physics_frame
 	var target: Vector3 = watch.destination()
-	if not check(target.is_finite() and not same_angle(old_bearing(),direction(target))
+	var previous = old_bearing()
+	var selected: float = direction(target)
+	print("BEARING BASELINE target=",target," old=",previous," selected=",selected,
+		" car=",game.car.global_position," overlay=",watch.overlay.visible," hud=",game.hud.visible)
+	if not check(target.is_finite() and not same_angle(previous,selected)
 			and not watch.overlay.visible and game.hud.visible,"old story goal differs from actual Wattz approach"):
 		return false
 	if not await bearing_check(true,"automatic untracked driving bearing follows the real selected route"):
