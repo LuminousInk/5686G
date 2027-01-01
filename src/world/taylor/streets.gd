@@ -26,7 +26,12 @@ static func build(site: Marker3D, plan) -> void:
 		lane.rect(x-.65,76.5,1.3,2.5,"aa9881")
 	for z in [97.,111.]:
 		lane.rect(108,z-.65,3,1.3,"aa9881")
-	# Crosswalk from the store counter to the overnight queue.
+	# The broken store apron meets the alley at the till. Turn around the
+	# abandoned cart to reach the crossing opposite the overnight queue.
+	lane.paint([[84.8,43.2],[86.3,42],[94.7,42],[95.8,44],[111,44],
+		[111,46.1],[97.4,46.1],[94.6,49.5],[84.8,49.5]],"998e7a")
+	for x in [88.92,90.96]:
+		lane.rect(x,47.45,.085,1.68,"cab078",.034)
 	for i in 6:
 		lane.rect(111.55+1.26*i,44,.52,2.1,"cdb983",.031)
 	lane.paint([[77.1,5.61],[77.1,-2.56],[83.1,-5.56],[83.1,-107.1],
