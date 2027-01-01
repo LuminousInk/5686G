@@ -61,6 +61,7 @@ func setup(session, hosted := false) -> void:
 		level = 0
 	Picture.ambient = game.get_parent().lighting.env.ambient_light_energy
 	apply()
+	bind_picture_view()
 	if not hosted_ui:show_state("title")
 
 func show_state(next: String) -> void:
@@ -71,6 +72,20 @@ func show_state(next: String) -> void:
 func apply() -> void:
 	Picture.apply(game,level)
 	GameSettings.grade_exterior(game)
+
+# The quality choice stays as it was; only the simple renderer's 3D target
+# needs refitting when the viewport changes. A Front owns one connection.
+func bind_picture_view() -> void:
+	if not Picture.simple():
+		return
+	var view := get_viewport()
+	if not view.size_changed.is_connected(resize_picture):
+		view.size_changed.connect(resize_picture)
+	resize_picture()
+
+func resize_picture() -> void:
+	if Picture.simple():
+		Picture.fit_simple_scale(get_viewport(),level)
 
 func store() -> void:
 	tuned = true

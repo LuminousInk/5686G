@@ -100,6 +100,7 @@ func follow(pace := 1.0, weave := 0.0) -> void:
 		shove -= 1
 		drift = side*detour*speed
 	var step := way.limit_length(speed)
+	var before := body.position
 	brain.face(body.position+way+drift*25)
 	if drift.length()>.001:
 		# Off the line only as far as the walls allow; a wall puts it back on the line.
@@ -111,7 +112,7 @@ func follow(pace := 1.0, weave := 0.0) -> void:
 	# Level going needs its floor looked up only every other step.
 	if (brain.clock+brain.eyes.serial)%2:
 		settle()
-	gait(speed*60)
+	gait_travel(before)
 	watch()
 	if ((path[next]-body.position)*Vector3(1,0,1)).length()<(.4 if drift.length()>.001 and next<path.size()-1 else .05):
 		body.set_meta("next",next+1)
@@ -125,13 +126,14 @@ func steer(dest: Vector3, pace: float) -> bool:
 		shove -= 1
 		way = way.rotated(Vector3.UP,1.35*detour)
 	brain.face(body.position+way*4)
+	var before := body.position
 	var hit := slide(way*speed)
 	if hit and shove==0 and hit.get_collider() is StaticBody3D:
 		shove = 34
 		detour = -detour if jam%2 else detour
 		jam += 1
 	settle()
-	gait(speed*60)
+	gait_travel(before)
 	watch()
 	return false
 
@@ -152,10 +154,11 @@ func slide(step: Vector3) -> KinematicCollision3D:
 # Sidestep, back off or circle: a free step with feet and gait.
 func shift(way: Vector3, speed: float, look: Vector3) -> KinematicCollision3D:
 	speed = ramp(speed,look-body.position)
+	var before := body.position
 	var hit := slide(way.normalized()*speed/60.0)
 	brain.face(look)
 	settle()
-	gait(speed)
+	gait_travel(before)
 	return hit
 
 
@@ -174,6 +177,13 @@ func settle() -> void:
 	fallen = minf(fallen+.006,.3) if gap<-.7 else 0.0
 	body.position.y += maxf(gap,-fallen) if fallen else clampf(gap,-.14,.14)
 	loft = gap<-.15
+
+
+# Playback follows actual horizontal travel, not the requested step. The
+# movement paths still use their original ramp and collision handling.
+func gait_travel(before: Vector3) -> void:
+	var travel := body.position-before
+	gait(Vector2(travel.x,travel.z).length()*60.0)
 
 
 func gait(speed: float) -> void:

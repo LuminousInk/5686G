@@ -77,9 +77,21 @@ static func apply_simple(env: Environment, view: Viewport, level: int) -> void:
 	view.use_taa = false
 	view.msaa_3d = [Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X][level]
 	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
-	view.scaling_3d_scale = clampf([540.0,720.0,1000.0][level]/view.get_visible_rect().size.y,.35,1)
+	fit_simple_scale(view,level)
 	RenderingServer.directional_shadow_atlas_set_size([1024,2048,3072][level],true)
 	Engine.max_fps = 60
+
+
+# The 3D target follows the actual viewport height, including rotation and
+# fullscreen changes. Leave a temporarily zero-height viewport unchanged.
+# This must not reapply lighting, quality, audio or gameplay on resize.
+static func fit_simple_scale(view: Viewport, level: int) -> void:
+	var height := view.get_visible_rect().size.y
+	if height<=0.:
+		return
+	var scale := clampf([540.0,720.0,1000.0][level]/height,.35,1.)
+	if not is_equal_approx(view.scaling_3d_scale,scale):
+		view.scaling_3d_scale = scale
 
 
 # Phones cannot draw the yard once per shadow split. One short split, near casters only, coarser distant shapes.
