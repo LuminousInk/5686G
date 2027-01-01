@@ -1,0 +1,165 @@
+name: Mobile Compatibility Terrain3D region visibility diagnostic R002
+on:
+  push:
+    branches: [review/mobile-terrain-region-budget-diagnostic-r002]
+    paths: [.github/workflows/mobile-terrain-region-budget-native-r002.yml]
+permissions:
+  contents: read
+jobs:
+  exact-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      LP_NUM_THREADS: '2'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      SOURCE: 57b21fe9108617d42a16c47242971134d57e50e5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 57b21fe9108617d42a16c47242971134d57e50e5
+          path: game
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Exact public source, unchanged terrain geometry and all 37 reviewed V2 pins
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(git diff --name-only ee4d33e24e51ed6ae1e3861b2d5a837612a88076 HEAD)" = "$(printf 'src/world/caliche.gd\ntools/mobile_terrain_regions_native.gd')"
+          test "$(git diff --name-only 5a875453871c98f78a4826afcd9eaff0f0125fdb HEAD)" = tools/mobile_terrain_regions_native.gd
+          test "$(git rev-parse HEAD:src/world/cities/survey.gd)" = 92d40e2f3aeb1f1c2bfad431451b5db34d0eb830
+          test "$(git rev-parse HEAD:tools/mobile_terrain_regions_native.gd)" = 1fecc020320889591e14d027e0bbd286e7975261
+          test "$(git rev-parse HEAD:src/world/caliche.gd)" = 69fcb3c5e40e07eb6167198a8e9feefcb1d9d8df
+          test "$(git rev-parse HEAD:src/world/travel_tiles.gd)" = 5dee33c46ba5a695375097bca98495014d62ec51
+          test "$(git rev-parse HEAD:src/world/cities/plan.gd)" = 0d5e9036ee387d92ac2d261037e88df12d9826fd
+          test "$(git rev-parse HEAD:src/world/cities/badlands.gd)" = eb0d6079004bb84fc2687d2dec26dada6536317b
+          test "$(git rev-parse HEAD:src/world/south/antone/v2/grade.gd)" = 1840541415e9ac671ab2a0d2aece63756b83d229
+          test "$(git rev-parse HEAD:src/world/south/antone/v2/review_gate.gd)" = 4af9a18e7e1e706862d72a2dbf344c710cea0700
+          test "$(git rev-parse HEAD:src/world/south/antone/dispatch.gd)" = 7efef99ca9031a44dfc4b5b8d3dfba12d45cc44b
+          test "$(git rev-parse HEAD:content/zones/city_atlas.json)" = 22e6ee16c05b0247e44c484d82e7df9ee0eb8fa5
+          test "$(git rev-parse HEAD:tools/capture_load.gd)" = 6b22711c95c53fc3b44127f5df97e5fd1dcb7532
+          test "$(git rev-parse HEAD:tools/south/antone/v2/views.gd)" = 6e51fa02df5e14c3ff819851d477334ce3ecaa9f
+          test "$(git rev-parse HEAD:src/rendering/hyperrealism_preset.gd)" = fd83f15157c74d7eaf19efed110745602d3e6709
+          test "$(git rev-parse HEAD:src/weather/weather.gd)" = e4f243384613a360688c19d5896fb5506ce03645
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/evidence/render" "$RUNNER_TEMP/profile"/{home,data,config,cache}
+          echo "HOME=$RUNNER_TEMP/profile/home" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/profile/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/profile/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/profile/cache" >> "$GITHUB_ENV"
+          python3 - <<'PY'
+          import re,pathlib,hashlib
+          s=pathlib.Path("src/world/south/antone/v2/review_gate.gd").read_text()
+          block=s.split("const SOURCE_PINS := {",1)[1].split("}",1)[0]
+          pairs=re.findall(r'"([^"]+)":"([0-9a-f]{64})"',block)
+          assert len(pairs)==37
+          for p,h in pairs:
+              assert hashlib.sha256(pathlib.Path("src",p).read_bytes()).hexdigest()==h,p
+          print("UNCHANGED_EXACT_V2_SOURCE_PINS=37")
+          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing Python and Mesa software renderer dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install Pillow==13.0.0 jsonschema==4.26.0 numpy==2.3.5
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 libgl1-mesa-dri fonts-dejavu-core
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | tee evidence/godot-version.txt
+          grep -q '^4.6.3.stable.official.7d41c59c4' evidence/godot-version.txt
+      - name: Exact clean public source import and original content validation
+        run: |
+          set -euo pipefail
+          python tools/validate.py 2>&1 | tee "$RUNNER_TEMP/evidence/schema.log"
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/evidence/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/evidence/import.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets
+      - name: Actual ordinary public First Watch and access terrain region A B A
+        run: |
+          set -euo pipefail
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART LONESTAR_MODELS LONESTAR_ROADS V0_RELAY CITY_PRINT
+          export QA_DIR="$RUNNER_TEMP/evidence/render" LONESTAR_FRONT=1 LONESTAR_FIRST_WATCH=1
+          timeout --kill-after=15s 900s xvfb-run -a bash -c '
+            godot --fixed-fps 60 --path src --resolution 960x540 --audio-driver Dummy --rendering-method gl_compatibility --script "$PWD/tools/mobile_terrain_regions_native.gd"
+            status=$?
+            echo "ACTUAL_GODOT_EXIT=$status"
+            exit "$status"
+          ' 2>&1 | tee "$QA_DIR/run.log"
+          grep -Fxq 'ACTUAL_GODOT_EXIT=0' "$QA_DIR/run.log"
+          grep -qi llvmpipe "$QA_DIR/run.log"
+          grep -Eq '^REGION_BUDGET_RESULT passed=[1-9][0-9]* failed=0 frames=5$' "$QA_DIR/run.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$QA_DIR/run.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets
+      - name: Independent actual visible terrain contribution and beauty parity
+        run: |
+          set -euo pipefail
+          export QA_DIR="$RUNNER_TEMP/evidence/render"
+          python - <<'PY'
+          import os,json,hashlib
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          p=Path(os.environ["QA_DIR"]); n=json.loads((p/"mobile_regions.json").read_text())
+          assert n["renderer"]=="gl_compatibility" and "llvmpipe" in n["device"].lower()
+          assert n["failed"]==0 and len(n["rows"])==5
+          imgs={}; rows={}
+          for row in n["rows"]:
+              file=p/row["file"]; assert hashlib.sha256(file.read_bytes()).hexdigest()==row["sha256"]
+              im=np.asarray(Image.open(file).convert("RGB"),dtype=np.float64)
+              assert im.shape==(540,960,3)
+              imgs[file.stem]=im; rows[file.stem]=row
+          assert set(imgs)=={"spawn_reference","access_before","access_after","access_repeat","access_hidden"}
+          for state in ("before","after","repeat"):
+              r=rows["access_"+state]; assert r["reduced"]==(state=="after") and not r["hidden"]
+          assert rows["access_hidden"]["hidden"]
+          spawn=rows["spawn_reference"]
+          full_spawn_ok=spawn["draw_calls"]>0 and spawn["draw_calls"]<=2000 and spawn["triangles"]>0 and spawn["triangles"]<=4500000 and spawn["video_bytes"]<=6000000000
+          assert full_spawn_ok==n["full_world_spawn_budget_ok"]
+          shot=n["shots"]["access"]
+          direction=np.asarray(shot["walk_direction"]); forward=np.asarray(shot["capture_forward"]); forward[1]=0; forward/=np.linalg.norm(forward)
+          assert np.dot(direction,forward)>.99
+          pts=shot["points"]; assert len(pts)==len(set(map(tuple,pts)))
+          assert 0<shot["tile_count"]<=4 and shot["height_count"]==49
+          reasons=[]
+          if len(pts)<24 or len(shot["nearby_collision"])<8: reasons.append("insufficient actual terrain physical witness")
+          out={}
+          if pts:
+              xy=np.asarray(pts,dtype=int)
+              assert np.all((xy-20)%8==0)
+              a,b,c,h=[imgs["access_"+s][xy[:,1],xy[:,0]] for s in ("before","after","repeat","hidden")]
+              def metric(x,y):
+                  d=np.abs(x-y)
+                  return {"mae":float(d.mean()),"fraction_above2":float(np.any(d>2,axis=-1).mean())}
+              out={"A_B":metric(a,b),"A_A":metric(a,c),"A_hidden":metric(a,h),"B_hidden":metric(b,h)}
+              if out["A_B"]["mae"]-out["A_A"]["mae"]>.8: reasons.append("reduced shader beauty differs beyond prior temporal control")
+              for name in ("A_hidden","B_hidden"):
+                  if out[name]["mae"]<3 or out[name]["fraction_above2"]<.5: reasons.append("terrain visibility control does not prove actual beauty contribution "+name)
+          draw=[rows["access_"+s]["draw_calls"] for s in ("before","after","repeat")]
+          tri=[rows["access_"+s]["triangles"] for s in ("before","after","repeat")]
+          vram=[rows["access_"+s]["video_bytes"] for s in ("before","after","repeat")]
+          if draw[1]>max(draw[0],draw[2])+3 or tri[1]>max(tri[0],tri[2])+1000 or vram[1]>max(vram[0],vram[2])+1048576: reasons.append("unexpected renderer workload increase")
+          result={"source":os.environ["SOURCE"],"screen":"HOLD_VISUAL_ADMISSION" if reasons else "REVIEW_NATIVE_REGION_BUDGET","reasons":reasons,"native_checks":n["passed"],"initial_spawn":n["initial_spawn"],"full_world_spawn_budget":"PASS" if full_spawn_ok else "HOLD", "full_world_spawn_metrics":spawn,"whole_mobile_release_admission":"HOLD" if reasons or not full_spawn_ok else "REQUIRES_UNION_AND_PHYSICAL_DEVICE", "terrain_points":len(pts),"collision_points":len(shot["nearby_collision"]),"region_tiles":shot["tile_count"],"height_points":shot["height_count"],"metrics":out,"draw_calls":draw,"triangles":tri,"vram_estimate":vram,"scope":n["scope"]+"; physical phone unverified"}
+          (p/"independent-region-budget.json").write_text(json.dumps(result,indent=2))
+          print("REGION_BUDGET_INDEPENDENT",json.dumps(result))
+          PY
+      - name: Preserve actual public native evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-terrain-region-budget-native-r002
+          path: ${{ runner.temp }}/evidence
+          retention-days: 3
