@@ -13,9 +13,11 @@ const QA := "float edge = min(1.,(1.-verge)+.87*fringe)*(qa_ravel_fix ? smoothst
 const EYE := Vector3(-820.52,39.1,7716.35)
 const AIM := Vector3(-910.59,-7.03,7620.12)
 const SIZE := Vector2i(960,540)
-# Exact existing tools/south/antone/v2/views.gd Scout camera for material crater probe.
-const CRATER_EYE := Vector3(-1100.,112.,6926.)
-const CRATER_AIM := Vector3(-921.,2.,7228.)
+# Exact existing tools/south/antone/v2/views.gd Crater camera (not the distant Scout).
+# Primary authored V2 impact is (-942,7136), radius 60 m. The crater-only
+# physical ray grid uses distinct 4 px points; the old Flyover keeps 12 px.
+const CRATER_EYE := Vector3(-939.,67.,7254.)
+const CRATER_AIM := Vector3(-922.,3.,7130.)
 var folder := OS.get_environment("QA_DIR")
 var failed := 0
 var passed := 0
@@ -115,7 +117,7 @@ func run() -> void:
 	check(survey_count.offroad>0 and survey_count.road>0 and survey_count.math_valid,"actual scout raster zero-road gate, full-road parity and bounded transition")
 	check(JSON.stringify(world.relief.urban.antone)==original_urban,"no live V2 geography or provider mutation")
 	var process_before: Node.ProcessMode = game.process_mode
-	for shot in [["flyover",EYE,AIM,51.],["crater",CRATER_EYE,CRATER_AIM,50.]]:
+	for shot in [["flyover",EYE,AIM,51.],["crater",CRATER_EYE,CRATER_AIM,45.]]:
 		game.process_mode = process_before
 		camera.global_position = game.town.to_global(shot[1])
 		camera.look_at(game.town.to_global(shot[2]))
@@ -131,7 +133,8 @@ func run() -> void:
 		for frame in 12:
 			await process_frame
 		await physics_frame
-		var points := terrain_points(camera,terrain,game)
+		var sample_step := 4 if shot[0]=="crater" else 12
+		var points := terrain_points(camera,terrain,game,sample_step)
 		var heights := height_witness(terrain,camera.global_position)
 		var tiles: Array = terrain.tiles.keys()
 		check(not heights.is_empty() and not tiles.is_empty(),"actual streamed native height witness "+shot[0])
@@ -170,7 +173,7 @@ func run() -> void:
 		if not check(debug!=null and not debug.is_empty() and debug.get_size()==SIZE and debug.save_png(debug_path)==OK,"actual same camera GPU classification frame "+shot[0]):
 			break
 		check(heights==height_witness(terrain,camera.global_position) and terrain.tiles.keys()==tiles,"native terrain geometry unchanged on debug frame")
-		shots[shot[0]]={"physical_points":points,"mask_file":shot[0]+"_mask.png","mask_sha256":FileAccess.get_sha256(debug_path),"eye":[camera.global_position.x,camera.global_position.y,camera.global_position.z],"fov":camera.fov}
+		shots[shot[0]]={"physical_points":points,"physical_sample_step_px":sample_step,"mask_file":shot[0]+"_mask.png","mask_sha256":FileAccess.get_sha256(debug_path),"eye":[camera.global_position.x,camera.global_position.y,camera.global_position.z],"fov":camera.fov}
 		env.tonemap_mode = previous_debug[0]
 		env.adjustment_enabled = previous_debug[1]
 		env.fog_enabled = previous_debug[2]
@@ -285,11 +288,11 @@ func apply_qa_material(material, shader: Shader, original_params: Dictionary, fi
 	material.set_shader_param("qa_ravel_fix",false)
 
 
-func terrain_points(camera: Camera3D, terrain, game) -> Array:
+func terrain_points(camera: Camera3D, terrain, game, step: int) -> Array:
 	var result := []
 	var space := camera.get_world_3d().direct_space_state
-	for y in range(12,SIZE.y-12,12):
-		for x in range(12,SIZE.x-12,12):
+	for y in range(12,SIZE.y-12,step):
+		for x in range(12,SIZE.x-12,step):
 			var p := Vector2(x,y)
 			var ray_origin := camera.project_ray_origin(p)
 			var direction := camera.project_ray_normal(p)
