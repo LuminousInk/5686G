@@ -121,6 +121,7 @@ static func apply(game, id: String) -> void:
 # High is the picture as authored. Lower levels switch off the costliest effects and shrink the shadows.
 static func grade(game) -> void:
 	var level := int(book.quality)
+	Picture.apply_debanding(game.get_viewport(),level)
 	var skies: Array[Environment] = [game.get_parent().lighting.env]
 	if game.corridor and game.corridor.daylight:
 		skies.append(game.corridor.daylight.environment)
