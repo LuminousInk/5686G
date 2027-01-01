@@ -23,13 +23,70 @@ func ticks(n: int) -> void:
 		await physics_frame
 
 
+func run() -> void:
+	seed(int(OS.get_environment("PLAY_SEED")) if OS.get_environment("PLAY_SEED") else 5)
+	if change_scene_to_file("res://beta/start.tscn")!=OK:
+		quit(2)
+		return
+	await scene_changed
+	beta = current_scene
+	await process_frame
+	await keycode(KEY_ENTER)
+	for i in 18000:
+		if is_instance_valid(beta.game) and beta.game.news.reading() and not beta.menu.loading:
+			break
+		await process_frame
+	var game = beta.game
+	if not step(is_instance_valid(game) and game.news.reading(),"a new story opens on its first page"):
+		quit(2)
+		return
+	for i in 12:
+		if not game.news.reading():
+			break
+		await ticks(40)
+		await keycode(KEY_ENTER)
+	arrival = game.player.global_position
+	await ticks(60)
+	for go_no in 4:
+		if game.story.at("act1_timetable","meet"):
+			break
+		await go(game,game.story.locate("gate"),9.0,"the gate")
+		for i in 240:
+			if game.yard.defense.active:
+				break
+			await physics_frame
+		if await battle(game,func(): return game.story.at("act1_timetable","meet"),3600)=="died":
+			if not await die_and_retry(game,"in the first fight"):
+				break
+	if not step(game.story.at("act1_timetable","meet"),"the first fight is won"):
+		quit(2)
+		return
+	if not await journey(game) or not await next_raid_and_lead(game):
+		print("PLAY_SUMMARY stopped early")
+		quit(2)
+		return
+	await ticks(30)
+	await beta.shutdown()
+
+
+# The older driver fires from one spot and gives up after 25 seconds.
+func completion_input(game, _limit: int) -> bool:
+	for go_no in 3:
+		if await battle(game,func(): return game.story.at("act1_timetable","waybill"),5400)!="died":
+			break
+		if not await die_and_retry(game,"in the 6:40"):
+			return false
+		await keycode(KEY_V)
+		await ticks(60)
+	return game.story.at("act1_timetable","waybill")
+
+
 # The older driver tries to stand on the quartermaster's own feet. Talking distance is enough.
 func meet_ticket(game, choices: Array) -> bool:
 	return await talk(game,"ticket",choices)
 
 
 func next_raid_and_lead(game) -> bool:
-	beta = current_scene
 	if not await super(game):
 		return false
 	print("PLAY_START after the Dealer's lead")
