@@ -65,6 +65,8 @@ func setup(session, hosted := false) -> void:
 	if not hosted_ui:show_state("title")
 
 func show_state(next: String) -> void:
+	if state!=next:
+		spots.clear()
 	state = next
 	get_tree().paused = not next.is_empty() and next!="falling"
 	queue_redraw()
@@ -107,7 +109,8 @@ func take(event: InputEvent) -> bool:
 	elif event is InputEventJoypadButton and event.pressed and event.button_index==JOY_BUTTON_A:
 		code = KEY_ENTER
 	elif event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
-		code = KEY_ENTER
+		# Touch modal buttons own only their drawn hit targets. Desktop keeps click-anywhere.
+		code = KEY_NONE if touch and not state.is_empty() else KEY_ENTER
 		for spot in spots:
 			if spot.rect.has_point(event.position):
 				code = spot.key

@@ -56,6 +56,7 @@ func _ready() -> void:
 	if not lighting.hybrid.compat_ready:
 		push_error("COMPAT_TERRAIN_HOLD graphics surface readiness failed; no Game created")
 		return
+	preload("res://private_preview/optional_rail_visuals.gd").mount(self)
 	var game := preload("res://gameplay/session.gd").new()
 	game.name = "Game"
 	add_child(game)
