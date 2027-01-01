@@ -105,6 +105,7 @@ func step() -> void:
 	var soonest := 9999
 	var field := false
 	var due := {}
+	var approaching := []
 	for enemy in host.attackers:
 		if not is_instance_valid(enemy) or not game.targets.has(enemy):
 			continue
@@ -117,6 +118,7 @@ func step() -> void:
 		soonest = mini(soonest,wait)
 		if wait<NOTICE:
 			due[enemy.get_meta("lane")] = enemy
+			approaching.append(enemy)
 	if not field and rows.is_empty() and soonest>BREATH and soonest<9999:
 		for enemy in host.attackers:
 			if is_instance_valid(enemy) and int(enemy.get_meta("wait"))>0:
@@ -127,7 +129,7 @@ func step() -> void:
 			puff(host.routes[lane][0],2.0)
 	if due and alarm==0:
 		alarm = 600
-		call_out(due.values())
+		call_out(due.values(),approaching)
 
 
 # The first of a raid: everything at once, so nobody can say they were not told.
@@ -139,8 +141,12 @@ func herald(open: Array) -> void:
 		game.score.bank.play("siren.raid",-9)
 
 
-func call_out(coming: Array) -> void:
+func call_out(coming: Array, approaching: Array = []) -> void:
 	var boss := coming.any(func(e): return e.get_meta("enemy") in Squad.LEADERS)
+	# Lane representatives still own the dust and horn warning. Use every
+	# approaching body for a ghoul-only call, including mixed single lanes.
+	var group := approaching if not approaching.is_empty() else coming
+	var ghoul := group.all(func(e): return e.get_meta("enemy") in ["ghoul","ghoul_hardened"])
 	var at: Vector3 = host.routes[coming[0].get_meta("lane")][0]
 	var names := {}
 	for enemy in coming:
@@ -148,7 +154,7 @@ func call_out(coming: Array) -> void:
 	game.notify("Dust   ·   "+" + ".join(names.keys()))
 	birds(at.move_toward(game.player.position,16))
 	if game.score:
-		game.score.bank.at("vehicle.horn" if boss else "mutant.roar",at.move_toward(game.player.position,20)+Vector3.UP*2,4,.5 if boss else .8)
+		game.score.bank.at("vehicle.horn" if boss else ("ghoul.screech" if ghoul else "mutant.roar"),at.move_toward(game.player.position,20)+Vector3.UP*2,4,.5 if boss else .8)
 
 
 # Slow clouds, kicked up again wherever they are wanted.

@@ -35,7 +35,21 @@ func night() -> bool:
 	for item in before:
 		if w.ledger.count(item)!=before[item]:
 			return check(false,"preview spent or granted "+item)
-	if not await visit("fire") or not await pick("sleep") or not await pick("dawn"):
+	if not await visit("fire") or not await pick("sleep"):
+		return false
+	if not check(w.note.origin=="rest" and w.note.actions.get("back")=="Review plans"
+			and state.day==1 and state.route==leads.back(),"first-night dawn review offers a reversible decision"):
+		return false
+	if not await pick("back"):
+		return false
+	if not check(w.note.origin=="fire" and w.note.visible and w.note.actions.has("routes")
+			and w.note.actions.has("trade") and w.note.actions.has("back")
+			and state.day==1 and state.route==leads.back(),"review plans returns to the fire without closing or changing the order"):
+		return false
+	for item in before:
+		if w.ledger.count(item)!=before[item]:
+			return check(false,"returning to the plan spent or granted "+item)
+	if not await pick("sleep") or not await pick("dawn"):
 		return false
 	for item in before:
 		var ration := ConvoyState.SIZE if item in ["water","food"] else 0

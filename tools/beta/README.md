@@ -71,6 +71,26 @@ views and journal, use the exported executable with
 `-- --beta-capture --cities` on a real Vulkan display. Images are saved next
 to the executable, so run from a writable directory.
 
+## Exact public source handoff
+
+Before staging a current owner or desktop build, run the read-only source
+preflight in a clean checkout of the exact reviewed commit:
+
+```sh
+python tools/release_source_receipt.py --expect FULL_COMMIT_SHA
+```
+
+The receipt verifies the current Git commit and tree, tracked source/content/
+tool bytes, and the original render-input digest against both committed
+numerical reports. It refuses dirty or hidden tracked changes and stale reports.
+It deliberately does not enumerate or read untracked optional owner assets.
+The JSON result is a **public source-only** receipt, not proof of private pack
+identity, actual model activation, hardware performance, native play, or
+redistribution rights. Keep the original required QA and owner-profile checks.
+Run this before applying any reviewed private overlay, and use an exact
+byte-preserving checkout (including line endings). A different approved commit
+requires its own receipt; never use an earlier receipt to relabel a new build.
+
 ## Packaging integrity
 
 The stage command verifies scripts, scenes and project settings byte for byte

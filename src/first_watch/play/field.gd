@@ -183,7 +183,7 @@ func night() -> void:
 		copy = "You’ll be short "+CampLedger.describe(need)+" at dawn. Find supplies or change your plans. Going ahead ends this run."
 	var action := "End this run" if need else "Stand watch until dawn"
 	note.open("rest","Campfire    /    "+Cast.CLAIMS[state.route][1],title,copy,summary,
-		{"back":"Keep exploring","dawn":action},"back",not need.is_empty())
+		{"back":"Review plans" if state.first_night() else "Keep exploring","dawn":action},"back",not need.is_empty())
 
 
 func dawn() -> void:
@@ -230,7 +230,11 @@ func scouts() -> void:
 
 func decide(id: String) -> void:
 	if id=="back":
-		w.back_out()
+		# On the first night, reconsider the existing plan before leaving the fire.
+		if note.origin=="rest" and game.convoy.first_night():
+			show_fire()
+		else:
+			w.back_out()
 		return
 	if not id in note.actions:
 		return
