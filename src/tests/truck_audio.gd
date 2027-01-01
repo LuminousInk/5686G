@@ -94,7 +94,7 @@ func run() -> void:
 	var storm := StormSound.new(StormFixture.new())
 	storm.muffle(1.0)
 	var filtered := await measure()
-	var filtered_ok := filtered.y>.001 and sound.loops.low.bus=="World" and StormSound.effect_slot(world_bus,storm.dull)>=0 and is_equal_approx(storm.dull.cutoff_hz,5200.)
+	var filtered_ok: bool = filtered.y>.001 and sound.loops.low.bus=="World" and StormSound.effect_slot(world_bus,storm.dull)>=0 and is_equal_approx(storm.dull.cutoff_hz,5200.)
 	storm.muffle(0.)
 	check(filtered_ok and StormSound.effect_slot(world_bus,storm.dull)<0,"actual storm's World filter covers the active vehicle mix and detaches on clear")
 	storm.free()
