@@ -5,16 +5,21 @@ extends SceneTree
 # checks original terrain, city streaming and the absence of new colliders.
 # --expect-houses --capture-houses requires a real display and writes only
 # to the fresh user profile. Missing architecture never produces a capture.
+# --probe-streets additionally tests the real decks against the public
+# terrain in isolation, without registering a district or creating houses.
 const Plan = preload("res://world/north/suburbs/plan.gd")
 const Houses = preload("res://world/north/suburbs/houses.gd")
 const Provider = preload("res://world/north/suburbs/provider.gd")
+const Lanes = preload("res://world/north/suburbs/lanes.gd")
 var required := "--expect-houses" in OS.get_cmdline_user_args()
 var captures := "--capture-houses" in OS.get_cmdline_user_args()
+var probe := "--probe-streets" in OS.get_cmdline_user_args()
 var eye: Camera3D
 var captured := {}
 var game
 var world
 var contacts := 0
+var deck_contacts := 0
 var terrain_nodes := 0
 var mounted := false
 var seen := {}
@@ -68,7 +73,8 @@ func run() -> void:
 	ok = ok and world.find_children("NorthResidential","Marker3D",true,false).is_empty()
 	ok = ok and (not captures or captured.size()==3)
 	print("NORTH_SUBURBS_VISIT ", "PASS" if ok else "FAIL"," mounted=",mounted,
-		" distinct homes=",seen.size()," house contacts=",contacts," terrain checks=",terrain_nodes)
+		" distinct homes=",seen.size()," house contacts=",contacts," terrain checks=",terrain_nodes,
+		" deck contacts=",deck_contacts)
 	quit(int(not ok))
 
 
@@ -118,14 +124,9 @@ func visit(id: String) -> bool:
 		if mounted and not inspect(group,lot,cache):
 			printerr("Failed at ",lot.instance_id)
 			return false
-	if mounted:
-		var road := group.get_node("LocalStreets")
-		for route in district.paths:
-			var p: Vector2 = route.start.lerp(route.end,.5)
-			var ground := Plan.heights(world.relief,p,cache)
-			var point := Vector3(p.x,maxf(ground.x,ground.y),p.y)
-			if ray(point).get("collider")!=road:
-				return false
+	if mounted or probe:
+		if not await check_streets(group,district,cache):
+			return false
 	if captures and not captured.has(id):
 		if not await photograph(id,centre,h.y):
 			return false
@@ -133,6 +134,36 @@ func visit(id: String) -> bool:
 	print("NORTH_VISIT ",id," chunk=",cell," city=",world.cities.totals[district.city],
 		" mounted=",mounted," canonical lots unchanged")
 	return true
+
+
+func check_streets(group: Node3D, district: Dictionary, cache: Dictionary) -> bool:
+	var road: StaticBody3D
+	if group:
+		road = group.get_node("LocalStreets")
+	else:
+		road = Lanes.new().build(world.relief,district)
+		root.add_child(road)
+		await physics_frame
+		await physics_frame
+	var ok := true
+	for route in district.paths:
+		var steps := ceili(route.start.distance_to(route.end))
+		for i in steps:
+			var p: Vector2 = route.start.lerp(route.end,(i+.5)/steps)
+			var ground := Plan.heights(world.relief,p,cache)
+			var point := Vector3(p.x,maxf(ground.x,ground.y)+Lanes.LIFT,p.y)
+			var hit := ray(point)
+			if hit.get("collider")!=road or absf(hit.position.y-point.y)>.003:
+				printerr("Street obstruction ",district.id," ",route.kind," at ",p," ",hit.get("collider"))
+				ok = false
+				break
+			deck_contacts += 1
+		if not ok:
+			break
+	if not group:
+		road.free()
+		await physics_frame
+	return ok
 
 
 func ray(p: Vector3) -> Dictionary:

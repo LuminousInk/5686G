@@ -69,10 +69,21 @@ func run() -> void:
 		check(role.sha256.length()==64 and role.sha256.is_valid_hex_number(false),"digest")
 		if FileAccess.file_exists(role.path):
 			installed += 1
+			check(FileAccess.get_sha256(role.path)==role.sha256,code+" source digest")
+			check(resolver.lookup(spec)==role.path,code+" prepared role")
+			check(Houses.current_import(role.path),code+" native import")
 		else:
 			check(Houses.bake(code).is_empty(),"no alternate geometry")
+	var stock := Houses.stock(resolver)
 	if installed<2:
-		check(Houses.stock(resolver).is_empty(),"no partial palette")
+		check(stock.is_empty(),"no partial palette")
+	else:
+		check(stock.size()==2,"both fitted architecture selections")
+		for code: String in stock:
+			var selected: Dictionary = stock[code]
+			check(selected.shape.get_faces()==selected.mesh.get_faces(),code+" collision geometry")
+			print("Fitted ",code," bounds=",selected.bounds," upper cover=",selected.cover,
+				" triangles=",selected.mesh.get_faces().size()/3," surfaces=",selected.mesh.get_surface_count())
 	print("Prepared house files=",installed,"/",Plan.SOURCES.size())
 	var provider := Provider.new()
 	check(provider.prepare(self) and provider.districts.size()==3,"district preparation")
@@ -94,6 +105,7 @@ func run() -> void:
 		var steepest := 0.
 		var nearest := INF
 		var join: Vector2 = district.paths[0].start
+		check(atlas_clear(atlas,district.lots),id+" existing street clearance")
 		for line in atlas.roads:
 			for i in range(2,line.size(),2):
 				var a := Vector2(line[i-2],line[i-1])
@@ -141,8 +153,24 @@ func run() -> void:
 	provider.free()
 	for road in roads:
 		road.free()
-	print("NORTH_SUBURBS_NATIVE failures=",failures," prepared art unmounted")
+	print("NORTH_SUBURBS_NATIVE failures=",failures," qualified roles=",stock.size())
 	quit(int(failures>0))
+
+
+# A five-texel road stroke in the DFW survey extends up to 9.6 m from
+# its centre. Keep the whole 8 x 10 m pad and a verge outside that stroke.
+func atlas_clear(atlas: Dictionary, lots: Array) -> bool:
+	for layer in ["roads","edges"]:
+		var margin := 18. if layer=="roads" else 12.
+		for line in atlas[layer]:
+			for i in range(2,line.size(),2):
+				var a := Vector2(line[i-2],line[i-1])
+				var b := Vector2(line[i],line[i+1])
+				for lot: Dictionary in lots:
+					var p: Vector2 = lot.xz
+					if p.distance_to(Geometry2D.get_closest_point_to_segment(p,a,b))<margin:
+						return false
+	return true
 
 
 # Use the existing obstacle builders. Check each triangle's projected
