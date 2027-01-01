@@ -6,6 +6,7 @@ replacement. Never enumerate or read untracked optional owner assets.
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
@@ -20,6 +21,8 @@ REPORTS = {
 SOURCE_SCOPE = ("src", "content", "tools", "assets", *REPORTS)
 BYTE_SCOPE = ("src", "content", "tools", "assets/materials", *REPORTS)
 HEX40 = re.compile(r"[0-9a-f]{40}")
+MATERIALS_LINK = PurePosixPath("src/rendering/materials")
+MATERIALS_TARGET = PurePosixPath("assets/materials")
 
 
 class ReceiptError(Exception):
@@ -49,9 +52,10 @@ def parse_tree(raw):
             raise ReceiptError("Invalid tracked tree entry") from error
         if path.is_absolute() or ".." in path.parts or path in entries:
             raise ReceiptError("Invalid or duplicate tracked path")
-        if kind != "blob" or mode not in {"100644", "100755"} or not HEX40.fullmatch(oid):
+        link = mode == "120000" and path == MATERIALS_LINK
+        if kind != "blob" or (mode not in {"100644", "100755"} and not link) or not HEX40.fullmatch(oid):
             raise ReceiptError("Non-regular tracked source entry: " + path.as_posix())
-        entries[path] = oid
+        entries[path] = (oid, mode)
     return entries
 
 
@@ -70,7 +74,7 @@ def file_sha256(path):
     return digest.digest()
 
 
-def read_public_blob(root, batch, path, oid):
+def read_public_blob(root, batch, path, oid, mode):
     """Hash bytes from the immutable Git object; compare actual tracked bytes."""
     batch.stdin.write(oid.encode("ascii") + b"\n")
     batch.stdin.flush()
@@ -91,6 +95,20 @@ def read_public_blob(root, batch, path, oid):
     if batch.stdout.read(1) != b"\n":
         raise ReceiptError("Invalid tracked Git blob delimiter")
     value = digest.digest()
+    if mode == "120000":
+        # The existing public rendering/materials alias is a Git directory
+        # link. Verify its own bytes, never traverse it or inspect untracked
+        # descendants; the actual assets/materials tree is verified directly.
+        target = root.joinpath(*path.parts)
+        destination = root.joinpath(*MATERIALS_TARGET.parts)
+        if path != MATERIALS_LINK or not target.is_symlink():
+            raise ReceiptError("Expected the original tracked materials directory link")
+        link = os.readlink(target)
+        if os.path.isabs(link) or target.resolve() != destination or not target.is_dir():
+            raise ReceiptError("Tracked materials link has an unexpected target")
+        if hashlib.sha256(os.fsencode(link)).digest() != value:
+            raise ReceiptError("Tracked materials link byte mismatch")
+        return None
     if file_sha256(public_path(root, path)) != value:
         raise ReceiptError("Tracked public source byte mismatch: " + path.as_posix())
     return value
@@ -115,7 +133,12 @@ def render_inputs(root, entries):
             # Verify all committed source/content/tool bytes, including test
             # and UID sidecars, without reading any untracked owner file.
             for path in sorted(p for p in entries if p not in report_paths):
-                values[path] = read_public_blob(root, batch, path, entries[path])
+                oid, mode = entries[path]
+                value = read_public_blob(root, batch, path, oid, mode)
+                if value is not None:
+                    values[path] = value
+                elif not any(p.is_relative_to(MATERIALS_TARGET) for p in entries):
+                    raise ReceiptError("Tracked materials link lacks a committed target")
             batch.stdin.close()
             if batch.wait() != 0:
                 raise ReceiptError("Unable to finish tracked Git blob verification")
@@ -135,7 +158,7 @@ def render_inputs(root, entries):
             count += 1
     if not count:
         raise ReceiptError("No committed render inputs")
-    return digest.hexdigest(), count, len(values)
+    return digest.hexdigest(), count, len(entries) - len(report_paths.intersection(entries))
 
 
 def receipt(checkout, expected):
@@ -164,9 +187,10 @@ def receipt(checkout, expected):
     reports = {}
     for name, flag in REPORTS.items():
         path = PurePosixPath(name)
-        oid = entries.get(path)
-        if oid is None:
+        entry = entries.get(path)
+        if entry is None:
             raise ReceiptError("Missing committed numerical report: " + name)
+        oid, _mode = entry
         raw = git(root, "cat-file", "blob", oid).stdout
         if public_path(root, path).read_bytes() != raw:
             raise ReceiptError("Tracked numerical report byte mismatch: " + name)

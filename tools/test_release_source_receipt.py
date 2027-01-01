@@ -127,6 +127,34 @@ class SourceReceiptTests(unittest.TestCase):
         with self.assertRaisesRegex(release.ReceiptError, "Hidden tracked"):
             release.receipt(self.root, self.head)
 
+    def link(self, name, target):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            path.symlink_to(target, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("Directory symlinks unavailable in this environment")
+
+    def test_original_internal_materials_directory_link(self):
+        self.link("src/rendering/materials", "../../assets/materials")
+        head = self.commit()
+        value = release.receipt(self.root, head)
+        self.assertEqual(value["render_inputs_sha256"], self.digest)
+        self.assertEqual(value["tracked_render_files"], 5)
+        self.assertEqual(value["tracked_source_files"], 11)
+
+    def test_other_tracked_directory_link_refused(self):
+        self.link("src/other_materials", "../assets/materials")
+        head = self.commit()
+        with self.assertRaisesRegex(release.ReceiptError, "Non-regular tracked"):
+            release.receipt(self.root, head)
+
+    def test_wrong_materials_directory_link_target_refused(self):
+        self.link("src/rendering/materials", "../../content/assets")
+        head = self.commit()
+        with self.assertRaisesRegex(release.ReceiptError, "unexpected target"):
+            release.receipt(self.root, head)
+
     def test_stale_committed_report_refused(self):
         self.report("world_budget.json", "passed", "0" * 64)
         head = self.commit()
