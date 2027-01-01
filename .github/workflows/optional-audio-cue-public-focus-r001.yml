@@ -1,0 +1,158 @@
+name: Public focused optional opening audio and fire cue QA
+on:
+  push:
+    branches: [review/optional-audio-cue-public-focus-r001]
+    paths: [.github/workflows/optional-audio-cue-public-focus-r001.yml]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 23
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      FROZEN_PARENT: 556d3496d017880e03d85eca6e7225bb1e927c50
+      CANDIDATE: 39b004f5d4f65c8c4991558fc68dd09d9df7188e
+      CANDIDATE_TREE: c755235dc3f0c08af8ee5bfbb6b634b719a4af89
+      LP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 39b004f5d4f65c8c4991558fc68dd09d9df7188e
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact frozen #219 public-only five-path QA candidate and unchanged dependencies
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          test "$(git rev-parse HEAD^{tree})" = "$CANDIDATE_TREE"
+          test "$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p' | paste -sd' ' -)" = "$FROZEN_PARENT"
+          git fetch --no-tags --depth=1 origin "$FROZEN_PARENT"
+          test "$(git rev-parse FETCH_HEAD)" = "$FROZEN_PARENT"
+          test "$(git rev-parse FETCH_HEAD^{tree})" = b86ac6f499f1159d001931916cf2d421ae6f9151
+          test "$(git diff --name-only "$FROZEN_PARENT" HEAD | sort | paste -sd' ' -)" = 'src/first_watch/play/opening.gd src/first_watch/ui/wayfinding.gd src/story/score.gd src/tests/convoy_audio_gate.gd src/tests/first_watch_orders.gd'
+          test "$(git rev-parse 556d3496d017880e03d85eca6e7225bb1e927c50:src/story/score.gd)" = 3231ecb591fec9fd3943a5b14a0064892376cf4f
+          test "$(git rev-parse HEAD:src/story/score.gd)" = 154de6b746e2245b8c52638dfb5cf7eed56f1e74
+          test "$(git ls-tree HEAD -- src/story/score.gd | awk '{print $1}')" = 100644
+          printf '%s  %s\n' '8f02f8889f2473225814c5b834b7ba160c2540bb87894e1e80a90fbab15fc39f' 'src/story/score.gd' | sha256sum -c -
+          test "$(git rev-parse 556d3496d017880e03d85eca6e7225bb1e927c50:src/first_watch/play/opening.gd)" = 7c8fb2e45904e8b08e90bb24ff3c92a34c18a6a3
+          test "$(git rev-parse HEAD:src/first_watch/play/opening.gd)" = 1fd73527eca57aa61a2d8b4e4f088ec2230b8755
+          test "$(git ls-tree HEAD -- src/first_watch/play/opening.gd | awk '{print $1}')" = 100644
+          printf '%s  %s\n' '42c3f99a703c4541f7aa0c3ce4fbf0b41b095ccca905ebc82d86b9154f418592' 'src/first_watch/play/opening.gd' | sha256sum -c -
+          if git cat-file -e '556d3496d017880e03d85eca6e7225bb1e927c50:src/tests/convoy_audio_gate.gd' 2>/dev/null; then exit 1; fi
+          test "$(git rev-parse HEAD:src/tests/convoy_audio_gate.gd)" = 6e34be50d605c94aa3e690c72626920a301a70c7
+          test "$(git ls-tree HEAD -- src/tests/convoy_audio_gate.gd | awk '{print $1}')" = 100644
+          printf '%s  %s\n' 'ef23466b9c60c9f7805659b212703f8e1e33afded4aa05bd31dfa3163a03ebdb' 'src/tests/convoy_audio_gate.gd' | sha256sum -c -
+          test "$(git rev-parse 556d3496d017880e03d85eca6e7225bb1e927c50:src/first_watch/ui/wayfinding.gd)" = 61918b9c9a97fbd91062164640a82f7ae9b5172d
+          test "$(git rev-parse HEAD:src/first_watch/ui/wayfinding.gd)" = 16be883c59a85030d885ed342ed66cae66740645
+          test "$(git ls-tree HEAD -- src/first_watch/ui/wayfinding.gd | awk '{print $1}')" = 100644
+          printf '%s  %s\n' '0322995b2d7f7f7ab9bf1912754c9a28919a6cac009104f36c3659ec4a21e35d' 'src/first_watch/ui/wayfinding.gd' | sha256sum -c -
+          test "$(git rev-parse 556d3496d017880e03d85eca6e7225bb1e927c50:src/tests/first_watch_orders.gd)" = cc146c5ee520527cffd7499e1e237222057b6815
+          test "$(git rev-parse HEAD:src/tests/first_watch_orders.gd)" = 8de78790d86d2431cd9d64d9bbca76672aa96f63
+          test "$(git ls-tree HEAD -- src/tests/first_watch_orders.gd | awk '{print $1}')" = 100644
+          printf '%s  %s\n' '940de66ddc4990526d7c472cc3cde9bc1e414f092c6c2a7036f25f47b73f4fe9' 'src/tests/first_watch_orders.gd' | sha256sum -c -
+          test "$(git rev-parse HEAD:src/tests/audio_route_playback.gd)" = dd7aee2344a7ebef3204fa50d2e3024a95f6a64c
+          test "$(git rev-parse 556d3496d017880e03d85eca6e7225bb1e927c50:src/tests/audio_route_playback.gd)" = dd7aee2344a7ebef3204fa50d2e3024a95f6a64c
+          test "$(git rev-parse HEAD:src/tests/audio_mixer_checks.gd)" = 02ca165ae2e9c986c7a74e80aa7a584f197d6953
+          test "$(git rev-parse 556d3496d017880e03d85eca6e7225bb1e927c50:src/tests/audio_mixer_checks.gd)" = 02ca165ae2e9c986c7a74e80aa7a584f197d6953
+          test "$(git rev-parse HEAD:src/tests/audio_shelter_return.gd)" = e7a014333aed4a44e1e19890ae97a0025c9c9880
+          test "$(git rev-parse 556d3496d017880e03d85eca6e7225bb1e927c50:src/tests/audio_shelter_return.gd)" = e7a014333aed4a44e1e19890ae97a0025c9c9880
+          test "$(git rev-parse HEAD:src/first_watch/play/convoy_intro.gd)" = 8b19938dce0c35216e0167133796c9b51b9dd402
+          test "$(git rev-parse 556d3496d017880e03d85eca6e7225bb1e927c50:src/first_watch/play/convoy_intro.gd)" = 8b19938dce0c35216e0167133796c9b51b9dd402
+          test "$(git rev-parse HEAD:src/ui/game_settings.gd)" = df9a11decdaf38fd275aab3f13326d550def5de5
+          test "$(git rev-parse 556d3496d017880e03d85eca6e7225bb1e927c50:src/ui/game_settings.gd)" = df9a11decdaf38fd275aab3f13326d550def5de5
+          test "$(git rev-parse HEAD:content/audio/library.json)" = 36165c7fae519dd2250857cdb5270928d758efb2
+          test "$(git rev-parse 556d3496d017880e03d85eca6e7225bb1e927c50:content/audio/library.json)" = 36165c7fae519dd2250857cdb5270928d758efb2
+          test "$(git rev-parse HEAD:src/tests/inez_auto_expedition_priority_native.gd)" = cbdd11b5f45f6953636d5ebb93c9393d4d1543dd
+          test "$(git rev-parse 556d3496d017880e03d85eca6e7225bb1e927c50:src/tests/inez_auto_expedition_priority_native.gd)" = cbdd11b5f45f6953636d5ebb93c9393d4d1543dd
+          test "$(git rev-parse HEAD:src/tests/director_neighbor_current_building_native.gd)" = 7bee883aa0c0950e1bae0d03f91c8beaaf55d57d
+          test "$(git rev-parse 556d3496d017880e03d85eca6e7225bb1e927c50:src/tests/director_neighbor_current_building_native.gd)" = 7bee883aa0c0950e1bae0d03f91c8beaaf55d57d
+          test ! -e src/.godot
+          test -z "$(git status --porcelain --untracked-files=all)"
+          python3 - <<'PY'
+          import json,pathlib
+          root=pathlib.Path('src').resolve()
+          lib=json.loads(pathlib.Path('content/audio/library.json').read_bytes())
+          for row in lib.get('music',{}).values():
+              path=row.get('file','')
+              if path:
+                  assert path.startswith('res://')
+                  q=(root/path.removeprefix('res://')).resolve()
+                  assert q.is_relative_to(root) and not q.exists(),'optional soundtrack present; HOLD without playback'
+          print('PUBLIC_OPTIONAL_SOUNDTRACK_ABSENT_NO_MEDIA_READ')
+          PY
+      - name: Install official Godot 4.6.3 exact executable
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo 'f64d4ed19fc9df9440321653fcc80df8c6e365ba7b6de0a29e2cfa9fa71bfeb3  godot' | sha256sum -c -
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Fresh isolated public native import without optional media
+        run: |
+          set -euo pipefail
+          for key in $(compgen -e | grep -E '^(LONESTAR_|WATCH_R003_)' || true); do unset "$key"; done
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache"
+          timeout 900s godot --headless --audio-driver Dummy --rendering-method gl_compatibility --path src --import 2>&1 | tee "$RUNNER_TEMP/optional-import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|Compile Error' "$RUNNER_TEMP/optional-import.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets
+      - name: Actual public direct state-only audio gate and original shelter-return control
+        timeout-minutes: 9
+        run: |
+          set -euo pipefail
+          for key in $(compgen -e | grep -E '^(LONESTAR_|WATCH_R003_)' || true); do unset "$key"; done
+          export LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_AUDIO_FIXTURE=1 LONESTAR_CONVOY_INTRO=0 LONESTAR_PRIVATE_RECORDED_AUDIO=0
+          for f in convoy_audio_gate audio_shelter_return; do
+            p="$(mktemp -d)"
+            mkdir -p "$p"/{home,data,config,cache}
+            export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache"
+            timeout 45s godot --headless --audio-driver Dummy --rendering-method gl_compatibility --path src --check-only --script "res://tests/$f.gd" 2>&1 | tee "$RUNNER_TEMP/$f-parser.log"
+            if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|Compile Error' "$RUNNER_TEMP/$f-parser.log"; then exit 1; fi
+            timeout 240s godot --headless --audio-driver Dummy --rendering-method gl_compatibility --path src --script "res://tests/$f.gd" 2>&1 | tee "$RUNNER_TEMP/$f-native.log"
+            if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|Compile Error|^AUDIO_FAIL |^SHELTER_FAIL ' "$RUNNER_TEMP/$f-native.log"; then exit 1; fi
+          done
+          test "$(grep -Fxc 'PUBLIC_CONVOY_AUDIO_GATE_RESULT passed=15 failed=0' "$RUNNER_TEMP/convoy_audio_gate-native.log")" -eq 1
+          test "$(grep -Fxc 'SHELTER_RESULT passed=15 failed=0' "$RUNNER_TEMP/audio_shelter_return-native.log")" -eq 1
+      - name: Actual ordinary tracked fire cue layout gate and clinic, original orders flow
+        timeout-minutes: 9
+        run: |
+          set -euo pipefail
+          for key in $(compgen -e | grep -E '^(LONESTAR_|WATCH_R003_)' || true); do unset "$key"; done
+          export LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_PRIVATE_RECORDED_AUDIO=0 LONESTAR_CONVOY_INTRO=0
+          for mode in gate clinic; do
+            p="$(mktemp -d)"
+            mkdir -p "$p"/{home,data,config,cache}
+            export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" LONESTAR_INEZ="$mode"
+            timeout 45s godot --headless --fixed-fps 60 --audio-driver Dummy --path src --check-only --script res://tests/first_watch_orders.gd 2>&1 | tee "$RUNNER_TEMP/orders-$mode-parser.log"
+            if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|Compile Error' "$RUNNER_TEMP/orders-$mode-parser.log"; then exit 1; fi
+            timeout 240s godot --headless --fixed-fps 60 --audio-driver Dummy --path src --script res://tests/first_watch_orders.gd 2>&1 | tee "$RUNNER_TEMP/orders-$mode-native.log"
+            if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|Compile Error|INEZ FAIL|HOLD' "$RUNNER_TEMP/orders-$mode-native.log"; then exit 1; fi
+            test "$(grep -Fxc "FIRST_WATCH_INEZ_PASS $mode" "$RUNNER_TEMP/orders-$mode-native.log")" -eq 1
+            test "$(grep -c '^OPTIONAL_FIRE_CUE_PUBLIC_LAYOUT ' "$RUNNER_TEMP/orders-$mode-native.log")" -eq 3
+            for n in 5 1 0; do test "$(grep -Ec "^OPTIONAL_FIRE_CUE_PUBLIC_LAYOUT .* unheard=$n " "$RUNNER_TEMP/orders-$mode-native.log")" -eq 1; done
+          done
+      - name: Exact unchanged Inez and neighbor public dependency controls
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          for key in $(compgen -e | grep -E '^(LONESTAR_|WATCH_R003_)' || true); do unset "$key"; done
+          for f in inez_auto_expedition_priority_native director_neighbor_current_building_native; do
+            p="$(mktemp -d)"
+            mkdir -p "$p"/{home,data,config,cache}
+            export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache"
+            timeout 60s godot --headless --audio-driver Dummy --path src --script "res://tests/$f.gd" 2>&1 | tee "$RUNNER_TEMP/optional-dependency-$f.log"
+            if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|Compile Error|^INEZ_AUTO_EXPEDITION_PRIORITY FAIL |^NEIGHBOR_CURRENT_BUILDING FAIL ' "$RUNNER_TEMP/optional-dependency-$f.log"; then exit 1; fi
+          done
+          grep -Fxq 'INEZ_AUTO_EXPEDITION_PRIORITY RESULT passed=18 failed=0' "$RUNNER_TEMP/optional-dependency-inez_auto_expedition_priority_native.log"
+          grep -Fxq 'NEIGHBOR_CURRENT_BUILDING RESULT passed=11 failed=0' "$RUNNER_TEMP/optional-dependency-director_neighbor_current_building_native.log"
+          git diff HEAD --exit-code -- src content tools assets
+          echo 'PUBLIC_OPTIONAL_AUDIO_CUE_FOCUSED_COMPLETE; NO SOURCE PROMOTION OR PRIVATE MEDIA'
