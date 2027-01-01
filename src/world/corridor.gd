@@ -44,6 +44,7 @@ func _ready() -> void:
 	sectors.sector_started.connect(game.saves.restore_drops)
 	preload("res://world/paluxy.gd").bind_site(self)
 	preload("res://world/eden/hollow.gd").bind_site(self)
+	preload("res://world/taylor/company_town.gd").bind_site(self)
 	add_child(director)
 	director.setup(self)
 	for id in ["i35","sh130","access","rail_south","rail_north","nw","chalk","se","sw"]:
@@ -56,6 +57,9 @@ func _ready() -> void:
 		roads.append(road)
 	add_child(cities)
 	cities.setup(self)
+	# Optional reviewed architecture providers validate actual assets before attaching.
+	preload("res://world/north/suburbs/provider.gd").install(self)
+	preload("res://world/south/suburbs/provider.gd").install(self)
 	game.progress.corridor_seed = randi() & 0x7fffffff
 	add_child(encounters)
 	encounters.setup(self)
