@@ -1,0 +1,46 @@
+name: Accepted lead cue source qualification
+on:
+  push:
+    branches: [review/lead-discovery-route-cues-native-r001]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '05baf7761be99d866df56ba0610da7317553ec1c'
+      - name: Pin exact public source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '05baf7761be99d866df56ba0610da7317553ec1c'
+          test "$(git rev-parse HEAD^{tree})" = 'fd796d4ceb54d477e34aa775b7002287f700e8d6'
+          test "$(git rev-parse HEAD:src/first_watch/play/watch.gd)" = '5abd7576b9bb7008be22834571088bfb18b51e35'
+          test "$(git rev-parse HEAD:src/tests/lead_cue.gd)" = '0658ed677d8b4d7d48ea2fa3e1298a2c4b050739'
+      - name: Exact official Godot 4.6.3
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Import official source, no private inputs
+        run: |
+          set -euo pipefail
+          godot --version | grep '^4.6.3.stable'
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/lead-cue-import.log"
+          ! grep -Eq 'SCRIPT ERROR|Parse Error:|^ERROR:' "$RUNNER_TEMP/lead-cue-import.log"
+      - name: Native accepted lead audio cue contract
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          env HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_LEAD_CUE_FIXTURE=1 LONESTAR_PRIVATE_RECORDED_AUDIO=0 timeout 600s godot --headless --audio-driver Dummy --path src --script res://tests/lead_cue.gd 2>&1 | tee "$RUNNER_TEMP/lead-cue.log"
+          grep -Fxq 'LEAD_CUE_RESULT passed=12 failed=0' "$RUNNER_TEMP/lead-cue.log"
+          ! grep -Eq 'LEAD_CUE_FAIL|SCRIPT ERROR|Parse Error:|^ERROR:' "$RUNNER_TEMP/lead-cue.log"
