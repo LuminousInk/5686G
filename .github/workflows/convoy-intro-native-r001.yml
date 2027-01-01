@@ -1,0 +1,65 @@
+name: Convoy intro source-only qualification
+on:
+  push:
+    branches: [review/convoy-intro-native-r001]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'efc038ae3fc08fab4a05ccc2462d1e1de68621b1'
+      - name: Pin exact public source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 'efc038ae3fc08fab4a05ccc2462d1e1de68621b1'
+          test "$(git rev-parse HEAD^{tree})" = 'f2c575e63dd087424f19846bbe982a3f88a8d139'
+          test "$(git rev-parse HEAD:src/first_watch/play/convoy_intro.gd)" = '8b19938dce0c35216e0167133796c9b51b9dd402'
+          test "$(git rev-parse HEAD:src/first_watch/play/startup.gd)" = 'c04ffef6b298807fce39a0bb143a10258d14b2e3'
+          test "$(git rev-parse HEAD:src/first_watch/play/watch.gd)" = '1efbd9fe3060cb224bb7b7864506f03102ea6693'
+          test "$(git rev-parse HEAD:src/first_watch/play/opening.gd)" = '8c034ebe274d84c7bb55bcfa54b0d5758a3cd6fe'
+          test "$(git rev-parse HEAD:src/tests/convoy_intro_source.gd)" = '6226ad5c48db630aab9d4313810d1b86e9f88800'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Content schema
+        run: |
+          python -m pip install jsonschema
+          python tools/validate.py
+      - name: Exact official Godot 4.6.3
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Import official source, no private inputs
+        run: |
+          set -euo pipefail
+          godot --version | grep '^4.6.3.stable'
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/intro-import.log"
+          ! grep -Eq 'SCRIPT ERROR|Parse Error:|^ERROR:' "$RUNNER_TEMP/intro-import.log"
+      - name: Exact guard and phase contract, no media
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          test ! -e src/owner_preview/intro/afterworld-lone-star-director-cut.ogv
+          env HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" timeout 120s godot --headless --path src --script res://tests/convoy_intro_source.gd 2>&1 | tee "$RUNNER_TEMP/intro-source.log"
+          grep -Fxq "INTRO_SOURCE_RESULT 11/0" "$RUNNER_TEMP/intro-source.log"
+          ! grep -Eq '^INTRO FAIL|SCRIPT ERROR|Parse Error:|^ERROR:' "$RUNNER_TEMP/intro-source.log"
+      - name: Ordinary fresh medical and registration remain reachable without opt-in
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          env HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 timeout 1200s godot --headless --fixed-fps 60 --path src --script res://tests/first_watch_hud_entry.gd 2>&1 | tee "$RUNNER_TEMP/intro-baseline.log"
+          grep -Fxq 'FIRST_WATCH_HUD_PASS tracking confirmation expires while the objective stays' "$RUNNER_TEMP/intro-baseline.log"
+          ! grep -Eq 'FIRST_WATCH_HUD_FAIL|SCRIPT ERROR|Parse Error:|^ERROR:' "$RUNNER_TEMP/intro-baseline.log"
