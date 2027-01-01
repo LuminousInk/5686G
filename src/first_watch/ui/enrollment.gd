@@ -304,9 +304,9 @@ func bottom() -> void:
 	draw_rect(Rect2(p.x+12,p.y+586,1206,1),SHADOW)
 	draw_rect(Rect2(p.x+12,p.y+588,1206,1),RIM)
 	button("back",Rect2(p+Vector2(37,606),Vector2(157,47)),"Back")
-	var hint := "Arrows   Change       Q   Back       E   Next"
+	var hint := way("Tap the arrows to change a row.","Arrows   Change       Q   Back       E   Next","")
 	if page in [1,2,3]:
-		hint = "Arrows   Browse       Space   Choose       E   Next"
+		hint = way("Tap a card to choose it.","Arrows   Browse       Space   Choose       E   Next","")
 	if page==4:
 		hint = "Choose any tab above to revise your record."
 	if using_pad:

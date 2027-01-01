@@ -73,7 +73,7 @@ func handle(event: InputEvent) -> void:
 		if key_for(event) == KEY_ESCAPE and not loading.returning:
 			loading.cancelled = true
 			queue_redraw()
-		elif compact_layout and (event is InputEventScreenTouch or event is InputEventMouseButton):
+		elif (compact_layout or fingers()) and (event is InputEventScreenTouch or event is InputEventMouseButton or event is InputEventScreenDrag):
 			super(event)
 	else:
 		super(event)
@@ -206,7 +206,10 @@ func _travel(r: Rect2) -> void:
 		draw_rect(Rect2(p+Vector2(0,181),Vector2(area.size.x,8)),Color(lime,.19))
 		draw_rect(Rect2(p+Vector2(0,181),Vector2(fill,8)),lime)
 	if not loading.cancelled and not loading.returning:
-		ink(Rect2(p.x,area.end.y-32,area.size.x,32),"Esc   Cancel",TYPE,17,dim)
+		if fingers():
+			button("cancel_loading",Rect2(p.x,area.end.y-58,area.size.x,48),"Cancel")
+		else:
+			ink(Rect2(p.x,area.end.y-32,area.size.x,32),"Esc   Cancel",TYPE,17,dim)
 	scan(r.grow(-6))
 
 
