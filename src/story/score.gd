@@ -24,6 +24,69 @@ var hold := 0.0
 var clock := 0.0
 
 
+# Opening movie/card owns only the audio streams this Score normally schedules.
+# No shared bus gains, mute settings, speech/UI cues or source resources changed.
+var convoy_cinematic_audio_active := false
+var convoy_cinematic_owned: Array[Dictionary] = []
+var convoy_cinematic_music_fade: Tween
+
+
+func set_convoy_cinematic_audio(active: bool) -> void:
+	if active==convoy_cinematic_audio_active:
+		return
+	convoy_cinematic_audio_active = active
+	if active:
+		# Stop the .7-second environmental scheduler before the film starts.
+		# Preserve an already-playing source and its existing pause authority.
+		if is_instance_valid(game.watch) and is_instance_valid(game.watch.host):
+			convoy_cinematic_park(game.watch.host.get("wind"))
+		if is_instance_valid(bank):
+			for child in bank.get_children():
+				if child is AudioStreamPlayer and child.has_meta("id") and child.bus in [&"Air",&"Ambience"]:
+					convoy_cinematic_park(child)
+			for deck_player in bank.decks:
+				convoy_cinematic_park(deck_player)
+			if bank.fading and bank.fading.is_valid() and bank.fading.is_running():
+				convoy_cinematic_music_fade = bank.fading
+				convoy_cinematic_music_fade.pause()
+		if is_instance_valid(room):
+			convoy_cinematic_park(room.shed_wind)
+		# Normally no front exists during First Watch. If a real front does
+		# already exist, park its exact extant beds, not its clock or weather.
+		if is_instance_valid(game.storm):
+			for part in game.storm.parts:
+				if part is StormSound:
+					for stream_player in part.beds.values():
+						convoy_cinematic_park(stream_player)
+	else:
+		for row: Dictionary in convoy_cinematic_owned:
+			var ref: WeakRef = row["node"]
+			var source = ref.get_ref()
+			if is_instance_valid(source) and source.stream==row["stream"] and source.stream_paused:
+				source.stream_paused = false
+		convoy_cinematic_owned.clear()
+		if convoy_cinematic_music_fade and convoy_cinematic_music_fade.is_valid() and is_instance_valid(bank) and bank.fading==convoy_cinematic_music_fade:
+			convoy_cinematic_music_fade.play()
+		convoy_cinematic_music_fade = null
+		# Ordinary current mood/bed selection resumes on its next real tick.
+		clock = 0.0
+
+
+func convoy_cinematic_park(source) -> void:
+	if not is_instance_valid(source) or not (source is AudioStreamPlayer or source is AudioStreamPlayer3D):
+		return
+	if source.stream==null or not source.playing or source.stream_paused:
+		return
+	convoy_cinematic_owned.append({"node":weakref(source),"stream":source.stream})
+	source.stream_paused = true
+
+
+func _exit_tree() -> void:
+	# Host wind belongs to the enclosing beta scene; release our exact hold
+	# even if the Game disappears before its opening callback completes.
+	set_convoy_cinematic_audio(false)
+
+
 func _init(session) -> void:
 	game = session
 	name = "Score"
@@ -219,6 +282,8 @@ func mood() -> String:
 
 
 func _process(delta: float) -> void:
+	if convoy_cinematic_audio_active:
+		return
 	clock -= delta
 	hold = maxf(0,hold-delta)
 	if clock>0:
@@ -229,6 +294,8 @@ func _process(delta: float) -> void:
 
 
 func ambience(night: bool) -> void:
+	if convoy_cinematic_audio_active:
+		return
 	var id := ""
 	if night and able("ambience.night"):
 		id = "ambience.night"

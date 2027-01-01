@@ -59,6 +59,84 @@ func night() -> bool:
 	return check(state.day==2 and state.memorial==remember,state.route+" delivered once, seven rations spent")
 
 
+# Read only the existing normal Plan's resulting Day1 cue; no added inputs.
+const CuePrefs = preload("res://first_watch/ui/preferences.gd")
+const CuePosts = preload("res://first_watch/story/posts.gd")
+const CueDisplay = preload("res://first_watch/ui/display.gd")
+const CueLayout = preload("res://first_watch/ui/wayfinding_layout.gd")
+
+
+func observe_tracked_fire(id: String) -> bool:
+	var state: ConvoyState = game.convoy
+	var unheard: int = ConvoyState.CREW.size()-state.heard.size()
+	if unheard not in [5,1,0]:
+		return true
+	var snapshot := state.snapshot()
+	var checkpoint := FileAccess.get_sha256(ConvoyState.SLOT)
+	var stock := {}
+	for item in CampLedger.NAMES:
+		stock[item] = w.ledger.count(item)
+	for i in 30:
+		if not w.busy() and w.overlay.visible and w.overlay.pin=="fire":
+			break
+		await process_frame
+	for i in 3:
+		await process_frame
+	if not check(not w.busy() and w.overlay.visible and w.overlay.pin=="fire" and state.first_night() and state.route==id and state.tracked=="fire" and CuePrefs.options.guidance,
+			"ordinary selected route and tracked fire settled with guidance enabled"):
+		return false
+	if not check(state.snapshot()==snapshot and FileAccess.get_sha256(ConvoyState.SLOT)==checkpoint,
+			"cue observation preserves the selected route and checkpoint"):
+		return false
+	for item in stock:
+		if not check(w.ledger.count(item)==stock[item],"cue observation preserves "+item):
+			return false
+	var expected := "Return to the campfire"
+	if unheard>0:
+		expected = "%d lead%s left / Or go to the fire" % [unheard,"" if unheard==1 else "s"]
+	if w.overlay.route_blocked:
+		if not check(w.overlay.guidance_hint=="Find a clear approach to "+CuePosts.label("fire") and not w.overlay.position_3d.is_finite() and w.overlay.remaining==0.,"blocked fire preserves truthful approach cue"):
+			return false
+		return check(false,"HOLD optional fire cue not witnessed: genuine physical obstruction")
+	if not check(w.overlay.guidance_hint==expected,
+			"tracked fire cue for %d unheard: %s" % [unheard,expected]):
+		return false
+	var thumbs: Thumbs = game.front.thumbs
+	var cards: Dictionary = w.overlay.layout.cards
+	var viewport := Rect2(Vector2.ZERO,w.overlay.size)
+	if not check(is_instance_valid(thumbs) and thumbs.visible and not thumbs.pads.is_empty(),
+			"ordinary live touch layout available"):
+		return false
+	var cue_ids: Array[String] = []
+	for card_id in cards:
+		var card: Dictionary = cards[card_id]
+		var bounds: Rect2 = card.rect
+		if not check(bounds.has_area() and viewport.encloses(bounds),"live card inside viewport: "+str(card_id)):
+			return false
+		for button in thumbs.pads:
+			var radius: float = button.r*1.18
+			if bounds.intersects(Rect2(button.at-Vector2.ONE*radius,Vector2.ONE*radius*2.)):
+				return check(false,"live card overlaps touch pad: "+str(card_id))
+		if card_id in ["guide","bearing"] and expected in str(card.words):
+			cue_ids.append(card_id)
+	if not check(cue_ids.size()==1,"tracked fire has one actual visible guide/bearing"):
+		return false
+	var cue: Dictionary = cards[cue_ids[0]]
+	var rect: Rect2 = cue.rect
+	var label: Rect2 = cue.label
+	var px: int = cue.px
+	if not check(label.has_area() and rect.encloses(label) and px>0,"actual cue label reserved"):
+		return false
+	var measured: Vector2 = CueDisplay.BODY.get_multiline_string_size(cue.words,HORIZONTAL_ALIGNMENT_CENTER,label.size.x,px,-1,CueLayout.BREAKS)
+	if not check(measured.x<=label.size.x and measured.y<=label.size.y,"actual cue native font wrap fits label"):
+		return false
+	for card_id in cards:
+		if card_id!=cue_ids[0] and rect.intersects(cards[card_id].rect):
+			return check(false,"actual cue overlaps another HUD card")
+	print("OPTIONAL_FIRE_CUE_PUBLIC_LAYOUT ",root.size," unheard=",unheard," words=",cue.words," label=",label," measured=",measured," pads=",thumbs.pads.size())
+	return true
+
+
 func order(id: String) -> bool:
 	var state: ConvoyState = game.convoy
 	var lines: Dictionary = w.book.leads[id]
@@ -79,6 +157,8 @@ func order(id: String) -> bool:
 	if not await pick("plan") or not check(w.sub.words==lines.route and state.route==id and state.tracked=="fire",id+" direct order gets a response"):
 		return false
 	await tap(KEY_E)
+	if not await observe_tracked_fire(id):
+		return false
 	if not await visit(id) or w.sub.words!=lines.echo or not await pick("ask") or w.sub.words!=lines.answer:
 		return check(false,id+" ask from the return line")
 	if not await pick("plan"):
