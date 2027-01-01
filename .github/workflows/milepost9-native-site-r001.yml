@@ -1,0 +1,52 @@
+name: Milepost 9 existing site native fixture
+on:
+  push:
+    branches: [review/milepost9-native-site-r001]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '3f14792dba3c5adb75a9457c84d4eb1bb415259a'
+      - name: Pin exact public source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '3f14792dba3c5adb75a9457c84d4eb1bb415259a'
+          test "$(git rev-parse HEAD^{tree})" = 'da722e9517a34254d8b1329d64163f882bd2e934'
+          test "$(git rev-parse HEAD:src/tests/milepost9_native_site.gd)" = 'cbc3d7523f5e31b33f707f86cae93054fdc731c9'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Content schema
+        run: |
+          python -m pip install jsonschema
+          python tools/validate.py
+      - name: Exact official Godot 4.6.3
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Import official source, no private inputs
+        run: |
+          set -euo pipefail
+          godot --version | grep '^4.6.3.stable'
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/milepost9-import.log"
+          ! grep -Eq 'SCRIPT ERROR|Parse Error:|^ERROR:' "$RUNNER_TEMP/milepost9-import.log"
+      - name: Existing physical approach, quest arrival, call box, live fight and pen
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          env HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" timeout 360s godot --headless --fixed-fps 60 --path src --script res://tests/milepost9_native_site.gd 2>&1 | tee "$RUNNER_TEMP/milepost9-native.log"
+          grep -Fq 'MILEPOST9_NATIVE_RESULT PASS' "$RUNNER_TEMP/milepost9-native.log"
+          ! grep -Eq '^MILEPOST9_HOLD|SCRIPT ERROR|Parse Error:|^ERROR:' "$RUNNER_TEMP/milepost9-native.log"
