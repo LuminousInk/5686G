@@ -1,0 +1,462 @@
+{
+  "base": "ee4d33e24e51ed6ae1e3861b2d5a837612a88076",
+  "order": [
+    "boxcar_gate",
+    "tankcar_soot",
+    "tanker_bone",
+    "tanker_soot",
+    "flatcar_load"
+  ],
+  "assets": {
+    "boxcar_gate": {
+      "raw": {
+        "boxcar_gate.gltf": {
+          "bytes": 2429,
+          "sha256": "9000c284df006595e5c218760b33da9b05db0c116a2a00064d768e30bbff3188"
+        },
+        "boxcar_gate.bin": {
+          "bytes": 1940700,
+          "sha256": "f5c8a78441d51e0fc52762fbb928be1e3dd7f41c60c4f782b9f317443452c50b"
+        },
+        "boxcar_gate_color.png": {
+          "bytes": 5410931,
+          "sha256": "3b5d058dac2a7adac2d8743d8640d742ed86402c7767ea40a3cfa295d4e2ba10"
+        },
+        "boxcar_gate_normal.png": {
+          "bytes": 2735109,
+          "sha256": "306d335020ab216f699086681b9f40dd82c716a96aabfe8c0affc0446e878bd5"
+        },
+        "boxcar_gate_orm.png": {
+          "bytes": 5853727,
+          "sha256": "1203393cc8d500760e86d5b8a087f1e6b5e06c8f950e233cef134e45d72eedf3"
+        }
+      },
+      "sidecars": {
+        "boxcar_gate.gltf.import": "[remap]\n\nimporter=\"scene\"\nimporter_version=1\ntype=\"PackedScene\"\nuid=\"uid://c3rvrgvs5kkrl\"\npath=\"res://.godot/imported/boxcar_gate.gltf-f2c37b2a01785bea53a07859017c3262.scn\"\n\n[deps]\n\nsource_file=\"res://archive/freight/boxcar_gate.gltf\"\ndest_files=[\"res://.godot/imported/boxcar_gate.gltf-f2c37b2a01785bea53a07859017c3262.scn\"]\n\n[params]\n\nnodes/root_type=\"\"\nnodes/root_name=\"\"\nnodes/root_script=null\nnodes/apply_root_scale=true\nnodes/root_scale=1.0\nnodes/import_as_skeleton_bones=false\nnodes/use_name_suffixes=true\nnodes/use_node_type_suffixes=true\nmeshes/ensure_tangents=true\nmeshes/generate_lods=true\nmeshes/create_shadow_meshes=true\nmeshes/light_baking=1\nmeshes/lightmap_texel_size=0.2\nmeshes/force_disable_compression=false\nskins/use_named_skins=true\nanimation/import=true\nanimation/fps=30\nanimation/trimming=false\nanimation/remove_immutable_tracks=true\nanimation/import_rest_as_RESET=false\nimport_script/path=\"\"\nmaterials/extract=0\nmaterials/extract_format=0\nmaterials/extract_path=\"\"\n_subresources={}\ngltf/naming_version=2\ngltf/embedded_image_handling=1\n",
+        "boxcar_gate_color.png.import": "[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\nuid=\"uid://dy6qj8vehmat0\"\npath.s3tc=\"res://.godot/imported/boxcar_gate_color.png-f145ae4f58eab8bc14f4d47ad3c68eff.s3tc.ctex\"\npath.etc2=\"res://.godot/imported/boxcar_gate_color.png-f145ae4f58eab8bc14f4d47ad3c68eff.etc2.ctex\"\nmetadata={\n\"imported_formats\": [\"s3tc_bptc\", \"etc2_astc\"],\n\"vram_texture\": true\n}\n\n[deps]\n\nsource_file=\"res://archive/freight/boxcar_gate_color.png\"\ndest_files=[\"res://.godot/imported/boxcar_gate_color.png-f145ae4f58eab8bc14f4d47ad3c68eff.s3tc.ctex\", \"res://.godot/imported/boxcar_gate_color.png-f145ae4f58eab8bc14f4d47ad3c68eff.etc2.ctex\"]\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=2\ncompress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nroughness/mode=0\nroughness/src_normal=\"\"\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n",
+        "boxcar_gate_normal.png.import": "[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\nuid=\"uid://be4ank6m7nmoj\"\npath.s3tc=\"res://.godot/imported/boxcar_gate_normal.png-0b473e9d8ca67a5b9f4cad5ae1694be8.s3tc.ctex\"\npath.etc2=\"res://.godot/imported/boxcar_gate_normal.png-0b473e9d8ca67a5b9f4cad5ae1694be8.etc2.ctex\"\nmetadata={\n\"imported_formats\": [\"s3tc_bptc\", \"etc2_astc\"],\n\"vram_texture\": true\n}\n\n[deps]\n\nsource_file=\"res://archive/freight/boxcar_gate_normal.png\"\ndest_files=[\"res://.godot/imported/boxcar_gate_normal.png-0b473e9d8ca67a5b9f4cad5ae1694be8.s3tc.ctex\", \"res://.godot/imported/boxcar_gate_normal.png-0b473e9d8ca67a5b9f4cad5ae1694be8.etc2.ctex\"]\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=1\ncompress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nroughness/mode=0\nroughness/src_normal=\"\"\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n",
+        "boxcar_gate_orm.png.import": "[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\nuid=\"uid://bebaa307mn1jf\"\npath.s3tc=\"res://.godot/imported/boxcar_gate_orm.png-84cf5caaad2a5b8eee195295e1d91763.s3tc.ctex\"\npath.etc2=\"res://.godot/imported/boxcar_gate_orm.png-84cf5caaad2a5b8eee195295e1d91763.etc2.ctex\"\nmetadata={\n\"imported_formats\": [\"s3tc_bptc\", \"etc2_astc\"],\n\"vram_texture\": true\n}\n\n[deps]\n\nsource_file=\"res://archive/freight/boxcar_gate_orm.png\"\ndest_files=[\"res://.godot/imported/boxcar_gate_orm.png-84cf5caaad2a5b8eee195295e1d91763.s3tc.ctex\", \"res://.godot/imported/boxcar_gate_orm.png-84cf5caaad2a5b8eee195295e1d91763.etc2.ctex\"]\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=2\ncompress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nroughness/mode=0\nroughness/src_normal=\"\"\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n"
+      },
+      "sidepins": {
+        "boxcar_gate.gltf.import": {
+          "bytes": 1058,
+          "sha256": "6bf7e8bd1a5ae830e5aa58670bdc2024e69aecf05d1629f8b735aa2f00c433b3"
+        },
+        "boxcar_gate_color.png.import": {
+          "bytes": 1221,
+          "sha256": "4291c5c14d46aba08145e1ff02e5baa5b27c0073a8f9d5ee33c5927dd15fb88a"
+        },
+        "boxcar_gate_normal.png.import": {
+          "bytes": 1226,
+          "sha256": "bb5e2b8ab77bd4094361c277eb5abec78cb091d76194e6b56f8c8f6c36fa96d4"
+        },
+        "boxcar_gate_orm.png.import": {
+          "bytes": 1211,
+          "sha256": "d3534e4b268b12c33eb1f0453dfe350f4478f8af7adcf5cdf1d54f153711d738"
+        }
+      },
+      "vertices": 37410,
+      "indices": 72510,
+      "bounds": [
+        [
+          -3.4021389484405518,
+          -0.08281867206096649,
+          -3.414642095565796
+        ],
+        [
+          3.4021389484405518,
+          3.6389999389648438,
+          3.414642095565796
+        ]
+      ],
+      "cameras": {
+        "wide": {
+          "eye": [
+            7.92,
+            6.2022,
+            9.68
+          ],
+          "aim": [
+            0,
+            1.778,
+            0
+          ],
+          "fov": 45
+        },
+        "close": {
+          "eye": [
+            2,
+            3.2,
+            6.5
+          ],
+          "aim": [
+            1,
+            1.9,
+            3
+          ],
+          "fov": 45
+        }
+      }
+    },
+    "tankcar_soot": {
+      "raw": {
+        "tankcar_soot.gltf": {
+          "bytes": 2436,
+          "sha256": "2d34de9d36e583e86b389fb9cdfe3a3484397e2b550cc9060a871f7108bc4d2d"
+        },
+        "tankcar_soot.bin": {
+          "bytes": 1528476,
+          "sha256": "4cbd7bfbf5250f99ca0591ecfa0ca57e57d6b1ca742c4baa92fe5c9f4aaf0213"
+        },
+        "tankcar_soot_color.png": {
+          "bytes": 6311482,
+          "sha256": "533731004e73aca0deca63979074aee013946d18c5fce81ef69f88ff20591349"
+        },
+        "tankcar_soot_normal.png": {
+          "bytes": 3102874,
+          "sha256": "b78f2ace13ffad19d898efaabbbc68e58fcdc57c02306dcb6d1bd91fecec8924"
+        },
+        "tankcar_soot_orm.png": {
+          "bytes": 6581889,
+          "sha256": "d8f911de37bb7fdad29dfc836266defd00466b005b9c74d30ddb6a67d866c8a4"
+        }
+      },
+      "sidecars": {
+        "tankcar_soot.gltf.import": "[remap]\n\nimporter=\"scene\"\nimporter_version=1\ntype=\"PackedScene\"\nuid=\"uid://dh8nhlsxp3cwg\"\npath=\"res://.godot/imported/tankcar_soot.gltf-1f00e2de40fa413d724e9f07d7c5651b.scn\"\n\n[deps]\n\nsource_file=\"res://archive/freight/tankcar_soot.gltf\"\ndest_files=[\"res://.godot/imported/tankcar_soot.gltf-1f00e2de40fa413d724e9f07d7c5651b.scn\"]\n\n[params]\n\nnodes/root_type=\"\"\nnodes/root_name=\"\"\nnodes/root_script=null\nnodes/apply_root_scale=true\nnodes/root_scale=1.0\nnodes/import_as_skeleton_bones=false\nnodes/use_name_suffixes=true\nnodes/use_node_type_suffixes=true\nmeshes/ensure_tangents=true\nmeshes/generate_lods=true\nmeshes/create_shadow_meshes=true\nmeshes/light_baking=1\nmeshes/lightmap_texel_size=0.2\nmeshes/force_disable_compression=false\nskins/use_named_skins=true\nanimation/import=true\nanimation/fps=30\nanimation/trimming=false\nanimation/remove_immutable_tracks=true\nanimation/import_rest_as_RESET=false\nimport_script/path=\"\"\nmaterials/extract=0\nmaterials/extract_format=0\nmaterials/extract_path=\"\"\n_subresources={}\ngltf/naming_version=2\ngltf/embedded_image_handling=1\n",
+        "tankcar_soot_color.png.import": "[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\nuid=\"uid://wv3ks50jrsua\"\npath.s3tc=\"res://.godot/imported/tankcar_soot_color.png-5afbfb996ffae43bb7d147fc2776fc8c.s3tc.ctex\"\npath.etc2=\"res://.godot/imported/tankcar_soot_color.png-5afbfb996ffae43bb7d147fc2776fc8c.etc2.ctex\"\nmetadata={\n\"imported_formats\": [\"s3tc_bptc\", \"etc2_astc\"],\n\"vram_texture\": true\n}\n\n[deps]\n\nsource_file=\"res://archive/freight/tankcar_soot_color.png\"\ndest_files=[\"res://.godot/imported/tankcar_soot_color.png-5afbfb996ffae43bb7d147fc2776fc8c.s3tc.ctex\", \"res://.godot/imported/tankcar_soot_color.png-5afbfb996ffae43bb7d147fc2776fc8c.etc2.ctex\"]\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=2\ncompress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nroughness/mode=0\nroughness/src_normal=\"\"\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n",
+        "tankcar_soot_normal.png.import": "[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\nuid=\"uid://c7ny13ljkrrxe\"\npath.s3tc=\"res://.godot/imported/tankcar_soot_normal.png-fd52b60fac1623a3eaf0c1d9d5018242.s3tc.ctex\"\npath.etc2=\"res://.godot/imported/tankcar_soot_normal.png-fd52b60fac1623a3eaf0c1d9d5018242.etc2.ctex\"\nmetadata={\n\"imported_formats\": [\"s3tc_bptc\", \"etc2_astc\"],\n\"vram_texture\": true\n}\n\n[deps]\n\nsource_file=\"res://archive/freight/tankcar_soot_normal.png\"\ndest_files=[\"res://.godot/imported/tankcar_soot_normal.png-fd52b60fac1623a3eaf0c1d9d5018242.s3tc.ctex\", \"res://.godot/imported/tankcar_soot_normal.png-fd52b60fac1623a3eaf0c1d9d5018242.etc2.ctex\"]\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=1\ncompress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nroughness/mode=0\nroughness/src_normal=\"\"\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n",
+        "tankcar_soot_orm.png.import": "[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\nuid=\"uid://b73o82xjwpgjl\"\npath.s3tc=\"res://.godot/imported/tankcar_soot_orm.png-9eef37e2d9389faf2904571482b1bf20.s3tc.ctex\"\npath.etc2=\"res://.godot/imported/tankcar_soot_orm.png-9eef37e2d9389faf2904571482b1bf20.etc2.ctex\"\nmetadata={\n\"imported_formats\": [\"s3tc_bptc\", \"etc2_astc\"],\n\"vram_texture\": true\n}\n\n[deps]\n\nsource_file=\"res://archive/freight/tankcar_soot_orm.png\"\ndest_files=[\"res://.godot/imported/tankcar_soot_orm.png-9eef37e2d9389faf2904571482b1bf20.s3tc.ctex\", \"res://.godot/imported/tankcar_soot_orm.png-9eef37e2d9389faf2904571482b1bf20.etc2.ctex\"]\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=2\ncompress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nroughness/mode=0\nroughness/src_normal=\"\"\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n"
+      },
+      "sidepins": {
+        "tankcar_soot.gltf.import": {
+          "bytes": 1061,
+          "sha256": "500230ce502ac5d61d52f4d7ef1bda231654ae625dbee8419d3112401e386660"
+        },
+        "tankcar_soot_color.png.import": {
+          "bytes": 1225,
+          "sha256": "5ad061d36a00af3afb435840b50ee9013e7bb1d108dc4cd63e79a3601d93fcf4"
+        },
+        "tankcar_soot_normal.png.import": {
+          "bytes": 1231,
+          "sha256": "402b13704efc5f044ba517da833c4ac301d3e1d6735bd005b70844da473229cd"
+        },
+        "tankcar_soot_orm.png.import": {
+          "bytes": 1216,
+          "sha256": "b4cc44cba0d91eb0cfdedd03dfe037ec6a2f336e0cd33dfb03cc775d63f0ca1f"
+        }
+      },
+      "vertices": 29274,
+      "indices": 61662,
+      "bounds": [
+        [
+          -3.4021389484405518,
+          0.1290205419063568,
+          -1.1799999475479126
+        ],
+        [
+          3.4021389484405518,
+          3.640000104904175,
+          1.1799999475479126
+        ]
+      ],
+      "cameras": {
+        "wide": {
+          "eye": [
+            5.1,
+            4.8,
+            7.2
+          ],
+          "aim": [
+            0,
+            1.8845,
+            0
+          ],
+          "fov": 45
+        },
+        "close": {
+          "eye": [
+            1.7,
+            3.38,
+            5.1
+          ],
+          "aim": [
+            1.2,
+            1.88,
+            0
+          ],
+          "fov": 45
+        }
+      }
+    },
+    "tanker_bone": {
+      "raw": {
+        "tanker_bone.gltf": {
+          "bytes": 2426,
+          "sha256": "3ae8791da700201d04c45bdb7f9b97c84d4c9f02b079012d5184f9a8e8000dbe"
+        },
+        "tanker_bone.bin": {
+          "bytes": 1889280,
+          "sha256": "850e737ce6a3afb605ce583449fffcdd5444d639fe6b7045bc80707b12a45a26"
+        },
+        "tanker_bone_color.png": {
+          "bytes": 5391920,
+          "sha256": "297732f1c615c12e567b6d9ecad650ac2010cfa6a3a07bd53aadadd9c1ea854b"
+        },
+        "tanker_bone_normal.png": {
+          "bytes": 2592929,
+          "sha256": "b1f123a88f2b754ea3f0496e28cee2b37c49a3e3efaffe73409f41f8d70924fe"
+        },
+        "tanker_bone_orm.png": {
+          "bytes": 5428304,
+          "sha256": "82658ebee43707dfa14ffade53c8cee05a48bc1c025e1c7145c310db898bc96d"
+        }
+      },
+      "sidecars": {
+        "tanker_bone.gltf.import": "[remap]\n\nimporter=\"scene\"\nimporter_version=1\ntype=\"PackedScene\"\nuid=\"uid://dthh4tksm5tei\"\npath=\"res://.godot/imported/tanker_bone.gltf-67ee381ff57d7a5522fc11127822eeb0.scn\"\n\n[deps]\n\nsource_file=\"res://archive/freight/tanker_bone.gltf\"\ndest_files=[\"res://.godot/imported/tanker_bone.gltf-67ee381ff57d7a5522fc11127822eeb0.scn\"]\n\n[params]\n\nnodes/root_type=\"\"\nnodes/root_name=\"\"\nnodes/root_script=null\nnodes/apply_root_scale=true\nnodes/root_scale=1.0\nnodes/import_as_skeleton_bones=false\nnodes/use_name_suffixes=true\nnodes/use_node_type_suffixes=true\nmeshes/ensure_tangents=true\nmeshes/generate_lods=true\nmeshes/create_shadow_meshes=true\nmeshes/light_baking=1\nmeshes/lightmap_texel_size=0.2\nmeshes/force_disable_compression=false\nskins/use_named_skins=true\nanimation/import=true\nanimation/fps=30\nanimation/trimming=false\nanimation/remove_immutable_tracks=true\nanimation/import_rest_as_RESET=false\nimport_script/path=\"\"\nmaterials/extract=0\nmaterials/extract_format=0\nmaterials/extract_path=\"\"\n_subresources={}\ngltf/naming_version=2\ngltf/embedded_image_handling=1\n",
+        "tanker_bone_color.png.import": "[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\nuid=\"uid://3ngc6c58vbbt\"\npath.s3tc=\"res://.godot/imported/tanker_bone_color.png-af13ddbd900256376f0c0d47f02b2f79.s3tc.ctex\"\npath.etc2=\"res://.godot/imported/tanker_bone_color.png-af13ddbd900256376f0c0d47f02b2f79.etc2.ctex\"\nmetadata={\n\"imported_formats\": [\"s3tc_bptc\", \"etc2_astc\"],\n\"vram_texture\": true\n}\n\n[deps]\n\nsource_file=\"res://archive/freight/tanker_bone_color.png\"\ndest_files=[\"res://.godot/imported/tanker_bone_color.png-af13ddbd900256376f0c0d47f02b2f79.s3tc.ctex\", \"res://.godot/imported/tanker_bone_color.png-af13ddbd900256376f0c0d47f02b2f79.etc2.ctex\"]\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=2\ncompress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nroughness/mode=0\nroughness/src_normal=\"\"\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n",
+        "tanker_bone_normal.png.import": "[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\nuid=\"uid://clblu2ucyeomh\"\npath.s3tc=\"res://.godot/imported/tanker_bone_normal.png-0bcca9eae9b522fc553afaea2b40748e.s3tc.ctex\"\npath.etc2=\"res://.godot/imported/tanker_bone_normal.png-0bcca9eae9b522fc553afaea2b40748e.etc2.ctex\"\nmetadata={\n\"imported_formats\": [\"s3tc_bptc\", \"etc2_astc\"],\n\"vram_texture\": true\n}\n\n[deps]\n\nsource_file=\"res://archive/freight/tanker_bone_normal.png\"\ndest_files=[\"res://.godot/imported/tanker_bone_normal.png-0bcca9eae9b522fc553afaea2b40748e.s3tc.ctex\", \"res://.godot/imported/tanker_bone_normal.png-0bcca9eae9b522fc553afaea2b40748e.etc2.ctex\"]\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=1\ncompress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nroughness/mode=0\nroughness/src_normal=\"\"\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n",
+        "tanker_bone_orm.png.import": "[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\nuid=\"uid://bukrxdpi0x8bm\"\npath.s3tc=\"res://.godot/imported/tanker_bone_orm.png-f41654fad2a2f3292e0a92ec33a654c2.s3tc.ctex\"\npath.etc2=\"res://.godot/imported/tanker_bone_orm.png-f41654fad2a2f3292e0a92ec33a654c2.etc2.ctex\"\nmetadata={\n\"imported_formats\": [\"s3tc_bptc\", \"etc2_astc\"],\n\"vram_texture\": true\n}\n\n[deps]\n\nsource_file=\"res://archive/freight/tanker_bone_orm.png\"\ndest_files=[\"res://.godot/imported/tanker_bone_orm.png-f41654fad2a2f3292e0a92ec33a654c2.s3tc.ctex\", \"res://.godot/imported/tanker_bone_orm.png-f41654fad2a2f3292e0a92ec33a654c2.etc2.ctex\"]\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=2\ncompress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nroughness/mode=0\nroughness/src_normal=\"\"\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n"
+      },
+      "sidepins": {
+        "tanker_bone.gltf.import": {
+          "bytes": 1058,
+          "sha256": "9930a42473d9516b95ec6ad3afdd3e237970718337ff434152f7c0d39a8b9d47"
+        },
+        "tanker_bone_color.png.import": {
+          "bytes": 1220,
+          "sha256": "89fb57a053c238581510da2afdd7e23ff4bc317a8185ecbfcb550ad59f9f3b50"
+        },
+        "tanker_bone_normal.png.import": {
+          "bytes": 1226,
+          "sha256": "ca168fae5a9473fe0db0f20f583c548dca79811de1967e50ceaf6d9fe378b21d"
+        },
+        "tanker_bone_orm.png.import": {
+          "bytes": 1211,
+          "sha256": "d9b28062f5421e1bbca7be7c738ae652c9a16e20ffc4b0143bf8ffe0c5249ab7"
+        }
+      },
+      "vertices": 36184,
+      "indices": 76224,
+      "bounds": [
+        [
+          -7.044261455535889,
+          0.1250000298023224,
+          -1.309999942779541
+        ],
+        [
+          7.044261455535889,
+          3.990000009536743,
+          1.309999942779541
+        ]
+      ],
+      "cameras": {
+        "wide": {
+          "eye": [
+            7.37,
+            6.2785,
+            10.72
+          ],
+          "aim": [
+            0,
+            2.0575,
+            0
+          ],
+          "fov": 45
+        },
+        "close": {
+          "eye": [
+            3,
+            3.5575,
+            6.1
+          ],
+          "aim": [
+            2.5,
+            2.0575,
+            0
+          ],
+          "fov": 45
+        }
+      }
+    },
+    "tanker_soot": {
+      "raw": {
+        "tanker_soot.gltf": {
+          "bytes": 2426,
+          "sha256": "2dfdf7b5c28cd33d095665530acc10d813ea8f879ea49c9bf476f31438997430"
+        },
+        "tanker_soot.bin": {
+          "bytes": 1886280,
+          "sha256": "feca69224d41a9f64051d7eeaf9601b921c0cb06bb533c9d6ad03e77ab0317bb"
+        },
+        "tanker_soot_color.png": {
+          "bytes": 6121557,
+          "sha256": "0cc6ecf761ebb15c952099711238f2ba94b41e06ab1d4bb7c3c7e8b05a050982"
+        },
+        "tanker_soot_normal.png": {
+          "bytes": 3017670,
+          "sha256": "a37124c7f465af13122c5edb1c53825380c44004a611be67353868c5b1d88566"
+        },
+        "tanker_soot_orm.png": {
+          "bytes": 6331148,
+          "sha256": "7c5243bd225126b0e650aa4f0f44b227a8ab36e1a9b90c35f31e62a907126d6d"
+        }
+      },
+      "sidecars": {
+        "tanker_soot.gltf.import": "[remap]\n\nimporter=\"scene\"\nimporter_version=1\ntype=\"PackedScene\"\nuid=\"uid://dsul0tw7po3kt\"\npath=\"res://.godot/imported/tanker_soot.gltf-9cf76bc18e7d97b74ed6f4f9f63bee05.scn\"\n\n[deps]\n\nsource_file=\"res://archive/freight/tanker_soot.gltf\"\ndest_files=[\"res://.godot/imported/tanker_soot.gltf-9cf76bc18e7d97b74ed6f4f9f63bee05.scn\"]\n\n[params]\n\nnodes/root_type=\"\"\nnodes/root_name=\"\"\nnodes/root_script=null\nnodes/apply_root_scale=true\nnodes/root_scale=1.0\nnodes/import_as_skeleton_bones=false\nnodes/use_name_suffixes=true\nnodes/use_node_type_suffixes=true\nmeshes/ensure_tangents=true\nmeshes/generate_lods=true\nmeshes/create_shadow_meshes=true\nmeshes/light_baking=1\nmeshes/lightmap_texel_size=0.2\nmeshes/force_disable_compression=false\nskins/use_named_skins=true\nanimation/import=true\nanimation/fps=30\nanimation/trimming=false\nanimation/remove_immutable_tracks=true\nanimation/import_rest_as_RESET=false\nimport_script/path=\"\"\nmaterials/extract=0\nmaterials/extract_format=0\nmaterials/extract_path=\"\"\n_subresources={}\ngltf/naming_version=2\ngltf/embedded_image_handling=1\n",
+        "tanker_soot_color.png.import": "[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\nuid=\"uid://bb6h3wjf3gkjg\"\npath.s3tc=\"res://.godot/imported/tanker_soot_color.png-aa77b12c5ad3351f61b826301a0737da.s3tc.ctex\"\npath.etc2=\"res://.godot/imported/tanker_soot_color.png-aa77b12c5ad3351f61b826301a0737da.etc2.ctex\"\nmetadata={\n\"imported_formats\": [\"s3tc_bptc\", \"etc2_astc\"],\n\"vram_texture\": true\n}\n\n[deps]\n\nsource_file=\"res://archive/freight/tanker_soot_color.png\"\ndest_files=[\"res://.godot/imported/tanker_soot_color.png-aa77b12c5ad3351f61b826301a0737da.s3tc.ctex\", \"res://.godot/imported/tanker_soot_color.png-aa77b12c5ad3351f61b826301a0737da.etc2.ctex\"]\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=2\ncompress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nroughness/mode=0\nroughness/src_normal=\"\"\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n",
+        "tanker_soot_normal.png.import": "[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\nuid=\"uid://chb35mwx2o4is\"\npath.s3tc=\"res://.godot/imported/tanker_soot_normal.png-7ea758a68526ff41db552d97b8a7ce2f.s3tc.ctex\"\npath.etc2=\"res://.godot/imported/tanker_soot_normal.png-7ea758a68526ff41db552d97b8a7ce2f.etc2.ctex\"\nmetadata={\n\"imported_formats\": [\"s3tc_bptc\", \"etc2_astc\"],\n\"vram_texture\": true\n}\n\n[deps]\n\nsource_file=\"res://archive/freight/tanker_soot_normal.png\"\ndest_files=[\"res://.godot/imported/tanker_soot_normal.png-7ea758a68526ff41db552d97b8a7ce2f.s3tc.ctex\", \"res://.godot/imported/tanker_soot_normal.png-7ea758a68526ff41db552d97b8a7ce2f.etc2.ctex\"]\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=1\ncompress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nroughness/mode=0\nroughness/src_normal=\"\"\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n",
+        "tanker_soot_orm.png.import": "[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\nuid=\"uid://byymsbc5duaod\"\npath.s3tc=\"res://.godot/imported/tanker_soot_orm.png-ea6310934f88f4ee8d6613d661af9298.s3tc.ctex\"\npath.etc2=\"res://.godot/imported/tanker_soot_orm.png-ea6310934f88f4ee8d6613d661af9298.etc2.ctex\"\nmetadata={\n\"imported_formats\": [\"s3tc_bptc\", \"etc2_astc\"],\n\"vram_texture\": true\n}\n\n[deps]\n\nsource_file=\"res://archive/freight/tanker_soot_orm.png\"\ndest_files=[\"res://.godot/imported/tanker_soot_orm.png-ea6310934f88f4ee8d6613d661af9298.s3tc.ctex\", \"res://.godot/imported/tanker_soot_orm.png-ea6310934f88f4ee8d6613d661af9298.etc2.ctex\"]\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=2\ncompress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nroughness/mode=0\nroughness/src_normal=\"\"\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n"
+      },
+      "sidepins": {
+        "tanker_soot.gltf.import": {
+          "bytes": 1058,
+          "sha256": "8743919c82a7da0697af374519e7f4062b952ed3f5df7da65c6d4460f813b073"
+        },
+        "tanker_soot_color.png.import": {
+          "bytes": 1221,
+          "sha256": "2a218cfd58da69d69820d6cec37ad7b45be52385f35fbbaf0b33c49b51dfc0d6"
+        },
+        "tanker_soot_normal.png.import": {
+          "bytes": 1226,
+          "sha256": "9f22b99acebc3004638d313de4cb943be4eda79d5a87c890c851bb78f4cb2a9f"
+        },
+        "tanker_soot_orm.png.import": {
+          "bytes": 1211,
+          "sha256": "8540b9d76c589ca40c6dbb038f96b20206ad08cb933f0ebaf2eda99f3be8d0d6"
+        }
+      },
+      "vertices": 36137,
+      "indices": 75852,
+      "bounds": [
+        [
+          -7.044261455535889,
+          0.1250000298023224,
+          -1.309999942779541
+        ],
+        [
+          7.044261455535889,
+          3.990000009536743,
+          1.309999942779541
+        ]
+      ],
+      "cameras": {
+        "wide": {
+          "eye": [
+            7.37,
+            6.2785,
+            10.72
+          ],
+          "aim": [
+            0,
+            2.0575,
+            0
+          ],
+          "fov": 45
+        },
+        "close": {
+          "eye": [
+            3,
+            3.5575,
+            6.1
+          ],
+          "aim": [
+            2.5,
+            2.0575,
+            0
+          ],
+          "fov": 45
+        }
+      }
+    },
+    "flatcar_load": {
+      "raw": {
+        "flatcar_load.gltf": {
+          "bytes": 2433,
+          "sha256": "17fd814155178df105947d81ae2a34f89560b07cd78772affd113fe856384804"
+        },
+        "flatcar_load.bin": {
+          "bytes": 1434432,
+          "sha256": "9d26404e4ad01a2b8a7f85348012a3c433aa244db4c0e5d5c72dad6cf212c43a"
+        },
+        "flatcar_load_color.png": {
+          "bytes": 5683043,
+          "sha256": "480a8ca77bf548414c627e9ae82958bea7fecd3cc7558ea44c42c15f5f5af36f"
+        },
+        "flatcar_load_normal.png": {
+          "bytes": 2961754,
+          "sha256": "e2f35920121925e0dcd9356b08ecbf4b1918f23ec6362a71948707eefdce9fb1"
+        },
+        "flatcar_load_orm.png": {
+          "bytes": 6193816,
+          "sha256": "7c5392e12aa402ac31f6ac24ad29a821e89bee62e2286e9dc50aa8efc7767240"
+        }
+      },
+      "sidecars": {
+        "flatcar_load.gltf.import": "[remap]\n\nimporter=\"scene\"\nimporter_version=1\ntype=\"PackedScene\"\nuid=\"uid://4rg488ryc2gn\"\npath=\"res://.godot/imported/flatcar_load.gltf-07b2a844c9a556a6465bc9f944641b32.scn\"\n\n[deps]\n\nsource_file=\"res://archive/freight/flatcar_load.gltf\"\ndest_files=[\"res://.godot/imported/flatcar_load.gltf-07b2a844c9a556a6465bc9f944641b32.scn\"]\n\n[params]\n\nnodes/root_type=\"\"\nnodes/root_name=\"\"\nnodes/root_script=null\nnodes/apply_root_scale=true\nnodes/root_scale=1.0\nnodes/import_as_skeleton_bones=false\nnodes/use_name_suffixes=true\nnodes/use_node_type_suffixes=true\nmeshes/ensure_tangents=true\nmeshes/generate_lods=true\nmeshes/create_shadow_meshes=true\nmeshes/light_baking=1\nmeshes/lightmap_texel_size=0.2\nmeshes/force_disable_compression=false\nskins/use_named_skins=true\nanimation/import=true\nanimation/fps=30\nanimation/trimming=false\nanimation/remove_immutable_tracks=true\nanimation/import_rest_as_RESET=false\nimport_script/path=\"\"\nmaterials/extract=0\nmaterials/extract_format=0\nmaterials/extract_path=\"\"\n_subresources={}\ngltf/naming_version=2\ngltf/embedded_image_handling=1\n",
+        "flatcar_load_color.png.import": "[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\nuid=\"uid://dcq35djy2imjh\"\npath.s3tc=\"res://.godot/imported/flatcar_load_color.png-333bc811164d32bb50be457c725ab918.s3tc.ctex\"\npath.etc2=\"res://.godot/imported/flatcar_load_color.png-333bc811164d32bb50be457c725ab918.etc2.ctex\"\nmetadata={\n\"imported_formats\": [\"s3tc_bptc\", \"etc2_astc\"],\n\"vram_texture\": true\n}\n\n[deps]\n\nsource_file=\"res://archive/freight/flatcar_load_color.png\"\ndest_files=[\"res://.godot/imported/flatcar_load_color.png-333bc811164d32bb50be457c725ab918.s3tc.ctex\", \"res://.godot/imported/flatcar_load_color.png-333bc811164d32bb50be457c725ab918.etc2.ctex\"]\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=2\ncompress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nroughness/mode=0\nroughness/src_normal=\"\"\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n",
+        "flatcar_load_normal.png.import": "[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\nuid=\"uid://bsn0nyb7pqbk5\"\npath.s3tc=\"res://.godot/imported/flatcar_load_normal.png-ba81e999902f4daafe3cb4ccf5ef17c4.s3tc.ctex\"\npath.etc2=\"res://.godot/imported/flatcar_load_normal.png-ba81e999902f4daafe3cb4ccf5ef17c4.etc2.ctex\"\nmetadata={\n\"imported_formats\": [\"s3tc_bptc\", \"etc2_astc\"],\n\"vram_texture\": true\n}\n\n[deps]\n\nsource_file=\"res://archive/freight/flatcar_load_normal.png\"\ndest_files=[\"res://.godot/imported/flatcar_load_normal.png-ba81e999902f4daafe3cb4ccf5ef17c4.s3tc.ctex\", \"res://.godot/imported/flatcar_load_normal.png-ba81e999902f4daafe3cb4ccf5ef17c4.etc2.ctex\"]\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=1\ncompress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nroughness/mode=0\nroughness/src_normal=\"\"\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n",
+        "flatcar_load_orm.png.import": "[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\nuid=\"uid://d002boq4wwal\"\npath.s3tc=\"res://.godot/imported/flatcar_load_orm.png-506b5f3a216192976c2d2ff4c6890229.s3tc.ctex\"\npath.etc2=\"res://.godot/imported/flatcar_load_orm.png-506b5f3a216192976c2d2ff4c6890229.etc2.ctex\"\nmetadata={\n\"imported_formats\": [\"s3tc_bptc\", \"etc2_astc\"],\n\"vram_texture\": true\n}\n\n[deps]\n\nsource_file=\"res://archive/freight/flatcar_load_orm.png\"\ndest_files=[\"res://.godot/imported/flatcar_load_orm.png-506b5f3a216192976c2d2ff4c6890229.s3tc.ctex\", \"res://.godot/imported/flatcar_load_orm.png-506b5f3a216192976c2d2ff4c6890229.etc2.ctex\"]\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=2\ncompress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nroughness/mode=0\nroughness/src_normal=\"\"\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n"
+      },
+      "sidepins": {
+        "flatcar_load.gltf.import": {
+          "bytes": 1060,
+          "sha256": "a0cacda2378cabb436e92a2cece40fdee3d837a25a3689b9dd69d89d90d8c01c"
+        },
+        "flatcar_load_color.png.import": {
+          "bytes": 1226,
+          "sha256": "66e22a05f6f60cc8a380fc171a83ee8bb19f34c5ae57cb8a7679084af635b370"
+        },
+        "flatcar_load_normal.png.import": {
+          "bytes": 1231,
+          "sha256": "a9c88cd7ab41a31aaa69f676cd4c902cca69d9ce8941e242eba7bfadf884de04"
+        },
+        "flatcar_load_orm.png.import": {
+          "bytes": 1215,
+          "sha256": "f0563d8d2323fcbebe5cb7735ef44d363f1334d57516af32e14525d6da90a7f3"
+        }
+      },
+      "vertices": 27508,
+      "indices": 57024,
+      "bounds": [
+        [
+          -7.044261455535889,
+          0.1250000298023224,
+          -1.2299747467041016
+        ],
+        [
+          7.044261455535889,
+          2.375575065612793,
+          1.230073094367981
+        ]
+      ],
+      "cameras": {
+        "wide": {
+          "eye": [
+            7.37,
+            5.471,
+            10.72
+          ],
+          "aim": [
+            0,
+            1.25,
+            0
+          ],
+          "fov": 45
+        },
+        "close": {
+          "eye": [
+            3,
+            2.75,
+            6.1
+          ],
+          "aim": [
+            2.5,
+            1.25,
+            0
+          ],
+          "fov": 45
+        }
+      }
+    }
+  }
+}
