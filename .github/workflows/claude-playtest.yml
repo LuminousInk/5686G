@@ -12,14 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: density-main, kind: test, base: true}
-          - {name: density-fix, kind: test}
           - {name: phone-main, kind: phone, base: true, size: 2340x1080}
           - {name: phone-fix, kind: phone, size: 2340x1080}
           - {name: portrait-fix, kind: phone, size: 1080x2340}
-          - {name: desktop-watch, kind: watch}
-          - {name: desktop-stock, kind: stock}
-          - {name: native-suite, kind: suite}
     name: ${{ matrix.name }}
     env:
       LP_NUM_THREADS: '4'

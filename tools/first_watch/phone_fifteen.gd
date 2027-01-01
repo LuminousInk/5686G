@@ -149,8 +149,8 @@ func walk(id: String, seconds := 60.0) -> bool:
 		if watch.overlay.turning:
 			goal.y = game.player.camera.global_position.y
 		var way: Vector3 = goal-game.player.camera.global_position
-		var yaw := angle_difference(game.player.rotation.y,atan2(-way.x,-way.z))
-		var pitch := atan2(way.y,Vector2(way.x,way.z).length())-game.player.camera.rotation.x
+		var yaw: float = angle_difference(game.player.rotation.y,atan2(-way.x,-way.z))
+		var pitch: float = atan2(way.y,Vector2(way.x,way.z).length())-game.player.camera.rotation.x
 		var rate: float = 2.5/maxf(t.size.x,t.size.y)*game.front.feel*GameSettings.sensitivity
 		var turn := Vector2(-yaw,-pitch).limit_length(.15)/rate
 		slide(3,eye,turn)
