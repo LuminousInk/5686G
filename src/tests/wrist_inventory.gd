@@ -248,6 +248,23 @@ func scrap_and_save() -> void:
 	check(game.bag.stock==before and game.pad.junk==batch and not game.pad.bodies.toolbox.visible and not game.pad.bodies.supply_crate.visible,"F5 and F9 restore pending pickups and all inventory counts")
 
 
+func loaded_touch() -> void:
+	var previous := root.size
+	key(KEY_I)
+	for size in [Vector2i(320,480),Vector2i(480,320)]:
+		root.size = size
+		await settle()
+		tap(spot("tab",1))
+		await settle()
+		var ready: bool = game.pad.tab==1 and cells_fit(screen)
+		for id in ["R","H","J","X","Tab"]:
+			ready = ready and spot("key",id).is_finite()
+		check(ready,"All five Resources actions leave two visible rows after loading junk at "+str(size))
+	tap(spot("key","Tab"))
+	root.size = previous
+	await settle()
+
+
 func run() -> void:
 	root.size = Vector2i(1280,720)
 	if not await enter_first_watch():
@@ -265,6 +282,8 @@ func run() -> void:
 	else:
 		await desktop_route()
 	scrap_and_save()
+	if Front.touch:
+		await loaded_touch()
 	await dawn_card()
 	for kind in ["AudioStreamPlayer","AudioStreamPlayer2D","AudioStreamPlayer3D"]:
 		for n in current_scene.find_children("*",kind,true,false):

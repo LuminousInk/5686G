@@ -93,6 +93,9 @@ func paint(screen, page: Dictionary) -> void:
 	var normal := (25. if touch else 21.)*minf(frame.x/1280.,frame.y/720.)
 	screen.small = screen.base if worn else roundi(maxf(15.*unit,normal))
 	var previous: float = screen.dim
+	var previous_stroke: float = screen.stroke
+	# A two-unit outline can disappear when a 1280 canvas is shown at 320 px.
+	screen.stroke = 2. if worn else maxf(2.,ceilf(unit))
 	screen.dim = 1. if contrast else .78
 	# The tube has a fixed text resolution. Only the hit targets need to grow
 	# as the window gets shorter. Preserve room for two rows and the item state.
@@ -118,6 +121,7 @@ func paint(screen, page: Dictionary) -> void:
 	screen.draw_rows(list,page.rows,game.pad.cursor,-1,tall,row_label)
 	draw_facts(screen,detail,page.detail,spacing)
 	screen.dim = previous
+	screen.stroke = previous_stroke
 
 
 # Convert a finger target from window pixels to tube units at the seated pose.
@@ -170,7 +174,7 @@ func header(screen, box: Rect2, unit: float) -> float:
 	HudArt.write(screen,at,title,points)
 	HudArt.write(screen,at,stats,points,1.,box.size.x,HORIZONTAL_ALIGNMENT_RIGHT)
 	var line := at.y+7.*unit
-	HudArt.line(screen,Rect2(box.position.x,line,box.size.x,2))
+	HudArt.line(screen,Rect2(box.position.x,line,box.size.x,screen.stroke))
 	return line+7.*unit
 
 
@@ -187,7 +191,10 @@ func footer(screen, box: Rect2, page: Dictionary, portrait: bool, unit: float) -
 	var y := tiles(screen,box,tabs,3 if portrait else tabs.size(),unit,true)
 	var area := box
 	area.end.y = y
-	y = tiles(screen,area,actions,2 if portrait else actions.size(),unit,false)
+	# With pending loot, Resources gains Scrap all. Keep room for two items
+	# on a short portrait screen instead of dedicating a third row to Close.
+	var columns := 3 if Front.touch and actions.size()>4 else 2
+	y = tiles(screen,area,actions,columns if portrait else actions.size(),unit,false)
 	var count := "%d / %d" % [pad.cursor+1,page.rows.size()]
 	var help := "LB / RB   Tabs" if joy else ("Q / E   Tabs" if not Front.touch else "Tap a row to select")
 	var message: String = pad.receipt if pad.receipt else help
