@@ -1,0 +1,184 @@
+name: Wasteland actual height haze benchmark R001
+on:
+  push:
+    branches: [review/graphics-ground-haze-native-r001]
+    paths: [.github/workflows/graphics-ground-haze-native-r001.yml]
+permissions:
+  contents: read
+jobs:
+  exact-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      LP_NUM_THREADS: '2'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      SOURCE: 5fe13db15443ee0bd3ad58ba9afd6ad827d36224
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5fe13db15443ee0bd3ad58ba9afd6ad827d36224
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact public source and untouched geometry, preset, weather and capture contracts
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(git rev-parse HEAD:src/gameplay/picture.gd)" = c877eab0c658c59e664755b517499b18a9cf1954
+          test "$(git rev-parse HEAD:src/ui/game_settings.gd)" = 93cf908ef267bacf2ae0deb4f4655e46c09c1d3f
+          test "$(git rev-parse HEAD:src/tests/graphics_ground_haze.gd)" = a20ce75aa6596e8945285469196d0ae39451f75a
+          test "$(git rev-parse HEAD:src/world/yard_ground.gdshaderinc)" = 9c72c958b6d1c064a719c3c947360b5bd03ad2f6
+          test "$(git rev-parse HEAD:src/project.godot)" = a16387c08f87dadecbae9bf018bccd5ad4e2e49a
+          test "$(git rev-parse HEAD:src/gameplay/yard_set.gd)" = 4d1764af2d3cd2daed7f41772ac96cf59cef5519
+          test "$(git rev-parse HEAD:src/rendering/lighting.gd)" = 2a2cf456262c3cb521b654868394e407c6ffbfca
+          test "$(git rev-parse HEAD:src/rendering/hyperrealism_preset.gd)" = fd83f15157c74d7eaf19efed110745602d3e6709
+          test "$(git rev-parse HEAD:src/weather/weather.gd)" = e4f243384613a360688c19d5896fb5506ce03645
+          test "$(git rev-parse HEAD:tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test -z "$(git status --porcelain)"
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          mkdir -p "$RUNNER_TEMP/evidence/render" "$RUNNER_TEMP/profile"/{home,data,config,cache}
+          echo "HOME=$RUNNER_TEMP/profile/home" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/profile/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/profile/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/profile/cache" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing Python and software Vulkan dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install Pillow==13.0.0 jsonschema==4.26.0 numpy==2.3.5
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | tee evidence/godot-version.txt
+          grep -q '^4.6.3.stable.official.7d41c59c4' evidence/godot-version.txt
+      - name: Exact clean public source import and original content check
+        run: |
+          set -euo pipefail
+          python tools/validate.py 2>&1 | tee "$RUNNER_TEMP/evidence/schema.log"
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/evidence/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/evidence/import.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets
+      - name: Actual Forward Plus two-preset two-camera public haze pilot A B A
+        run: |
+          set -euo pipefail
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART LONESTAR_MODELS LONESTAR_ROADS V0_RELAY CITY_PRINT
+          export QA_DIR="$RUNNER_TEMP/evidence/render"
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          test -f "${icds[0]}"
+          export VK_DRIVER_FILES="${icds[0]}"
+          timeout --kill-after=15s 1500s xvfb-run -a bash -c '
+            godot --fixed-fps 30 --path src --resolution 1280x720 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan --script res://tests/graphics_ground_haze.gd
+            status=$?
+            echo "ACTUAL_GODOT_EXIT=$status"
+            exit "$status"
+          ' 2>&1 | tee "$QA_DIR/run.log"
+          grep -Fxq 'ACTUAL_GODOT_EXIT=0' "$QA_DIR/run.log"
+          grep -qi llvmpipe "$QA_DIR/run.log"
+          grep -Eq '^GROUND_HAZE_RESULT passed=[1-9][0-9]* failed=0 frames=12$' "$QA_DIR/run.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$QA_DIR/run.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets
+      - name: Independent matched image and physical first-hit diagnostic screening
+        run: |
+          set -euo pipefail
+          export QA_DIR="$RUNNER_TEMP/evidence/render"
+          python - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          p=Path(os.environ["QA_DIR"])
+          native=json.loads((p/"ground_haze.json").read_text())
+          assert native["renderer"]=="forward_plus" and "llvmpipe" in native["device"].lower()
+          assert native["failed"]==0 and len(native["rows"])==12
+          expected_cameras={3:([-15,1.65,-5.8],[-24,2.35,-10]),0:([10,1.65,-7],[1,3.2,-15])}
+          pairs={}
+          def m(a,b):
+              if a.size==0:
+                  return None
+              d=np.abs(a.astype(np.int16)-b.astype(np.int16))
+              return {"mean_abs_rgb8":float(d.mean()),"fraction_above2":float(np.any(d>2,axis=-1).mean()),"mean_rgb_shift":float(abs(a.mean()-b.mean()))}
+          for preset_id,preset in enumerate(("claude","hyperrealism")):
+              for shot in (3,0):
+                  prefix=f"{preset}_shot{shot}"
+                  records=[]
+                  img=[]
+                  eye,target=map(np.array,expected_cameras[shot])
+                  want_z=(eye-target)/np.linalg.norm(eye-target)
+                  for state in ("before","after","repeat"):
+                      file=p/f"{prefix}_{state}.png"
+                      row=next(r for r in native["rows"] if r["file"]==file.name)
+                      assert row["sha256"]==hashlib.sha256(file.read_bytes()).hexdigest()
+                      assert row["preset"]==preset_id and row["height_active"]==(state=="after")
+                      assert abs(row["fog_height_density"]-(.018 if state=="after" else 0.))<1e-6
+                      assert np.allclose(row["camera_pos"],eye,atol=1e-5) and np.allclose(row["camera_z"],want_z,atol=1e-5) and row["fov"]==70
+                      im=np.asarray(Image.open(file).convert("RGB"),dtype=np.int16)
+                      assert im.shape==(720,1280,3)
+                      for group, coords in native["mask_groups"][prefix].items():
+                          points=np.asarray(coords,dtype=np.int32).reshape(-1,2)
+                          sampled=np.asarray(row["physical_sample_rgb8"][group],dtype=np.int16).reshape(-1,3)
+                          assert len(points)==len(sampled)
+                          if len(points):
+                              assert np.abs(im[points[:,1],points[:,0]]-sampled).max()<=1
+                      records.append(row)
+                      img.append(im)
+                  assert len({r["base_distance_density"] for r in records})==1
+                  a,b,c=img
+                  groups={}
+                  for group,coords in native["mask_groups"][prefix].items():
+                      points=np.asarray(coords,dtype=np.int32).reshape(-1,2)
+                      if len(points):
+                          aa=a[points[:,1],points[:,0]]
+                          bb=b[points[:,1],points[:,0]]
+                          cc=c[points[:,1],points[:,0]]
+                          ab=m(aa,bb);ac=m(aa,cc)
+                          groups[group]={"count":len(points),"A_B":ab,"A_A_temporal":ac,"net_mae":ab["mean_abs_rgb8"]-ac["mean_abs_rgb8"]}
+                      else:
+                          groups[group]={"count":0}
+                  overall_ab=m(a,b); overall_aa=m(a,c)
+                  assert overall_ab["mean_rgb_shift"]<=8 and overall_aa["mean_rgb_shift"]<=8
+                  pairs[prefix]={"overall_A_B":overall_ab,"overall_A_A_temporal":overall_aa,"physical_first_hit_diagnostics":groups,"actual_base_density":records[0]["base_distance_density"],"draw_calls":[r["draw_calls"] for r in records],"primitives":[r["primitives"] for r in records],"video_bytes":[r["video_bytes"] for r in records]}
+          # These are screening criteria for a *later review*, not perceptual proof or
+          # permission to change a default. No viable candidate if mask samples are thin.
+          eligible=True
+          reasons=[]
+          for preset in ("claude","hyperrealism"):
+              outside=pairs[preset+"_shot3"]["physical_first_hit_diagnostics"]
+              inside=pairs[preset+"_shot0"]["physical_first_hit_diagnostics"]
+              x=outside["height_dominant"]
+              if x["count"]<8 or x.get("net_mae",0.)<1.0:
+                  eligible=False;reasons.append(preset+": insufficient measurable targeted exterior effect")
+              for name in ("high_structure","far"):
+                  x=outside[name]
+                  if x["count"]<8:
+                      eligible=False;reasons.append(preset+": insufficient "+name+" samples")
+                  elif x["net_mae"]>.7:
+                      eligible=False;reasons.append(preset+": broad "+name+" change exceeds screen")
+              x=inside["height_dominant"]
+              if x["count"]>=8 and x.get("net_mae",0.)>.7:
+                  eligible=False;reasons.append(preset+": near-ground indoor veil screen exceeded")
+          result={"source":os.environ["SOURCE"],"hardware_tested":False,"candidate_height_m":1.8,"candidate_density":.018,"pairs":pairs,"admission_screen":"REVIEW_IMAGES_ONLY" if eligible else "HOLD_NO_DEFAULT","screen_reasons":reasons,"scope":"Actual public source images, first-hit collision mask is only an approximate diagnostic. No private owner comparison, perceptual or hardware-speed claim; no production change."}
+          (p/"independent-haze-metrics.json").write_text(json.dumps(result,indent=2))
+          print("GROUND_HAZE_INDEPENDENT",json.dumps(result))
+          PY
+      - name: Preserve actual public-only evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: graphics-ground-haze-native-r001
+          path: ${{ runner.temp }}/evidence
+          retention-days: 3
