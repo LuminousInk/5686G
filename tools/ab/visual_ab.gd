@@ -1,0 +1,96 @@
+extends SceneTree
+# Same camera, same moment, with a thing off and then on. Prints numbers only:
+# share of the frame that changed, by how much, and what it cost to draw.
+# AB_SPOT names a view; AB_WHAT names the switch.
+const VIEWS := {
+	"main_street":[Vector3(148.6,1.7,45),Vector3(146.5,.4,58)],
+	"avenue":[Vector3(128,1.7,83),Vector3(150,1.,84.5)],
+	"gutter":[Vector3(146.6,1.5,66),Vector3(145.2,0,70)],
+	"alley":[Vector3(150,1.7,88-9.5+4),Vector3(144,.6,92)],
+	"yard":[Vector3(-3,1.7,11),Vector3(8,1,-6)],
+	"turntable":[Vector3(9,2.2,9),Vector3(0,.2,0)]
+}
+var zone
+var camera := Camera3D.new()
+
+
+func _initialize() -> void:
+	run.call_deferred()
+
+
+func settle(n := 14) -> void:
+	for i in n:
+		await process_frame
+	await RenderingServer.frame_post_draw
+
+
+func shot() -> Image:
+	await settle()
+	var image := root.get_texture().get_image()
+	image.convert(Image.FORMAT_RGB8)
+	return image
+
+
+func cost() -> Array:
+	return [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)/1048576]
+
+
+static func compare(a: Image, b: Image) -> String:
+	var x := a.get_data()
+	var y := b.get_data()
+	var changed := 0
+	var strong := 0
+	var sum := 0.0
+	var lum_a := 0.0
+	var lum_b := 0.0
+	var n := x.size()/3
+	for i in range(0,x.size(),3):
+		var d: int = maxi(absi(x[i]-y[i]),maxi(absi(x[i+1]-y[i+1]),absi(x[i+2]-y[i+2])))
+		changed += int(d>6)
+		strong += int(d>24)
+		sum += d
+		lum_a += x[i]*.3+x[i+1]*.59+x[i+2]*.11
+		lum_b += y[i]*.3+y[i+1]*.59+y[i+2]*.11
+	return "changed=%.2f%% strongly=%.2f%% mean_change=%.2f/255 brightness %.1f -> %.1f" % [100.*changed/n,100.*strong/n,sum/n,lum_a/n,lum_b/n]
+
+
+func run() -> void:
+	zone = load("res://main.tscn").instantiate()
+	root.add_child(zone)
+	for i in 3:
+		await process_frame
+	var game = zone.get_node("Game")
+	zone.get_node("Player").process_mode = Node.PROCESS_MODE_DISABLED
+	zone.get_node("Player/Eyes/WeaponView").visible = false
+	if game.hud:
+		game.hud.visible = false
+	for layer in root.find_children("*","CanvasLayer",true,false):
+		layer.visible = false
+	camera.fov = 70
+	root.add_child(camera)
+	camera.make_current()
+	var exposure = zone.lighting.exposure
+	exposure.auto_exposure_enabled = false
+	paused = true
+	var script: Script = load(OS.get_environment("AB_WHAT"))
+	var what = script.new()
+	print("AB renderer=%s quality=%s simple=%s" % [RenderingServer.get_current_rendering_method(),GameSettings.value("quality"),Picture.simple()])
+	for id in OS.get_environment("AB_VIEWS").split(","):
+		var row: Array = VIEWS[id]
+		game.player.global_position = row[0]-Vector3.UP*1.6
+		camera.position = row[0]+Vector3.UP*(game.town.streets.height(row[0].x,row[0].z) if row[0].x>85 else 0.)
+		camera.look_at(row[1]+Vector3.UP*(game.town.streets.height(row[1].x,row[1].z) if row[1].x>85 else 0.))
+		await what.set_on(self,zone,false)
+		await shot()
+		var still := await shot()
+		var off := await shot()
+		var before := cost()
+		await what.set_on(self,zone,true)
+		await shot()
+		var on := await shot()
+		var after := cost()
+		print("AB %s noise: %s" % [id,compare(still,off)])
+		print("AB %s effect: %s" % [id,compare(off,on)])
+		print("AB %s draws %d -> %d  primitives %d -> %d  memory %d -> %d MB" % [id,before[0],after[0],before[1],after[1],before[2],after[2]])
+	quit(0)
