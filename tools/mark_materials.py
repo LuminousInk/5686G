@@ -90,18 +90,6 @@ def crack(rng):
     return colour, cover, normal(-line * 2.2 + near * 0.35, 1.5), 1 - line * 0.65, np.full_like(R, 0.95)
 
 
-def patch(rng):
-    """A square of newer tar with a raised, sealed edge."""
-    edge = np.maximum(np.abs(X) / 0.80, np.abs(Y) / 0.62) + noise(rng, 6) * 0.035
-    inside = 1 - smooth(0.93, 0.97, edge)
-    seal = np.exp(-(((edge - 0.95) / 0.045) ** 2))
-    grit = noise(rng, 60, 2)
-    worn = smooth(0.1, 1.0, noise(rng, 4))
-    cover = np.clip(inside * (0.80 - worn * 0.42) + seal * 0.5, 0, 0.92) * fade(0.9)
-    colour = lerp([0.085, 0.080, 0.075], [0.035, 0.033, 0.032], seal) * (1 + grit * 0.16)[..., None]
-    return np.clip(colour, 0, 1), cover, normal(seal * 1.1 + inside * 0.5 + grit * 0.16, 1.3), np.ones_like(R), 0.9 - seal * 0.28
-
-
 def silt(rng):
     """Where a puddle dried: a pale, mud-cracked skin inside a darker tide line."""
     wob = noise(rng, 2)
@@ -155,5 +143,5 @@ def save(name, seed):
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for seed, name in enumerate(["oil", "crack", "patch", "silt", "rust", "soot"], 41):
+    for seed, name in enumerate(["oil", "crack", "silt", "rust", "soot"], 41):
         save(name, seed)
