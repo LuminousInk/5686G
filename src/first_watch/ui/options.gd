@@ -121,7 +121,7 @@ func _draw() -> void:
 	ink(Rect2(p+Vector2(40,536),Vector2(695,51)),HELP.get(setting_key(cursor),
 		"Use left and right to adjust the selected setting."),BODY,23,BONE,0,true)
 	ink(Rect2(p+Vector2(40,580),Vector2(670,42)),
-		"LB   RB    Section        D-pad    Adjust" if using_pad else "Q   E    Section        Arrow keys    Adjust", TYPE,17,gold,0,true)
+		way("Tap a section, then  -  or  +","Q   E    Section        Arrow keys    Adjust","LB   RB    Section        D-pad    Adjust"), TYPE,17,gold,0,true)
 	button("back",Rect2(p+Vector2(746,559),Vector2(171,48)),"Done",true)
 
 func _compact_options() -> void:
