@@ -37,7 +37,7 @@ static func run(tree:SceneTree,scene:PackedScene,zone:Node,game,check:Callable)-
 	check.call(await preload("res://tests/feel_checks.gd").run(wall_game),"Gate A2 | tracer, hit marks, flinch, ammo, vehicle readout and settings")
 	wall_trial.queue_free()
 	await tree.process_frame
-	check.call(await preload("res://tests/desktop_trip.gd").run(tree),"A0 | desktop, legacy receipt, travel, rollback and warm streaming")
+	check.call(await preload("res://tests/desktop_trip.gd").run(tree),"A0 | desktop, legacy save, travel, rollback and warm streaming")
 
 	# Road tests start from the prior highway fixture, not the altered garden/desktop trial.
 	var road_trial:=scene.instantiate()
