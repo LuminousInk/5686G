@@ -325,7 +325,11 @@ func _physics_process(delta: float) -> void:
 	visible = away<NEAR*2.4 and not inside
 	quiet = maxf(0,quiet-delta)
 	if life:
-		life.active = away<NEAR
+		# Walkers remain visibly in motion throughout the existing movement
+		# radius. Distant idle/indoors bodies and separate authored adapters
+		# retain their original animation LOD.
+		var travelling := walking and not busy and not inside and away<=NEAR*1.6 and not is_instance_valid(authored_presentation)
+		life.active = away<NEAR or travelling
 	if busy or away>NEAR*1.6:
 		return
 	if walking:
