@@ -105,7 +105,12 @@ static func lighten(game, view: Viewport, level: int) -> void:
 	zone.lighting.lamp.shadow_enabled = false
 	for part: GeometryInstance3D in zone.find_children("*","GeometryInstance3D",true,false):
 		if part.name in [&"Sage",&"Bunchgrass",&"MesaWalls"] or (part.global_position.length()>34 and zone.get_node("Game/YardSet").is_ancestor_of(part)):
-			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			# A shadows-only proxy is deliberately invisible. Turning its shadow mode
+			# OFF would instead draw the plain proxy over the authored model.
+			if part.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+				part.hide()
+			else:
+				part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 # Pain reddens the edge of the view: four smooth bands that meet on the diagonals.
