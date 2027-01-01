@@ -106,6 +106,9 @@ func next_raid_and_lead(game) -> bool:
 
 # A walkable map of whatever is loaded between two points, felt out the way the field fights do it.
 func chart(game, a: Vector3, b: Vector3, margin := 28.0) -> PackedVector3Array:
+	if maxf(absf(a.x),absf(a.z))<90 and maxf(absf(b.x),absf(b.z))<90:
+		# The yard keeps its own map of open ground, the one raiders use.
+		return NavigationServer3D.map_get_path(game.get_world_3d().navigation_map,a,Vector3(b.x,0,b.z),true,2)
 	var lo := Vector2(minf(a.x,b.x)-margin,minf(a.z,b.z)-margin)
 	var hi := Vector2(maxf(a.x,b.x)+margin,maxf(a.z,b.z)+margin)
 	var nx := ceili((hi.x-lo.x)/STRIDE)+1
@@ -177,7 +180,12 @@ func go(game, goal: Vector3, stop: float, name := "") -> bool:
 		if gap.length()<=stop:
 			return true
 		var aim := goal
-		if gap.length()>110:
+		if maxf(absf(from.x),absf(from.z))<88 and maxf(absf(goal.x),absf(goal.z))>=90:
+			# Leave by the east road first.
+			aim = Vector3(86,0,35) if goal.x>90 else Vector3(clampf(goal.x,-80,80),0,clampf(goal.z,-86,86))
+			if Vector2(from.x-aim.x,from.z-aim.z).length()<3:
+				aim = goal
+		if aim==goal and gap.length()>110:
 			aim = Vector3(from.x+gap.normalized().x*95,from.y,from.z+gap.normalized().y*95)
 		var route := await chart(game,from,aim)
 		if route.size()<2:
