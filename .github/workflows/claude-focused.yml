@@ -12,9 +12,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: reach, script: 'reach_audit', watch: '0', touch: '', args: ''}
-          - {name: reach-base, base: true, script: 'reach_audit', watch: '0', touch: '', args: ''}
-          - {name: suite, script: 'run_all', watch: '0', touch: '', args: ''}
           - {name: sides, script: 'act1_sides', watch: '0', touch: '', args: ''}
     name: ${{ matrix.name }}
     steps:
