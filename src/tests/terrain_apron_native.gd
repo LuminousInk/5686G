@@ -168,6 +168,25 @@ func capitol(lane) -> bool:
 	return true
 
 
+# The original southern apron intersects the highway south of the zero
+# station. Keep the negative station and the steeper east face in coverage.
+func terminus(lane) -> bool:
+	game.player.position = world.position+lane.at_north(-124.)+Vector3.UP*.6
+	game.player.velocity = Vector3.ZERO
+	for tick in 24:
+		await physics_frame
+	var body = world.chunks[-1].get_node("i35Pavement")
+	if not inspect_apron(body,-168,-80,.64):
+		return false
+	if not check_jolt(lane,range(-153,-95),[-7.98,-5.5,-2.,0.,2.,4.,5.5,7.,7.5,7.98]):
+		return false
+	for north in [-120,-124,-132]:
+		for side in [-1,1]:
+			if not await cross(lane,north,side):
+				return false
+	return true
+
+
 func run() -> void:
 	if not await launch() or not await walk():
 		quit(1)
@@ -189,5 +208,11 @@ func run() -> void:
 	elif not await capitol(lane):
 		quit(1)
 		return
-	print("TERRAIN_APRON_PASS Alamo, original Capitol tested=",not world.relief.austin)
+	if world.relief.antone:
+		print("TERRAIN_APRON_SKIP original terminus (alternate San Antone grade active)")
+	elif not await terminus(lane):
+		quit(1)
+		return
+	print("TERRAIN_APRON_PASS Alamo, original Capitol tested=",not world.relief.austin,
+		", original terminus tested=",not world.relief.antone)
 	quit()

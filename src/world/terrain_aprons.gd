@@ -25,14 +25,23 @@ const EAST_FILL_CM := {
 static func offsets(profile) -> Dictionary:
 	var result := {}
 	var step: int = profile.STEP
+	var origin := Vector2i(profile.depot.x,profile.depot.z)
 	# The alternate Congress grade owns its whole apron.
 	if not profile.austin:
-		var origin := Vector2i(profile.depot.x,profile.depot.z)
 		for z: int in EAST_FILL_CM:
 			var row: Vector4i = EAST_FILL_CM[z]
 			for i in 4:
 				if row[i]!=0:
 					result[origin+Vector2i(56+i*step,z)] = row[i]*.01
+	# On the original San Antone apron the high diagonal emerges in
+	# the outside lane 124 m south of station zero. Ease it below the
+	# stripe and carry the shoulder into the bank over two more rows.
+	if not profile.antone:
+		var corner := origin+Vector2i(-832,7480)
+		result[corner] = -.38
+		result[corner+Vector2i(step,0)] = .10
+		result[corner+Vector2i(step,step)] = -.17
+		result[corner+Vector2i(step,2*step)] = -.14
 	for site in profile.pullouts:
 		driveway(result,profile,Vector2(site.x,site.z),site.yaw,step)
 	return result
