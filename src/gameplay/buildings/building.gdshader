@@ -14,22 +14,45 @@ uniform sampler2D stone_orm : filter_linear_mipmap, repeat_enable;
 // How badly it has been hit, 0 to 1, and how high the crew has got with it.
 instance uniform float harm = 0.0;
 instance uniform float grown = 1000.0;
+// Set by weather/weather.gd: settled dust, wind strength, wind heading.
+global uniform vec4 storm;
+// Sun on one side, damp on the other, and what the last storm left. 0 turns it off.
+uniform float weathering : hint_range(0.0, 1.0) = 1.0;
+// South and a little west, where the Texas sun does its harm.
+const vec3 SUNWARD = vec3(-.40, .42, .81);
 varying flat float kind;
 varying flat float own;
 varying vec3 spot;
 varying vec3 up;
+varying vec3 facing;
 
 void vertex() {
 	kind = UV2.x;
 	own = UV2.y;
 	spot = VERTEX;
 	up = NORMAL;
+	facing = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 	vec3 along = abs(NORMAL.y) > .9 ? vec3(1.0, 0.0, 0.0) : normalize(cross(vec3(0.0, 1.0, 0.0), NORMAL));
 	TANGENT = along;
 	BINORMAL = cross(NORMAL, along);
 }
 
 float grey(vec3 c) { return dot(c, vec3(.33)); }
+
+// How well loose dust holds on each finish: it slides off enamel and zinc and
+// stays in cloth, rough brick and bare wood. Lamps, leaves and water keep none.
+float holds_dust(float finish) {
+	if (finish < .5) return .55;
+	if (finish < 1.5) return .75;
+	if (finish < 2.5) return .85;
+	if (finish < 4.5) return 1.0;
+	if (finish < 5.5) return 1.1;
+	if (finish < 6.5) return .8;
+	if (finish < 7.5) return 0.0;
+	if (finish < 8.5) return .45;
+	if (finish < 9.5) return .9;
+	return finish < 10.5 ? .5 : 0.0;
+}
 
 void fragment() {
 	vec3 ink = COLOR.rgb;
@@ -144,11 +167,38 @@ void fragment() {
 		depth = .25;
 		rough = .06;
 	}
+	if (weathering > 0.0) {
+		// Two hundred summers from one side. Each finish takes them its own way.
+		float sun = smoothstep(.05, .95, dot(facing, SUNWARD)) * weathering;
+		float lee = smoothstep(.10, .85, -facing.z) * weathering;
+		if (kind < .5) {
+			// Enamel chalks: paler, flatter, no shine left.
+			ink = mix(ink, vec3(grey(ink)) * 1.18 + .025, sun * (.16 + .22 * cloud) * (1.0 - metal));
+			rough = mix(rough, .93, sun * .55 * (1.0 - metal));
+		} else if (kind < 1.5) {
+			// Bare iron goes from orange to a dark brown scale out of the sun.
+			ink *= mix(vec3(1.0), vec3(.70, .62, .58), lee * (.35 + .4 * run));
+		} else if (kind < 2.5) {
+			// Boards silver in the sun and go green-black where they stay damp.
+			ink = mix(ink, vec3(grey(ink)) * vec3(1.20, 1.17, 1.12) + .012, sun * .55);
+			ink *= mix(vec3(1.0), vec3(.66, .71, .62), lee * (.3 + .5 * run));
+		} else if (kind < 4.5 || (kind > 8.5 && kind < 9.5)) {
+			// Masonry holds water low on the side that never dries.
+			float damp = lee * (1.0 - smoothstep(.2, 2.6, spot.y + (cloud - .5) * 2.2));
+			ink *= mix(vec3(1.0), vec3(.60, .64, .56), damp * .75);
+		} else if (kind < 5.5) {
+			ink = mix(ink, vec3(grey(ink)) * 1.15 + .02, sun * .45);
+		}
+	}
 	if (kind < 6.5 || kind > 7.5) {
 		// Dust settles on what faces up and splashes the foot of every wall.
 		float foot = (1.0 - smoothstep(.0, .75, spot.y)) * .55;
 		float lie = smoothstep(.55, .98, up.y) * .5;
 		float dust = clamp(max(foot, kind > 10.5 ? 0.0 : lie) * (.35 + cloud), 0.0, .7);
+		// A storm lays more on top, and plasters the walls it blew against.
+		float struck = max(dot(facing.xz, -storm.zw), 0.0) * .55;
+		float laid = storm.x * (max(facing.y, 0.0) * .9 + struck + .08) * (.35 + cloud) * holds_dust(kind) * weathering;
+		dust = clamp(max(dust, 0.0) + laid * (1.0 - dust), 0.0, .88);
 		ink = mix(ink, vec3(.50, .36, .22), dust);
 		metal *= 1.0 - dust;
 		rough = mix(rough, .95, dust);
