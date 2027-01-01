@@ -1,0 +1,33 @@
+name: Desktop export collision focused QA
+on:
+  push:
+    branches: [review/pr179-export-collision-r001]
+    paths: [.github/workflows/pr179-export-collision-r001.yml]
+permissions:
+  contents: read
+jobs:
+  export-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b5af81901db01e622b86ea7a03858ec090cb1a17
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact executable shell and actual synthetic preflight tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = b5af81901db01e622b86ea7a03858ec090cb1a17
+          test "$(git rev-parse HEAD^{tree})" = dcd067e54751d9d002c5fed6156d71360cd8fb71
+          test "$(git rev-parse HEAD:tools/beta/export.sh)" = d7298e43f22511212f2a216c17e7716ca4a48885
+          test "$(git rev-parse HEAD:tools/beta/test_export_preflight.py)" = df9a94b30bd11b8c2d516a3450174af366131e77
+          test -x tools/beta/export.sh
+          bash -n tools/beta/export.sh
+          PYTHONDONTWRITEBYTECODE=1 python tools/beta/test_export_preflight.py -v
+          git diff HEAD --exit-code
+          test -z "$(git status --porcelain)"
