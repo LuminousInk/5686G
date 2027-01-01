@@ -97,6 +97,6 @@ void light(){
 	float mask=.5/mix(2.*nl*nv,nl+nv,alpha);
 	float into=clamp(dot(-VIEW,LIGHT),0.,1.);
 	into*=into;
-	DIFFUSE_LIGHT+=lit*(face+through*(.22*(1.-nl)+2.1*into*into)/PI);
+	DIFFUSE_LIGHT+=lit*(face+through*(.22*(1.-nl)+3.3*into*into)/PI);
 	SPECULAR_LIGHT+=lit*nl*spread*spread/PI*mask*(.04+.96*pow(1.-lh,5.))*SPECULAR_AMOUNT;
 }
