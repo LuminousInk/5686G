@@ -1,7 +1,7 @@
 extends RefCounted
 
 # Keep the original desktop layout and accepted narrow landscape exact.
-# Portrait phones use actual local viewport pixels for readable travel targets.
+# Portrait phones use local density-independent units for readable travel targets.
 const MARGIN := 4.0
 const FOOTER := 44.0
 
@@ -67,7 +67,8 @@ static func hit(size: Vector2, point:Vector2, running:bool) -> int:
 
 
 # Packaged game uses canvas_items/expand, so Control.size is logical and
-# may remain 1280x720 even when the real window is 640x360.
+# may remain 1280x720 even when the real window is 640x360. Sizes and scale
+# are returned in Handset units, which are window pixels except on a phone.
 static func window_metrics(control: Control) -> Dictionary:
 	var window := control.get_window()
 	var pixels := Vector2(DisplayServer.window_get_size(window.get_window_id()))
@@ -81,6 +82,9 @@ static func window_metrics(control: Control) -> Dictionary:
 	var coverage := control.size*scale
 	var error := (coverage-pixels).abs()
 	var valid := scale.x>0.0 and scale.y>0.0 and screen.x.x>0.0 and screen.y.y>0.0 and absf(screen.x.y)<.0001 and absf(screen.y.x)<.0001 and error.x<=1.0 and error.y<=1.0
+	var density := Handset.density(window)
+	pixels /= density
+	scale /= density
 	return {"pixels":pixels,"scale":scale,"coverage":coverage,"error":error,"valid":valid,
 		"compact":valid and compact(pixels)}
 
