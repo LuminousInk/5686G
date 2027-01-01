@@ -18,9 +18,25 @@ def matches(path, pattern):
     return path == pattern
 
 
-def tracked(root):
-    data = subprocess.check_output(['git','-C',str(root),'ls-files','-z'])
+def tracked(root, deleted=False):
+    args = ['git','-C',str(root),'ls-files','-z']
+    if deleted:
+        args.append('--deleted')
+    data = subprocess.check_output(args)
     return sorted(set(p.decode('utf-8') for p in data.split(b'\0') if p))
+
+
+def missing_deleted(root, path, deleted):
+    # Bulk discovery may skip a genuine unstaged deletion, not a dangling
+    # symlink, non-regular replacement or path resolving outside the repo.
+    if path not in deleted:
+        return False
+    f = root.joinpath(*pathlib.PurePosixPath(path).parts)
+    try:
+        f.lstat()
+    except FileNotFoundError:
+        return f.resolve().is_relative_to(root)
+    return False
 
 
 def safe_file(root,path):
@@ -94,6 +110,14 @@ def main():
     if a.focus and not focused:raise ValueError(f'no scoped tracked text for focus: {a.focus}')
     prefix=f'Lane: {a.lane} | brief: {lane["brief"]}\n'
     if a.escalate:prefix+=f'Named escalation: {", ".join(a.escalate)} | reason: {a.reason}\n'
+    if not (a.read or a.json):
+        deleted=set(tracked(root,deleted=True))
+        missing=[p for p in focused if missing_deleted(root,p,deleted)]
+        if missing:
+            focused=sorted(set(focused)-set(missing))
+            prefix+=f'Missing tracked files (unstaged deletions): {len(missing)}; omitted from bulk query.\n'
+            prefix+=''.join(f'  missing: {p}\n' for p in missing[:a.limit])
+            if len(missing)>a.limit:prefix+=f'  … {len(missing)-a.limit} more missing paths.\n'
     if a.read:
         output=[prefix];lrange=None
         if a.lines:
