@@ -1,0 +1,54 @@
+name: PR172 native truck sound mixer component
+on:
+  push:
+    branches: [review/pr172-truck-audio-native-r003]
+    paths: [.github/workflows/pr172-truck-audio-native-r003.yml]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 43494c1d80d13f2e75c58113ab42750ac7747f3e
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact source-only component
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 43494c1d80d13f2e75c58113ab42750ac7747f3e
+          test "$(git rev-parse HEAD^{tree})" = 27046bc5b2631ff1c4f29bb3cc12c6431328a2b7
+          test "$(git rev-parse HEAD:src/vehicles/truck_sound.gd)" = 1bdc3bf7278771220b22e54b121738ab2314cdc9
+          test "$(git rev-parse HEAD:src/tests/truck_audio.gd)" = 9ce3ad9c45302d5287fc57ae42ac2cd9f8b53c2f
+          test -z "$(git status --porcelain)"
+      - name: Official exact Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | grep '^4.6.3.stable.official.7d41c59c4'
+      - name: Clean public import
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"; mkdir -p "$p"/{home,data,config,cache}
+          HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" LONESTAR_PRIVATE_RECORDED_AUDIO=0 godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/truck-import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/truck-import.log"; then exit 1; fi
+      - name: Actual existing vehicle waves and native mixer controls
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"; mkdir -p "$p"/{home,data,config,cache}
+          HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" LONESTAR_PRIVATE_RECORDED_AUDIO=0 LONESTAR_TRUCK_AUDIO_FIXTURE=1 godot --headless --path src --script res://tests/truck_audio.gd 2>&1 | tee "$RUNNER_TEMP/truck-audio.log"
+          grep -Fx 'TRUCK_AUDIO_RESULT passed=10 failed=0' "$RUNNER_TEMP/truck-audio.log"
+          if grep -E 'TRUCK_AUDIO_FAIL|SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/truck-audio.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets artifacts
