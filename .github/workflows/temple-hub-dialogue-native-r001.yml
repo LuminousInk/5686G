@@ -1,0 +1,56 @@
+name: Temple local hub dialogue source-only qualification
+on:
+  push:
+    branches: [review/temple-hub-dialogue-native-r001]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '18048e8427dcd9cdbff1cf3c64a7b1bb74a11e8a'
+      - name: Pin exact public source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '18048e8427dcd9cdbff1cf3c64a7b1bb74a11e8a'
+          test "$(git rev-parse HEAD^{tree})" = '0076c1fbbbdfb83eddc1a3eece05a5d89fa223b0'
+          test "$(git rev-parse HEAD:content/story/talk/cass.dialogue)" = '94d594ca69603376d9b5e1dc096ceb80e3bc5411'
+          test "$(git rev-parse HEAD:content/story/talk/rusk.dialogue)" = 'b184a117375bcd76ea76c2465559ff47789a8587'
+          test "$(git rev-parse HEAD:content/story/talk/lottie.dialogue)" = 'fd00b85b5ed243493a15f41dd95c04af9d51135b'
+          test "$(git rev-parse HEAD:content/story/talk/mabel.dialogue)" = '4a5e2940505fc59d71ebe0bacc81886b9ca134cb'
+          test "$(git rev-parse HEAD:src/tests/temple_hub_dialogue.gd)" = '1e48f75e946daadaf498b0be3eabd8031438d8e2'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Content schema
+        run: |
+          python -m pip install jsonschema
+          python tools/validate.py
+      - name: Exact official Godot 4.6.3
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Import official source, no private inputs
+        run: |
+          set -euo pipefail
+          godot --version | grep '^4.6.3.stable'
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/temple-dialogue-import.log"
+          ! grep -Eq 'SCRIPT ERROR|Parse Error:|^ERROR:' "$RUNNER_TEMP/temple-dialogue-import.log"
+      - name: Native dialogue with real Story predicates and isolated state
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          env HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" timeout 120s godot --headless --path src --script res://tests/temple_hub_dialogue.gd 2>&1 | tee "$RUNNER_TEMP/temple-hub-dialogue.log"
+          grep -Fxq 'TEMPLE_HUB_SOURCE_RESULT 16/0' "$RUNNER_TEMP/temple-hub-dialogue.log"
+          ! grep -Eq '^TEMPLE_HUB_FAIL|SCRIPT ERROR|Parse Error:|^ERROR:' "$RUNNER_TEMP/temple-hub-dialogue.log"
