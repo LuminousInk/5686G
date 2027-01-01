@@ -17,12 +17,12 @@ func check(ok: bool, label: String) -> void:
 	print("PASS " if ok else "FAIL ",label)
 
 
-# The row nearest a point, as [world middle, up, custom], or empty.
+# The row nearest a point, as [world middle, up, custom, ahead].
 func row_at(at: Vector3) -> Array:
-	var best := []
+	var best := [Vector3.INF,Vector3.UP,Color(0,0,0,0),Vector3.ZERO]
 	for i in shade.multimesh.visible_instance_count:
 		var pose := shade.global_transform*shade.multimesh.get_instance_transform(i)
-		if best.is_empty() or pose.origin.distance_to(at)<best[0].distance_to(at):
+		if pose.origin.distance_to(at)<best[0].distance_to(at):
 			best = [pose.origin,pose.basis.y.normalized(),shade.multimesh.get_instance_custom_data(i),pose.basis.z.normalized()]
 	return best
 
@@ -42,6 +42,8 @@ func run() -> void:
 		game.get_node("GroundShade").free()
 	shade = GroundShade.new()
 	shade.setup(game)
+	# The title screen holds the world still.
+	shade.process_mode = Node.PROCESS_MODE_ALWAYS
 	game.add_child(shade)
 	game.player.set_physics_process(false)
 	game.player.position = Vector3(-4,.1,-27)
@@ -52,7 +54,7 @@ func run() -> void:
 	await ticks(GroundShade.LOOK+GroundShade.FEEL+2)
 	var floor_y: float = game.ray(Vector3(-6,1.5,-30),Vector3(-6,-2,-30),[enemy.get_rid()]).position.y
 	var row := row_at(enemy.global_position)
-	check(not row.is_empty() and Vector2(row[0].x,row[0].z).distance_to(Vector2(-6,-30))<.05,"an enemy has shade at its feet")
+	check(row[2].a>0 and Vector2(row[0].x,row[0].z).distance_to(Vector2(-6,-30))<.05,"an enemy has shade at its feet")
 	check(absf(row[0].y-floor_y-GroundShade.LIFT)<.01,"and it lies on the ground")
 	check(row[3].dot(enemy.global_basis.z)>.99,"turned the way it faces")
 	var full: float = row[2].a
@@ -64,7 +66,7 @@ func run() -> void:
 	check(Vector2(row_at(enemy.position)[0].x,row_at(enemy.position)[0].z).distance_to(Vector2(-7,-31))<.05,"and keeps up within a tick")
 	enemy.position.y = floor_y+3
 	await ticks(GroundShade.FEEL+1)
-	check(row_at(Vector3(-7,floor_y,-31)).is_empty() or row_at(Vector3(-7,floor_y,-31))[0].distance_to(Vector3(-7,floor_y,-31))>.5,"nothing under something high up")
+	check(row_at(Vector3(-7,floor_y,-31))[0].distance_to(Vector3(-7,floor_y,-31))>.5,"nothing under something high up")
 	var was := shade.multimesh.visible_instance_count
 	game.bag.stock.metal_scrap = 500
 	game.bag.stock.wood_scrap = 500
