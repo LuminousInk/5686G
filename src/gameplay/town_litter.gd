@@ -67,7 +67,7 @@ func gutters(street: Dictionary) -> void:
 		while at<high:
 			# Rubbish gathers in runs with bare kerb between them.
 			var run := dice.randf_range(1.5,6.0)
-			for n in int(run*dice.randf_range(1.6,3.2)):
+			for n in int(run*dice.randf_range(4,7.5)):
 				var out: float = side*(street.half-.07-absf(dice.randfn(0,.28)))
 				var spot := at+dice.randf()*run
 				var p := Vector2(street.from[0]+out,spot) if along==1 else Vector2(spot,street.from[1]+out)
@@ -96,7 +96,7 @@ func frontage(index: int) -> void:
 		var middle := (k+.5)*bay-half
 		var opening := String(design.front[0][k])
 		var shut := k in boarded
-		for n in dice.randi_range(7,12) if shut else dice.randi_range(1,5):
+		for n in dice.randi_range(14,24) if shut else dice.randi_range(3,9):
 			var x := middle+dice.randf_range(-.5,.5)*bay
 			if opening.begins_with("entry") or opening.begins_with("dock"):
 				# People and carts still use these.
@@ -108,7 +108,7 @@ func frontage(index: int) -> void:
 			drop(BROKEN if shut and dice.randf()<.7 else WALL,flat(pose*Vector3(x,0,z)))
 	# Down both sides, where nobody looks.
 	for side in [-1.0,1.0]:
-		for n in int(deep*dice.randf_range(.9,1.8)):
+		for n in int(deep*dice.randf_range(2,3.8)):
 			drop(ALLEY,flat(pose*Vector3(side*(half+.3+absf(dice.randfn(0,.35))),0,-dice.randf()*deep)))
 
 
@@ -158,11 +158,11 @@ func blocked(p: Vector2) -> bool:
 	return false
 
 
-# Phones and the low setting show every third piece, close by, with no shadow.
+# Phones and the low setting show half the pieces, close by, with no shadow.
 func publish(sparse: bool) -> void:
 	var cells := {}
 	for i in rows.size():
-		if sparse and i%3:
+		if sparse and i%2:
 			continue
 		var at: Vector3 = rows[i][1].origin
 		var key := Vector2i(floori(at.x/CELL),floori(at.z/CELL))
