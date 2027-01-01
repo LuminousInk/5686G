@@ -175,6 +175,10 @@ func settle(keep_dust := true) -> void:
 	set_physics_process(false)
 	if not keep_dust:
 		dust = 0
+		# The shader state is not the whole deposit: clear the existing
+		# decals, banks and landed litter before restoring a save's dust.
+		if is_instance_valid(land) and not land.is_queued_for_deletion():
+			land.show_dust(0.,true)
 	share()
 	if was!=Phase.CALM:
 		changed.emit(phase)
