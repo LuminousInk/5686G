@@ -14,13 +14,13 @@ jobs:
         shell: bash
         working-directory: game
     env:
-      EXACT_SOURCE: 4e4ce73d21b31090df16736279550919809840d9
-      EXACT_PARENT: ee4d33e24e51ed6ae1e3861b2d5a837612a88076
-      EXACT_TREE: 0ac029754fee4f72b916c89c7ca100d2c96a54df
+      EXACT_SOURCE: cc2547d585e4a54e04b367785f750f6af2f8eeab
+      EXACT_PARENT: ee04c5bcfff0cb85ef82bb13626770f6ee954c27
+      EXACT_TREE: 40b592d3dc051a5c2867fbc11d15423e5a0de7a1
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 4e4ce73d21b31090df16736279550919809840d9
+          ref: cc2547d585e4a54e04b367785f750f6af2f8eeab
           path: game
           fetch-depth: 1
           persist-credentials: false
@@ -31,7 +31,7 @@ jobs:
           test "$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p' | paste -sd' ' -)" = "$EXACT_PARENT"
           test "$(git rev-parse HEAD^{tree})" = "$EXACT_TREE"
           test -z "$(git status --porcelain)"
-          test "$(git rev-parse HEAD:src/tests/touch_target_baseline.gd)" = 841a59fa277fea73ed09306649a1374e7351e1bf
+          test "$(git rev-parse HEAD:src/tests/touch_target_baseline.gd)" = 15fac6128245167738db4aa96cc50fbbf6712d79
           test "$(git rev-parse HEAD:src/gameplay/thumb_gestures.gd)" = 4912abf3189ad91704f351d6caf1594dd5e3b007
           test "$(git rev-parse HEAD:src/gameplay/settlement.gd)" = 4086bd7653c61760aaf7bdd73b4c41017a69b533
           test "$(git rev-parse HEAD:src/gameplay/player_input.gd)" = 47f39a900e99665e7a0f72d94529c2f0ef14268f
