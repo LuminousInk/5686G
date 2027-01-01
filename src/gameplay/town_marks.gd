@@ -32,7 +32,7 @@ func lay(owner_town: Town, sheets: bool, near: bool) -> void:
 	for street in town.plan.streets:
 		if not street.get("walk_only",false):
 			carriageway(street)
-	for row in town.plan.props.get("covered_car",[]):
+	for row in town.plan.props.get("covered_car",[]).filter(town.industry.retain):
 		parked(row)
 	for i in town.plan.lots.size():
 		walls(i)
