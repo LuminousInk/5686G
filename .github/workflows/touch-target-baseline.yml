@@ -1,0 +1,75 @@
+name: Isolated deferred USE target baseline
+on:
+  push:
+    branches: [review/touch-target-baseline]
+    paths: [.github/workflows/touch-target-baseline.yml]
+permissions:
+  contents: read
+jobs:
+  touch-target-baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      EXACT_SOURCE: 4e4ce73d21b31090df16736279550919809840d9
+      EXACT_PARENT: ee4d33e24e51ed6ae1e3861b2d5a837612a88076
+      EXACT_TREE: 0ac029754fee4f72b916c89c7ca100d2c96a54df
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4e4ce73d21b31090df16736279550919809840d9
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact fixture-only identity
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXACT_SOURCE"
+          test "$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p' | paste -sd' ' -)" = "$EXACT_PARENT"
+          test "$(git rev-parse HEAD^{tree})" = "$EXACT_TREE"
+          test -z "$(git status --porcelain)"
+          test "$(git rev-parse HEAD:src/tests/touch_target_baseline.gd)" = 841a59fa277fea73ed09306649a1374e7351e1bf
+          test "$(git rev-parse HEAD:src/gameplay/thumb_gestures.gd)" = 4912abf3189ad91704f351d6caf1594dd5e3b007
+          test "$(git rev-parse HEAD:src/gameplay/settlement.gd)" = 4086bd7653c61760aaf7bdd73b4c41017a69b533
+          test "$(git rev-parse HEAD:src/gameplay/player_input.gd)" = 47f39a900e99665e7a0f72d94529c2f0ef14268f
+      - name: Exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | tee godot-version.txt
+          grep -q '^4.6.3.stable.official.7d41c59c4' godot-version.txt
+      - name: Ordinary import and single actual baseline fixture
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR
+          mkdir -p "$RUNNER_TEMP/isolated-touch-target"/{home,data,config,cache}
+          export HOME="$RUNNER_TEMP/isolated-touch-target/home"
+          export XDG_DATA_HOME="$RUNNER_TEMP/isolated-touch-target/data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/isolated-touch-target/config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/isolated-touch-target/cache"
+          import_log="$RUNNER_TEMP/touch-target-import.log"
+          godot --headless --path src --import 2>&1 | tee "$import_log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$import_log"; then exit 1; fi
+          export LONESTAR_FIRST_WATCH=0 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_NATIVE_DESK_LOGICAL_WINDOW=1
+          log="$RUNNER_TEMP/touch-target-baseline.log"
+          set +e
+          godot --headless --path src --fixed-fps 60 --script res://tests/touch_target_baseline.gd 2>&1 | tee "$log"
+          code=${PIPESTATUS[0]}
+          set -e
+          echo "ACTUAL_TOUCH_TARGET_BASELINE_EXIT=$code"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 2; fi
+          grep -F 'TOUCH_TARGET_BASELINE_RESULT ' "$log"
+          grep -F 'TOUCH_TARGET_BASELINE_CHECKS ' "$log"
+          git diff HEAD --exit-code -- src content tools assets artifacts
+          test "$(git rev-parse HEAD^{tree})" = "$EXACT_TREE"
+          exit "$code"
