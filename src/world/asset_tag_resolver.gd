@@ -146,6 +146,10 @@ func create(item: Dictionary, steps: Variant = null) -> Node3D:
 		mesh.visibility_range_end_margin = 24
 	else:
 		apply_ranges(visual,size)
+		# This is a shell-only slot, not the shared raw reference also used by
+		# the chop shops. Preserve the original faction extension and its posts.
+		if item.asset_tag=="landmark.red_rocket" and path=="res://archive/landmark/red_rocket.glb":
+			preload("res://world/comanche.gd").new().dress_station_extension(body)
 	if item.collision!="none":
 		var hit := CollisionShape3D.new()
 		if not shapes.has(size):
