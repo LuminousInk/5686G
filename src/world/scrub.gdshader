@@ -80,13 +80,23 @@ void fragment(){
 	through=vec3(1.30,1.14,.46)*thin*leaf_light;
 }
 
-// The usual matt shading, and what shines through: a little from any side, far
-// more when the sun stands behind the leaf and the eye looks towards it.
+// The engine's own matt shading, written out because light() replaces it, plus what
+// shines through: a little from any side, far more when the sun stands behind the
+// leaf and the eye looks towards it.
 void light(){
-	vec3 lit=LIGHT_COLOR*ATTENUATION/PI;
-	float face=clamp(dot(NORMAL,LIGHT),0.,1.);
+	vec3 halfway=normalize(VIEW+LIGHT);
+	float nl=clamp(dot(NORMAL,LIGHT),0.,1.);
+	float nv=max(abs(dot(NORMAL,VIEW)),1e-4);
+	float nh=clamp(dot(NORMAL,halfway),0.,1.);
+	float lh=clamp(dot(LIGHT,halfway),0.,1.);
+	vec3 lit=LIGHT_COLOR*ATTENUATION;
+	float graze=2.*lh*lh*ROUGHNESS-.5;
+	float face=nl/PI*(1.+graze*pow(1.-nv,5.))*(1.+graze*pow(1.-nl,5.));
+	float alpha=ROUGHNESS*ROUGHNESS;
+	float spread=alpha/(1.-nh*nh+nh*nh*alpha*alpha);
+	float mask=.5/mix(2.*nl*nv,nl+nv,alpha);
 	float into=clamp(dot(-VIEW,LIGHT),0.,1.);
 	into*=into;
-	DIFFUSE_LIGHT+=lit*(face+through*(.22*(1.-face)+2.1*into*into));
-	SPECULAR_LIGHT+=lit*face*.017;
+	DIFFUSE_LIGHT+=lit*(face+through*(.22*(1.-nl)+2.1*into*into)/PI);
+	SPECULAR_LIGHT+=lit*nl*spread*spread/PI*mask*(.04+.96*pow(1.-lh,5.))*SPECULAR_AMOUNT;
 }
