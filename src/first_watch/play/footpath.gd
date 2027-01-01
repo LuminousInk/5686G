@@ -7,6 +7,7 @@ const START := 0
 const FINISH := 1
 const HEIGHT := .963
 const RANGE_SQ := 6.2*6.2
+enum RouteKind { NONE, DIRECT, DETOUR, FAR, BLOCKED }
 var w
 var graph := AStar2D.new()
 var shape := PhysicsShapeQueryParameters3D.new()
@@ -14,8 +15,10 @@ var space: PhysicsDirectSpaceState3D
 var signature := []
 var survey := {}
 var source := Vector2.INF
+var checked_from := Vector2.INF
 var nearest := ""
 var last := PackedVector2Array()
+var route_kind := RouteKind.NONE
 
 
 func setup(watch) -> void:
@@ -116,8 +119,39 @@ func _approach(a: Vector2, b: Vector2, id: String) -> bool:
 	return _clear(a,b,1.93 if id in ConvoyState.CREW else 1.562)
 
 
+# The Claude long fuel drum sits beyond the real unrepaired truck. Only
+# this known blocked approach gets additional survey candidates derived
+# from that existing collider; no bodies or authored destinations move.
+# Every candidate still passes the original live capsule graph and ray.
+func _barrel_ring(id: String) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	if id!="barrel" or "truck" in w.game.convoy.fixed or w.game.plots.plan.get("yard_layout","")!="claude_long":
+		return points
+	var truck = w.camp.pool.blocking.get("truck")
+	if not is_instance_valid(truck) or truck.get_meta("camp","")!="truck" or (truck.collision_layer & shape.collision_mask)==0 or truck.get_child_count()!=1:
+		return points
+	var hit := truck.get_child(0) as CollisionShape3D
+	if not hit or hit.disabled or not hit.shape is BoxShape3D:
+		return points
+	var half: Vector3 = hit.shape.size*.5
+	var radius: float = shape.shape.radius
+	for padding in [.22,.67]:
+		var x: float = half.x+radius+padding
+		var z: float = half.z+radius+padding
+		for dx in [-x,0.,x]:
+			for dz in [-z,0.,z]:
+				if dx==0. and dz==0.:
+					continue
+				var spot: Vector3 = hit.global_transform*Vector3(dx,0.,dz)
+				if spot.is_finite():
+					points.append(Vector2(spot.x,spot.z))
+	return points
+
+
 func route(id: String) -> PackedVector2Array:
 	if not id or not w.camp.usable(id):
+		route_kind = RouteKind.NONE
+		nearest = ""
 		return PackedVector2Array()
 	var world: Vector3 = w.game.player.global_position
 	var from := Vector2(world.x,world.z)
@@ -128,21 +162,41 @@ func route(id: String) -> PackedVector2Array:
 	var service: Node=w.game.get_node_or_null("AfterstormServiceAccess")
 	if is_instance_valid(service) and service.has_method("guidance_points"):
 		extra=service.call("guidance_points")
+	var ring := _barrel_ring(id)
+	if not ring.is_empty():
+		extra = extra.duplicate()
+		extra.append_array(ring)
 	var change := [state.day,state.fixed.size(),state.found.size(),w.camp.packed,w.game.yard.placed.size(),hash(extra)]
 	if change!=signature:
 		signature = change
 		graph.clear()
 		source = Vector2.INF
-	if from.distance_squared_to(source)<.179 and nearest==id:
-		var path := last.duplicate()
-		path[0] = from
-		return path
-	nearest = id
-	source = from
 	var aim: Vector3 = w.camp.aim_at(id)
 	var goal := Vector2(aim.x,aim.z)
-	last = PackedVector2Array([from,goal])
-	if from.distance_squared_to(goal)>33.*33. or _approach(from,goal,id):
+	var far := from.distance_squared_to(goal)>33.*33.
+	if from.distance_squared_to(source)<.179 and nearest==id and (route_kind==RouteKind.FAR)==far:
+		# A small step can put the original first leg behind a collider.
+		# Recheck only after actual movement; retain the original graph
+		# cache origin so successive tiny steps cannot postpone rebuilding.
+		var cache_ok := true
+		if route_kind in [RouteKind.DIRECT,RouteKind.DETOUR] and not from.is_equal_approx(checked_from):
+			cache_ok = last.size()>=2 and (_approach(from,goal,id) if route_kind==RouteKind.DIRECT or last.size()==2 else _clear(from,last[1]))
+		if cache_ok:
+			checked_from = from
+			var path := last.duplicate()
+			if not path.is_empty():
+				path[0] = from
+			return path
+	nearest = id
+	source = from
+	checked_from = from
+	last = PackedVector2Array()
+	if far:
+		route_kind = RouteKind.FAR
+		return last
+	if _approach(from,goal,id):
+		route_kind = RouteKind.DIRECT
+		last = PackedVector2Array([from,goal])
 		return last
 	if graph.get_point_count()==0:
 		_graph(extra)
@@ -158,5 +212,8 @@ func route(id: String) -> PackedVector2Array:
 	graph.remove_point(START)
 	graph.remove_point(FINISH)
 	if result.size()>=2:
+		route_kind = RouteKind.DETOUR
 		last = result
+	else:
+		route_kind = RouteKind.BLOCKED
 	return last
