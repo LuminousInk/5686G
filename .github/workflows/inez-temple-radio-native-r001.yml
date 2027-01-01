@@ -1,0 +1,59 @@
+name: Inez Temple radio source-only qualification
+on:
+  push:
+    branches: [review/inez-temple-radio-native-r001]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '800187c52c23bcd51f86316fd8e611187cf83270'
+      - name: Pin exact public source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '800187c52c23bcd51f86316fd8e611187cf83270'
+          test "$(git rev-parse HEAD^{tree})" = '267a01f0c1e8855870c89adf3d6fc077f5429dfa'
+          test "$(git rev-parse HEAD:content/story/quests.json)" = '45aa9dc330cd9615e0eed57a4a3fc354d90388a8'
+          test "$(git rev-parse HEAD:content/story/talk/hollis.dialogue)" = '2d26e97e4d757a62a2f97bd719f5d1542d1191b6'
+          test "$(git rev-parse HEAD:content/story/talk/ticket.dialogue)" = '34220a51677af0227526e7e5e68310ceea8bc895'
+          test "$(git rev-parse HEAD:src/tests/first_watch_inez_temple_radio.gd)" = '6869b8a6ddd95ad96d6b4f0860db4c5e294312e4'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Content schema
+        run: |
+          python -m pip install jsonschema
+          python tools/validate.py
+      - name: Exact official Godot 4.6.3
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Import official source, no private inputs
+        run: |
+          set -euo pipefail
+          godot --version | grep '^4.6.3.stable'
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/inez-import.log"
+          ! grep -Eq 'SCRIPT ERROR|Parse Error:|^ERROR:' "$RUNNER_TEMP/inez-import.log"
+      - name: Focused ordinary Mara and isolated Hollis dialogue, two agency paths
+        run: |
+          set -euo pipefail
+          for path in gate clinic; do
+            p="$(mktemp -d)"
+            mkdir -p "$p"/{home,data,config,cache}
+            log="$RUNNER_TEMP/inez-temple-$path.log"
+            env HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_INEZ="$path" timeout 1200s godot --headless --fixed-fps 60 --path src --script res://tests/first_watch_inez_temple_radio.gd 2>&1 | tee "$log"
+            grep -Fq "INEZ_TEMPLE_RADIO_PASS $path ordinary Mara and save; isolated Hollis dialogue, no road traversal or rescue" "$log"
+            grep -Fxq "FIRST_WATCH_INEZ_PASS $path" "$log"
+            ! grep -Eq '^INEZ FAIL|^INEZ TOUCH FAIL|SCRIPT ERROR|Parse Error:|^ERROR:' "$log"
+          done
