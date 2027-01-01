@@ -95,6 +95,7 @@ func check_visuals(body: Node3D, expected: Dictionary, has_shell: bool, faction:
 	var visual := body.get_node("VisualRoot")
 	var counts := {}
 	var labels := {}
+	var palette := Comanche.new()
 	for part in visual.get_children():
 		if part is Label3D:
 			check(not labels.has(part.text),"duplicate label "+part.text)
@@ -102,7 +103,7 @@ func check_visuals(body: Node3D, expected: Dictionary, has_shell: bool, faction:
 		elif part is MultiMeshInstance3D:
 			var tone := ""
 			for candidate: String in TONES:
-				if part.material_override==Comanche.paint(candidate):
+				if part.material_override==palette.paint(candidate):
 					tone = candidate
 					break
 			var key := tone+("/tube" if part.multimesh.mesh is CylinderMesh else "/beam")
