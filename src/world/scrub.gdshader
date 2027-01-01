@@ -6,6 +6,7 @@ uniform float blade_reach = 0.0;
 uniform float leaf_light : hint_range(0.0, 1.0) = 1.0;
 varying vec3 pos;
 varying flat float tuft_seed;
+varying vec3 through;
 void vertex(){
 	tuft_seed=fract(dot(MODEL_MATRIX[3].xz,vec2(.711,.483)));
 	float tip=clamp(UV.y-step(1.5,UV.y)*2.,0.,1.);
@@ -76,5 +77,16 @@ void fragment(){
 	ALBEDO=pigment;
 	ROUGHNESS=.96;
 	// What comes through is yellower than what bounces off.
-	BACKLIGHT=pigment*vec3(1.22,1.10,.52)*thin*leaf_light;
+	through=vec3(1.30,1.14,.46)*thin*leaf_light;
+}
+
+// The usual matt shading, and what shines through: a little from any side, far
+// more when the sun stands behind the leaf and the eye looks towards it.
+void light(){
+	vec3 lit=LIGHT_COLOR*ATTENUATION/PI;
+	float face=clamp(dot(NORMAL,LIGHT),0.,1.);
+	float into=clamp(dot(-VIEW,LIGHT),0.,1.);
+	into*=into;
+	DIFFUSE_LIGHT+=lit*(face+through*(.22*(1.-face)+2.1*into*into));
+	SPECULAR_LIGHT+=lit*face*.017;
 }
