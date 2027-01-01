@@ -1,0 +1,41 @@
+name: Mobile graphics ordinary-title failure witness
+on:
+  push:
+    branches: [review/mobile-graphics-failclosed-baseline-r001]
+    paths:
+      - src/tests/mobile_graphics_failure_*.gd
+      - .github/workflows/mobile-graphics-failure-title-baseline-r001.yml
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Exact native import and test parser
+        run: |
+          set -euo pipefail
+          godot --headless --path src --import 2>&1 | tee import.log
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' import.log; then exit 1; fi
+          godot --headless --path src --check-only --script res://tests/mobile_graphics_failure_title.gd 2>&1 | tee parser.log
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|Compile Error' parser.log; then exit 1; fi
+      - name: Ordinary fresh title failure injection baseline (expected failure, do not mask)
+        env:
+          LONESTAR_FIRST_WATCH: '1'
+          LONESTAR_FRONT: '1'
+          LONESTAR_TOUCH: '1'
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$(mktemp -d)"
+          timeout 90s godot --headless --path src --fixed-fps 60 --audio-driver Dummy --script res://tests/mobile_graphics_failure_title.gd 2>&1 | tee refusal.log
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|GRAPHICS_REFUSAL FAIL' refusal.log; then exit 1; fi
+          grep -F 'GRAPHICS_REFUSAL_RESULT 0' refusal.log
