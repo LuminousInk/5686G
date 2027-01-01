@@ -32,6 +32,11 @@ jobs:
           set -euo pipefail
           godot --headless --path src --import 2>&1 | tee import.log
           if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' import.log; then exit 1; fi
+      - name: Native script-load preflight
+        run: |
+          set -euo pipefail
+          godot --headless --path src --check-only --script res://tests/mobile_depot_compat_native.gd 2>&1 | tee script-load.log
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|Compile Error' script-load.log; then exit 1; fi
       - name: Native graphical direct mobile material and fresh First Watch
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'

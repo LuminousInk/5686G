@@ -81,7 +81,7 @@ func mobile_role(role: String) -> Shader:
 # dirt relief across the sand and ballast on low-sampler mobile devices.
 func mobile_earth(skin: ShaderMaterial) -> void:
 	for row in [["dirt_color","dirt_color","soil_color"],["dirt_normal","dirt_normal","soil_normal"],["dirt_orm","dirt_orm","soil_orm"],["sand_color","soil_color","soil_color"],["stone_color","ballast_color","soil_color"]]:
-		var path := SCANS+row[1]+".webp"
+		var path: String = SCANS+row[1]+".webp"
 		var map: Texture2D = Landscape.load_texture(path) if scanned and Landscape.has_texture(path) else load(ROOT+row[2]+".png")
 		skin.set_shader_parameter(row[0],map)
 
