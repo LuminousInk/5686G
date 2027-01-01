@@ -75,7 +75,7 @@ func update(delta: float) -> void:
 			guidance_hint = "Speak to "+ConvoyState.CREW[pin].name
 		elif not record.heard.is_empty():
 			guidance_hint = "Choose a route on the TX-77"
-	elif record.day>1 and not record.visited and not record.tracked and record.route in ConvoyState.CREW and Prefs.options.guidance:
+	elif record.day>1 and not record.visited and not record.tracked and record.route in ConvoyState.CREW and Prefs.options.guidance and not game.hud.has_live_side_goal(game):
 		# Existing world marker only: do not add a second Day2 HUD label or mutate the saved route.
 		pin = record.route
 	if position_3d.is_finite():

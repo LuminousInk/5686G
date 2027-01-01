@@ -258,13 +258,27 @@ func status(game) -> String:
 	return ""
 
 
+# A current tracked side objective may take priority over *automatic* convoy
+# guidance only when Story resolves it to an actual finite world goal.
+func has_live_side_goal(game) -> bool:
+	if game.yard.defense.active or game.director.fighting:
+		return false
+	var tracked: String = game.story.tracked
+	if tracked.is_empty() or tracked=="act1_timetable" or not game.story.trackable(tracked):
+		return false
+	for spot in game.story.goals():
+		if spot is Vector3 and spot.is_finite():
+			return true
+	return false
+
+
 func bearing(game):
 	var from: Vector3 = game.car.global_position if game.car.driving else game.player.global_position
 	# The on-foot expedition marker is hidden while driving. Keep the same
 	# selected destination on the existing compass, without changing either tracker.
 	if game.car.driving and game.watch!=null and not game.yard.defense.active and not game.director.fighting and WristPad.Prefs.options.guidance:
 		var convoy: ConvoyState = game.convoy
-		if convoy.active() and convoy.day>1 and not convoy.visited and convoy.route in ConvoyState.CREW and (convoy.tracked.is_empty() or convoy.tracked==convoy.route):
+		if convoy.active() and convoy.day>1 and not convoy.visited and convoy.route in ConvoyState.CREW and (convoy.tracked==convoy.route or (convoy.tracked.is_empty() and not has_live_side_goal(game))):
 			var destination: Vector3 = game.watch.destination()
 			if destination.is_finite():
 				return atan2(destination.x-from.x,-(destination.z-from.z))
