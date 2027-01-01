@@ -77,10 +77,14 @@ func run() -> void:
 	var what = script.new()
 	print("AB renderer=%s quality=%s simple=%s" % [RenderingServer.get_current_rendering_method(),GameSettings.value("quality"),Picture.simple()])
 	for id in OS.get_environment("AB_VIEWS").split(","):
-		var row: Array = VIEWS[id]
-		game.player.global_position = row[0]-Vector3.UP*1.6
-		camera.position = row[0]+Vector3.UP*(game.town.streets.height(row[0].x,row[0].z) if row[0].x>85 else 0.)
-		camera.look_at(row[1]+Vector3.UP*(game.town.streets.height(row[1].x,row[1].z) if row[1].x>85 else 0.))
+		if VIEWS.has(id):
+			var row: Array = VIEWS[id]
+			game.player.global_position = row[0]-Vector3.UP*1.6
+			camera.position = row[0]+Vector3.UP*(game.town.streets.height(row[0].x,row[0].z) if row[0].x>85 else 0.)
+			camera.look_at(row[1]+Vector3.UP*(game.town.streets.height(row[1].x,row[1].z) if row[1].x>85 else 0.))
+		elif not await out_there(game,id):
+			print("AB %s did not settle" % id)
+			continue
 		await what.set_on(self,zone,false)
 		await shot()
 		var still := await shot()
@@ -90,7 +94,43 @@ func run() -> void:
 		await shot()
 		var on := await shot()
 		var after := cost()
+		var out := OS.get_environment("AB_OUT")
+		if out!="":
+			var side := "%s_%s" % [id,"phone" if Picture.simple() else "desktop"]
+			off.save_png(out.path_join(side+"_before.png"))
+			on.save_png(out.path_join(side+"_after.png"))
 		print("AB %s noise: %s" % [id,compare(still,off)])
 		print("AB %s effect: %s" % [id,compare(off,on)])
 		print("AB %s draws %d -> %d  primitives %d -> %d  memory %d -> %d MB" % [id,before[0],after[0],before[1],after[1],before[2],after[2]])
 	quit(0)
+
+
+# The corridor views that tools/capture_bookmarks.gd takes, settled the same way.
+func out_there(game, id: String) -> bool:
+	var world = game.corridor
+	world.set_physics_process(false)
+	var road = world.roads[0]
+	var waco: Vector3 = world.relief.crossings[1]
+	var x := waco.x-69.0
+	var grass := Vector3(x-31,0,world.relief.channel(x-31,waco)+24)
+	grass.y = world.relief.grade(grass.x,grass.z)+1.15
+	var views := {
+		"highway_hero":[road.at_north(3510)+Vector3(2,3,0),road.at_north(3600)+Vector3.UP*5,59],
+		"ground_detail":[grass,grass+Vector3(-7,-1,-4),63],
+		"verge":[road.at_north(3510)+Vector3(9,1.7,0),road.at_north(3530)+Vector3(14,1.2,0),63]
+	}
+	for shot in [["capitol",[-55,0,-87],Vector3(5,3.2,67),Vector3.UP*15,42],["mission",[53,0,-42],Vector3(-3,3.2,36),Vector3(3,9,0),49],
+			["stockyards",[-5,8.8,35],Vector3(3,-6,25),Vector3(0,-2,0),45]]:
+		var base: Vector3 = world.sectors.location(shot[0],shot[1])-world.position
+		views[shot[0]] = [base+shot[2],base+shot[3],shot[4]]
+	var view: Array = views[id]
+	camera.fov = view[2]
+	camera.position = world.position+view[0]
+	camera.look_at(world.position+view[1])
+	game.player.position = camera.position
+	world.refresh(camera.position)
+	world.director.update(camera.position,5)
+	RenderingServer.render_loop_enabled = false
+	var settled: bool = load(get_script().resource_path.get_base_dir().path_join("../capture_load.gd").simplify_path()).settle(world)
+	RenderingServer.render_loop_enabled = true
+	return settled and not world.sectors.failed
