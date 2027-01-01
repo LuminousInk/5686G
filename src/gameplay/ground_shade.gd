@@ -171,5 +171,9 @@ func put(i: int, at: Vector3, up: Vector3, ahead: Vector3, half: Vector2, reach:
 		side = Vector3.RIGHT
 	side = side.normalized()
 	var size := (half+Vector2(reach,reach))*2
-	multimesh.set_instance_transform(i,Transform3D(Basis(side*size.x,up,side.cross(up)*size.y),at-middle+up*LIFT))
-	multimesh.set_instance_custom_data(i,Color(half.x,half.y,reach,strength))
+	write(i,Transform3D(Basis(side*size.x,up,side.cross(up)*size.y),at-middle+up*LIFT),Color(half.x,half.y,reach,strength))
+
+
+func write(i: int, pose: Transform3D, made: Color) -> void:
+	multimesh.set_instance_transform(i,pose)
+	multimesh.set_instance_custom_data(i,made)
