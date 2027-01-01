@@ -1,0 +1,58 @@
+name: First Watch real elapsed 15 minutes
+on:
+  push:
+    branches:
+      - dot/first-watch-elapsed15-native-r001
+permissions:
+  contents: read
+jobs:
+  elapsed-headless:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Confirm immutable diagnostic and production inputs
+        run: |
+          test "$(git rev-parse HEAD^)" = 20edca82e1b51f8768ca7c13b8fea2479e2b6dec
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/first-watch-elapsed15-native-r001.yml
+          test "$(git rev-parse HEAD:tools/first_watch/observe.gd)" = 3897fe4e4e4f0987c343b68aebfa5714e2b66602
+          test "$(git rev-parse HEAD:tools/first_watch/first_fifteen.gd)" = 6659b58e4f7d82c357b3010c34bcb577fa84300e
+          test "$(git rev-parse HEAD:tools/first_watch/playtest.sh)" = 60c62d818ab417a13d8f55f62d117bf5e04633d3
+          test "$(git rev-parse HEAD:src/first_watch/play/field.gd)" = cc2e42c6698ba86586905accc77f71df331840a2
+      - name: Install official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Ordinary unaccelerated New Game playtest, headless Dummy audio
+        shell: bash
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          godot --version
+          godot --headless --path src --import 2>&1 | tee "$work/import.log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$work/import.log"; then exit 1; fi
+          export TMPDIR="$work"
+          bash tools/first_watch/playtest.sh --headless
+          mapfile -t traces < <(find "$work" -type f -name trace.txt)
+          test "${#traces[@]}" -eq 1
+          python - "${traces[0]}" <<'PY'
+          import json, pathlib, re, sys
+          trace = pathlib.Path(sys.argv[1]).read_text()
+          receipts = re.findall(r'WATCH_ELAPSED_15 elapsed_from_new=\s*([0-9.]+) state=(\{.*\})  pos=', trace)
+          assert len(receipts) == 1 and float(receipts[0][0]) >= 900, 'missing real elapsed receipt'
+          state = json.loads(receipts[0][1])
+          assert all(k in state for k in ('signed','day','route','tracked','visited','found','fixed','stock','quest_stage'))
+          milestones = ('new_game_requested','first_story_choice survivors','manifest_signed','salvage_verified breaker','repair_verified randy','dawn_verified route=')
+          for milestone in milestones:
+              assert any('WATCH_MILESTONE' in row and milestone in row for row in trace.splitlines()), milestone
+          complete = re.findall(r'WATCH_15_COMPLETE live_ticks=(\d+) moving_ticks=(\d+)', trace)
+          assert len(complete) == 1 and int(complete[0][1]) >= 54000, 'original movement gate missing'
+          print('ELAPSED_AND_ENDURANCE_VERIFIED', receipts[0][0], complete[0])
+          PY
