@@ -1,6 +1,6 @@
 # Working on Lone Star
 
-Read the matching row of RESOURCE_INDEX.md and the nearest test before editing. Follow current user instructions. Historical reports in docs/history, review patches under tools/beta, and older branch instructions describe their own snapshots only.
+Choose exactly one functional lane in `docs/agents/CONTEXT.md` (world, story, soft, hard, or shared QA/contracts). Read that one brief and the nearest relevant test; use `python tools/agent_context.py <lane>` to route focused paths. Read only a matching RESOURCE_INDEX.md row when needed. Do not preload the world bible, raw asset archive, full placement manifests, vendor add-ons or historical reports. Use exact ID/line queries and name any cross-lane interface needed. Follow current user instructions. Historical reports in docs/history, review patches under tools/beta, and older branch instructions describe their own snapshots only.
 
 ## Start here
 

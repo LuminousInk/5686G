@@ -1,0 +1,5 @@
+# Hard gameplay / player-facing systems
+
+Owns weapons and animation integration, combat, input action verbs, NPC enemy AI, movement, vehicle controls, inventory, survival, settlement construction, defenses, economy and progression. Start with the one affected `src/gameplay/`, `src/actors/`, `src/vehicles/` or `src/core/` component and its corresponding small `content/` definition. A rig task needs its actual skeleton, clip and actor binding, not the map bible or the entire asset manifest.
+
+Boundary: **story** owns dialogue and narrative quest intent; **world** owns region layout/collision placement; **soft** owns rendering/UI presentation. Share one authoritative gameplay verb between real input and tests; keep save-state semantics, quest receipts, weapon/vehicle data, resource deltas and native collision invariants. Use provided existing source assets, avoid duplicate or placeholder substitutions, preserve original source provenance. Test the actual focused behavior and nearest regression; use the full suite for integration.
