@@ -18,9 +18,25 @@ def matches(path, pattern):
     return path == pattern
 
 
-def tracked(root):
-    data = subprocess.check_output(['git','-C',str(root),'ls-files','-z'])
+def tracked(root, deleted=False):
+    args = ['git','-C',str(root),'ls-files','-z']
+    if deleted:
+        args.append('--deleted')
+    data = subprocess.check_output(args)
     return sorted(set(p.decode('utf-8') for p in data.split(b'\0') if p))
+
+
+def missing_deleted(root, path, deleted):
+    # Bulk discovery may skip a genuine unstaged deletion, not a dangling
+    # symlink, non-regular replacement or path resolving outside the repo.
+    if path not in deleted:
+        return False
+    f = root.joinpath(*pathlib.PurePosixPath(path).parts)
+    try:
+        f.lstat()
+    except FileNotFoundError:
+        return f.resolve().is_relative_to(root)
+    return False
 
 
 def safe_file(root,path):
@@ -55,9 +71,12 @@ def within_focus(path,focus):
 
 
 def emit(text,budget):
-    count=len(text.encode('utf-8'))
+    # The output contract is UTF-8 bytes even when piped through a legacy
+    # console codec. Count the exact bytes, including our final newline.
+    data=(text if text.endswith('\n') else text+'\n').encode('utf-8')
+    count=len(data)
     if count>budget:raise ValueError(f'output would be {count:,} bytes above {budget:,}; narrow focus, lines or ID')
-    print(text,end='' if text.endswith('\n') else '\n')
+    sys.stdout.buffer.write(data)
 
 
 def lookup(node,target,limit=8):
@@ -81,7 +100,7 @@ def lookup(node,target,limit=8):
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('lane',choices=['world','story','soft','hard','shared']);ap.add_argument('--repo',type=pathlib.Path,default=pathlib.Path(__file__).resolve().parent.parent);ap.add_argument('--config',type=pathlib.Path,default=DEFAULT_CONFIG,help='optional config path for tested checkout');ap.add_argument('--focus',help='exact file or directory inside lane');ap.add_argument('--limit',type=int,default=20);ap.add_argument('--budget',type=int,default=None,help='explicit output byte budget (max 65536)');ap.add_argument('--list',action='store_true',help='list scoped path metadata, bounded'); modes=ap.add_mutually_exclusive_group();modes.add_argument('--read',nargs='+',help='explicit tracked text paths only');modes.add_argument('--search',help='regex within lane, excludes whole large manifests');modes.add_argument('--json',help='one exact tracked JSON file for ID lookup');ap.add_argument('--lines',help='one-based START:END (inclusive) for read');ap.add_argument('--id',help='exact JSON id/key/name/tag, case-insensitive');ap.add_argument('--escalate',nargs='+',default=[],help='name exact additional tracked text contract(s), requires --reason');ap.add_argument('--reason',help='cross-lane dependency reason (logged in output)');a=ap.parse_args()
-    root=a.repo.resolve();cfg=json.loads(a.config.read_text());lane=cfg['lanes'][a.lane]; budget=a.budget if a.budget is not None else cfg['read_budget_bytes'];
+    root=a.repo.resolve();cfg=json.loads(a.config.read_text(encoding='utf-8'));lane=cfg['lanes'][a.lane]; budget=a.budget if a.budget is not None else cfg['read_budget_bytes'];
     if not 1000<=budget<=65536 or not 1<=a.limit<=100:raise ValueError('budget 1000..65536; limit 1..100')
     if a.escalate and not a.reason:raise ValueError('explicit cross-lane escalation requires a reason')
     if a.id and not a.json:raise ValueError('--id requires --json')
@@ -94,6 +113,14 @@ def main():
     if a.focus and not focused:raise ValueError(f'no scoped tracked text for focus: {a.focus}')
     prefix=f'Lane: {a.lane} | brief: {lane["brief"]}\n'
     if a.escalate:prefix+=f'Named escalation: {", ".join(a.escalate)} | reason: {a.reason}\n'
+    if not (a.read or a.json):
+        deleted=set(tracked(root,deleted=True))
+        missing=[p for p in focused if missing_deleted(root,p,deleted)]
+        if missing:
+            focused=sorted(set(focused)-set(missing))
+            prefix+=f'Missing tracked files (unstaged deletions): {len(missing)}; omitted from bulk query.\n'
+            prefix+=''.join(f'  missing: {p}\n' for p in missing[:a.limit])
+            if len(missing)>a.limit:prefix+=f'  … {len(missing)-a.limit} more missing paths.\n'
     if a.read:
         output=[prefix];lrange=None
         if a.lines:
@@ -113,7 +140,7 @@ def main():
     elif a.json:
         if a.json not in focused or not a.id:raise ValueError('use --json exact scoped file with --id exact key')
         if pathlib.PurePosixPath(a.json).suffix.lower()!='.json':raise ValueError('--json requires JSON')
-        result=lookup(json.loads(safe_file(root,a.json).read_text()),a.id.casefold(),min(a.limit,8))
+        result=lookup(json.loads(safe_file(root,a.json).read_text(encoding='utf-8')),a.id.casefold(),min(a.limit,8))
         if not result:raise ValueError(f'ID not found: {a.id}')
         emit(prefix+json.dumps([{'path':p,'record':x} for p,x in result],indent=2,ensure_ascii=False),budget)
     elif a.search:

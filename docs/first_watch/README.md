@@ -2,7 +2,7 @@
 
 This branch is a playable development checkpoint. Use Godot 4.6 stable with Forward+ and run the project in `src`. Choose New Game from the title screen. E advances the scene or interacts, WASD moves, and Tab opens the TX-77 after registration. The campaign uses its own first-watch save.
 
-The opening covers treatment, Mara’s report, registration, six crew leads, camp salvage, repairs and the first dawn. Try the experimental breath prompt with `godot --path src -- --first-watch=field`. The eight reports in `research` describe evidence and proposed experiments. They are not human playtest results.
+The opening covers treatment, Mara’s report, registration, six crew leads, camp salvage, repairs and the first dawn. Try the experimental breath prompt with `godot --path src -- --first-watch=field`. The eight earlier-baseline research reports have been preserved in the [development history archive](../HISTORY_ARCHIVE.md). They describe evidence and proposed experiments, not human playtest results or current acceptance.
 
 ## Handoff
 
