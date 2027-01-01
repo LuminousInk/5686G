@@ -1,0 +1,92 @@
+name: Isolated placed yard door touch identity qualification
+on:
+  push:
+    branches: [review/touch-yard-door-owner-r001]
+    paths: [.github/workflows/touch-yard-door-owner-r001.yml]
+permissions:
+  contents: read
+jobs:
+  touch-yard-door-owner:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      EXACT_SOURCE: 8fc260dceae1c610253b8f59df943d6b5dcc15d0
+      EXACT_PARENT: ee4d33e24e51ed6ae1e3861b2d5a837612a88076
+      EXACT_TREE: a6987461a9887d187207b9432c2d33a2400f61ac
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8fc260dceae1c610253b8f59df943d6b5dcc15d0
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact fixture-only identity
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXACT_SOURCE"
+          test "$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p' | paste -sd' ' -)" = "$EXACT_PARENT"
+          test "$(git rev-parse HEAD^{tree})" = "$EXACT_TREE"
+          test -z "$(git status --porcelain)"
+          test "$(git rev-parse HEAD:src/tests/touch_target_baseline.gd)" = 15fac6128245167738db4aa96cc50fbbf6712d79
+          test "$(git rev-parse HEAD:src/gameplay/thumb_gestures.gd)" = acf231385f8790a1eddbf52f83680697ca4e8c7c
+          test "$(git rev-parse HEAD:src/gameplay/settlement.gd)" = 4086bd7653c61760aaf7bdd73b4c41017a69b533
+          test "$(git rev-parse HEAD:src/gameplay/player_input.gd)" = 47f39a900e99665e7a0f72d94529c2f0ef14268f
+      - name: Exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | tee godot-version.txt
+          grep -q '^4.6.3.stable.official.7d41c59c4' godot-version.txt
+      - name: Exact unchanged baseline first, then existing stock and FirstWatch touch regression
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR
+          export HOME="$RUNNER_TEMP/isolated-touch-qual/home"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/isolated-touch-qual/config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/isolated-touch-qual/cache"
+          export XDG_DATA_HOME="$RUNNER_TEMP/isolated-touch-qual/import-data"
+          mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$XDG_DATA_HOME"
+          import_log="$RUNNER_TEMP/touch-qual-import.log"
+          godot --headless --path src --import 2>&1 | tee "$import_log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$import_log"; then exit 1; fi
+          export LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_NATIVE_DESK_LOGICAL_WINDOW=1
+          run_case() {
+            local name="$1" watch="$2" script="$3"
+            export XDG_DATA_HOME="$RUNNER_TEMP/isolated-touch-qual/$name-data"
+            export XDG_CONFIG_HOME="$RUNNER_TEMP/isolated-touch-qual/$name-config"
+            mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME"
+            export LONESTAR_FIRST_WATCH="$watch"
+            local log="$RUNNER_TEMP/touch-qual-$name.log"
+            set +e
+            godot --headless --path src --fixed-fps 60 --script "$script" 2>&1 | tee "$log"
+            local code=${PIPESTATUS[0]}
+            set -e
+            echo "ACTUAL_TOUCH_QUAL_EXIT $name=$code"
+            if (( code != 0 )); then exit "$code"; fi
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 2; fi
+            if [[ "$name" == baseline ]]; then
+              grep -Fxq 'TOUCH_TARGET_BASELINE_RESULT a_open=false b_open=false reproduced=false' "$log"
+              grep -Fxq 'TOUCH_TARGET_BASELINE_CHECKS passed=34 failed=0' "$log"
+            elif [[ "$watch" == 0 ]]; then
+              grep -Eq '^TOUCH_PLAY watch=false travel=false passed=[0-9]+ failed=0$' "$log"
+            else
+              grep -Eq '^TOUCH_PLAY watch=true travel=false passed=[0-9]+ failed=0$' "$log"
+            fi
+          }
+          run_case baseline 0 res://tests/touch_target_baseline.gd
+          run_case stock 0 res://tests/touch_play.gd
+          run_case firstwatch 1 res://tests/touch_play.gd
+          git diff HEAD --exit-code -- src content tools assets artifacts
+          test "$(git rev-parse HEAD^{tree})" = "$EXACT_TREE"
+          echo 'ACTUAL_TOUCH_YARD_DOOR_OWNER_QUALIFIED'
