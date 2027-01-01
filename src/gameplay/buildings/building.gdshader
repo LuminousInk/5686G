@@ -18,18 +18,33 @@ varying flat float kind;
 varying flat float own;
 varying vec3 spot;
 varying vec3 up;
+// Size in metres of the flat face this is on, 0 where the part is round.
+varying flat vec2 rim;
+// Paint knocked off corners, and grime left in the hollows. 0 turns both off.
+uniform float edge_wear : hint_range(0.0, 1.0) = 1.0;
 
 void vertex() {
 	kind = UV2.x;
 	own = UV2.y;
 	spot = VERTEX;
 	up = NORMAL;
+	rim = CUSTOM0.xy;
 	vec3 along = abs(NORMAL.y) > .9 ? vec3(1.0, 0.0, 0.0) : normalize(cross(vec3(0.0, 1.0, 0.0), NORMAL));
 	TANGENT = along;
 	BINORMAL = cross(NORMAL, along);
 }
 
 float grey(vec3 c) { return dot(c, vec3(.33)); }
+
+// 1 on a corner, 0 a few centimetres in, broken up by whatever grain the surface has.
+float knocked(vec2 uv, float grain) {
+	vec2 in_from = min(uv, rim - uv);
+	float off = min(in_from.x, in_from.y);
+	float band = min(.055, min(rim.x, rim.y) * .16);
+	// Once the band is thinner than a pixel it would only shimmer.
+	float seen = clamp(band / (fwidth(off) * 1.5 + 1e-5), 0.0, 1.0);
+	return band > .0015 ? (1.0 - smoothstep(.15, 1.0, off / band + (grain - .5) * 1.5)) * seen * edge_wear : 0.0;
+}
 
 void fragment() {
 	vec3 ink = COLOR.rgb;
@@ -65,7 +80,8 @@ void fragment() {
 		// The iron bake packs metallic as .78 minus .68 times the rust mask.
 		// Keep exposed patches registered to that mask even in dark paint.
 		float oxide = clamp((.78 - orm.b) / .68, 0.0, 1.0);
-		float wear = oxide * .55 + run * .65 + cloud * .35 + (own - .5) * .30;
+		float worn = sheet ? 0.0 : knocked(UV, mix(run, cloud, .5) + (g - .5) * .5);
+		float wear = oxide * .55 + run * .65 + cloud * .35 + (own - .5) * .30 + worn * .42;
 		if (sheet) {
 			// Zinc weathers sooner than the enamel on the same structure.
 			float spread = smoothstep(.52, .84, wear);
@@ -82,11 +98,19 @@ void fragment() {
 			// Enamel fills in the fine relief on signs and painted trim.
 			occlusion = mix(1.0, orm.r, .35);
 			depth = .065 + .07 * chip;
+			// The very lip is rubbed to bare steel.
+			float bare = smoothstep(.72, 1.0, worn) * (1.0 - oxide * .6);
+			ink = mix(ink, vec3(.30, .285, .265) * (.7 + g * .6), bare * .75);
+			rough = mix(rough, .46, bare);
+			metal = mix(metal, .65, bare);
 		} else {
 			ink = ink * (.45 + g * 1.05);
 			rough = orm.g;
 			metal = orm.b;
 			depth = .14;
+			// Handled iron polishes on its corners and keeps its scale in the pits.
+			ink *= 1.0 + worn * .55;
+			rough = mix(rough, .42, worn * .7);
 		}
 	} else if (kind < 2.5) {
 		float grain = grey(texture(iron_c, at * vec2(.05, 1.6)).rgb);
@@ -94,6 +118,9 @@ void fragment() {
 		ink *= .42 + grain * .85 + (knot - .5) * .5;
 		n = texture(stone_n, at * vec2(.2, 1.2)).rgb;
 		rough = .9;
+		// Splintered corners show paler wood than the weathered face.
+		float split = knocked(UV, grain * .7 + knot * .3);
+		ink = mix(ink, vec3(grey(ink)) * vec3(1.50, 1.33, 1.08) + .018, split * .7);
 	} else if (kind < 3.5) {
 		vec2 wall = vec2(spot.x + spot.z, -spot.y) * (photo_brick ? .333 : .55);
 		vec3 c = texture(brick_c, wall).rgb;
@@ -107,6 +134,9 @@ void fragment() {
 		vec3 orm = texture(brick_orm, wall).rgb;
 		occlusion = orm.r;
 		rough = mix(.92, orm.g, .7);
+		// Knocked corners show the raw middle of the brick. Dirt stays in the joints.
+		ink *= mix(1.0, .55 + .45 * orm.r, edge_wear);
+		ink = mix(ink, ink * 1.35 + vec3(.045, .022, .014), knocked(UV, cloud) * .8);
 	} else if (kind < 4.5) {
 		vec3 c = texture(stone_c, at * .4).rgb;
 		ink *= .55 + grey(c) * .85;
@@ -114,6 +144,8 @@ void fragment() {
 		vec3 orm = texture(stone_orm, at * .4).rgb;
 		occlusion = orm.r;
 		rough = mix(.93, orm.g, .65);
+		ink *= mix(1.0, .55 + .45 * orm.r, edge_wear);
+		ink = mix(ink, ink * 1.28 + .035, knocked(UV, grey(c)) * .8);
 	} else if (kind < 5.5) {
 		float weave = grey(texture(stone_c, at * .7).rgb);
 		ink *= .78 + weave * .35 + (run - .4) * .35;

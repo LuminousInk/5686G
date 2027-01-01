@@ -6,11 +6,18 @@ uniform bool enamel;
 uniform bool fired;
 varying vec3 xyz;
 varying vec3 axis;
+// Cut from a box, so the distance to its corners is known. Drums and domes are not.
+uniform bool boxed;
+uniform float edge_wear : hint_range(0.0, 1.0) = 1.0;
+varying vec3 local;
+varying flat vec3 size;
 
 
 void vertex(){
 	xyz = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 	axis = normalize(MODEL_NORMAL_MATRIX*NORMAL);
+	size = vec3(length(MODEL_MATRIX[0].xyz),length(MODEL_MATRIX[1].xyz),length(MODEL_MATRIX[2].xyz));
+	local = VERTEX*size;
 
 }
 
@@ -38,6 +45,27 @@ void fragment(){
 		METALLIC = worn*(1.-distance_fade);
 		ROUGHNESS = mix(clamp(surface.g*.85,.24,.9),.65,distance_fade);
 		ALBEDO = mix(base*(.61+stone_tone*.74),stone_tone*.76,METALLIC*.76);
+	}
+	float near = (1.-distance_fade)*edge_wear;
+	// Soot and dust stay in the pits.
+	ALBEDO *= mix(1.,.5+.5*surface.r,near);
+	if(boxed){
+		// Metres in from each pair of faces. One is 0 on any face, so the middle
+		// one is how far off the nearest corner is.
+		vec3 in_from = size*.5-abs(local);
+		float off = max(min(in_from.x,in_from.y),min(max(in_from.x,in_from.y),in_from.z));
+		float band = min(.11,min(size.x,min(size.y,size.z))*.2);
+		float seen = clamp(band/(fwidth(off)*1.5+.00001),0.,1.);
+		float knocked = (1.-smoothstep(.12,1.,off/max(band,.0001)+(run-.5)*1.1+(stone_tone.g-.5)*.9))*seen*near;
+		if(enamel){
+			// Paint goes first at the corners, then the iron under it shines.
+			ALBEDO = mix(ALBEDO,stone_tone*.62+.02,knocked*.8);
+			METALLIC = mix(METALLIC,.7,knocked);
+			ROUGHNESS = mix(ROUGHNESS,.5,knocked);
+		}else{
+			ALBEDO = mix(ALBEDO,ALBEDO*1.32+base*.05,knocked*.8);
+			ROUGHNESS = mix(ROUGHNESS,.95,knocked);
+		}
 	}
 	NORMAL_MAP = texture(grit,detail_uv).rgb;
 	NORMAL_MAP_DEPTH = (fired ? .74:.46)*(1.-.88*distance_fade);
