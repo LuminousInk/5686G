@@ -46,10 +46,16 @@ func _ready() -> void:
 	player.position = vector(zone.player)
 	add_child(player)
 	lighting = preload("res://rendering/lighting.gd").new()
+	if lighting==null or lighting.hybrid==null:
+		push_error("COMPAT_TERRAIN_HOLD graphics material initialization failed; no Game created")
+		return
 	if not lighting.hybrid.compat_ready:
 		push_error("COMPAT_TERRAIN_HOLD exact scanned material arrays cannot be bound without losing source art")
 		return
 	lighting.setup(self, zone, player.camera)
+	if not lighting.hybrid.compat_ready:
+		push_error("COMPAT_TERRAIN_HOLD graphics surface readiness failed; no Game created")
+		return
 	var game := preload("res://gameplay/session.gd").new()
 	game.name = "Game"
 	add_child(game)
