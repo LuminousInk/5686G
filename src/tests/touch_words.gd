@@ -7,7 +7,7 @@ var passed := 0
 
 
 # The real panels, drawing as usual, with every line of text written down.
-class Enrollment extends "res://first_watch/ui/enrollment.gd":
+class Enrollment extends "res://first_watch/ui/creator.gd":
 	var said := []
 	func ink(r: Rect2, words: String, font: Font, px: int, color: Color, align := 0, shade := false) -> void:
 		said.append(words)
@@ -76,7 +76,7 @@ func run() -> void:
 		check(title.visible and title.loading==null and beta.game==null or title.visible and not beta.menu.loading,"Cancel comes back to the title")
 	var form := Enrollment.new()
 	root.add_child(form)
-	form.open({},[])
+	form.open({},JSON.parse_string(FileAccess.get_file_as_string(preload("res://content_path.gd").file("items/weapons.json"))).weapons)
 	for page in 5:
 		form.page = page
 		form.said.clear()

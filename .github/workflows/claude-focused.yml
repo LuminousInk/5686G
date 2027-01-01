@@ -14,8 +14,7 @@ jobs:
         include:
           - {name: words, script: 'touch_words', watch: '1', touch: '1', args: ''}
           - {name: words-base, base: true, script: 'touch_words', watch: '1', touch: '1', args: ''}
-          - {name: creator, script: 'first_watch_creator', watch: '1', touch: '1', args: ''}
-          - {name: touch-watch, script: 'touch_play', watch: '1', touch: '1', args: ''}
+          - {name: suite, script: 'run_all', watch: '0', touch: '', args: ''}
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
