@@ -64,7 +64,7 @@ static func streets(urban: Dictionary, owner_roads := false) -> String:
 				float drift = smoothstep(.37,.72,seams+.39*(clay.g-.28)+.23*(grit.r-.28));
 				// Verge is zero away from streets too. Bound the ravel to the
 				// actual survey apron rather than repainting every empty lot.
-				float edge = min(1.,(1.-verge)+.87*fringe)*smoothstep(.018,.18,apron_mask);
+				float edge = min(1.,(1.-verge)+.87*fringe)*smoothstep(.018,.18,max(road,apron_mask));
 				float ravel = district*intact*edge*(.41+.52*drift);
 				vec3 ash = mix(pavement*.95,shoulder*.63,smoothstep(.17,.93,drift+.14*strata_mask));
 				ALBEDO = mix(ALBEDO,ash,ravel*(1.-broken));
