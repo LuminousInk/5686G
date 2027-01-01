@@ -1,0 +1,70 @@
+name: Native on-foot checkpoint failure reproduction
+on:
+  push:
+    branches: [review/checkpoint-on-foot-native-r001]
+permissions:
+  contents: read
+jobs:
+  reproduction:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'ddbd09c15f9b3d4c29fc2596ba336a8a92ee03fd'
+      - name: Pin exact public source and test-only fixture
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 'ddbd09c15f9b3d4c29fc2596ba336a8a92ee03fd'
+          test "$(git rev-parse HEAD^{tree})" = '3a43bdec8dd90bd57c5e3c758722544566381b41'
+          test "$(git rev-parse HEAD:src/gameplay/persistence.gd)" = '29c3c130b5871a8b52732a8b304f1d7c47fa2cc6'
+          test "$(git rev-parse HEAD:src/gameplay/front.gd)" = '75a3a0bcaa5f3315ee96766c92e65a77ee9c0402'
+          test "$(git rev-parse HEAD:src/story/director.gd)" = '623a713432e907a94bb2e281464976e17fbc21df'
+          test "$(git rev-parse HEAD:src/tests/campaign_upgrade_limits.gd)" = '83dfa707eb5241b0b10e662d2626046ade406320'
+          test "$(git rev-parse HEAD:src/tests/legacy_83362f4.json)" = 'b82d66209671c5a3d9c36a8bf2cad029b0468944'
+          test "$(git rev-parse HEAD:src/gameplay/session.gd)" = 'b7c6ad9e31f13ec7e7a4004f9d20fccc672543af'
+          test "$(git rev-parse HEAD:src/gameplay/defense.gd)" = '51be72906ea8fea5302bf84f6a8ba687c90716f8'
+          test "$(git rev-parse HEAD:src/rendering/materials)" = '907d6084c5ea1eb28a2e31d94dd4f6d54cccd20a'
+          test -d src/rendering/materials
+          test "$(git rev-parse HEAD:src/tests/checkpoint_on_foot_native.gd)" = '98b445d46d84281b5384a803aba31114525abf7a'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Content schema
+        run: |
+          python -m pip install jsonschema
+          python tools/validate.py
+      - name: Exact official Godot 4.6.3
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Import complete public project, no private inputs
+        run: |
+          set -euo pipefail
+          godot --version | grep '^4.6.3.stable'
+          timeout 900s godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/checkpoint-on-foot-import.log"
+          ! grep -Eq 'SCRIPT ERROR|Parse Error:|^ERROR:' "$RUNNER_TEMP/checkpoint-on-foot-import.log"
+      - name: Reproduce expected baseline defect with actual isolated save
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache,slots}
+          set +e
+          env HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" ROUNDHOUSE_TEST_SAVE="$p/slots/on-foot.json" timeout 240s godot --headless --fixed-fps 60 --path src --script res://tests/checkpoint_on_foot_native.gd 2>&1 | tee "$RUNNER_TEMP/checkpoint-on-foot.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          echo "ACTUAL_REPRODUCTION_ENGINE_EXIT=$rc"
+          ! grep -Eq 'SCRIPT ERROR|Parse Error:|^ERROR:|ONFOOT HOLD' "$RUNNER_TEMP/checkpoint-on-foot.log"
+          grep -Fq 'ONFOOT PASS actual raid cleared and exactly one supplies payout on foot' "$RUNNER_TEMP/checkpoint-on-foot.log"
+          grep -Fq 'ONFOOT ACTUAL blocked bytes_equal=true owed=false retry_at=0' "$RUNNER_TEMP/checkpoint-on-foot.log"
+          grep -Fq 'ONFOOT ACTUAL recovered bytes_changed=false owed=false' "$RUNNER_TEMP/checkpoint-on-foot.log"
+          grep -Fq 'ONFOOT RESULT passed=8 failed=3' "$RUNNER_TEMP/checkpoint-on-foot.log"
+          test "$rc" = 1
+          echo "BASELINE_DEFECT_REPRODUCED (not a gameplay pass)"
