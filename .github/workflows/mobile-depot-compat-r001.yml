@@ -1,0 +1,51 @@
+name: Mobile depot Compatibility native witness
+on:
+  push:
+    branches: [review/mobile-depot-compat-direct-r001]
+    paths:
+      - src/rendering/hybrid.gd
+      - src/rendering/shaders/**
+      - src/rendering/compat_terrain_maps.gd
+      - src/runtime_loader.gd
+      - src/tests/mobile_depot_compat_native.gd
+      - .github/workflows/mobile-depot-compat-r001.yml
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Xvfb and Mesa
+        run: sudo apt-get update -qq && sudo apt-get install -y xvfb xauth libgl1-mesa-dri fonts-dejavu-core
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Native import public source
+        run: |
+          set -euo pipefail
+          godot --headless --path src --import 2>&1 | tee import.log
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' import.log; then exit 1; fi
+      - name: Native graphical direct mobile material and fresh First Watch
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          LP_NUM_THREADS: '2'
+          LONESTAR_FIRST_WATCH: '1'
+          LONESTAR_FRONT: '1'
+          LONESTAR_TOUCH: '1'
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$(mktemp -d)"
+          export MOBILE_DEPOT_CAPTURE_DIR="$(mktemp -d)"
+          timeout 360s xvfb-run -a -s '-screen 0 1280x720x24' godot --path src --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 960x540 --audio-driver Dummy --script res://tests/mobile_depot_compat_native.gd 2>&1 | tee depot.log
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|MOBILE_DEPOT FAIL' depot.log; then exit 1; fi
+          grep -E 'MOBILE_DEPOT_RESULT .*failed=0' depot.log
+          test -s "$MOBILE_DEPOT_CAPTURE_DIR/plain.png"
+          test -s "$MOBILE_DEPOT_CAPTURE_DIR/night.png"
+          sha256sum "$MOBILE_DEPOT_CAPTURE_DIR/plain.png" "$MOBILE_DEPOT_CAPTURE_DIR/night.png"
