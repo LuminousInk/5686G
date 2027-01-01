@@ -1,0 +1,112 @@
+name: Regional data guard synthetic native QA
+on:
+  push:
+    branches: [review/regional-data-guard-synthetic-r001]
+    paths: [.github/workflows/regional-data-guard-synthetic-r001.yml]
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      SOURCE: 90e5ff1ac466facab934ba85750c063b38a7f092
+      SOURCE_TREE: 5da0ee408076bdff9e92c7b3c2e7be34f3ed43fe
+      BASE: dda36caec617aa4337230b5730aad96dbe563b23
+      BASE_TREE: 53801906db20f5ece8ad93faa20b1a8aa6a9f1d7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 90e5ff1ac466facab934ba85750c063b38a7f092
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact public source-only five-path guard admission
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p' | paste -sd' ' -)" = "$BASE"
+          git fetch --no-tags --depth=1 origin "$BASE"
+          test "$(git rev-parse FETCH_HEAD)" = "$BASE"
+          test "$(git rev-parse FETCH_HEAD^{tree})" = "$BASE_TREE"
+          test "$(git diff --name-only "$BASE" HEAD | sort | paste -sd' ' -)" = 'src/beta/start.gd src/private_preview/owner_regional_data_binding.gd src/private_preview/owner_regional_data_guard.gd src/runtime_loader.gd src/tests/owner_regional_data_guard_native.gd'
+          if git cat-file -e "$BASE:src/private_preview/owner_regional_data_guard.gd" 2>/dev/null || git cat-file -e "$BASE:src/private_preview/owner_regional_data_guard.gd.uid" 2>/dev/null; then exit 1; fi
+          test "$(git rev-parse HEAD:src/private_preview/owner_regional_data_guard.gd)" = 54e153b4a99f15dce591e2535eb14cd072db2dbb
+          test "$(git ls-tree HEAD -- src/private_preview/owner_regional_data_guard.gd | awk '{print $1}')" = 100644
+          printf '%s  %s\n' '6b0c1619d92d59899e5c4955466d89e4090615dcae455b752c2b33d981494f8c' 'src/private_preview/owner_regional_data_guard.gd' | sha256sum -c -
+          if git cat-file -e "$BASE:src/tests/owner_regional_data_guard_native.gd" 2>/dev/null || git cat-file -e "$BASE:src/tests/owner_regional_data_guard_native.gd.uid" 2>/dev/null; then exit 1; fi
+          test "$(git rev-parse HEAD:src/tests/owner_regional_data_guard_native.gd)" = d8ebcdb32378a28f9533ff611e320bbb2be23b24
+          test "$(git ls-tree HEAD -- src/tests/owner_regional_data_guard_native.gd | awk '{print $1}')" = 100644
+          printf '%s  %s\n' 'a1f7c762fe96b4a345f798b9cff88ecf024165591f3f748d16d64bd398aa839d' 'src/tests/owner_regional_data_guard_native.gd' | sha256sum -c -
+          if git cat-file -e "$BASE:src/private_preview/owner_regional_data_binding.gd" 2>/dev/null || git cat-file -e "$BASE:src/private_preview/owner_regional_data_binding.gd.uid" 2>/dev/null; then exit 1; fi
+          test "$(git rev-parse HEAD:src/private_preview/owner_regional_data_binding.gd)" = 7b9a4b55d2e2209296499fd4d95fd069500c076b
+          test "$(git ls-tree HEAD -- src/private_preview/owner_regional_data_binding.gd | awk '{print $1}')" = 100644
+          printf '%s  %s\n' 'ff6c4799648617a2c75a16bd4a21336f201e9a514c3d3e0504410a39d2c08d01' 'src/private_preview/owner_regional_data_binding.gd' | sha256sum -c -
+          test "$(git rev-parse "$BASE:src/runtime_loader.gd")" = 3214af0a092d07003ed4b556d4e31ea0c1ecb004
+          test "$(git rev-parse HEAD:src/runtime_loader.gd)" = 23a5c46ca6de8cddc5d3a0f00c4bcd7c570fe37c
+          test "$(git ls-tree HEAD -- src/runtime_loader.gd | awk '{print $1}')" = 100644
+          printf '%s  %s\n' '0b15dfaf42f0f610811f00dd5953f1449249623941b0ba62a9f1906b9b7dd6bb' 'src/runtime_loader.gd' | sha256sum -c -
+          test "$(git rev-parse "$BASE:src/beta/start.gd")" = a8d4046032b78727d875fbf5a7351aa0da30a5b6
+          test "$(git rev-parse HEAD:src/beta/start.gd)" = dd072d32f03bbc1f0dd6a2315ca53083a2a0b010
+          test "$(git ls-tree HEAD -- src/beta/start.gd | awk '{print $1}')" = 100644
+          printf '%s  %s\n' 'b94547f8798f9ad8528931a6f28090871131b65fa8bda68a72a45f651dabd3d0' 'src/beta/start.gd' | sha256sum -c -
+          test -z "$(git status --porcelain --untracked-files=all)"
+          test ! -e src/.godot
+      - name: Install verified official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo 'f64d4ed19fc9df9440321653fcc80df8c6e365ba7b6de0a29e2cfa9fa71bfeb3  godot' | sha256sum -c -
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          test "$(./godot --version)" = '4.6.3.stable.official.7d41c59c4'
+      - name: Actual ten isolated synthetic admission cases, exact fail-closed controls
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          for key in $(compgen -e | grep -E '^(LONESTAR_|WATCH_R003_|REGIONAL_GUARD_QA_)' || true); do unset "$key"; done
+          export GODOT_SILENCE_ROOT_WARNING=1 LONESTAR_REGIONAL_GUARD_SYNTHETIC_QA=1
+          for mode in off missing partial corrupt uid_conflict occupied forbidden bad_stamp bad_uid positive; do
+            p="$(mktemp -d "$RUNNER_TEMP/regional-guard-$mode-XXXXXX")"
+            project="$p/project"
+            mkdir -p "$project"/{private_preview,tests} "$p"/{parser,native}/{home,data,config,cache}
+            cp src/private_preview/owner_regional_data_guard.gd "$project/private_preview/"
+            cp src/private_preview/owner_regional_data_binding.gd "$project/private_preview/"
+            cp src/tests/owner_regional_data_guard_native.gd "$project/tests/"
+            printf '%s\n' 'config_version=5' '[application]' 'config/name="RegionalGuardSyntheticQA"' '[rendering]' 'renderer/rendering_method="gl_compatibility"' > "$project/project.godot"
+            if [ "$mode" = occupied ]; then mkdir -p "$project/archive/qa_regional_guard"; printf '%s\n' '{"fixture":"occupied_base_sentinel"}' > "$project/archive/qa_regional_guard/index.json"; fi
+            export HOME="$p/parser/home" XDG_DATA_HOME="$p/parser/data" XDG_CONFIG_HOME="$p/parser/config" XDG_CACHE_HOME="$p/parser/cache" REGIONAL_GUARD_QA_MODE="$mode"
+            timeout 30s godot --headless --audio-driver Dummy --path "$project" --check-only --script res://tests/owner_regional_data_guard_native.gd 2>&1 | tee "$p/parser.log"
+            if grep -E "SCRIPT ERROR|ERROR:|Parse Error|Compile Error|REGIONAL_DATA_HOLD" "$p/parser.log"; then exit 1; fi
+            export HOME="$p/native/home" XDG_DATA_HOME="$p/native/data" XDG_CONFIG_HOME="$p/native/config" XDG_CACHE_HOME="$p/native/cache"
+            timeout 60s godot --headless --audio-driver Dummy --path "$project" --script res://tests/owner_regional_data_guard_native.gd 2>&1 | tee "$p/native.log"
+            python3 - "$mode" "$p/native.log" <<'PY'
+          import pathlib, re, sys
+          mode, log = sys.argv[1:]
+          text = re.sub(r'\x1b\[[0-9;]*m', '', pathlib.Path(log).read_text())
+          counts = {'off':2,'missing':9,'partial':10,'corrupt':11,'uid_conflict':10,'occupied':11,'forbidden':10,'bad_stamp':10,'bad_uid':10,'positive':11}
+          reasons = {'missing':'selected data absent','partial':'partial selected data','corrupt':'immutable catalog/pack SHA','uid_conflict':'occupied base UID or alias','occupied':'occupied or orphan member res://archive/qa_regional_guard/index.json','forbidden':'strict exact member directory and SHA','bad_stamp':'source/native MD5 stamp','bad_uid':'canonical UID alias'}
+          rows = text.splitlines()
+          expected = [f'ERROR: REGIONAL_DATA_HOLD {reasons[mode]}'] if mode in reasons else []
+          actual = [line.strip() for line in rows if re.search(r'SCRIPT ERROR|ERROR:|Parse Error|Compile Error|REGIONAL_DATA_HOLD',line)]
+          assert actual == expected, (mode, actual, expected)
+          assert not any('REGIONAL_GUARD_QA FAIL ' in line or 'WARNING:' in line for line in rows), mode
+          assert rows.count(f'REGIONAL_GUARD_QA_RESULT mode={mode} passed={counts[mode]} failed=0') == 1, mode
+          assert sum(line.startswith('REGIONAL_GUARD_QA PASS ') for line in rows) == counts[mode], mode
+          print(f'REGIONAL_GUARD_SYNTHETIC_STRICT_PASS {mode} {counts[mode]}')
+          PY
+            cmp src/private_preview/owner_regional_data_guard.gd "$project/private_preview/owner_regional_data_guard.gd"
+            cmp src/private_preview/owner_regional_data_binding.gd "$project/private_preview/owner_regional_data_binding.gd"
+            cmp src/tests/owner_regional_data_guard_native.gd "$project/tests/owner_regional_data_guard_native.gd"
+            if [ "$mode" = occupied ]; then test "$(cat "$project/archive/qa_regional_guard/index.json")" = '{"fixture":"occupied_base_sentinel"}'; fi
+          done
+          git diff HEAD --exit-code -- src content tools assets
+          echo "REGIONAL_GUARD_SYNTHETIC_TEN_CASES_COMPLETE_NO_GAME_OR_PRIVATE_DATA"
