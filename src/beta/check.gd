@@ -67,12 +67,6 @@ func run(host, render):
 				await tree.process_frame
 			await capture(host,host.IDS[index] if photos else "game")
 			await tree.process_frame
-			if photos and index==1:
-				press(host,KEY_F3)
-				await tree.process_frame
-				await capture(host,"journal")
-				await tree.process_frame
-				press(host,KEY_F3)
 			if photos:
 				continue
 			break
@@ -96,38 +90,28 @@ func run(host, render):
 			expect(g.shoot() and g.reload_weapon(),"shoot and reload")
 			expect(g.audio.unresolved.is_empty(),"audio")
 		if index!=0:
-			var id = host.IDS[index]
-			var box = host.mail.boxes[id]
-			# Walk to the front of the cabinet along the public approach.
-			var stop:Vector3=box.global_position+Vector3.BACK*1.65
+			var id: String = host.IDS[index]
+			# Walk up the public approach to where the stop is heard from.
+			var sound: Node3D = g.corridor.sectors.loaded[id].get_node("StopSound")
+			var goal: Vector3 = sound.global_position+Vector3(4,-3,5.65)
+			var near := INF
 			for step in 295:
-				var delta:Vector3=stop-p.position
-				if Vector2(delta.x,delta.z).length()<.12:
+				var delta: Vector3 = goal-p.position
+				near = Vector2(delta.x,delta.z).length()
+				if near<.12:
 					break
 				p.move(Vector2(delta.x,delta.z))
 				await tree.physics_frame
 			p.move(Vector2.ZERO)
-			p.camera.look_at(box.global_position+Vector3.UP*.66)
-			var before:int=g.bag.count("caps")
-			press(host,KEY_E)
-			print(id," box ",box.global_position," player ",p.global_position)
-			expect(host.mail.mail_open and host.mail.recovered(id),"read "+id)
-			press(host,KEY_RIGHT)
-			press(host,KEY_LEFT)
-			expect(tree.paused and host.mail.ledger.visible and host.mail.ROUTE.keys()[host.mail.ledger.page]==id,"journal navigation")
-			press(host,KEY_ESCAPE)
-			host.mail.read_mail()
-			host.mail.close_mail()
-			expect(g.bag.count("caps")==before+(60 if index==5 else 10),"single payment")
+			expect(near<.5,"approach "+id)
+			# An older save holds a record of a side quest that is gone.
+			g.saves.deltas.record(id,host.stops.RETIRED,{"kind":"looted"})
 		var hp = g.hp
 		expect(g.saves.save_game(),"save")
 		g.hp=1
 		expect(g.saves.load_game() and g.hp==hp,"load")
 		if index!=0:
-			expect(not tree.paused and host.mail.recovered(host.IDS[index]),"dispatch persisted")
-			press(host,KEY_F3)
-			expect(host.mail.ledger.visible and host.mail.count()==index,"journal restored")
-			press(host,KEY_F3)
+			expect(g.saves.deltas.sectors[host.IDS[index]].has(host.stops.RETIRED),"older save record survives")
 	if not render and not failed:
 		expect(host.game.yard.defense.start_wave(),"start raid")
 		for frame in 25:

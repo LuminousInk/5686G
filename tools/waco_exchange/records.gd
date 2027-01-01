@@ -192,13 +192,11 @@ func run() -> void:
 		if child.get_script()==preload("res://gameplay/player_input.gd"):
 			child.process_mode=Node.PROCESS_MODE_DISABLED
 	world = game.corridor
-	var mail=preload("res://beta/dispatch.gd").new()
-	root.add_child(mail)
-	mail.add_child(mail.ledger)
-	mail.add_child(mail.chime)
-	mail.setup(game)
+	var stops=preload("res://beta/stops.gd").new()
+	root.add_child(stops)
+	stops.setup(game)
 	var ok := await route()
-	mail.queue_free()
+	stops.queue_free()
 	await process_frame
 	print("PASS Dealey payroll walk, vault, salvage, save and restream" if ok else "FAIL Dealey payroll", " at ", game.player.position, " ticks ", steps)
 	quit(0 if ok else 1)

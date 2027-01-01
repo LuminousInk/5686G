@@ -1,6 +1,6 @@
 extends "res://tests/brazos_cutout.gd"
 
-# Walk from Night Mail through the repair bench, merchant and breaker yard.
+# Walk from the street through the repair bench, merchant and breaker yard.
 var strict := OS.get_environment("NORTH_MODELS")=="1"
 var checked := {}
 var rewards := {}
@@ -24,12 +24,9 @@ func run() -> void:
 	if OS.has_environment("BRAZOS_TRACE"):
 		trace = FileAccess.open(OS.get_environment("BRAZOS_TRACE"),FileAccess.WRITE)
 		trace.store_line("physics_tick,mode,x,y,z")
-	var mail=preload("res://beta/dispatch.gd").new()
-	root.add_child(mail)
-	mail.add_child(mail.chime)
-	root.add_child(mail.ledger)
-	mail.ledger.mail=mail
-	mail.setup(game)
+	var stops=preload("res://beta/stops.gd").new()
+	root.add_child(stops)
+	stops.setup(game)
 	var id="stockyards"
 	actor.position=world.sectors.location(id,[-5,.9,43])
 	actor.move(Vector2.ZERO)
@@ -67,12 +64,6 @@ func run() -> void:
 			printerr("Blocked ",id," ",point," at ",actor.position)
 			good=false
 			break
-		if point[1]==27:
-			var box=mail.boxes[id]
-			actor.camera.look_at(box.global_position+Vector3.UP*.68)
-			print("Night mail accessible ",mail.available()==box)
-			if mail.available()!=box:good=false
-			actor.camera.rotation=Vector3.ZERO
 		if point[0]==14.2:
 			var victor=sector.get_node("harkins_13")
 			actor.camera.look_at(victor.global_position+Vector3.UP*1.23)
