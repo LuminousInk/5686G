@@ -1,0 +1,11 @@
+; Detached synthetic shader control. No current-game nodes or private assets.
+config_version=5
+[application]
+config/name="Lone Star R002 Synthetic Shader Diagnostic"
+[display]
+window/size/viewport_width=192
+window/size/viewport_height=192
+window/vsync/vsync_mode=0
+[rendering]
+renderer/rendering_method="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
