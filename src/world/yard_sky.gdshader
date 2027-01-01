@@ -60,13 +60,11 @@ vec3 seen_sky(vec3 d) {
 vec3 open_sky(vec3 d) {
 	float up = max(d.y, 0.0);
 	vec3 light = normalize(sun);
-	float toward = clamp(dot(d, light), 0.0, 1.0);
-	// A longer path through dust at grazing angles, warmest toward the sun.
-	vec3 dust = mix(vec3(0.72, 0.59, 0.43), vec3(1.00, 0.74, 0.44), pow(toward, 3.0));
-	vec3 blue = mix(vec3(0.45, 0.53, 0.61), vec3(0.13, 0.23, 0.37), smoothstep(0.05, 0.85, up));
-	vec3 sky = mix(blue, dust, exp(-up * 9.0));
-	float disc = smoothstep(0.99985, 0.99994, toward);
-	sky += vec3(1.0, 0.80, 0.54) * (0.32 * pow(toward, 5.0) + 1.2 * pow(toward, 90.0) + 5.0 * disc);
+	float toward = max(dot(d, light), 0.0);
+	// Pale dust at the skyline, washed blue overhead.
+	vec3 sky = mix(vec3(0.80, 0.70, 0.55), vec3(0.42, 0.50, 0.56), smoothstep(0.0, 0.20, up));
+	sky = mix(sky, vec3(0.16, 0.25, 0.37), smoothstep(0.12, 0.85, up));
+	sky += vec3(1.0, 0.78, 0.50) * (0.42 * pow(toward, 5.0) + 1.6 * pow(toward, 90.0));
 	if (up <= 0.015) return sky;
 	// Project onto a flat ceiling so clouds run together toward the skyline.
 	vec2 plane = d.xz / (up + 0.10);
@@ -92,6 +90,6 @@ vec3 open_sky(vec3 d) {
 
 void fragment() {
 	vec3 d = normalize(way);
-	ALBEDO = (pictured ? seen_sky(d) : open_sky(d)) * hour;
+	ALBEDO = pictured ? seen_sky(d) * hour : open_sky(d);
 	ALPHA = 1.0;
 }

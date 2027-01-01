@@ -19,37 +19,33 @@ func setup(root: Node3D, zone: Dictionary, camera: Camera3D) -> void:
 	var advanced := RenderingServer.get_current_rendering_method()=="forward_plus"
 	var sky := PhysicalSkyMaterial.new()
 	sky.rayleigh_coefficient = 2.5
-	# Let the warm sun scatter low across the tracks without bleaching
-	# the whole sky or coloring every shadow orange.
-	sky.mie_coefficient = .009
+	sky.mie_coefficient = 0.012
 	sky.mie_eccentricity = 0.82
-	sky.turbidity = 10
-	sky.energy_multiplier = 1.35
+	sky.turbidity = 14
+	sky.energy_multiplier = 1.65
 	sky.ground_color = Color("99674c")
 	env.background_mode = Environment.BG_SKY
 	env.sky = Sky.new()
 	env.sky.sky_material = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 0.54
-	env.ambient_light_sky_contribution = .46
-	env.ambient_light_color = Color("d1ccbf")
+	env.ambient_light_sky_contribution = 0.58
+	env.ambient_light_color = Color("c4cfed")
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.ssao_enabled = advanced
 	env.ssao_radius = 1.45
-	env.ssao_intensity = 1.7
+	env.ssao_intensity = 2.4
 	env.ssr_enabled = advanced
 	env.glow_enabled = true
 	env.glow_intensity = 0.16
 	env.glow_hdr_luminance_cap = 2.4
 	env.fog_enabled = true
-	# Keep the first few sidings clear. Ordinary exponential fog also
-	# carries the distant dust on renderers without the near volumes.
-	env.fog_density = .00145
-	env.fog_light_color = Color("dfbf98")
-	env.fog_sky_affect = .08
+	env.fog_density = .0024
+	env.fog_light_color = Color("efc794")
+	env.fog_sky_affect = .15
 	env.volumetric_fog_enabled = advanced
 	env.volumetric_fog_length = 36
-	env.volumetric_fog_density = .00165
+	env.volumetric_fog_density = 0.003
 	env.volumetric_fog_anisotropy = 0.62
 	env.volumetric_fog_ambient_inject = 0.12
 	env.volumetric_fog_temporal_reprojection_enabled = true

@@ -6,6 +6,10 @@ const Commission = preload("res://first_watch/play/commission.gd")
 const Posts = preload("res://first_watch/story/posts.gd")
 const Cast = preload("res://first_watch/story/roster.gd")
 const Prefs = preload("res://first_watch/ui/preferences.gd")
+# Bay 03 returns approach, a waypoint in the authored Taylor receiving route.
+# The sector origin is on the highway, over 120m short of the fab.
+const WATTZ_APPROACH := [127.,1.6,0.]
+const WATTZ_ARRIVAL_RADIUS := 18.0
 var host
 var game
 var book := {}
@@ -277,17 +281,24 @@ func notice(text: String) -> void:
 
 
 func destination() -> Vector3:
-	var place: String = ConvoyState.CREW[game.convoy.route].place
-	return game.corridor.sectors.location(place,[0.,1.6,0.])
+	var route: String = game.convoy.route
+	if not ConvoyState.CREW.has(route):
+		return Vector3.INF
+	var place: String = ConvoyState.CREW[route].place
+	return game.corridor.sectors.location(place,WATTZ_APPROACH if route=="lyle" else [0.,1.6,0.])
 
 
 func _arrival() -> void:
 	var state: ConvoyState = game.convoy
-	if state.day<2 or state.visited or game.car.driving or game.yard.defense.active:
-		return
-	if game.player.global_position.distance_squared_to(destination())>108.*108.:
+	if state.day<2 or state.visited or game.car.driving or game.yard.defense.active or not ConvoyState.CREW.has(state.route):
 		return
 	var route := state.route
+	var radius := WATTZ_ARRIVAL_RADIUS if route=="lyle" else 108.0
+	if game.player.global_position.distance_squared_to(destination())>radius*radius:
+		return
+	# Do not discover the punch card before the streamed receiving site exists.
+	if route=="lyle" and (not game.corridor.sectors.loaded.has("wattz") or game.corridor.sectors.building.has("wattz")):
+		return
 	state.visited = true
 	state.tracked = ""
 	freeze()
