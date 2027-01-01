@@ -38,6 +38,7 @@ func run() -> void:
 		finish()
 		return
 	var tuner_before := {"level":front.level,"tuned":front.tuned,"settle":front.settle,"frames":front.frames}
+	await record("initial_getup")
 	for frame in 480:
 		if front.tuned or front.level==0:
 			break
@@ -226,7 +227,7 @@ func record(id: String) -> Dictionary:
 	if img.save_png(path)!=OK:
 		check(false,"actual capture save "+id)
 		return {}
-	var r := {"id":id,"file":id+".png","sha256":FileAccess.get_sha256(path),"global_draws":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),"visible_draws":root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),"shadow_draws":root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),"canvas_draws":root.get_render_info(Viewport.RENDER_INFO_TYPE_CANVAS,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),"triangles":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),"video_bytes":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)}
+	var r := {"id":id,"file":id+".png","sha256":FileAccess.get_sha256(path),"front_level":game.front.level if is_instance_valid(game.front) else -1,"front_tuned":game.front.tuned if is_instance_valid(game.front) else false,"global_draws":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),"visible_draws":root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),"shadow_draws":root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),"canvas_draws":root.get_render_info(Viewport.RENDER_INFO_TYPE_CANVAS,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),"triangles":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),"video_bytes":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)}
 	check(r.global_draws>0 and r.triangles>0,"actual rendered counters "+id)
 	rows.append(r)
 	print("SPAWN_DRAWS_ROW ",JSON.stringify(r))
