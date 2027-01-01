@@ -91,6 +91,8 @@ func material(style: String) -> Material:
 		shrub.cull_mode = BaseMaterial3D.CULL_DISABLED
 		shrub.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 		shrub.alpha_scissor_threshold = .29
+		shrub.backlight_enabled = true
+		shrub.backlight = Color(.15,.14,.06)
 		const Wood = preload("res://world/woodland.gd")
 		if not Wood.coverage:
 			Wood.coverage = preload("res://world/brush_mask.gd").new().generate()
