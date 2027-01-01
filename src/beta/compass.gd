@@ -100,7 +100,7 @@ func _draw():
 	if mail and mail.available():
 		var pos:=Vector2(size.x*.5,size.y*.60)
 		draw_rect(Rect2(pos-Vector2(113,19),Vector2(226,38)),BASE)
-		draw_string(TYPE,pos+Vector2(-110,6),"E    Read Night Mail",HORIZONTAL_ALIGNMENT_CENTER,220,18,GOLD)
+		draw_string(TYPE,pos+Vector2(-110,6),"Read Night Mail" if Front.touch else "E    Read Night Mail",HORIZONTAL_ALIGNMENT_CENTER,220,18,GOLD)
 	if game.director.acting and track==0:
 		return
 	if (not guided_point.is_finite() and not is_instance_valid(target)) or game.armory.aiming:

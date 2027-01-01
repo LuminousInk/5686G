@@ -54,6 +54,7 @@ func travel_desk_open() -> bool:
 func current() -> String:
 	if travel_desk_open():
 		return "travel_desk"
+	if decisions.reading(self):return "mail"
 	if game.watch and game.watch.busy():
 		return "first_watch"
 	if front.state:
@@ -151,8 +152,9 @@ func lay() -> void:
 			if GunShelf.next(game)>=0:
 				pad("swap","GUN",430,215,38)
 			pad("Space","JUMP",70,390,40)
-			if act:
-				pad("E","TALK" if act.begins_with("Talk") else "TAKE" if act.begins_with("Collect") or act.begins_with("Loot") else "DRIVE" if act.begins_with("Drive") else act.get_slice(" ",0).to_upper() if yard_action else "USE",230,405,46)
+			var post: bool = decisions.mail(self)!=null and decisions.mail(self).available()!=null
+			if act or post:
+				pad("E","READ" if post else "TALK" if act.begins_with("Talk") else "TAKE" if act.begins_with("Collect") or act.begins_with("Loot") else "DRIVE" if act.begins_with("Drive") else act.get_slice(" ",0).to_upper() if yard_action else "USE",230,405,46)
 			if act.begins_with("Drive"):
 				pad("T","TRUNK",340,430,40)
 			pad("Escape","MENU",70,-62,38)
@@ -188,7 +190,7 @@ func lay() -> void:
 			pad("Enter","SELECT",70,210,48)
 			pad("Tab","CLOSE",70,-62,44)
 			Layout.wrist_tabs(self)
-		"front","page","first_watch","travel_desk":
+		"front","page","first_watch","travel_desk","mail":
 			pass
 		_:
 			pad("Escape","BACK" if mode!="pause" else "RESUME",70,-62,44)
@@ -224,10 +226,10 @@ func key(code: int) -> void:
 	event.physical_keycode = code
 	event.pressed = true
 	# Android Back enters here. The actual host Desk owns it while open.
-	if travel_desk_open():
+	if travel_desk_open() or decisions.reading(self):
 		get_viewport().push_input(event)
 		return
-	if game.watch and game.watch.handle(event):
+	if (game.watch and game.watch.handle(event)) or (code==KEY_E and mode=="walk" and decisions.read(self)):
 		return
 	route._unhandled_input(event)
 
@@ -245,10 +247,10 @@ func click(at: Vector2) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		sync_context()
-		# Descendant input runs before the beta host. Let its open Desk
-		# receive this exact event after releasing any held game input.
-		if mode=="travel_desk":
-			if gestures.stock_title(self,event):
+		# Descendant input runs before the beta host. Let its open Desk or
+		# Night Mail receive this exact event after releasing any held game input.
+		if mode in ["travel_desk","mail"]:
+			if mode=="travel_desk" and gestures.stock_title(self,event):
 				get_viewport().set_input_as_handled()
 			return
 	if mode=="first_watch" and (event is InputEventScreenTouch or event is InputEventScreenDrag):
