@@ -1,0 +1,41 @@
+~ start
+=> home
+
+~ camp
+if story.has("convoy_home")
+	=> END
+elif not story.has("gang_freed")
+	Inez: Keep low. Get the others out before you come looking for me.
+	=> END
+elif story.has("inez_identified")
+	Inez: I know the road, Captain. Tell Mara I'll be there.
+	=> END
+Inez: Captain? Red thread on black. Did Mara keep the coat?
+- She kept it. Come home with us. [if story.can("inez_found_camp")] => found_camp
+- I'll give you a minute. => END
+
+~ found_camp
+do story.apply("inez_found_camp")
+Inez: Then I still owe her the last stitch. I'll see her at the yard.
+=> END
+
+~ home
+if not story.has("convoy_home")
+	=> END
+elif story.has("inez_return_confirmed")
+	Inez: I made it back. You can stop counting that empty seat.
+	=> END
+Inez: Inez Rios. I'm here, Captain. Took me a while longer than I'd planned.
+- You're home. Mara kept your seat. [if story.can("inez_found_home")] => found_home
+- Can I tell Mara you got back safely? [if story.can("inez_home_confirm")] => confirm_home
+- Take your time. => END
+
+~ found_home
+do story.apply("inez_found_home")
+Inez: You can tell her I'm here. I think I've got enough road behind me.
+=> END
+
+~ confirm_home
+do story.apply("inez_home_confirm")
+Inez: Yes. I can still count us, Captain. Tell her I made it.
+=> END

@@ -14,6 +14,8 @@ else
 - What did you see up north? [if story.can("scout_accept")] => offer
 - Ten of ours, and Ruth Teel. They're home. [if story.can("scout_ranch")] => report
 - Which board was it? [if story.at("act1_ranch_scout","survey")] => waiting
+- Hollis heard a station counting iron. Does that match your register? [if story.can("inez_milepost_accept") and not story.has("gang_freed")] => inez_road
+- Could that work gang have been the one Hollis heard? [if story.can("inez_milepost_late")] => inez_late
 - Any advice for the road? [if story.at("act1_ranch_scout","road") or story.at("act1_ranch_scout","camp")] => road
 - Will the ranch stand with us at 4:10? [if story.at("act1_timetable","last_call") or story.at("act1_timetable","hold")] => stand
 - Did the ranch hear? [if story.has("ranch_report_resolved")] => aftermath
@@ -97,3 +99,27 @@ elif story.has("report_roundhouse_first")
 else
 	Jo: They both had it inside a minute. Each one asked if the other knew.
 => hub
+
+~ inez_road
+Jo: A station counting iron and people? My register says the work gang at Milepost 9 had two of our convoy tags. Not names. Don't mistake a match for a promise.
+if story.has("inez_clinic")
+	Jo: We can look for the person without sending a name down the road.
+else
+	Jo: Check the faces when the pen's open. Don't let the guards know who matters to you.
+- I'll check when we free them. => inez_take
+- Not yet. => END
+
+~ inez_take
+do story.apply("inez_milepost_accept")
+Jo: Same road, same call box. Get everyone out, then ask.
+=> END
+
+~ inez_late
+Jo: The gang's out of the pen. I saw two convoy tags in that register, not faces. I wouldn't tell you somebody's safe without seeing them.
+- I'll check in person. => inez_late_take
+- Not yet. => END
+
+~ inez_late_take
+do story.apply("inez_milepost_late")
+Jo: Ask the people who made it out. No need to go fighting over an empty pen.
+=> END
