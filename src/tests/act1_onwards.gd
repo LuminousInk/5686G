@@ -2,7 +2,7 @@ extends "res://tests/campaign_opening.gd"
 # Carries on where campaign_opening.gd stops: Temple, the 9:15, the travel stops, Milepost 9 and the 4:10.
 # Real key presses, real walking and real shots. Anything the driver had to help along is printed as ASSIST.
 # LONESTAR_FIRST_WATCH=0 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 godot --headless --path src --fixed-fps 60 -s res://tests/act1_onwards.gd
-const STRIDE := 1.5
+const STRIDE := .6
 var beta
 var notes := []
 var deaths := 0
@@ -126,63 +126,59 @@ func next_raid_and_lead(game) -> bool:
 
 # ---- getting about
 
-# A walkable map of whatever is loaded between two points, felt out the way the field fights do it.
-func chart(game, a: Vector3, b: Vector3, margin := 28.0) -> PackedVector3Array:
-	if maxf(absf(a.x),absf(a.z))<90 and maxf(absf(b.x),absf(b.z))<90:
-		# The yard keeps its own map of open ground, the one raiders use.
-		return NavigationServer3D.map_get_path(game.get_world_3d().navigation_map,a,Vector3(b.x,0,b.z),true,2)
+# A way round whatever is solid between two points: a grid, a body-sized probe in every cell, and A*.
+func chart(game, a: Vector3, b: Vector3, margin := 26.0) -> PackedVector3Array:
 	var lo := Vector2(minf(a.x,b.x)-margin,minf(a.z,b.z)-margin)
 	var hi := Vector2(maxf(a.x,b.x)+margin,maxf(a.z,b.z)+margin)
-	var nx := ceili((hi.x-lo.x)/STRIDE)+1
-	var nz := ceili((hi.y-lo.y)/STRIDE)+1
-	var high := PackedFloat32Array()
-	for z in nz:
-		for x in nx:
-			var px := lo.x+x*STRIDE
-			var pz := lo.y+z*STRIDE
-			var plan := 0.0 if absf(px)<90 and absf(pz)<90 else float(game.town.streets.height(px,pz))
-			var hit: Dictionary = game.ray(Vector3(px,plan+1.2,pz),Vector3(px,plan-3,pz),[game.player.get_rid(),game.car.get_rid()])
-			high.append(hit.position.y if hit and not hit.collider is CharacterBody3D else plan)
-	var faces := PackedVector3Array()
-	var at := func(x: int, z: int) -> Vector3: return Vector3(lo.x+x*STRIDE,high[z*nx+x],lo.y+z*STRIDE)
-	for z in nz-1:
-		for x in nx-1:
-			faces.append_array([at.call(x,z),at.call(x+1,z),at.call(x,z+1),at.call(x+1,z),at.call(x+1,z+1),at.call(x,z+1)])
-	var mesh := NavigationMesh.new()
-	mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
-	mesh.agent_height = 1.75
-	mesh.agent_radius = .5
-	mesh.agent_max_climb = .25
-	mesh.filter_baking_aabb = AABB(Vector3(lo.x,-60,lo.y),Vector3(hi.x-lo.x,120,hi.y-lo.y))
-	var source := NavigationMeshSourceGeometryData3D.new()
-	source.add_faces(faces,Transform3D.IDENTITY)
-	var query := PhysicsShapeQueryParameters3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(hi.x-lo.x,60,hi.y-lo.y)
-	query.shape = box
-	query.transform.origin = Vector3((lo.x+hi.x)*.5,(a.y+b.y)*.5,(lo.y+hi.y)*.5)
-	var seen := {}
-	for hit in game.get_world_3d().direct_space_state.intersect_shape(query,4096):
-		var body: Object = hit.collider
-		if body is StaticBody3D and not seen.has(body) and not ("Pavement" in String(body.name) or body.name==&"Streets"):
-			seen[body] = true
-			var part := NavigationMeshSourceGeometryData3D.new()
-			NavigationServer3D.parse_source_geometry_data(mesh,part,body)
-			source.merge(part)
-	NavigationServer3D.bake_from_source_geometry_data(mesh,source)
-	var map := NavigationServer3D.map_create()
-	NavigationServer3D.map_set_cell_size(map,mesh.cell_size)
-	NavigationServer3D.map_set_cell_height(map,mesh.cell_height)
-	NavigationServer3D.map_set_active(map,true)
-	var region := NavigationServer3D.region_create()
-	NavigationServer3D.region_set_map(region,map)
-	NavigationServer3D.region_set_navigation_mesh(region,mesh)
-	for i in 4:
-		await physics_frame
-	var path := NavigationServer3D.map_get_path(map,a,b,true)
-	NavigationServer3D.free_rid(region)
-	NavigationServer3D.free_rid(map)
-	return path
+	var grid := AStarGrid2D.new()
+	grid.region = Rect2i(0,0,ceili((hi.x-lo.x)/STRIDE)+1,ceili((hi.y-lo.y)/STRIDE)+1)
+	grid.cell_size = Vector2.ONE*STRIDE
+	grid.offset = lo
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.update()
+	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
+	var probe := PhysicsShapeQueryParameters3D.new()
+	probe.shape = CapsuleShape3D.new()
+	probe.shape.radius = .4
+	probe.shape.height = 1.35
+	probe.collision_mask = 1
+	probe.exclude = [game.player.get_rid()]
+	for z in grid.region.size.y:
+		for x in grid.region.size.x:
+			var at := Vector3(lo.x+x*STRIDE,0,lo.y+z*STRIDE)
+			var plan := 0.0 if absf(at.x)<90 and absf(at.z)<90 else float(game.town.streets.height(at.x,at.z))
+			var hit: Dictionary = game.ray(Vector3(at.x,plan+1.3,at.z),Vector3(at.x,plan-3,at.z),[game.player.get_rid()])
+			var high: float = hit.position.y if hit else plan
+			probe.transform = Transform3D(Basis.IDENTITY,Vector3(at.x,high+1.12,at.z))
+			if high>plan+.75 or space.intersect_shape(probe,4).any(func(h): return not h.collider is CharacterBody3D):
+				grid.set_point_solid(Vector2i(x,z))
+	var cell := func(p: Vector3) -> Vector2i:
+		var middle_cell := Vector2i(roundi((p.x-lo.x)/STRIDE),roundi((p.z-lo.y)/STRIDE))
+		var best := middle_cell
+		var least := INF
+		for dz in range(-5,6):
+			for dx in range(-5,6):
+				var c: Vector2i = middle_cell+Vector2i(dx,dz)
+				if grid.is_in_boundsv(c) and not grid.is_point_solid(c):
+					var far: float = grid.get_point_position(c).distance_to(Vector2(p.x,p.z))
+					if far<least:
+						least = far
+						best = c
+		return best
+	var route := PackedVector3Array()
+	for p in grid.get_point_path(cell.call(a),cell.call(b),true):
+		route.append(Vector3(p.x,0,p.y))
+	# Keep the corners only.
+	var slim := PackedVector3Array()
+	for i in route.size():
+		if i==0 or i==route.size()-1 or (route[i]-route[i-1]).normalized().dot((route[i+1]-route[i]).normalized())<.999:
+			slim.append(route[i])
+	if slim.size()==1:
+		slim.append(slim[0])
+	# The last bit by eye when the goal itself is clear.
+	if not slim.is_empty() and Vector2(slim[-1].x-b.x,slim[-1].z-b.z).length()<STRIDE*1.5:
+		slim.append(Vector3(b.x,0,b.z))
+	return slim
 
 
 func hold(code: Key, down: bool) -> void:
@@ -202,14 +198,9 @@ func go(game, goal: Vector3, stop: float, name := "") -> bool:
 		if gap.length()<=stop:
 			return true
 		var aim := goal
-		if maxf(absf(from.x),absf(from.z))<88 and maxf(absf(goal.x),absf(goal.z))>=90:
-			# Leave by the east road first.
-			aim = Vector3(86,0,35) if goal.x>90 else Vector3(clampf(goal.x,-80,80),0,clampf(goal.z,-86,86))
-			if Vector2(from.x-aim.x,from.z-aim.z).length()<3:
-				aim = goal
-		if aim==goal and gap.length()>110:
-			aim = Vector3(from.x+gap.normalized().x*95,from.y,from.z+gap.normalized().y*95)
-		var route := await chart(game,from,aim)
+		if gap.length()>75:
+			aim = Vector3(from.x+gap.normalized().x*60,from.y,from.z+gap.normalized().y*60)
+		var route := chart(game,from,aim)
 		if route.size()<2:
 			note("no way to %s from %s" % [name,from])
 			return false
@@ -299,11 +290,15 @@ func stand(game, body: Node3D, near: float) -> Vector3:
 				continue
 			var cost := from.distance_to(spot)
 			if cost<best:
-				var inside := maxf(absf(from.x),absf(from.z))<90 and maxf(absf(spot.x),absf(spot.z))<90
-				if inside:
-					var way_there := NavigationServer3D.map_get_path(game.get_world_3d().navigation_map,from,Vector3(spot.x,0,spot.z),true,2)
-					if way_there.size()<2 or Vector2(way_there[-1].x-spot.x,way_there[-1].z-spot.z).length()>.4:
-						continue
+				var probe := PhysicsShapeQueryParameters3D.new()
+				probe.shape = CapsuleShape3D.new()
+				probe.shape.radius = .36
+				probe.shape.height = 1.35
+				probe.collision_mask = 1
+				probe.exclude = [game.player.get_rid()]
+				probe.transform.origin = floor_hit.position+Vector3.UP*1.12
+				if floor_hit.position.y>from.y+1.0 or not game.get_world_3d().direct_space_state.intersect_shape(probe,2).is_empty():
+					continue
 				best = cost
 				found = spot
 	return found
@@ -386,6 +381,16 @@ func kept(game, where: String) -> bool:
 	if drift>.6 or not game.player.is_on_floor():
 		note("after loading at %s the player is %.2f m from the save, on floor %s" % [where,drift,game.player.is_on_floor()])
 		ok = false
+	if not ok:
+		var now: Dictionary = game.story.snapshot()
+		for key in now:
+			if JSON.stringify(now[key])!=JSON.stringify(story.get(key)):
+				note("load at %s changed story.%s: %s -> %s" % [where,key,JSON.stringify(story.get(key)).right(160),JSON.stringify(now[key]).right(160)])
+		for key in stock:
+			if stock[key]!=game.bag.stock.get(key):
+				note("load at %s changed %s from %s to %s" % [where,key,stock[key],game.bag.stock.get(key)])
+		if hp!=game.hp:
+			note("load at %s changed health from %d to %d" % [where,hp,game.hp])
 	return step(ok,"save, walk off and load at "+where)
 
 
