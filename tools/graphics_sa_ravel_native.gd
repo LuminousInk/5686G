@@ -173,7 +173,7 @@ func run() -> void:
 		if not check(debug!=null and not debug.is_empty() and debug.get_size()==SIZE and debug.save_png(debug_path)==OK,"actual same camera GPU classification frame "+shot[0]):
 			break
 		check(heights==height_witness(terrain,camera.global_position) and terrain.tiles.keys()==tiles,"native terrain geometry unchanged on debug frame")
-		shots[shot[0]]={"physical_points":points,"physical_sample_step_px":sample_step,"mask_file":shot[0]+"_mask.png","mask_sha256":FileAccess.get_sha256(debug_path),"eye":[camera.global_position.x,camera.global_position.y,camera.global_position.z],"fov":camera.fov}
+		shots[shot[0]]={"physical_points":points,"physical_sample_step_px":sample_step,"mask_file":shot[0]+"_mask.png","mask_sha256":FileAccess.get_sha256(debug_path),"eye":[camera.global_position.x,camera.global_position.y,camera.global_position.z],"aim":[shot[2].x,shot[2].y,shot[2].z],"forward":[-camera.global_transform.basis.z.x,-camera.global_transform.basis.z.y,-camera.global_transform.basis.z.z],"fov":camera.fov}
 		env.tonemap_mode = previous_debug[0]
 		env.adjustment_enabled = previous_debug[1]
 		env.fog_enabled = previous_debug[2]
