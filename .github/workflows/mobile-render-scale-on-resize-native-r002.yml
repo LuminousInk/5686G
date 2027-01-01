@@ -1,0 +1,56 @@
+name: Mobile render scale on resize focused native
+on:
+  push:
+    branches: [review/mobile-render-scale-on-resize-native-r002]
+    paths: [.github/workflows/mobile-render-scale-on-resize-native-r002.yml]
+permissions:
+  contents: read
+jobs:
+  picture-resize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2cb7a9462b94b3024610b6e4441868d9c24a04bc
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact isolated source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 2cb7a9462b94b3024610b6e4441868d9c24a04bc
+          test "$(git rev-parse HEAD^{tree})" = 590c5a51a7b9f9e2090d3f594ea12e1abd6689c1
+          test "$(git rev-parse HEAD:src/gameplay/picture.gd)" = 029ac1ae5ce7f5e9dc9e67e7aa5f05fe5b058914
+          test "$(git rev-parse HEAD:src/gameplay/front.gd)" = 75a3a0bcaa5f3315ee96766c92e65a77ee9c0402
+          test "$(git rev-parse HEAD:src/tests/picture_resize.gd)" = 63b4fa5573e0745099a96ea89154d1d8ad855bc9
+          test -z "$(git status --porcelain)"
+      - name: Official exact Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | grep '^4.6.3.stable.official.7d41c59c4'
+      - name: Clean isolated Compatibility import
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"; mkdir -p "$p"/{home,data,config,cache}
+          HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" godot --headless --rendering-method gl_compatibility --path src --import 2>&1 | tee "$RUNNER_TEMP/picture-import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/picture-import.log"; then exit 1; fi
+      - name: Actual viewport changes in Compatibility
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"; mkdir -p "$p"/{home,data,config,cache}
+          HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" timeout 120s godot --headless --rendering-method gl_compatibility --path src -s res://tests/picture_resize.gd 2>&1 | tee "$RUNNER_TEMP/picture-resize.log"
+          grep -Eq 'PICTURE_RESIZE_LIFECYCLE bare=[0-9]+ before_bind=[0-9]+ after_free=[0-9]+ own=0 freed=true' "$RUNNER_TEMP/picture-resize.log"
+          grep -Fxq 'PICTURE_RESIZE_RESULT passed=20 failed=0' "$RUNNER_TEMP/picture-resize.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:|^PICTURE_RESIZE FAIL' "$RUNNER_TEMP/picture-resize.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets artifacts
