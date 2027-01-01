@@ -126,6 +126,7 @@ func _ready() -> void:
 	sounds.score = score
 	storm = Weather.new(self)
 	add_child(storm)
+	GroundShade.under(self)
 	# Activate only after the authoritative Weather and Hours exist.
 	dressing.request_visual_preset(int(GameSettings.value("visual_preset")))
 	# One recovered service profile; First Watch still owns the opening.
