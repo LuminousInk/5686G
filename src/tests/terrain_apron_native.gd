@@ -150,6 +150,23 @@ func cross(lane, north: int, side: int) -> bool:
 	return peak<=FPSController.STEP or fail("abrupt step at "+str(end))
 
 
+func saddle(lane) -> bool:
+	game.player.position = world.position+lane.at_north(3324.)+Vector3.UP*.6
+	game.player.velocity = Vector3.ZERO
+	for tick in 24:
+		await physics_frame
+	var body = world.chunks[6].get_node("i35Pavement")
+	if not inspect_apron(body,3270,3370,.52):
+		return false
+	if not check_jolt(lane,range(3278,3362),[-7.98,-7.,-5.5,-3.,-1.,1.,3.,5.5,7.,7.98]):
+		return false
+	for north in [3299,3310,3324,3332]:
+		for side in [-1,1]:
+			if not await cross(lane,north,side):
+				return false
+	return true
+
+
 func capitol(lane) -> bool:
 	game.player.position = world.position+lane.at_north(4000)+Vector3.UP*.55
 	game.player.velocity = Vector3.ZERO
@@ -203,6 +220,9 @@ func run() -> void:
 	if not check_jolt(lane,range(720,766),[-7.8,-7.,-5.5,-4.]):
 		quit(1)
 		return
+	if not await saddle(lane):
+		quit(1)
+		return
 	if world.relief.austin:
 		print("TERRAIN_APRON_SKIP original Capitol pad (alternate Congress grade active)")
 	elif not await capitol(lane):
@@ -213,6 +233,6 @@ func run() -> void:
 	elif not await terminus(lane):
 		quit(1)
 		return
-	print("TERRAIN_APRON_PASS Alamo, original Capitol tested=",not world.relief.austin,
+	print("TERRAIN_APRON_PASS Alamo and saddle, original Capitol tested=",not world.relief.austin,
 		", original terminus tested=",not world.relief.antone)
 	quit()

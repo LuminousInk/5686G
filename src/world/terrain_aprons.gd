@@ -21,11 +21,24 @@ const EAST_FILL_CM := {
 	3384:Vector4i(0,0,4,0),
 }
 
+# The shallow saddle south of Austin crosses both carriageways. Limit
+# the cut to the two columns beneath I-35, leaving the outside banks
+# intact. Rows run from station 3344 to 3296 in 8 m steps.
+const SADDLE_CUT_CM := [
+	Vector2i(0,4),Vector2i(0,26),Vector2i(17,21),Vector2i(4,16),
+	Vector2i(3,24),Vector2i(0,18),Vector2i(0,17)]
+
 
 static func offsets(profile) -> Dictionary:
 	var result := {}
 	var step: int = profile.STEP
 	var origin := Vector2i(profile.depot.x,profile.depot.z)
+	for i in SADDLE_CUT_CM.size():
+		var cut: Vector2i = SADDLE_CUT_CM[i]
+		var west := origin+Vector2i(104,4016+i*step)
+		if cut.x:
+			result[west] = -.01*cut.x
+		result[west+Vector2i.RIGHT*step] = -.01*cut.y
 	# The alternate Congress grade owns its whole apron.
 	if not profile.austin:
 		for z: int in EAST_FILL_CM:
