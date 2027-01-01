@@ -8,15 +8,19 @@ const Plan = preload("res://world/cities/plan.gd")
 const V2Grade = preload("res://world/south/antone/v2/grade.gd")
 const Dispatch = preload("res://world/south/antone/dispatch.gd")
 const Roads = preload("res://world/south/roads.gd")
-const FIXED := "float edge = min(1.,(1.-verge)+.87*fringe)*smoothstep(.018,.18,apron_mask);"
-const QA := "float edge = min(1.,(1.-verge)+.87*fringe)*(qa_ravel_fix ? smoothstep(.018,.18,apron_mask) : 1.);"
+const FIXED := "float edge = min(1.,(1.-verge)+.87*fringe)*smoothstep(.018,.18,max(road,apron_mask));"
+const QA := "float edge = min(1.,(1.-verge)+.87*fringe)*(qa_ravel_fix ? smoothstep(.018,.18,max(road,apron_mask)) : 1.);"
 const EYE := Vector3(-820.52,39.1,7716.35)
 const AIM := Vector3(-910.59,-7.03,7620.12)
 const SIZE := Vector2i(960,540)
+# Exact existing tools/south/antone/v2/views.gd Scout camera for material crater probe.
+const CRATER_EYE := Vector3(-1100.,112.,6926.)
+const CRATER_AIM := Vector3(-921.,2.,7228.)
 var folder := OS.get_environment("QA_DIR")
 var failed := 0
 var passed := 0
 var rows: Array[Dictionary] = []
+var shots: Dictionary = {}
 
 
 func _initialize() -> void:
@@ -101,50 +105,86 @@ func run() -> void:
 	code = code.replace(FIXED,QA)
 	code = code.replace("shader_type spatial;","shader_type spatial;\nuniform bool qa_ravel_fix = false;")
 	native_shader.code = code
-	material.shader_override = native_shader
-	for key in original_params:
-		material.set_shader_param(key,original_params[key])
-	material.set_shader_param("city_grid",fixture_grid)
-	material.set_shader_param("qa_ravel_fix",false)
-	for frame in 12:
-		await process_frame
-	await physics_frame
-	var masks := physical_masks(camera,terrain,game,mask)
-	var heights := height_witness(terrain,camera.global_position)
-	var tiles: Array = terrain.tiles.keys()
+	var debug_shader := Shader.new()
+	var debug_code := gpu_classification_code(code)
+	if not check(not debug_code.is_empty(),"exact native fragment classification source anchors"):
+		finish()
+		return
+	debug_shader.code = debug_code
 	var survey_count := map_witness(mask)
 	check(survey_count.offroad>0 and survey_count.road>0 and survey_count.math_valid,"actual scout raster zero-road gate, full-road parity and bounded transition")
-	check(not heights.is_empty() and not tiles.is_empty(),"actual streamed native height witness")
 	check(JSON.stringify(world.relief.urban.antone)==original_urban,"no live V2 geography or provider mutation")
-	# Scene and exposure are identical for A/B/A. Freeze only this disposable frame sequence.
 	var process_before: Node.ProcessMode = game.process_mode
-	game.process_mode = Node.PROCESS_MODE_DISABLED
-	var attributes = world.daylight.camera_attributes
-	var old_adapt: bool = attributes.auto_exposure_enabled
-	attributes.auto_exposure_enabled = false
-	var env: Environment = world.daylight.environment
-	var lighting := [env.tonemap_mode,env.fog_density,env.fog_light_color,env.adjustment_contrast,env.adjustment_saturation]
-	for entry in [["before",false],["after",true],["repeat",false]]:
-		material.set_shader_param("qa_ravel_fix",entry[1])
-		check(material.get_shader_param("qa_ravel_fix")==entry[1] and material.get_shader_param("city_grid")==fixture_grid,"actual material switch and same real survey raster "+entry[0])
-		for frame in 16:
+	for shot in [["flyover",EYE,AIM,51.],["crater",CRATER_EYE,CRATER_AIM,50.]]:
+		game.process_mode = process_before
+		camera.global_position = game.town.to_global(shot[1])
+		camera.look_at(game.town.to_global(shot[2]))
+		camera.fov = shot[3]
+		await world.refresh(camera.global_position)
+		world.director.update(camera.global_position,5.)
+		RenderingServer.render_loop_enabled = false
+		settled = loader.settle(world)
+		RenderingServer.render_loop_enabled = true
+		if not check(settled and not world.sectors.failed and world.terrain==terrain,"same native terrain provider at exact camera "+shot[0]):
+			break
+		apply_qa_material(material,native_shader,original_params,fixture_grid)
+		for frame in 12:
+			await process_frame
+		await physics_frame
+		var points := terrain_points(camera,terrain,game)
+		var heights := height_witness(terrain,camera.global_position)
+		var tiles: Array = terrain.tiles.keys()
+		check(not heights.is_empty() and not tiles.is_empty(),"actual streamed native height witness "+shot[0])
+		# Native physical points only restrict possible terrain fragments; GPU code
+		# below determines actual mip/road/apron class, not the collision proxy.
+		game.process_mode = Node.PROCESS_MODE_DISABLED
+		var attributes = world.daylight.camera_attributes
+		var old_adapt: bool = attributes.auto_exposure_enabled
+		attributes.auto_exposure_enabled = false
+		var env: Environment = world.daylight.environment
+		var lighting := [env.tonemap_mode,env.fog_density,env.fog_light_color,env.adjustment_contrast,env.adjustment_saturation]
+		for entry in [["before",false],["after",true],["repeat",false]]:
+			material.set_shader_param("qa_ravel_fix",entry[1])
+			check(material.get_shader_param("qa_ravel_fix")==entry[1] and material.get_shader_param("city_grid")==fixture_grid,"actual material switch and same real survey raster "+shot[0]+" "+entry[0])
+			for frame in 16:
+				await process_frame
+			await RenderingServer.frame_post_draw
+			check(heights==height_witness(terrain,camera.global_position) and terrain.tiles.keys()==tiles,"native terrain geometry and tile identity unchanged "+shot[0]+" "+entry[0])
+			check(lighting==[env.tonemap_mode,env.fog_density,env.fog_light_color,env.adjustment_contrast,env.adjustment_saturation],"existing atmosphere and grade unchanged")
+			var image := root.get_texture().get_image()
+			if not record(image,shot[0]+"_"+entry[0],entry[1],shot[0]):
+				check(false,"actual native frame "+entry[0])
+				break
+		# Separate technical mask render after the matched beauty frames. Only
+		# this disposable debug material is unshaded and unfogged; no source change.
+		apply_qa_material(material,debug_shader,original_params,fixture_grid)
+		var previous_debug := [env.tonemap_mode,env.adjustment_enabled,env.fog_enabled]
+		env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+		env.adjustment_enabled = false
+		env.fog_enabled = false
+		for frame in 12:
 			await process_frame
 		await RenderingServer.frame_post_draw
-		check(heights==height_witness(terrain,camera.global_position) and terrain.tiles.keys()==tiles,"native terrain geometry and tile identity unchanged "+entry[0])
-		check(lighting==[env.tonemap_mode,env.fog_density,env.fog_light_color,env.adjustment_contrast,env.adjustment_saturation],"existing atmosphere and grade unchanged")
-		var image := root.get_texture().get_image()
-		if not record(image,entry[0],entry[1],masks):
-			check(false,"actual native frame "+entry[0])
+		var debug := root.get_texture().get_image()
+		var debug_path := folder.path_join(shot[0]+"_mask.png")
+		if not check(debug!=null and not debug.is_empty() and debug.get_size()==SIZE and debug.save_png(debug_path)==OK,"actual same camera GPU classification frame "+shot[0]):
 			break
+		check(heights==height_witness(terrain,camera.global_position) and terrain.tiles.keys()==tiles,"native terrain geometry unchanged on debug frame")
+		shots[shot[0]]={"physical_points":points,"mask_file":shot[0]+"_mask.png","mask_sha256":FileAccess.get_sha256(debug_path),"eye":[camera.global_position.x,camera.global_position.y,camera.global_position.z],"fov":camera.fov}
+		env.tonemap_mode = previous_debug[0]
+		env.adjustment_enabled = previous_debug[1]
+		env.fog_enabled = previous_debug[2]
+		attributes.auto_exposure_enabled = old_adapt
+		apply_qa_material(material,native_shader,original_params,fixture_grid)
+		game.process_mode = process_before
 	material.shader_override = original_shader
 	for key in original_params:
 		material.set_shader_param(key,original_params[key])
-	attributes.auto_exposure_enabled = old_adapt
 	game.process_mode = process_before
 	check(JSON.stringify(world.relief.urban.antone)==original_urban,"restore original material; no world data write")
 	var f := FileAccess.open(folder.path_join("sa_ravel.json"),FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"scope":"public terrain material fixture with exact current V2 survey inputs; not private V2 scene activation","renderer":RenderingServer.get_current_rendering_method(),"device":RenderingServer.get_video_adapter_name(),"passed":passed,"failed":failed,"owner_road_source":road_source,"mask_counts":survey_count,"physical_mask":masks,"eye":[camera.global_position.x,camera.global_position.y,camera.global_position.z],"fov":camera.fov,"rows":rows}))
+		f.store_string(JSON.stringify({"scope":"public terrain material fixture with exact current V2 survey inputs; not private V2 scene activation","renderer":RenderingServer.get_current_rendering_method(),"device":RenderingServer.get_video_adapter_name(),"passed":passed,"failed":failed,"owner_road_source":road_source,"mask_counts":survey_count,"shots":shots,"rows":rows}))
 	await process_frame
 	finish()
 
@@ -186,6 +226,16 @@ func map_witness(mask: Image) -> Dictionary:
 					var old_edge := minf(1.,(1.-verge)+.87*fringe)
 					var new_edge := old_edge*gate
 					math_valid = math_valid and new_edge>=0. and new_edge<=old_edge
+	# Independently prove both actual shader sample channels retain full support.
+	for road_support in [0.,.018,.06,.18,.82,1.]:
+		for apron_support in [0.,.018,.06,.18,.82,1.]:
+			var gate := smoothstep(.018,.18,maxf(road_support,apron_support))
+			if maxf(road_support,apron_support)<=.018:
+				math_valid = math_valid and is_zero_approx(gate)
+			elif maxf(road_support,apron_support)>=.18:
+				math_valid = math_valid and is_equal_approx(gate,1.)
+			else:
+				math_valid = math_valid and gate>0. and gate<1.
 	return {"offroad":zero,"road":road,"transition":transition,"math_valid":math_valid}
 
 
@@ -200,15 +250,50 @@ func height_witness(terrain, centre: Vector3) -> PackedFloat32Array:
 	return values
 
 
-func physical_masks(camera: Camera3D, terrain, game, mask: Image) -> Dictionary:
-	var result := {"offroad_clear":[],"road_support":[]}
+# Generate a separate actual GPU class image from the same terrain fragment.
+# Classes are binary RGB: red offroad, green center, cyan supported shoulder,
+# blue transition, magenta crater core, yellow scar, black inactive.
+func gpu_classification_code(code: String) -> String:
+	const MODE := "render_mode blend_mix,depth_draw_opaque,cull_back,diffuse_burley,specular_schlick_ggx,skip_vertex_transform;"
+	const POS := "vec2 pos = v_vertex.xz;"
+	const SCAR := "float scar = 1.-smoothstep(.61,1.34,lip);"
+	const FINAL := "AO = clamp(ao, 0., 1.);"
+	if code.count(MODE)!=1 or code.count(POS)!=1 or code.count(SCAR)!=1 or code.count(FINAL)!=1:
+		return ""
+	code = code.replace(MODE,"render_mode blend_mix,depth_draw_opaque,cull_back,skip_vertex_transform,unshaded,fog_disabled;")
+	code = code.replace(POS,POS+"\nvec3 qa_class = vec3(0.);")
+	code = code.replace(SCAR,SCAR+"""
+		float actual_support = max(road,apron_mask);
+		if (broken>=.999) qa_class = vec3(1.,0.,1.);
+		else if (scar>=.8) qa_class = vec3(1.,1.,0.);
+		else if (district*intact*(1.-broken)>=.1) {
+			if (road<=.018 && apron_mask<=.018) qa_class = vec3(1.,0.,0.);
+			else if (road>=.82 && verge>=.6) qa_class = vec3(0.,1.,0.);
+			else if (actual_support>=.18) qa_class = vec3(0.,1.,1.);
+			else qa_class = vec3(0.,0.,1.);
+		}
+	""")
+	code = code.replace(FINAL,"ALBEDO = qa_class;\nEMISSION = vec3(0.);\n"+FINAL)
+	return code
+
+
+func apply_qa_material(material, shader: Shader, original_params: Dictionary, fixture_grid: ImageTexture) -> void:
+	material.shader_override = shader
+	for key in original_params:
+		material.set_shader_param(key,original_params[key])
+	material.set_shader_param("city_grid",fixture_grid)
+	material.set_shader_param("qa_ravel_fix",false)
+
+
+func terrain_points(camera: Camera3D, terrain, game) -> Array:
+	var result := []
 	var space := camera.get_world_3d().direct_space_state
-	for y in range(12,SIZE.y-12,16):
-		for x in range(12,SIZE.x-12,16):
+	for y in range(12,SIZE.y-12,12):
+		for x in range(12,SIZE.x-12,12):
 			var p := Vector2(x,y)
 			var ray_origin := camera.project_ray_origin(p)
 			var direction := camera.project_ray_normal(p)
-			var query := PhysicsRayQueryParameters3D.create(ray_origin,ray_origin+direction*240.)
+			var query := PhysicsRayQueryParameters3D.create(ray_origin,ray_origin+direction*650.)
 			if game.player is CollisionObject3D:
 				var excluded: Array[RID] = []
 				excluded.append(game.player.get_rid())
@@ -218,22 +303,11 @@ func physical_masks(camera: Camera3D, terrain, game, mask: Image) -> Dictionary:
 				continue
 			var h: float = terrain.data.get_height(hit.position)
 			if not is_finite(h) or absf(h-hit.position.y)>.8:
-				continue # Terrain-only approximate first-hit diagnostic, not image segmentation.
-			var pixel := street_pixel(Vector2(hit.position.x,hit.position.z))
-			if pixel.x<0:
 				continue
-			var maximum := 0.
-			for dz in range(-2,3):
-				for dx in range(-2,3):
-					maximum=maxf(maximum,mask.get_pixelv(pixel+Vector2i(dx,dz)).r)
-			if maximum<=.018:
-				result.offroad_clear.append([x,y])
-			elif mask.get_pixelv(pixel).r>=.33:
-				result.road_support.append([x,y])
+			result.append([x,y])
 	return result
 
-
-func record(image: Image, id: String, enabled: bool, masks: Dictionary) -> bool:
+func record(image: Image, id: String, enabled: bool, shot: String) -> bool:
 	if image==null or image.is_empty() or image.get_size()!=SIZE:
 		return false
 	var path := folder.path_join(id+".png")
@@ -251,14 +325,7 @@ func record(image: Image, id: String, enabled: bool, masks: Dictionary) -> bool:
 	var vram := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)
 	check(mean>.01 and mean<.9,"real nonblank frame "+id)
 	check(draws>0 and draws<=2000 and tris>0 and tris<=4500000 and vram<=6000000000,"original budget caps "+id)
-	var samples := {}
-	for group in masks:
-		var values: Array = []
-		for p in masks[group]:
-			var c := image.get_pixel(p[0],p[1])
-			values.append([roundi(c.r*255.),roundi(c.g*255.),roundi(c.b*255.)])
-		samples[group]=values
-	rows.append({"file":id+".png","sha256":FileAccess.get_sha256(path),"ravel_fix":enabled,"mean":mean,"draw_calls":draws,"primitives":tris,"video_bytes":vram,"physical_sample_rgb8":samples})
+	rows.append({"file":id+".png","sha256":FileAccess.get_sha256(path),"ravel_fix":enabled,"shot":shot,"mean":mean,"draw_calls":draws,"primitives":tris,"video_bytes":vram})
 	return true
 
 
