@@ -168,7 +168,9 @@ func run() -> void:
 		quit(1)
 		return
 	check(item.asset_tag=="landmark.red_rocket" and item.mesh_path==RAW and manifest.slots[item.archive_key].mesh_path==SLOT,"unchanged shared source and dedicated slot")
-	check(item.transform.pos==[26,0,-54] and item.transform.rot_y==0 and item.transform.scale==[1,1,1],"unchanged authored site")
+	var p: Array = item.transform.pos
+	var s: Array = item.transform.scale
+	check(p.size()==3 and s.size()==3 and Vector3(float(p[0]),float(p[1]),float(p[2]))==Vector3(26,0,-54) and float(item.transform.rot_y)==0. and Vector3(float(s[0]),float(s[1]),float(s[2]))==Vector3.ONE,"unchanged authored site")
 	var resolver = Resolver.new(manifest)
 	var fixture := test_shape()
 	check_poses()
