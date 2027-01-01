@@ -123,6 +123,7 @@ func material(style: String) -> Material:
 		finish.set_shader_parameter("grit",detail)
 		finish.set_shader_parameter("orm",orm)
 		finish.set_shader_parameter("fired",style=="brick")
+		finish.set_shader_parameter("boxed",not style in ["star","round","calotte","roof","drum","bough"])
 		mat = finish
 	materials[style] = mat
 	return mat
