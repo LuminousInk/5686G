@@ -4,6 +4,10 @@ uniform sampler2D grit : hint_normal,repeat_enable,filter_linear_mipmap;
 uniform sampler2D orm : repeat_enable,filter_linear_mipmap;
 uniform bool enamel;
 uniform bool fired;
+// Set by weather/weather.gd: settled dust, wind strength, wind heading.
+global uniform vec4 storm;
+// Sun on one side, soot and damp on the other, dust on every ledge. 0 turns it off.
+uniform float weathering : hint_range(0.0, 1.0) = 1.0;
 varying vec3 xyz;
 varying vec3 axis;
 // Cut from a box, so the distance to its corners is known. Drums and domes are not.
@@ -77,6 +81,26 @@ void fragment(){
 			ROUGHNESS = mix(ROUGHNESS,.95,knocked);
 		}
 	}
+	// Seen from across the street as well as close up, so it does not fade with distance.
+	float sun = smoothstep(.05,.95,dot(axis,vec3(-.40,.42,.81)))*weathering;
+	float lee = smoothstep(.15,.90,-axis.z)*weathering;
+	float pale = dot(ALBEDO,vec3(.33));
+	if(enamel){
+		ALBEDO = mix(ALBEDO,vec3(pale)*1.15+.02,sun*.30*(1.-METALLIC));
+		ROUGHNESS = mix(ROUGHNESS,.92,sun*.45*(1.-METALLIC));
+	}else{
+		// Limestone bleaches warm in the sun and holds soot in long runs out of it.
+		ALBEDO = mix(ALBEDO,vec3(pale)*vec3(1.16,1.11,1.01)+.01,sun*(fired ? .16:.28));
+		ALBEDO *= mix(vec3(1.),vec3(.60,.61,.60),lee*smoothstep(.30,.62,1.-run*.7-ash*.35)*.85);
+	}
+	// Caliche settles on ledges, and a storm lays more there and on the walls it struck.
+	float ledge = smoothstep(.55,.95,axis.y)*(.22+.5*ash);
+	float struck = max(dot(axis.xz,-storm.zw),0.)*.5;
+	float laid = storm.x*(max(axis.y,0.)*.85+struck+.06)*(.4+ash);
+	float dust = clamp(ledge+laid,0.,.8)*weathering*(enamel ? .55:1.);
+	ALBEDO = mix(ALBEDO,vec3(.47,.35,.225),dust);
+	ROUGHNESS = mix(ROUGHNESS,.96,dust);
+	METALLIC *= 1.-dust;
 	NORMAL_MAP = texture(grit,detail_uv).rgb;
 	NORMAL_MAP_DEPTH = (fired ? .74:.46)*(1.-.88*distance_fade);
 }
