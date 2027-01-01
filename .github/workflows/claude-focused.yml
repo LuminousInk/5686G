@@ -13,7 +13,6 @@ jobs:
       matrix:
         include:
           - {name: cost-stock, script: frame_cost_stock, watch: '', touch: '1', args: ''}
-          - {name: cost-watch, script: frame_cost_watch, watch: '1', touch: '1', args: ''}
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4

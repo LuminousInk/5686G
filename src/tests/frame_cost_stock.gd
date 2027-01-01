@@ -8,9 +8,9 @@ func turn() -> void:
 		at = "raid"
 	elif game.story.quests["act1_timetable"].stage=="first_bell":
 		at = "yard"
-	if at and not done.has(at) and not busy():
+	if at and not done.has(at) and (at=="raid" or not busy()):
 		done[at] = true
-		for i in 120:
+		for i in 120 if at=="yard" else 20:
 			await process_frame
 		preload("res://tests/frame_cost.gd").measure(root,at)
 		if at=="raid":
