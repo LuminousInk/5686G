@@ -112,10 +112,9 @@ func _process(_delta: float) -> void:
 	if remaining<=RESERVE_US:
 		return
 	var start := Time.get_ticks_usec()
-	var allowance := mini(Budget.LIMIT_US,remaining)-RESERVE_US
-	# Leave margin for scheduler jitter during normal gameplay. An explicit
-	# loading screen can consume full slices, still reporting actual time.
-	var deadline := start+(8500 if budget.travel else mini(allowance,550))
+	var allowance := remaining-RESERVE_US
+	# Never restart the loading allowance after a sector submission.
+	var deadline := start+(allowance if budget.travel else mini(allowance,550))
 	reap()
 	for step in (16 if budget.travel else 2):
 		if Time.get_ticks_usec()>=deadline:

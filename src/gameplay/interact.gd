@@ -103,7 +103,8 @@ func focus() -> String:
 	if body and body.name in [&"Locomotive6",&"BoilerValves"]:
 		if game.story.at("act1_timetable","send") and not game.story.has("governor_fitted"):
 			return "Prepare the tanker departure interlock"
-	if body and body.name==&"SupplyLocker" and not game.looted.has("locker"):
+	# The longer ordinary ray must not offer a second payout for the camp ration chest.
+	if body and body.name==&"SupplyLocker" and not game.convoy.active() and not game.looted.has("locker"):
 		return "Loot supply locker"
 	if game.player.position.distance_to(game.get_parent().get_node("Breach").position)<2.5 and not game.front:
 		return "Preview I-20 exit"

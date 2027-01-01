@@ -55,6 +55,7 @@ func take(id: String) -> void:
 	if id=="locker":
 		game.looted.locker = true
 	w.camp.shop.sync(game.convoy)
+	w.camp.shop.respond(id)
 	w.cue("salvage")
 	var receipt := CampLedger.describe(ConvoyState.FINDS[id],true)
 	if ConvoyState.FINDS[id].has("circuitry") and not w.ledger.requirement("randy"):
@@ -95,6 +96,7 @@ func fix(id: String) -> void:
 		project(id)
 		return
 	w.camp.sync(game.convoy)
+	w.camp.shop.respond(id,work_site)
 	if id=="randy":
 		game.story.reconcile_convoy_randy()
 	w.cue("repair" if id in ["truck","pickup","outrider","randy","reactor"] else "build",work_site)

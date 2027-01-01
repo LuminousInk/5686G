@@ -1,10 +1,35 @@
 class_name VfxParts
 extends RefCounted
 
-# Builders for pooled effect nodes, shared by weapons and vehicles.
+# Shared presentation helpers. Neither movement preference changes the underlying action.
+const Prefs = preload("res://first_watch/ui/preferences.gd")
 const GONE := Transform3D(Basis(Vector3.ZERO,Vector3.ZERO,Vector3.ZERO),Vector3.DOWN*500)
 static var soft: Texture2D
 static var pit: ImageTexture
+
+
+static func reduced_motion() -> bool:
+	return Prefs.options.motion!=0 or GameSettings.value("motion")<2.
+
+
+# A small disturbance at the contact patch. World-space grains stay behind
+# when the workpiece disappears. The texture is shared with the impact pool.
+static func work_dust(parent: Node3D, at: Vector3, span: Vector3, light := false) -> CPUParticles3D:
+	var dust := puff(parent,4 if light else 8,.38 if light else .52,.09,.31 if light else .53)
+	dust.name = "WorkDust"
+	dust.position = at
+	dust.one_shot = true
+	dust.explosiveness = .94
+	dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	dust.emission_box_extents = Vector3(span.x*.5,.018,span.z*.5)
+	dust.color = Color(.78,.68,.52,.31 if light else .42)
+	dust.spread = 76
+	dust.initial_velocity_min = .24
+	dust.initial_velocity_max = .56 if light else .84
+	dust.gravity = Vector3(.08,-.42,.03)
+	dust.finished.connect(dust.queue_free)
+	dust.restart()
+	return dust
 
 
 # One torn puff shared by every cloud: noise eats into a soft disc, so no two overlapping ones read as circles.

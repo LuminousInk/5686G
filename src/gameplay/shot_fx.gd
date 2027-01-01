@@ -1,22 +1,18 @@
 class_name ShotFx
 extends Node3D
 
-# Light left by one accepted shot: a beam in the world lens, a flare on the muzzle and a hit burst.
+# Show the accepted shot at once. Only WeaponVfxPool knows whether it
+# actually hit a surface, and when a travelling round arrives.
 const BEAM := .13
 const FLARE := .09
-const BURST := .2
 static var star: GradientTexture2D
 static var spray: ImageTexture
 var ribbon := MeshInstance3D.new()
 var paint := ShaderMaterial.new()
-var bounce := OmniLight3D.new()
-var burst: MeshInstance3D
-var chips := CPUParticles3D.new()
 var flare: MeshInstance3D
 var flash: OmniLight3D
 var beam_left := 0.0
 var flare_left := 0.0
-var burst_left := 0.0
 
 
 func _init() -> void:
@@ -28,29 +24,6 @@ func _init() -> void:
 	ribbon.extra_cull_margin = 200
 	ribbon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ribbon)
-	bounce.omni_range = 4
-	bounce.light_bake_mode = Light3D.BAKE_DISABLED
-	add_child(bounce)
-	burst = sprite(.3,Color("ff7a3c"),2.4,true)
-	add_child(burst)
-	var grain := BoxMesh.new()
-	grain.size = Vector3(.005,.07,.005)
-	grain.material = Viewmodel.light_paint(Color("ffb060"),3)
-	chips.mesh = grain
-	chips.amount = 18
-	chips.lifetime = .38
-	chips.one_shot = true
-	chips.explosiveness = 1
-	chips.emitting = false
-	chips.direction = Vector3.UP
-	chips.spread = 62
-	chips.initial_velocity_min = 1.6
-	chips.initial_velocity_max = 5
-	chips.particle_flag_align_y = true
-	chips.scale_amount_curve = Curve.new()
-	chips.scale_amount_curve.add_point(Vector2(0,1))
-	chips.scale_amount_curve.add_point(Vector2(1,0))
-	add_child(chips)
 	clear()
 
 
@@ -113,44 +86,36 @@ func arm(muzzle: Node3D, color: Color) -> void:
 	flash.light_energy = 0
 	flash.position.z = -.12
 	muzzle.add_child(flash)
-	bounce.light_color = color
 	flare_left = 0
 
 
 func fire(from: Vector3, finish: Vector3, laser: bool) -> void:
-	flare_left = FLARE
+	var reduced := VfxParts.reduced_motion()
+	flare_left = 0 if reduced else FLARE
 	flare.rotation.z = randf()*TAU
-	flash.light_energy = 1.6
-	burst.global_position = finish
-	burst_left = BURST
-	chips.global_position = finish
-	chips.direction = finish.direction_to(from)
-	chips.restart()
-	bounce.global_position = finish+finish.direction_to(from)*.25
+	flash.light_energy = 0 if reduced else 1.6
+	beam_left = 0
 	if laser and from.distance_to(finish)>.05:
 		paint.set_shader_parameter("from",from)
 		paint.set_shader_parameter("finish",finish)
 		ribbon.global_position = Vector3.ZERO
 		beam_left = BEAM
+	tick(0)
 
 
 func clear() -> void:
 	beam_left = 0
 	flare_left = 0
-	burst_left = 0
+	if flash:
+		flash.light_energy = 0
 	tick(0)
 
 
 func tick(delta: float) -> void:
 	beam_left = maxf(0,beam_left-delta)
 	flare_left = maxf(0,flare_left-delta)
-	burst_left = maxf(0,burst_left-delta)
 	ribbon.visible = beam_left>0
 	paint.set_shader_parameter("fade",beam_left/BEAM)
-	var hot := burst_left/BURST
-	burst.visible = hot>0
-	burst.scale = Vector3.ONE*maxf(.01,sqrt(hot))
-	bounce.light_energy = 2.4*hot
 	if flare:
 		flare.visible = flare_left>0
 		flare.scale = Vector3.ONE*maxf(.01,flare_left/FLARE)

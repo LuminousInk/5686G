@@ -4,16 +4,7 @@ extends SceneTree
 # without drawing them together or claiming these totals represent one frame.
 const Content = preload("res://content_path.gd")
 const Resolver = preload("res://world/asset_tag_resolver.gd")
-const BASELINE := {
-	"waco_bridge":57, "fort_hood":30, "nukees":138, "stockyards":52,
-	"comanche_peak":13, "paluxy":8, "dealey":34
-}
-const PREFIXES := [
-	"waco_bridge_exchange_", "waco_bridge_strip_", "waco_bridge_evac_", "nukees_cotton_", "nukees_pump_", "nukees_fuel_pump_row_",
-	"fort_hood_t51_pool_05", "fort_hood_relay_", "fort_hood_triage_", "dealey_payroll_", "dealey_approach_", "dealey_press_", "dealey_handoff_", "stockyards_brass_", "comanche_peak_transfer_",
-	"comanche_peak_circuitry_06", "nukees_motor_ad_", "nukees_bike_129", "stockyards_counter_06",
-	"stockyards_counter_18", "stockyards_syndicate_", "stockyards_clinic_", "paluxy_lookout_", "stockyards_roll_", "stockyards_freight_"
-]
+const Iron = preload("iron_roles.gd")
 # These surfaces have a source color or emissive value instead of an albedo map.
 const FLAT := {
 	"LS-7D2326D8E1":["glass","red","lamp"],
@@ -50,13 +41,6 @@ func read_data(name: String) -> Dictionary:
 		bad("Missing or invalid "+name)
 		return {}
 	return data
-
-
-func selected(id: String) -> bool:
-	for prefix in PREFIXES:
-		if id.begins_with(prefix):
-			return true
-	return false
 
 
 func check_texture(tex: Texture2D, code: String) -> void:
@@ -236,9 +220,11 @@ func _initialize() -> void:
 		var area:Dictionary=read_data("zones/"+zone.id)
 		for row in area.get("objects",[]):
 			var id:String=row.instance_id
-			var path:=resolver.lookup(row)
-			if not selected(id) and path.is_empty():
+			# Keep this census scoped to the original Iron placements. A shared
+			# pickup or newer district asset cannot fill a missing Iron role.
+			if not Iron.BASELINE.has(zone.id) or not Iron.selected(id):
 				continue
+			var path:=resolver.lookup(row)
 			if seen.has(id) or path.is_empty() or path!=row.mesh_path:
 				bad("Duplicate, missing or overridden "+id)
 				continue
@@ -264,11 +250,11 @@ func _initialize() -> void:
 				sectors[zone.id]=sectors.get(zone.id,0)+1
 			if body:
 				body.free()
-	for zone in BASELINE:
-		if sectors.get(zone,0)<BASELINE[zone]:
-			bad("Missing placements in "+zone)
-	if models.size()<83:
-		bad("North installation is incomplete")
+	for zone in Iron.BASELINE:
+		if sectors.get(zone,0)!=Iron.BASELINE[zone]:
+			bad("Changed Iron placement count in "+zone)
+	if models.size()!=83:
+		bad("Expected exactly 83 Iron components")
 	for path in models:
 		var rec:Dictionary=models[path]
 		print("MODEL ",path.get_file().get_basename()," x",rec.uses," nodes ",rec.nodes,

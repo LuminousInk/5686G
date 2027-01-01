@@ -8,6 +8,24 @@ const Trunks = preload("res://world/eden/trunks.gd")
 const ROOT := "res://archive/eden_canopy/"
 const PACK := "LoneStarEden.pck"
 const DIGEST := "b2eec2637d5e74887b86b65218b1b95827109d6bf82b4120ffc1ac5c5df7d847"
+const TREES := {
+	1:"tree_01_umbrella_canopy.glb",2:"tree_02_autumn_orange.glb",4:"tree_04_autumn_crimson.glb",
+	5:"tree_05_flattop_amber.glb",9:"tree_09_round_green.glb",10:"tree_10_red_maple.glb",
+	12:"tree_12_oak_green.glb",13:"tree_13_autumn_scarlet.glb",14:"tree_14_autumn_rust.glb",
+}
+# The bake records the original file digest on each mesh. A non-replacing
+# mount alone does not establish the identity of a previously occupied path.
+const TREE_DIGESTS := {
+	1:"3c131717c6d58ed460aab48ec0a1f312619b7157d585b70fc485430a78d511ed",
+	2:"55c9874f0f44a3ceae57b65b537ba0c67a7ae528d15a8642e5102ed14b6596f2",
+	4:"eea2ff1c5f67371a5da9cd91b984fbcacf9ae49447cccee889806cf2522272d7",
+	5:"b3a3447d84ddca3b9243a65b368ab165f9b51919b0e4de986631cade12b48918",
+	9:"50049a80e9d47a0d5c4a75c57ce66516c5d6c9fa128f31ad183fd7210354ce46",
+	10:"0cc883d2db78685dfd97c281b68a288232599a7e1aaef78682a53a5e0d11a18a",
+	12:"6d26bd40bc3ba3e31ccb3da7bc70037a45329f5a5234e6219bbbdba14b5934ff",
+	13:"13e560dbd4c23398cc08586ef8ef9ee558da89cabc23c5579dffd0cc7e2e39e7",
+	14:"651e6a1cc83da76a58de670ac90e7092da4ca0ee2dd9a6e6a0c9485e328cae65",
+}
 static var mounted := false
 var world
 var task := -1
@@ -41,6 +59,8 @@ static func visit(id: String, _entries: Array, corridor, file: String) -> void:
 	if id!="eden":
 		return
 	var sector: Node3D = corridor.sectors.loaded[id]
+	if sector.has_node("CrimsonHollow"):
+		return
 	var trees := new()
 	trees.name = "CrimsonHollow"
 	trees.world = corridor
@@ -102,7 +122,7 @@ func advance() -> bool:
 			return true
 		var model := ResourceLoader.load_threaded_get(loading) as ArrayMesh
 		loading = ""
-		if not model or model.get_meta("levels",[]).size()!=2 or not model.has_meta("views"):
+		if not matches_tree(stand.MODELS[sources.size()],model):
 			return false
 		sources.append(model)
 		return true
@@ -111,6 +131,35 @@ func advance() -> bool:
 	trunks.adopt(get_parent(),stand,crowns,sources)
 	crowns.setup(self,stand,sources)
 	ready_to_visit = true
+	return true
+
+
+# Check everything consumed by Crowns before adopting any live anchor.
+static func matches_tree(id: int, model: ArrayMesh) -> bool:
+	if not model or not TREES.has(id) or model.get_meta("source","")!=TREES[id]:
+		return false
+	if model.get_meta("sha256","")!=TREE_DIGESTS[id]:
+		return false
+	var levels = model.get_meta("levels",[])
+	var faces = model.get_meta("faces",PackedInt32Array())
+	if not levels is Array or levels.size()!=2 or not faces is PackedInt32Array or faces.size()!=3:
+		return false
+	for i in 3:
+		if i>0 and not levels[i-1] is ArrayMesh:
+			return false
+		var mesh := model if i==0 else (levels[i-1] as ArrayMesh)
+		if not mesh or mesh.get_surface_count()!=1 or faces[i]<=0 or mesh.surface_get_array_index_len(0)!=3*faces[i]:
+			return false
+	var material := model.surface_get_material(0) as StandardMaterial3D
+	if not material or not material.albedo_texture or not material.normal_texture:
+		return false
+	var extent = model.get_meta("extent",0.)
+	if not extent is float or extent<1. or extent>2.1:
+		return false
+	for key in ["views","normals"]:
+		var atlas = model.get_meta(key,false)
+		if not atlas is Texture2D or atlas.get_size()!=Vector2(2048,2048):
+			return false
 	return true
 
 

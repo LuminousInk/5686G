@@ -36,6 +36,17 @@ func open(session = null) -> void:
 	show()
 
 
+func setting_key(id: String) -> String:
+	return id.trim_prefix("-").trim_prefix("+")
+
+
+func move_cursor(step: int) -> void:
+	# A pointer can still be hovering a specific +/- button when a key is pressed.
+	if get_parent().compact_layout:
+		cursor = setting_key(cursor)
+	super(step)
+
+
 func _command(id: String) -> void:
 	if id == "back":
 		feedback.emit("close")
@@ -47,7 +58,7 @@ func _command(id: String) -> void:
 		reset(CHOICES[page][0])
 		feedback.emit("step")
 		return
-	var k := id.trim_prefix("-").trim_prefix("+")
+	var k := setting_key(id)
 	if k in CHOICES[page]:
 		Prefs.change(k,-1 if id.begins_with("-") else 1,game)
 		select(k)
@@ -60,7 +71,7 @@ func keypress(code: int, event: InputEvent) -> bool:
 		activate("page%d" % posmod(page+(-1 if code==KEY_Q else 1),3))
 		return true
 	if code in [KEY_LEFT, KEY_RIGHT, KEY_A, KEY_D] and cursor != "back":
-		activate(("-" if code in [KEY_LEFT,KEY_A] else "+")+cursor.trim_prefix("-").trim_prefix("+"))
+		activate(("-" if code in [KEY_LEFT,KEY_A] else "+")+setting_key(cursor))
 		return true
 	return super(code,event)
 
@@ -107,7 +118,7 @@ func _draw() -> void:
 			cap = relief(cap,push(side+k),cursor==side+k)
 			ink(cap,side,CRT,25,gold,1,true)
 		target(k,row)
-	ink(Rect2(p+Vector2(40,536),Vector2(695,51)),HELP.get(cursor.trim_prefix("-").trim_prefix("+"),
+	ink(Rect2(p+Vector2(40,536),Vector2(695,51)),HELP.get(setting_key(cursor),
 		"Use left and right to adjust the selected setting."),BODY,23,BONE,0,true)
 	ink(Rect2(p+Vector2(40,580),Vector2(670,42)),
 		"LB   RB    Section        D-pad    Adjust" if using_pad else "Q   E    Section        Arrow keys    Adjust", TYPE,17,gold,0,true)
@@ -115,6 +126,8 @@ func _draw() -> void:
 
 func _compact_options() -> void:
 	layout()
+	# One focus stop per setting. Only the two buttons accept taps.
+	links.assign(CHOICES[page])
 	draw_rect(Rect2(Vector2.ZERO,size),Color("050503ec"))
 	casework(Rect2(Vector2.ZERO,size),false)
 	var margin := 10.
@@ -137,6 +150,8 @@ func _compact_options() -> void:
 		var k: String = CHOICES[page][i]
 		var row := Rect2(margin+(i%cols)*(cell+8.),100.+floori(float(i)/cols)*stride,cell,row_height)
 		glass(row)
+		if cursor.ends_with(k):
+			box(row.grow(1.),Color(lime,.105),3,lime,2)
 		var label := ""
 		if Prefs.ROWS.has(k):
 			label = Prefs.ROWS[k][0]
@@ -155,8 +170,8 @@ func _compact_options() -> void:
 		ink(Rect2(row.position+Vector2(52.,half),Vector2(value_width,half)),words,CRT,18,lime,1)
 		var minus := Rect2(row.position+Vector2(4.,(row_height-44.)*.5),Vector2(44.,44.))
 		var plus := Rect2(row.position+Vector2(row.size.x-48.,(row_height-44.)*.5),Vector2(44.,44.))
-		target("-"+k,minus)
-		target("+"+k,plus)
+		target("-"+k,minus,false)
+		target("+"+k,plus,false)
 		ink(relief(minus,push("-"+k),cursor=="-"+k),"-",CRT,25,gold,1,true)
 		ink(relief(plus,push("+"+k),cursor=="+"+k),"+",CRT,25,gold,1,true)
 	button("back",Rect2(margin,size.y-58.,width,48.),"Done",true)

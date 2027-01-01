@@ -1250,7 +1250,7 @@
           "player": {
             "properties": {
               "hp": {
-                "maximum": 315
+                "maximum": 350
               }
             }
           },
@@ -1259,8 +1259,58 @@
               "vehicle": {
                 "properties": {
                   "hp": {
-                    "maximum": 280
+                    "maximum": 565
                   }
+                }
+              }
+            },
+            "if": {
+              "required": ["plots"],
+              "properties": {
+                "plots": {
+                  "contains": {
+                    "prefixItems": [
+                      {"const": 1},
+                      {"pattern": "^(tyre_works|war_rig_garage|cinder_foundry)(:|$)"},
+                      {"minimum": 1}
+                    ]
+                  }
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "vehicle": {
+                  "properties": {
+                    "hp": {
+                      "maximum": 280
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "if": {
+          "properties": {
+            "player": {
+              "properties": {
+                "hp": {
+                  "minimum": 316
+                }
+              }
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "runtime": {
+              "required": [
+                "plots"
+              ],
+              "properties": {
+                "plots": {
+                  "minItems": 14
                 }
               }
             }

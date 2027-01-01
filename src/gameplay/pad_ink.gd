@@ -5,21 +5,25 @@ extends Control
 var spots := []
 var small := 16
 var dim := .7
+var stroke := 2.
 
 
 func box_line(box: Rect2, fade := 1.0) -> void:
-	for side: Rect2 in [Rect2(box.position,Vector2(box.size.x,2)),Rect2(box.position.x,box.end.y-2,box.size.x,2),Rect2(box.position,Vector2(2,box.size.y)),Rect2(box.end.x-2,box.position.y,2,box.size.y)]:
+	for side: Rect2 in [Rect2(box.position,Vector2(box.size.x,stroke)),
+			Rect2(box.position.x,box.end.y-stroke,box.size.x,stroke),
+			Rect2(box.position,Vector2(stroke,box.size.y)),
+			Rect2(box.end.x-stroke,box.position.y,stroke,box.size.y)]:
 		HudArt.line(self,side,fade)
 
 
 # A rule that turns down at its right end, as on the page header and item cells.
 func bracket(box: Rect2, drop := 12.0) -> void:
-	HudArt.line(self,Rect2(box.position,Vector2(box.size.x,2)))
-	HudArt.line(self,Rect2(box.end.x-2,box.position.y,2,drop))
+	HudArt.line(self,Rect2(box.position,Vector2(box.size.x,stroke)))
+	HudArt.line(self,Rect2(box.end.x-stroke,box.position.y,stroke,drop))
 
 
-func draw_rows(box: Rect2, rows: Array, chosen: int, side := -1) -> void:
-	var tall := small+13.0
+func draw_rows(box: Rect2, rows: Array, chosen: int, side := -1, min_height := 0., label := Callable()) -> void:
+	var tall := maxf(small+13.0,min_height)
 	if chosen<0:
 		tall = minf(tall,box.size.y/rows.size())
 	var fit := maxi(1,int(box.size.y/tall))
@@ -36,6 +40,9 @@ func draw_rows(box: Rect2, rows: Array, chosen: int, side := -1) -> void:
 		var base := strip.position+Vector2(0,roundf((strip.size.y+small*.68)*.5))
 		if row.mark:
 			HudArt.line(self,Rect2(strip.position.x+8,roundf(strip.get_center().y)-4,8,8),fade)
+		if label.is_valid():
+			label.call(self,strip,row,fade)
+			continue
 		var room := HudArt.font().get_string_size(row.value,HORIZONTAL_ALIGNMENT_LEFT,-1,small).x+18
 		# A long name steps down a little before it is cut.
 		var fit_wide := strip.size.x-room-26

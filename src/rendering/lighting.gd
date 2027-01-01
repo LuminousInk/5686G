@@ -76,6 +76,12 @@ func setup(root: Node3D, zone: Dictionary, camera: Camera3D) -> void:
 	sun.light_angular_distance = 0.55
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_max_distance = 64
+	# Keep the high-resolution split on feet and rail ties near the player.
+	sun.directional_shadow_split_1 = .13
+	sun.directional_shadow_split_2 = .32
+	sun.directional_shadow_split_3 = .63
+	sun.directional_shadow_fade_start = .82
+	sun.shadow_normal_bias = 1.25
 	sun.directional_shadow_blend_splits = true
 	sun.shadow_enabled = true
 	sun.light_volumetric_fog_energy = 1.4

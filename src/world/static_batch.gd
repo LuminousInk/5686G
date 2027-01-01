@@ -11,9 +11,9 @@ func add(pose: Transform3D, tint := Color.WHITE) -> void:
 	tints.append(tint)
 
 
-func publish(parent: Node3D, label: String, material: Material) -> void:
+func publish(parent: Node3D, label: String, material: Material) -> MultiMeshInstance3D:
 	if poses.is_empty():
-		return
+		return null
 	var group := MultiMesh.new()
 	group.mesh = template
 	group.transform_format = MultiMesh.TRANSFORM_3D
@@ -27,6 +27,7 @@ func publish(parent: Node3D, label: String, material: Material) -> void:
 	node.multimesh = group
 	node.material_override = material
 	parent.add_child(node)
+	return node
 
 
 func blade(a: Vector3, b: Vector3, c: Vector3, tint: Color) -> void:

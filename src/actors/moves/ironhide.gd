@@ -18,15 +18,17 @@ func act(distance: float) -> bool:
 	rest = maxi(0,rest-1)
 	if not brain.eyes.sees or distance>brain.spec.range:
 		return false
-	# A blocked ready actor must not park forever in the close hold state.
-	if rest==0 and not line():
-		return false
-	if rest==0 and turn("guns",220):
+	if rest>0:
+		return distance<5 and stand()
+	if not line():
+		return make_space(6.0)
+	if engage(220):
 		brain.enter("attack")
 		sound("mag",.6,2)
 		phase(RAISE,34)
-		return true
-	return distance<5 and stand()
+	else:
+		return sidestep(brain.eyes.spot(),5.0)
+	return true
 
 
 func stand() -> bool:
@@ -38,10 +40,16 @@ func stand() -> bool:
 func run() -> void:
 	super()
 	left -= 1
+	if step==REPOSITION:
+		reposition(6.0)
+		return
+	if step!=VENT and not tracking():
+		interrupt_burst()
+		return
 	match step:
 		RAISE:
 			brain.face(brain.eyes.spot())
-			shine(.4,Color("ff9a3c"))
+			warn(.4,Color("ff9a3c"))
 			if left<=0:
 				shine(0)
 				burst = count
@@ -50,6 +58,9 @@ func run() -> void:
 		BURST:
 			advance()
 			if left<=0:
+				if not clear_shot():
+					interrupt_burst()
+					return
 				slug()
 				burst -= 1
 				left = gap
@@ -61,6 +72,13 @@ func run() -> void:
 				step = -1
 				rest = randi_range(30,70)
 				steam.emitting = false
+
+
+func interrupt_burst() -> void:
+	if step==RAISE or burst==count:
+		break_aim()
+	else:
+		vent()
 
 
 # Keeps coming while it fires.

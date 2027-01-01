@@ -137,6 +137,9 @@ func reset() -> void:
 	sway = Vector2.ZERO
 	shot.clear()
 	stow = 0
+	if game.pad.tab>=0 or game.wrist.lift>.2:
+		stow = 1
+		hide()
 	shown = Vector4.ZERO
 	last_look = game.player.camera.global_basis if game.player.is_inside_tree() else Basis.IDENTITY
 	weight.carry(Feel.guns.get(game.weapon.id,{}))
@@ -200,7 +203,7 @@ func _process(delta: float) -> void:
 	swap_left = maxf(0,swap_left-delta)
 	var tilt := place_reload(1-reload_left/reload_time if reload_left>0 and not rigged else 0.0,1-exp(-34*delta))
 	# Lower the weapon while placing yard pieces or driving.
-	var away: bool = (game.watch and game.watch.holstered()) or game.yard.selected>=0 or game.car.driving or game.wrist.up() or game.wrist.lift>.2 or game.conversation.portrait.priority>0
+	var away: bool = (game.watch and game.watch.holstered()) or game.yard.selected>=0 or game.car.driving or game.pad.tab>=0 or game.wrist.lift>.2 or game.conversation.portrait.priority>0
 	stow = move_toward(stow,1.0 if away else 0.0,delta/HOLSTER)
 	visible = stow<1
 	var drop := smoothstep(0,1,maxf(swap_left/SWAP,stow))

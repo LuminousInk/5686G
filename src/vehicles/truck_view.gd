@@ -14,6 +14,10 @@ var slope := 0.0
 var gaze := Vector2.ZERO
 var idle := 0.0
 var reach := 6.9
+var lowered := 0.0
+var flatten := 0.0
+var under_roof := false
+var canopy := CapsuleShape3D.new()
 var drag := Vector3.ZERO
 var lag := Vector3.ZERO
 var swift := 0.0
@@ -34,6 +38,7 @@ func _init(vehicle) -> void:
 	shot.fov = 72
 	car.add_child(shot)
 	ball.radius = .28
+	canopy.radius = ball.radius
 	query.shape = ball
 
 
@@ -97,13 +102,15 @@ func tick(delta: float) -> void:
 	var turn := Basis(Vector3.UP,heading+gaze.x+PI)*Basis(Vector3.RIGHT,TILT+gaze.y+slope*.6)
 	var measured: bool=not car.measured_fit.is_empty() and car.measured_fit.scope=="full"
 	var height: float=float(car.measured_fit.camera.chase_height) if measured else 2.95
-	var pivot := frame.origin+Vector3.UP*height-lag
+	var anchor_height := minf(height,float(car.measured_fit.seat.y) if measured else HOOD.y)
+	var anchor := frame.origin+Vector3.UP*anchor_height-lag
 	surge = move_toward(surge,float(car.boost.on),delta*(4.5 if car.boost.on else 1.8))
 	var distance: float=float(car.measured_fit.camera.chase_distance) if measured else 6.7
 	var want := distance+clampf(swift,0,30)*.045+surge*.9
-	var near := lerpf(reach,want,1-exp(-delta*2.2))
-	reach = minf(clear(pivot,turn.z,near),near)
-	var chase := Transform3D(turn,pivot+turn.z*reach)
+	# start() samples with zero delta. Don't inherit the last parking spot's wall.
+	var near := want if delta==0 else lerpf(reach,want,1-exp(-delta*2.2))
+	var eye := chase_eye(anchor,height-anchor_height,turn.z,near,delta)
+	var chase := Transform3D(turn,eye)
 	var seat := chase
 	if hood_available:
 		seat=Transform3D(frame.basis*Basis(Vector3.UP,PI+gaze.x)*Basis(Vector3.RIGHT,-.05+gaze.y),frame*(TruckChassis.vector(car.measured_fit.camera.hood) if measured else HOOD))
@@ -115,14 +122,54 @@ func tick(delta: float) -> void:
 	shot.fov = lerpf(70,84,pow(clampf(swift/29,0,1),1.4))+blend*4+smoothstep(0,1,surge)*12
 
 
+# Lower the rising camera arm under a low roof without changing aim.
+func chase_eye(anchor: Vector3, height: float, boom: Vector3, near: float, delta: float) -> Vector3:
+	query.exclude = car.space.others()
+	# A roof can clear the pivot by centimetres but block the rising arm.
+	var top := height+maxf(0,boom.y*near)
+	var room := headroom(anchor,top,boom*near,delta)
+	var blocked := maxf(0,height-room)
+	lowered = blocked if delta==0 else maxf(blocked,lowered*exp(-delta*5))
+	under_roof = room<top
+	flatten = float(under_roof) if delta==0 else move_toward(flatten,float(under_roof),delta*6)
+	var pivot := anchor+Vector3.UP*maxf(0,height-lowered)
+	if boom.y>0 and flatten>0:
+		boom.y *= 1-flatten
+		boom = boom.normalized()
+	reach = clear(pivot,boom,near)
+	# A low roof may force a quicker descent than the normal glide.
+	if boom.y>0 and under_roof and reach<near:
+		var flat := boom.slide(Vector3.UP).normalized()
+		var span := clear(pivot,flat,near)
+		if span>reach:
+			reach = span
+			boom = flat
+			flatten = 1
+	return pivot+boom*reach
+
+
+# A sweep ignores obstacles already touching its starting sphere. Sweep up
+# from inside the cab first, then run the chase arm from that clear pivot.
+func headroom(anchor: Vector3, top: float, boom: Vector3, delta: float) -> float:
+	var room := clear(anchor,Vector3.UP,top) if top>0 else 0.0
+	# Under a bridge, keep the arm low until the camera has also cleared it.
+	if room<top or (delta>0 and under_roof and top>0):
+		var way := boom.slide(Vector3.UP).normalized()
+		canopy.height = boom.length()+ball.radius*2
+		query.shape = canopy
+		query.transform = Transform3D(Basis(Quaternion(Vector3.UP,way)),anchor+way*boom.length()*.5)
+		query.motion = Vector3.UP*top
+		var span: PackedFloat32Array = car.get_world_3d().direct_space_state.cast_motion(query)
+		query.shape = ball
+		if span[0]<1:
+			room = minf(room,top*span[0]-.06)
+	return room
+
+
 # Pull in front of walls before they cut the view.
 func clear(from: Vector3, way: Vector3, want: float) -> float:
-	var out: Array[RID] = [car.get_rid(),game.player.get_rid()]
-	for body in game.targets:
-		if is_instance_valid(body):
-			out.append(body.get_rid())
-	query.exclude = out
 	query.transform = Transform3D(Basis.IDENTITY,from)
 	query.motion = way*want
 	var far: PackedFloat32Array = car.get_world_3d().direct_space_state.cast_motion(query)
-	return want if far[0]>=1 else maxf(.6,want*far[0]-.06)
+	# Even a beam within the first half metre must stay behind the camera.
+	return want if far[0]>=1 else maxf(0,want*far[0]-.06)

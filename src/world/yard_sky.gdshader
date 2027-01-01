@@ -9,6 +9,7 @@ uniform bool pictured = false;
 uniform float photo_sun = 0.598;
 uniform float photo_span = 0.5234;
 uniform vec3 hour = vec3(1.0);
+uniform bool low_detail = false;
 varying vec3 way;
 
 void vertex() {
@@ -56,12 +57,7 @@ vec3 seen_sky(vec3 d) {
 	return sky + vec3(1.0, 0.86, 0.66) * (0.10 * pow(toward, 6.0) + 0.55 * pow(toward, 60.0) + 6.0 * smoothstep(0.99985, 0.99994, toward));
 }
 
-void fragment() {
-	vec3 d = normalize(way);
-	if (pictured) {
-		ALBEDO = seen_sky(d) * hour;
-		ALPHA = 1.0;
-	} else {
+vec3 open_sky(vec3 d) {
 	float up = max(d.y, 0.0);
 	vec3 light = normalize(sun);
 	float toward = max(dot(d, light), 0.0);
@@ -69,8 +65,14 @@ void fragment() {
 	vec3 sky = mix(vec3(0.80, 0.70, 0.55), vec3(0.42, 0.50, 0.56), smoothstep(0.0, 0.20, up));
 	sky = mix(sky, vec3(0.16, 0.25, 0.37), smoothstep(0.12, 0.85, up));
 	sky += vec3(1.0, 0.78, 0.50) * (0.42 * pow(toward, 5.0) + 1.6 * pow(toward, 90.0));
+	if (up <= 0.015) return sky;
 	// Project onto a flat ceiling so clouds run together toward the skyline.
 	vec2 plane = d.xz / (up + 0.10);
+	float seen = smoothstep(0.015, 0.16, up);
+	if (low_detail) {
+		float thin = smoothstep(0.45, 0.78, cloud(plane * vec2(0.42, 1.5), 3));
+		return mix(sky, vec3(0.91, 0.84, 0.73), thin * 0.55 * seen);
+	}
 	vec2 bend = vec2(cloud(plane * 0.55, 3), cloud(plane * 0.55 + 9.0, 3));
 	float high = cloud(plane * vec2(0.42, 1.5) + bend * 1.7, 6);
 	float veil = smoothstep(0.46, 0.80, high) * 0.62;
@@ -82,10 +84,12 @@ void fragment() {
 	float lit = clamp(0.55 + (body - side) * 3.4, 0.0, 1.0);
 	vec3 tone = mix(vec3(0.40, 0.385, 0.40), vec3(1.10, 1.00, 0.86), lit);
 	tone += vec3(0.9, 0.66, 0.4) * pow(toward, 8.0) * 0.6;
-	float seen = smoothstep(0.015, 0.16, up);
 	sky = mix(sky, vec3(0.96, 0.90, 0.82), veil * seen);
-	sky = mix(sky, tone, bank * 0.90 * seen);
-	ALBEDO = sky * 1.0;
+	return mix(sky, tone, bank * 0.90 * seen);
+}
+
+void fragment() {
+	vec3 d = normalize(way);
+	ALBEDO = pictured ? seen_sky(d) * hour : open_sky(d);
 	ALPHA = 1.0;
-	}
 }

@@ -8,6 +8,8 @@ var game
 var serial := 0
 var prey: Node3D
 var sees := false
+var sampled := false
+var last_seen := Vector3.INF
 # Ticks the target has been in view, and since it was last.
 var since := 0
 var unseen := 999
@@ -33,12 +35,23 @@ func spot() -> Vector3:
 	return prey.position if is_instance_valid(prey) else game.player.position
 
 
+# A turn toward cover may outlast visual contact. Use the last report,
+# never a moving target's hidden transform.
+func contact() -> Vector3:
+	if sees:
+		return last_seen
+	if brain.squad and brain.squad.known.is_finite():
+		return brain.squad.known
+	return last_seen if last_seen.is_finite() else brain.actor.position
+
+
 func eye() -> Vector3:
 	return brain.actor.position+Vector3.UP*high
 
 
 func tick() -> void:
-	if brain.clock==1 or (brain.clock+serial)%EVERY==0:
+	sampled = brain.clock==1 or (brain.clock+serial)%EVERY==0 or (sees and not tracks(prey))
+	if sampled:
 		look()
 	if sees:
 		since += 1
@@ -50,20 +63,33 @@ func tick() -> void:
 
 func look() -> void:
 	var best: Node3D
-	if game.hp>0 and views(game.player):
-		best = body_of(game.player)
-	for ally in friends():
-		if (not best or brain.actor.position.distance_to(ally.position)<brain.actor.position.distance_to(best.position)-1.5) and views(ally):
+	var defenders := friends()
+	var player := body_of(game.player)
+	# Keep the current defender through a near tie. The same margin applies
+	# whether a defender or the player is the challenger.
+	if sees and is_instance_valid(prey) and prey in defenders and views(prey):
+		best = prey
+	if game.hp>0 and nearer(player,best) and views(player):
+		best = player
+	for ally in defenders:
+		if nearer(ally,best) and views(ally):
 			best = ally
+	if best and (not sees or best!=prey):
+		since = 0
 	sees = best!=null
 	if best:
 		if since==0 and brain.squad and brain.squad.fresh>240:
 			brain.say("spotted")
 		prey = best
-		if brain.squad and best==body_of(game.player):
+		last_seen = best.position
+		if brain.squad and best==player:
 			brain.squad.sight(best.position)
-	elif not is_instance_valid(prey) or prey!=body_of(game.player):
-		prey = body_of(game.player)
+	else:
+		prey = player
+
+
+func nearer(candidate: Node3D, current: Node3D) -> bool:
+	return not current or brain.actor.position.distance_to(candidate.position)<brain.actor.position.distance_to(current.position)-1.5
 
 
 # People the story puts on the wall. The list may not exist yet.
@@ -90,6 +116,27 @@ func views(target: Node3D) -> bool:
 func clear(from: Vector3, body: Node3D, tall: float) -> bool:
 	var skip: Array = brain.squad.rids if brain.squad else [brain.actor.get_rid()]
 	return game.ray(from,body.position+Vector3.UP*tall,skip).get("collider")==body
+
+
+# Once a warning begins, it belongs to the defender who earned it.
+func tracks(marked) -> bool:
+	if not sees or not is_instance_valid(marked) or marked!=prey:
+		return false
+	if marked==body_of(game.player):
+		return game.hp>0
+	return marked in game.allies and int(marked.get_meta("hp",0))>0
+
+
+# Vision ignores squadmates. A released projectile cannot. A corner can
+# also split the eye from the origin when both have a view of the target.
+func clear_from(origin: Vector3) -> bool:
+	if not sees or not is_instance_valid(prey):
+		return false
+	var at := spot()+Vector3.UP
+	var skip := [brain.actor.get_rid()]
+	return game.ray(eye(),at,skip).get("collider")==prey \
+		and (origin.is_equal_approx(eye()) or game.ray(eye(),origin,skip).is_empty()) \
+		and game.ray(origin,at,skip).get("collider")==prey
 
 
 # Is this hostile somewhere the player can see it coming?

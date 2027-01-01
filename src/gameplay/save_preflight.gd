@@ -14,6 +14,15 @@ static func prepare(game, text: String, legacy: bool, temple: bool) -> Dictionar
 	progress.extra = game.plots.sums(state.plots)
 	var convoy := ConvoyState.new()
 	if state.has("convoy"):
+		# The camp ration chest and the yard SupplyLocker are one container.
+		# Older signed saves may have only one receipt. Honor either without
+		# awarding supplies or touching the source file on Continue.
+		if "locker" in state.looted and "locker" not in state.convoy.found:
+			state.convoy.found.append("locker")
+			if state.convoy.tracked=="locker":
+				state.convoy.tracked = ""
+		elif "locker" in state.convoy.found and "locker" not in state.looted:
+			state.looted.append("locker")
 		convoy.restore(state.convoy,int(doc.day))
 		progress.convoy = ConvoyState.bonuses(convoy.profile)
 	if not progress.restore(state.progress) or doc.player.hp>progress.max_hp():

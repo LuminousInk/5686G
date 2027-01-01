@@ -1,5 +1,7 @@
 extends "res://tests/brazos_cutout.gd"
 
+const Iron = preload("iron_roles.gd")
+
 # Walk in from the Exchange with the full district present. NORTH_MODELS=1
 # requires the privately staged components, including the removable hot plate.
 const ROOM := "Room_fort_hood_blast_bunker_03/PermanentShell"
@@ -189,7 +191,8 @@ func reload_ward() -> bool:
 	var saved: Dictionary=game.saves.deltas.changes()
 	if not game.saves.restore(snapshot) or not await settle():
 		return false
-	if game.saves.deltas.changes()!=saved or game.bag.count("circuitry")!=n or sector.has_node("triage_coil"):
+	if game.saves.deltas.changes()!=saved or game.bag.count("circuitry")!=n or sector.has_node("triage_coil") \
+			or not Iron.verify("fort_hood",sector,[LOOT]):
 		return false
 	for key in seen:
 		if key=="coil":
@@ -207,7 +210,7 @@ func route() -> bool:
 	actor.position=world.sectors.location("waco_bridge",[17.63,.7,-212.05])
 	actor.velocity=Vector3.ZERO
 	actor.move(Vector2.ZERO)
-	if not await settle() or not world.wayside.active.has(16):
+	if not await settle() or not world.wayside.active.has(16) or not Iron.verify("fort_hood",sector):
 		return false
 	for key in GROUP:
 		if not check_piece(key,shell.get_node("Foundation")):
@@ -242,11 +245,15 @@ func run() -> void:
 	if OS.has_environment("BRAZOS_TRACE"):
 		trace=FileAccess.open(OS.get_environment("BRAZOS_TRACE"),FileAccess.WRITE)
 		trace.store_line("physics_tick,mode,x,y,z")
-	var zone=load("res://main.tscn").instantiate()
-	root.add_child(zone)
-	for frame in 15:
-		await physics_frame
-	game=zone.get_node("Game")
+	# Waco has no desk destination. Enter the game through Austin first,
+	# then place the local walk at the existing Exchange approach.
+	var desk := preload("../asset-pipeline/metroplex/checks/arrival.gd").new()
+	if not await desk.open(self) or not await desk.land("capitol"):
+		printerr("Travel desk unavailable")
+		await desk.close()
+		quit(1)
+		return
+	game=desk.host.game
 	world=game.corridor
 	actor=game.player
 	for child in actor.get_children():
@@ -256,4 +263,5 @@ func run() -> void:
 	if trace:
 		trace.close()
 	print("Connally east triage ",good," strict ",strict," walk ticks ",steps)
+	await desk.close()
 	quit(0 if good else 1)

@@ -15,6 +15,11 @@ var collision := {}
 var complete := []
 var foreman: Node3D
 var reactor: Node3D
+var fittings := {}
+var fitting: MeshInstance3D
+var rest := Vector3.ZERO
+var seating: Tween
+var dust: CPUParticles3D
 
 
 func build(kit: Kit, base) -> void:
@@ -171,7 +176,8 @@ func _wall(root: Node3D) -> void:
 		k.block(root,Vector3(x,.547,0),Vector3(.128,1.121,.128),k.LEATHER,0,.013)
 	for i in 5:
 		k.block(root,Vector3(0,.144+i*.207,.086),Vector3(2.2,.18,.116),k.OAK,0,.018)
-	k.block(root,Vector3(0,.53,.207),Vector3(1.95,.143,.086),k.GREEN,.42).rotation.z = .38
+	fittings.defense = k.block(root,Vector3(0,.53,.207),Vector3(1.95,.143,.086),k.GREEN,.42)
+	fittings.defense.rotation.z = .38
 	k.lantern(root,Vector3(.91,1.114,0),1.31)
 	collision.defense = k.solid(root,Vector3(0,.541,.046),Vector3(2.22,1.1,.298),"defense")
 
@@ -182,7 +188,7 @@ func _still(root: Node3D) -> void:
 		var z := .12 if i%2 else -.12
 		k.tube(root,Vector3(-.199,1.17+i*.069,z),Vector3(.199,1.17+i*.069,-z),.022,k.COPPER,.68)
 	k.tube(root,Vector3(.224,1.51,-.12),Vector3(.42,.51,.21),.02,k.COPPER,.7)
-	k.tube(root,Vector3(.45,.029,.239),Vector3(.45,.366,.239),.129,k.STEEL,.68,1.21)
+	fittings.still = k.tube(root,Vector3(.45,.029,.239),Vector3(.45,.366,.239),.129,k.STEEL,.68,1.21)
 	placard(root,Vector3(0,.734,.362),"DRINK")
 	k.lamp(root,Vector3(.443,1.39,.52),"acdbff",1.55,3.1)
 	collision.still = k.solid(root,Vector3(0,.63,0),Vector3(.79,1.27,.74),"still")
@@ -196,7 +202,8 @@ func _berths(root: Node3D) -> void:
 		k.block(root,Vector3(0,y,0),Vector3(1.473,.106,2.097),k.OAK,0,.016)
 		k.block(root,Vector3(0,y+.094,0),Vector3(1.407,.169,2.022),k.GREEN,0,.066)
 		k.block(root,Vector3(0,y+.183,-.621),Vector3(.972,.158,.452),k.CANVAS,0,.076)
-	k.block(root,Vector3(0,2.,0),Vector3(1.71,.056,2.46),k.CANVAS).rotation.x = .13
+	fittings.shelter = k.block(root,Vector3(0,2.,0),Vector3(1.71,.056,2.46),k.CANVAS)
+	fittings.shelter.rotation.x = .13
 	k.lantern(root,Vector3(.64,1.413,.834),.92)
 	collision.shelter = k.solid(root,Vector3(0,.856,0),Vector3(1.51,1.71,2.104),"shelter")
 
@@ -208,7 +215,71 @@ func _status() -> void:
 		reactor.get_node("Online").visible = "reactor" in complete
 
 
+# Only Field calls this after payment or collection. Never infer success
+# from a sync, which also runs on travel and checkpoint restore.
+func respond(id: String, site: Variant = null) -> void:
+	if VfxParts.reduced_motion():
+		return
+	# The supply locker stays solid. Use its facing surface like a repair.
+	if id=="locker":
+		site = camp.aim_at(id)
+	if id in bins and id!="locker":
+		# The source has already disappeared. Leave the dust in the yard.
+		dust = VfxParts.work_dust(self,to_local(bins[id].global_position)+Vector3.UP*.13,Vector3(.48,0,.4),true)
+	elif id in fittings:
+		_seat(fittings[id],Vector3.UP*.095)
+		var foot := to_local(progress[id].global_position)+Vector3.UP*.06
+		var span: Vector3 = collision[id].get_child(0).shape.size
+		seating.tween_callback(_contact.bind(foot,span))
+	elif site is Vector3:
+		var at: Vector3 = site
+		if id=="truck":
+			# The original hub stays at the work site even when the truck
+			# hands over to the driveable vehicle at the east bay.
+			var wheel: MeshInstance3D = camp.pool.tires[id]
+			at = wheel.to_global(wheel.get_aabb().get_center())
+		else:
+			var camera: Camera3D = camp.game.player.camera
+			var eye := camera.global_position
+			var skip := [camp.game.player.get_rid()]
+			var hit := {}
+			var parked: bool = id in camp.pool.tires
+			if parked:
+				# The fitted wheel can be on the far side. Shake dust off
+				# the panel the player faced when they opened the work order.
+				_seat(camp.pool.tires[id],Vector3.RIGHT*.08)
+				hit = camp.game.ray(eye,eye-camera.global_basis.z*3.28,skip)
+			if not hit or hit.collider.get_meta("camp","")!=id:
+				hit = camp.game.ray(eye,site,skip)
+			if hit and hit.collider.get_meta("camp","")==id:
+				# Settle below the point of aim, along the face of the panel.
+				at = hit.position+hit.normal*.09+Vector3.DOWN.slide(hit.normal)*(.30 if parked else .16)
+		dust = VfxParts.work_dust(self,to_local(at),Vector3(.17,0,.12),true)
+		dust.scale_amount_min = .46
+		dust.scale_amount_max = .72
+		dust.color.a = .24
+
+
+func _seat(part: MeshInstance3D, offset: Vector3) -> void:
+	fitting = part
+	rest = part.position
+	part.position += offset
+	seating = part.create_tween()
+	seating.tween_property(part,"position",rest,.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+
+func _contact(foot: Vector3, span: Vector3) -> void:
+	if not VfxParts.reduced_motion():
+		dust = VfxParts.work_dust(self,foot,span)
+
+
 func sync(record: ConvoyState) -> void:
+	if seating and seating.is_valid():
+		seating.kill()
+		fitting.position = rest
+	if is_instance_valid(dust):
+		dust.hide()
+		dust.queue_free()
 	complete = record.fixed
 	_status()
 	for id in progress:

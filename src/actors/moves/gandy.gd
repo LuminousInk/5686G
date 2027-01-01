@@ -8,6 +8,7 @@ const SLAM := 3.7
 const HANDS := 3.15
 const SPOIL := 40
 var mark := Vector3.INF
+var focus: Node3D
 var ring: MeshInstance3D
 var barrel: Node3D
 var supply := 50
@@ -50,9 +51,10 @@ func act(distance: float) -> bool:
 		mark = body.position
 		phase(RAISE,52)
 		return true
-	if supply==0 and distance>8 and distance<25 and turn("guns",120):
-		mark = brain.legs.landing(brain.eyes.spot())
-		if mark!=Vector3.INF:
+	if supply==0 and distance>8 and distance<25:
+		mark = brain.legs.landing(brain.eyes.contact())
+		if mark!=Vector3.INF and turn("guns",120):
+			focus = brain.eyes.prey
 			brain.enter("attack")
 			brain.say("charge")
 			brain.show_clip("attack2",true,.5)
@@ -69,15 +71,18 @@ func run() -> void:
 	left -= 1
 	match step:
 		HEAVE:
-			brain.face(brain.eyes.spot(),.08)
+			brain.face(mark,.08)
 			var up := smoothstep(0,.55,1-left/float(LIFT))
 			if barrel:
 				barrel.position = Vector3(0,lerpf(.3,HANDS,up),lerpf(-1.3,-.25,up))
 				barrel.rotation = Vector3(0,0,PI*.5*up)
-			# It throws where you were a moment ago, a little ahead if you run in a straight line.
-			if left>20:
-				var lead: Vector3 = game.player.velocity*Vector3(1,0,1)*.45 if brain.eyes.prey==game.player else Vector3.ZERO
-				var seen: Vector3 = brain.legs.landing(brain.eyes.spot()+lead)
+			# Once lifted, the barrel still flies if the target disappears.
+			# Keep the last visible landing point even if another defender appears.
+			if not brain.eyes.tracks(focus):
+				focus = null
+			if left>20 and focus and brain.eyes.sampled:
+				var lead: Vector3 = game.player.velocity*Vector3(1,0,1)*.45 if focus==game.player else Vector3.ZERO
+				var seen: Vector3 = brain.legs.landing(brain.eyes.contact()+lead)
 				mark = seen if seen!=Vector3.INF else mark
 			shine(.3,Color("ffb040"))
 			if left<=12:
@@ -130,6 +135,10 @@ func struck(remaining: int) -> void:
 
 
 func cancel() -> void:
+	if step==HEAVE:
+		supply = maxi(supply,60)
+	if step in [RAISE,GASP]:
+		rest = maxi(rest,70)
 	super()
 	target(-1)
 	drop()

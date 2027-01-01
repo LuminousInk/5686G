@@ -6,6 +6,7 @@ enum {ROAR,PAW,CHARGE,SKID,DAZED}
 const SPEED := 10.5
 const RUN := 21.0
 var way := Vector3.ZERO
+var focus: Node3D
 var gone := 0.0
 var roared := false
 var hit_once := false
@@ -25,6 +26,7 @@ func act(distance: float) -> bool:
 		return true
 	if rest==0 and distance>5.5 and distance<17 and absf(brain.eyes.spot().y-body.position.y)<1.2 and open_ground() and turn("claws",260):
 		brain.enter("attack")
+		focus = brain.eyes.prey
 		brain.say("charge")
 		sound("dirt",.4,6)
 		phase(PAW,34 if brain.rage else 48)
@@ -63,18 +65,28 @@ func struck(remaining: int) -> void:
 		enrage()
 
 
+func cancel() -> void:
+	if step in [PAW,CHARGE,SKID,DAZED]:
+		rest = maxi(rest,70)
+	super()
+
+
 func run() -> void:
 	left -= 1
 	match step:
 		ROAR:
-			brain.face(brain.eyes.spot(),.05)
+			brain.face(brain.eyes.contact(),.05)
 			brain.posture(Vector2(-.2,-.05),.08)
 			if left<=0:
 				step = -1
 		PAW:
 			# It lines up, then sets its feet. The last third of a second is yours.
 			if left>14:
-				brain.face(brain.eyes.spot(),.1)
+				if not brain.eyes.tracks(focus):
+					cancel()
+					brain.enter("patrol")
+					return
+				brain.face(brain.eyes.contact(),.1)
 			brain.posture(Vector2(.22,.14),.1)
 			if left%16==0:
 				sound("dirt",.5,3)

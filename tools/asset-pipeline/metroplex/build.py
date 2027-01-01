@@ -1,5 +1,6 @@
 """Build the private Metroplex dependency scenes from verified owner exports."""
 import argparse
+import csv
 import hashlib
 import io
 import re
@@ -132,6 +133,7 @@ def signage(sources, rows, zips, out):
                              grade=row["grade"], sha256=row["sha256"],
                              rights="Private review only. Underlying rights unverified.")
     (out / "signage.json").write_text(json.dumps(receipts, indent=2, sort_keys=True)+"\n")
+    return receipts
 
 
 def scene(site, roles, cache=None):
@@ -153,6 +155,30 @@ def scene(site, roles, cache=None):
     lines.extend(['}', 'shapes = {'])
     lines.append(',\n'.join(f'"{key}": ExtResource("col_{key}")' for key in hulls))
     return '\n'.join(lines + ['}', ''])
+
+
+def check_districts(sites, receipt, signs):
+    """Only expose the reviewed shared-map generation to the live sector loader."""
+    with (HERE / "sources_shared.csv").open(newline="", encoding="utf-8") as file:
+        rows = list(csv.DictReader(file))
+    reviewed = {r["selection"]: r for r in rows}
+    posters = {key for key in reviewed if key.startswith("poster_")}
+    require(len(reviewed) == len(rows) and sites.keys() == {"dealey", "stockyards"}
+            and receipt.keys() == reviewed.keys() - posters and {"poster_" + key for key in signs} == posters,
+            "Changed Metroplex district or component set")
+    for site, roles in sites.items():
+        expected = {key for key in receipt if site in reviewed[key]["sector"].split()}
+        require(len(roles) == len(expected) and set(roles) == expected,
+                f"Changed Metroplex roles for {site}")
+    for key, part in receipt.items():
+        row = reviewed[key]
+        require(part["ls_tag"] == row["tag"] and part["source_sha256"] == row["source_sha256"]
+                and part["sha256"] == row["asset_sha256"] and isinstance(part.get("images"), dict),
+                f"Unreviewed shared-map component {key}")
+    for key, poster in signs.items():
+        row = reviewed["poster_" + key]
+        require(poster["areas"] == row["sector"].split() and poster["ls_tag"] == row["tag"]
+                and poster["sha256"] == row["asset_sha256"], f"Changed Metroplex sign {key}")
 
 
 def cache_shapes(project, godot):
@@ -183,7 +209,6 @@ def build(audit, sources, project):
     rows = load_audit(audit)
     packs = selections(HERE / "models.json")
     sites = json.loads((HERE / "districts.json").read_text())
-    require(set(sites) <= {"dealey", "carswell", "robco", "stockyards"}, "Unknown sector")
     needed = {role for roles in sites.values() for role in roles}
     require(needed == {key for group in packs.values() for key, spec in group}, "Part roster drift")
     zips = sorted(sources.rglob("*.zip"))
@@ -207,9 +232,9 @@ def build(audit, sources, project):
                              rights="Private review only. Underlying rights unverified.")
                 receipt[key] = entry
             print(row["asset_tag"], len(roles), "models")
-        signage(sources, rows, zips, out)
+        signs = signage(sources, rows, zips, out)
+        check_districts(sites, receipt, signs)
         for name, roles in sites.items():
-            require(len(set(roles)) == len(roles) and set(roles) <= receipt.keys(), "Bad model bindings")
             require((HERE / (name + ".gd")).exists(), "Missing district source")
             (out / (name + ".tscn")).write_text(scene(name, roles))
         for path in [LIB / "site.gd", *HERE.glob("*.gd")]:

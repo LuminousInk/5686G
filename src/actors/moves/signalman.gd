@@ -4,6 +4,7 @@ extends GunPloy
 enum {SPIN,STREAM,COOL}
 const ROUNDS := 9
 var burst := 0
+var before_stream := 0
 
 
 func begin() -> void:
@@ -15,11 +16,16 @@ func act(distance: float) -> bool:
 	rest = maxi(0,rest-1)
 	if not brain.eyes.sees or distance>brain.spec.range:
 		return false
-	if rest==0 and turn("guns",240):
+	if rest==0 and not line():
+		return make_space(9.0)
+	if rest==0 and engage(240):
+		before_stream = fired
 		brain.enter("attack")
-		shine(.3,Color("ffd070"))
 		sound("click",.7)
 		phase(SPIN,34)
+		warn(.3,Color("ffd070"))
+	elif rest==0 or not line():
+		return sidestep(brain.eyes.spot(),brain.spec.range*.55)
 	elif distance>brain.spec.range*.55:
 		return false
 	else:
@@ -31,11 +37,19 @@ func act(distance: float) -> bool:
 func run() -> void:
 	super()
 	left -= 1
-	var at: Vector3 = brain.eyes.spot()+Vector3.UP
+	if step==REPOSITION:
+		reposition(9.0)
+		return
+	if step!=COOL and not tracking():
+		interrupt_stream()
+		return
+	var at: Vector3 = brain.eyes.contact()+Vector3.UP
 	brain.face(at,.03)
 	match step:
 		SPIN:
-			if left<=0:
+			if left>0:
+				warn(.3,Color("ffd070"))
+			else:
 				shine(0)
 				burst = ROUNDS
 				phase(STREAM,1)
@@ -44,19 +58,28 @@ func run() -> void:
 				return
 			# The barrel only reaches a narrow arc ahead.
 			if flat_to(at).dot(-body.basis.z)>.95:
+				if not shoot(at):
+					interrupt_stream()
+					return
 				brain.show_clip("attack",true)
-				shoot(at)
 			burst -= 1
 			left = 8
-			if burst<=0 or not brain.eyes.sees:
-				hiss(1.7)
-				brain.expose(1.5,80)
-				shine(.4,Color("bfe8ff"))
-				release()
-				phase(COOL,80)
+			if burst<=0:
+				interrupt_stream()
 		COOL:
 			brain.enter("patrol")
 			if left<=0:
 				shine(0)
 				step = -1
 				rest = 50
+
+
+func interrupt_stream() -> void:
+	if fired==before_stream:
+		break_aim()
+		return
+	hiss(1.7)
+	brain.expose(1.5,80)
+	shine(.4,Color("bfe8ff"))
+	release()
+	phase(COOL,80)
