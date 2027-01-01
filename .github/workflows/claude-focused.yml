@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: sides, script: 'act1_sides', watch: '0', touch: '', args: ''}
+          - {name: loop, script: 'loop_survey', watch: '0', touch: '', args: ''}
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
