@@ -7,6 +7,7 @@ uniform sampler2D foliage : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D direction : filter_linear_mipmap, repeat_disable;
 // Sun through the crown from behind, strongest at its ragged edge.
 uniform float leaf_light : hint_range(0.0, 1.0) = 1.0;
+varying vec3 through;
 
 void vertex() {
 	vec3 centre = vec3(0.,.5,0.);
@@ -45,5 +46,16 @@ void fragment() {
 	NORMAL = normalize(mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX) * local);
 	ALBEDO = texel.rgb;
 	ROUGHNESS = .94;
-	BACKLIGHT = ALBEDO * vec3(1.18,1.10,.56) * mix(.46,.15,smoothstep(.33,.95,texel.a)) * leaf_light;
+	through = vec3(1.24,1.13,.50) * mix(.50,.16,smoothstep(.33,.95,texel.a)) * leaf_light;
+}
+
+// The usual matt shading, and what shines through: a little from any side, far
+// more when the sun stands behind the leaf and the eye looks towards it.
+void light(){
+	vec3 lit=LIGHT_COLOR*ATTENUATION/PI;
+	float face=clamp(dot(NORMAL,LIGHT),0.,1.);
+	float into=clamp(dot(-VIEW,LIGHT),0.,1.);
+	into*=into;
+	DIFFUSE_LIGHT+=lit*(face+through*(.22*(1.-face)+2.1*into*into));
+	SPECULAR_LIGHT+=lit*face*.017;
 }
