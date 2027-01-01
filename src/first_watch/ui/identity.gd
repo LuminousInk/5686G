@@ -29,7 +29,7 @@ static func mobile_text(panel, r: Rect2, words: String, font: Font, px: int, col
 
 
 static func hint(panel, rect: Rect2) -> void:
-	var help := "Y   Turn      X   View" if panel.using_pad else "Drag to turn      Z   View"
+	var help: String = panel.way("Drag to turn","Drag to turn      Z   View","Y   Turn      X   View")
 	panel.ink(rect,help,panel.BODY,21,panel.dim,2)
 
 

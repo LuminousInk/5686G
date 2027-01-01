@@ -210,7 +210,7 @@ func _action() -> String:
 
 
 func _foot(p: Vector2) -> void:
-	var hint := "D-pad   Browse    /    A   Select    /    Y   Gear" if using_pad else "Arrows   Browse     /     E   Select     /     I   Gear"
+	var hint := way("Tap an entry to read it.","Arrows   Browse     /     E   Select     /     I   Gear","D-pad   Browse    /    A   Select    /    Y   Gear")
 	ink(Rect2(p+Vector2(40,560),Vector2(581,40)),hint,BODY,21,BONE,0,true)
 	var numbers := "DAY %02d     %d WATER     %d FOOD     %d POWER FREE" % [state.day,ledger.count("water"),ledger.count("food"),w.game.plots.power.spare()]
 	ink(Rect2(p+Vector2(614,560),Vector2(575,40)),numbers,TYPE,19,IVORY,2,true)

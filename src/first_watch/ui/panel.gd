@@ -240,3 +240,14 @@ func handle(event: InputEvent) -> void:
 		var code := key_for(event)
 		if code:
 			keypress(code, event)
+
+
+# True on phones, tablets and the shared touch build, before there is a game to ask.
+static func fingers() -> bool:
+	return Front.touch or OS.has_feature("mobile") or OS.get_environment("LONESTAR_TOUCH")!="" \
+		or (OS.has_feature("web") and OS.has_feature("owner_preview") and OS.has_feature("owner_web"))
+
+
+# Say how in the player's own terms. Nobody with a touch screen has arrow keys.
+func way(tapping: String, keys: String, pad: String) -> String:
+	return pad if using_pad else tapping if fingers() else keys
