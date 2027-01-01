@@ -1,0 +1,87 @@
+name: Claude focused native checks
+on:
+  push:
+    branches: ['review/claude-**']
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: bevel, script: 'build_bevel', watch: '', touch: '', args: ''}
+          - {name: native-suite, script: 'run_all', watch: '0', touch: '', args: ''}
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - name: Keep only the new test on current main
+        if: matrix.base
+        run: git checkout origin/main -- src/beta src/gameplay src/first_watch src/story
+      - name: Official Godot 4.6.3
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: timeout 900s godot --headless --path src --import 2>&1 | tail -5
+      - name: Run
+        run: |
+          set -o pipefail
+          export XDG_DATA_HOME="$(mktemp -d)" LONESTAR_FIRST_WATCH=${{ matrix.watch }} LONESTAR_NATIVE_DESK_LOGICAL_WINDOW=1
+          cmd=(godot --headless --path src --fixed-fps 60)
+          if [ "${{ matrix.script }}" = run_all ]; then
+            export ROUNDHOUSE_TEST_SAVE="$(mktemp)"
+            cmd=(godot --headless --path src --script res://tests/run_all.gd)
+          elif [ -n "${{ matrix.script }}" ]; then
+            export LONESTAR_FRONT=1 LONESTAR_TOUCH=${{ matrix.touch }}
+            cmd+=(-s res://tests/${{ matrix.script }}.gd)
+          fi
+          timeout 1500s "${cmd[@]}" ${{ matrix.args }} 2>&1 | tee "$RUNNER_TEMP/run.log"
+          ! grep -Eq 'SCRIPT ERROR|Parse Error:|^ERROR:' "$RUNNER_TEMP/run.log"
+  picture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: ab-desktop, method: forward_plus, driver: vulkan, touch: ''}
+          - {name: ab-phone, method: gl_compatibility, driver: opengl3, touch: '1'}
+    name: ${{ matrix.name }}
+    env:
+      LP_NUM_THREADS: '4'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Official Godot 4.6.3 and software graphics
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xauth mesa-vulkan-drivers libvulkan1 libgl1-mesa-dri fonts-dejavu-core >/dev/null
+      - run: timeout 900s godot --headless --path src --import 2>&1 | tail -3
+      - name: Compare
+        run: |
+          set -o pipefail
+          export XDG_DATA_HOME="$(mktemp -d)" VK_DRIVER_FILES="$(ls /usr/share/vulkan/icd.d/lvp*.json | head -1)" LONESTAR_TOUCH=${{ matrix.touch }}
+          mkdir -p "$RUNNER_TEMP/views" && export AB_OUT="$RUNNER_TEMP/views"
+          export AB_WHAT="$PWD/tools/ab/bevel.gd" AB_VIEWS=plot,plot_close
+          timeout 50m xvfb-run -a -s "-screen 0 1280x720x24" godot --path src --resolution 1280x720 --audio-driver Dummy --rendering-method ${{ matrix.method }} --rendering-driver ${{ matrix.driver }} -s "$PWD/tools/ab/visual_ab.gd" 2>&1 | tee "$RUNNER_TEMP/run.log"
+          ! grep -Eq 'SCRIPT ERROR|SHADER ERROR|Parse Error:' "$RUNNER_TEMP/run.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: views-${{ matrix.name }}
+          path: ${{ runner.temp }}/views
+          retention-days: 14
