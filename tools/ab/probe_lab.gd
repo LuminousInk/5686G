@@ -72,22 +72,61 @@ func tries(name: String, holder: Node3D) -> void:
 		one.queue_free()
 
 
+func wait(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func say(label: String) -> void:
+	print("LAB %s %s" % [label,middle(await shot())])
+
+
 func run() -> void:
-	var set := await lab(Vector3.ZERO)
-	await tries("empty",set[0])
-	set[0].queue_free()
-	await process_frame
 	var zone = load("res://main.tscn").instantiate()
 	root.add_child(zone)
-	for i in 5:
-		await process_frame
+	await wait(5)
+	var game = zone.get_node("Game")
+	var town = game.town
+	var at := Vector3(135,town.streets.height(135,83.6)+1.7,83.6)
+	game.player.global_position = at+Vector3(-7,0,0)
+	zone.get_node("Player").process_mode = Node.PROCESS_MODE_DISABLED
 	paused = true
-	set = await lab(Vector3(0,40,0))
-	await tries("game",set[0])
-	zone.lighting.env.ssr_enabled = false
-	await tries("game, no screen reflections",set[0])
-	zone.lighting.env.sdfgi_enabled = false
-	await tries("game, no sdfgi",set[0])
-	for world in zone.find_children("*","WorldEnvironment",true,false):
-		print("LAB world environment ",world.get_path()," current=",root.get_camera_3d().get_world_3d().environment==world.environment)
+	var set := await lab(at)
+	for wall in set[0].get_children():
+		if wall is MeshInstance3D and wall!=set[1]:
+			wall.free()
+	await wait(20)
+	await say("street none")
+	var one := probe(set[0],ReflectionProbe.UPDATE_ONCE)
+	await wait(60)
+	await say("plain probe")
+	one.box_projection = true
+	await wait(30)
+	await say("plain, box")
+	one.ambient_mode = ReflectionProbe.AMBIENT_DISABLED
+	await wait(30)
+	await say("plain, box, no ambient")
+	one.cull_mask = 2
+	await wait(40)
+	await say("plain, box, no ambient, still things only")
+	one.size = Vector3(40,11,15)
+	one.blend_distance = 2.5
+	await wait(40)
+	await say("plain, street size")
+	one.queue_free()
+	await wait(10)
+	await say("none again")
+	var probes = town.get_node("Probes")
+	for each in probes.get_children():
+		each.visible = true
+	await wait(160)
+	print("LAB town probes ",probes.get_children().map(func(each): return [each.visible,each.global_position.snappedf(.1),each.intensity,each.max_distance,each.reflection_mask]))
+	await say("street probes")
+	probes.visible = false
+	await wait(10)
+	await say("street probes hidden")
+	Engine.time_scale = 0
+	probes.visible = true
+	await wait(160)
+	await say("street probes, time held")
 	quit(0)
