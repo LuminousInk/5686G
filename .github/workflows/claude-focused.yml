@@ -12,15 +12,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: suite, script: 'run_all', watch: '0', touch: '', args: ''}
-          - {name: words, script: 'touch_words', watch: '1', touch: '1', args: ''}
-          - {name: density, script: 'phone_density', watch: '1', touch: '1', args: ''}
-          - {name: desk, script: 'phone_travel_desk', watch: '1', touch: '1', args: ''}
-          - {name: lamp, script: 'first_watch_phone_lamp', watch: '1', touch: '1', args: ''}
-          - {name: touch-watch, script: 'touch_play', watch: '1', touch: '1', args: ''}
-          - {name: route, script: 'radio_mast_route', watch: '0', touch: '', args: ''}
-          - {name: orders, script: 'first_watch_orders', watch: '1', touch: '1', args: ''}
-          - {name: inez, script: 'inez_auto_expedition_priority_native', watch: '1', touch: '', args: ''}
+          - {name: orders-gate, script: 'first_watch_orders', watch: '1', touch: '1', args: ''}
+          - {name: orders-clinic, script: 'first_watch_orders', watch: '1', touch: '1', args: ''}
+          - {name: orders-gate-base, base: true, script: 'first_watch_orders', watch: '1', touch: '1', args: ''}
+          - {name: orders-clinic-base, base: true, script: 'first_watch_orders', watch: '1', touch: '1', args: ''}
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
@@ -48,7 +43,7 @@ jobs:
             export ROUNDHOUSE_TEST_SAVE="$(mktemp)"
             cmd=(godot --headless --path src --script res://tests/run_all.gd)
           elif [ -n "${{ matrix.script }}" ]; then
-            export LONESTAR_FRONT=1 LONESTAR_TOUCH=${{ matrix.touch }}
+            export LONESTAR_INEZ=${{ contains(matrix.name,'gate') && 'gate' || 'clinic' }} LONESTAR_FRONT=1 LONESTAR_TOUCH=${{ matrix.touch }}
             cmd+=(-s res://tests/${{ matrix.script }}.gd)
           fi
           timeout 1500s "${cmd[@]}" ${{ matrix.args }} 2>&1 | tee "$RUNNER_TEMP/run.log"
