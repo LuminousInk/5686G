@@ -2,9 +2,21 @@ extends SceneTree
 # Shade under feet, wheels and crates on phones: on the ground, turned with the
 # thing that casts it, gone in the air, and never more than its one draw.
 # godot --headless --path src -s res://tests/ground_shade.gd
+
+# With no screen the renderer keeps no rows to read back, so keep them here.
+class Kept extends GroundShade:
+	var poses := {}
+	var mades := {}
+
+	func write(i: int, pose: Transform3D, made: Color) -> void:
+		poses[i] = pose
+		mades[i] = made
+		super(i,pose,made)
+
+
 var passed := 0
 var failed := 0
-var shade: GroundShade
+var shade: Kept
 var game
 # The title and the opening both move the player, so it is held here.
 var stand := Vector3(-4,.1,-27)
@@ -24,9 +36,9 @@ func check(ok: bool, label: String) -> void:
 func row_at(at: Vector3) -> Array:
 	var best := [Vector3.INF,Vector3.UP,Color(0,0,0,0),Vector3.ZERO]
 	for i in shade.multimesh.visible_instance_count:
-		var pose := shade.global_transform*shade.multimesh.get_instance_transform(i)
+		var pose: Transform3D = shade.global_transform*(shade.poses[i] as Transform3D)
 		if pose.origin.distance_to(at)<best[0].distance_to(at):
-			best = [pose.origin,pose.basis.y.normalized(),shade.multimesh.get_instance_custom_data(i),pose.basis.z.normalized()]
+			best = [pose.origin,pose.basis.y.normalized(),shade.mades[i],pose.basis.z.normalized()]
 	return best
 
 
@@ -44,7 +56,7 @@ func run() -> void:
 	check(game.has_node("GroundShade")==Picture.simple(),"only the phone renderer makes one")
 	if game.has_node("GroundShade"):
 		game.get_node("GroundShade").free()
-	shade = GroundShade.new()
+	shade = Kept.new()
 	shade.setup(game)
 	# The title screen holds the world still.
 	shade.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -57,7 +69,6 @@ func run() -> void:
 	await ticks(GroundShade.LOOK+GroundShade.FEEL+2)
 	var floor_y: float = game.ray(Vector3(-6,1.5,-30),Vector3(-6,-2,-30),[enemy.get_rid()]).position.y
 	var row := row_at(enemy.global_position)
-	print("VIS near=",shade.near.size()," still=",shade.still," player=",game.player.global_position," enemy=",enemy.global_position," row=",row)
 	check(row[2].a>0 and Vector2(row[0].x,row[0].z).distance_to(Vector2(-6,-30))<.05,"an enemy has shade at its feet")
 	check(absf(row[0].y-floor_y-GroundShade.LIFT)<.01,"and it lies on the ground")
 	check(row[3].dot(enemy.global_basis.z)>.99,"turned the way it faces")
