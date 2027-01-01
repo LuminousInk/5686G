@@ -38,7 +38,27 @@ jobs:
           test "$(git rev-parse HEAD:src/rendering/hyperrealism_preset.gd)" = fd83f15157c74d7eaf19efed110745602d3e6709
           test "$(git rev-parse HEAD:src/weather/weather.gd)" = e4f243384613a360688c19d5896fb5506ce03645
           test "$(git rev-parse HEAD:tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
-          test "$(git rev-parse HEAD:src/rendering/materials/soil_normal.png)" = "$(git rev-parse "$BASE:src/rendering/materials/soil_normal.png")"
+          # The runtime path may traverse the repository's tracked materials alias.
+          # Admit only the exact unchanged tracked link and contained canonical map.
+          runtime=src/rendering/materials/soil_normal.png
+          alias_path=src/rendering/materials
+          test -L "$alias_path"
+          alias_entry="$(git ls-tree HEAD -- "$alias_path")"
+          test "$alias_entry" = "$(git ls-tree "$BASE" -- "$alias_path")"
+          printf '%s\n' "$alias_entry" | grep -Eq '^120000 blob 907d6084c5ea1eb28a2e31d94dd4f6d54cccd20a[[:space:]]'
+          test "$(git cat-file blob "HEAD:$alias_path")" = '../../assets/materials/roundhouse'
+          test "$(git cat-file blob "$BASE:$alias_path")" = '../../assets/materials/roundhouse'
+          resolved="$(realpath -e --relative-to="$PWD" -- "$runtime")"
+          test "$resolved" = assets/materials/roundhouse/soil_normal.png
+          test -f "$resolved"
+          test ! -L "$resolved"
+          git ls-files --error-unmatch -- "$resolved"
+          tracked="$(git rev-parse "HEAD:$resolved")"
+          test "$tracked" = cd4fb5759d8efa5179a3f0add70afbb4a6f24919
+          test "$tracked" = "$(git rev-parse "$BASE:$resolved")"
+          test "$(git hash-object --no-filters -- "$runtime")" = "$tracked"
+          test "$(git hash-object --no-filters -- "$resolved")" = "$tracked"
+          echo "EXACT_MATERIAL_ALIAS_PASS $resolved $tracked"
           test -z "$(git status --porcelain)"
           mkdir -p "$RUNNER_TEMP/evidence"/{chart,world} "$RUNNER_TEMP/profile"/{home,data,config,cache}
           git hash-object src/rendering/materials/soil_normal.png | tee "$RUNNER_TEMP/evidence/source-normal-git.txt"
