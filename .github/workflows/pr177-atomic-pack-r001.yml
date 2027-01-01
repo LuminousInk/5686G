@@ -1,0 +1,31 @@
+name: Atomic release archive focused QA
+on:
+  push:
+    branches: [review/pr177-atomic-pack-r001]
+    paths: [.github/workflows/pr177-atomic-pack-r001.yml]
+permissions:
+  contents: read
+jobs:
+  pack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8933d7ee418fe28a5b291f802a302fb1b37591f8
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact source-only candidate and real synthetic archive tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 8933d7ee418fe28a5b291f802a302fb1b37591f8
+          test "$(git rev-parse HEAD^{tree})" = 573e15f68e3ecceaa399ded3661c6f2159efab14
+          test "$(git rev-parse HEAD:tools/beta/pack.py)" = ed337a3e668ad4ba347fe2d193e160a882311aa7
+          test "$(git rev-parse HEAD:tools/beta/test_pack.py)" = 4b709c3f7fabd9d171fc03df7b9a3bd7247b2430
+          PYTHONDONTWRITEBYTECODE=1 python tools/beta/test_pack.py -v
+          git diff HEAD --exit-code
+          test -z "$(git status --porcelain)"
