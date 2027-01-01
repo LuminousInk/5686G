@@ -8,6 +8,7 @@ const VIEWS := {
 	"gutter":[Vector3(146.6,1.5,66),Vector3(145.2,0,70)],
 	"alley":[Vector3(150,1.7,88-9.5+4),Vector3(144,.6,92)],
 	"yard":[Vector3(-3,1.7,11),Vector3(8,1,-6)],
+	"stall":[Vector3(0,1.7,-17),Vector3(1.5,1.2,-26)],
 	"people":[Vector3(-4,1.7,-22),Vector3(-4,.2,-29)],
 	"plot":[Vector3(6.9,1.7,-3),Vector3(14.9,1.4,-4.4)],
 	"plot_close":[Vector3(9.6,1.6,-1.6),Vector3(13,1.0,-4.2)],
