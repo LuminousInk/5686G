@@ -4,9 +4,10 @@ extends RefCounted
 # Old sidings off the main line, along `yard.tracks`: straight, half buried, with sleepers gone and rails out of true.
 # For looks only; they lie flush enough to walk and drive over.
 const GAUGE := .74
+const RailVisuals=preload("res://private_preview/optional_rail_visuals.gd")
 
 
-static func lay(root: Node3D, tracks: Array, worn: Mesh, skins = null) -> void:
+static func lay(root: Node3D, tracks: Array, worn: Mesh, skins = null, provider: RefCounted = null) -> void:
 	var bed := SurfaceTool.new()
 	var steel := SurfaceTool.new()
 	var wood := SurfaceTool.new()
@@ -14,7 +15,29 @@ static func lay(root: Node3D, tracks: Array, worn: Mesh, skins = null) -> void:
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var dice := RandomNumberGenerator.new()
 	dice.seed = 9
-	for points in tracks:
+	var authored:Array=[]
+	var names:Dictionary={}
+	for i in tracks.size():
+		var points:Array=tracks[i]
+		if RailVisuals.accepts(provider,i,points):
+			# Collect the existing exact frame sequence with a disposable RNG.
+			# Main RNG, original ties, plates, banks and other routes remain unchanged.
+			var probe:=RandomNumberGenerator.new()
+			probe.seed=dice.seed
+			probe.state=dice.state
+			var scratch:Array=[]
+			for k in 3:
+				var t:=SurfaceTool.new()
+				t.begin(Mesh.PRIMITIVE_TRIANGLES)
+				scratch.append(t)
+			var chain:Array=[]
+			run(points,scratch[0],scratch[1],scratch[2],probe,points==tracks[0],chain)
+			var candidate:=RailVisuals.siding(provider,i,chain)
+			if not candidate.is_empty() and not names.has(candidate.name) and not root.has_node(NodePath(candidate.name)):
+				run(points,bed,steel,wood,dice,points==tracks[0],null,true)
+				names[candidate.name]=true
+				authored.append(candidate)
+				continue
 		run(points,bed,steel,wood,dice,points==tracks[0])
 	for row in [[bed,""],[steel,"Rail"],[wood,"Timber"]]:
 		row[0].generate_normals()
@@ -26,6 +49,12 @@ static func lay(root: Node3D, tracks: Array, worn: Mesh, skins = null) -> void:
 			part.material_override = finish(worn,row[1]) if row[1] else PlotGround.gravel()
 		part.layers |= Visuals.BOUNCED
 		root.add_child(part)
+	for row in authored:
+		var rail:=MeshInstance3D.new()
+		rail.name=row.name
+		rail.mesh=row.mesh
+		rail.layers |= Visuals.BOUNCED
+		root.add_child(rail)
 
 
 # Photographed ties and rusted steel, mapped along their length.
@@ -63,7 +92,7 @@ static func finish(worn: Mesh, id: String) -> Material:
 	return PlotGround.gravel()
 
 
-static func run(points: Array, bed: SurfaceTool, steel: SurfaceTool, wood: SurfaceTool, dice: RandomNumberGenerator, dead_end := false) -> void:
+static func run(points: Array, bed: SurfaceTool, steel: SurfaceTool, wood: SurfaceTool, dice: RandomNumberGenerator, dead_end := false, observed: Variant = null, skip_rail := false) -> void:
 	var way := Curve3D.new()
 	for point in points:
 		way.add_point(Vector3(point[0],0,point[1]))
@@ -80,7 +109,10 @@ static func run(points: Array, bed: SurfaceTool, steel: SurfaceTool, wood: Surfa
 		for side in [-GAUGE,GAUGE]:
 			var from := last*Transform3D(Basis(),Vector3(kink.x,kink.y,0))
 			var to := next*Transform3D(Basis(),Vector3(bend.x,bend.y,0))
-			strip(steel,from,to,[Vector2(side-.066,.045),Vector2(side-.016,.07),Vector2(side-.012,.125),Vector2(side-.036,.14),Vector2(side-.036,.172),Vector2(side+.036,.172),Vector2(side+.036,.14),Vector2(side+.012,.125),Vector2(side+.016,.07),Vector2(side+.066,.045)])
+			if side<0 and observed!=null:
+				if observed.is_empty():observed.append(from)
+				observed.append(to)
+			if not skip_rail:strip(steel,from,to,[Vector2(side-.066,.045),Vector2(side-.016,.07),Vector2(side-.012,.125),Vector2(side-.036,.14),Vector2(side-.036,.172),Vector2(side+.036,.172),Vector2(side+.036,.14),Vector2(side+.012,.125),Vector2(side+.016,.07),Vector2(side+.066,.045)])
 		kink = bend
 		last = next
 	var at := .3

@@ -4,6 +4,7 @@ extends "res://first_watch/ui/display.gd"
 const Posts = preload("res://first_watch/story/posts.gd")
 const Cast = preload("res://first_watch/story/roster.gd")
 const Layout = preload("res://first_watch/ui/wayfinding_layout.gd")
+const Footpath = preload("res://first_watch/play/footpath.gd")
 var layout := Layout.new()
 var low := false
 var w
@@ -13,6 +14,8 @@ var left := .0
 var saved_left := .0
 var action := ""
 var turning := false
+var route_blocked := false
+var directional_only := false
 var remaining := .0
 var pad := false
 var pin := ""
@@ -51,6 +54,8 @@ func update(delta: float) -> void:
 	saved_left = .0 if fault else maxf(.0,saved_left-delta)
 	action = game.focus() if record.day==1 and not game.car.driving else ""
 	turning = false
+	route_blocked = false
+	directional_only = false
 	remaining = .0
 	pin = record.tracked if record.active() else "ticket"
 	guidance_hint = ""
@@ -86,6 +91,13 @@ func update(delta: float) -> void:
 			position_3d = w.camp.aim_at(pin)
 			position_3d.y += 1. if pin in ConvoyState.CREW else .63
 			var path: PackedVector2Array = w.trail.route(pin)
+			route_blocked = w.trail.route_kind==Footpath.RouteKind.BLOCKED
+			directional_only = w.trail.route_kind==Footpath.RouteKind.FAR
+			if route_blocked:
+				# The selected objective remains tracked. Never draw a false
+				# walkable line or distance through an actual obstruction.
+				position_3d = Vector3.INF
+				guidance_hint = "Find a clear approach to "+Posts.label(pin)
 			for i in range(1,path.size()):
 				remaining += path[i-1].distance_to(path[i])
 				if not turning and i<path.size()-1 and path[i].distance_to(path[0])>.83:
@@ -135,7 +147,7 @@ func _draw() -> void:
 			goal = confirmation+"   /   "+goal
 		if position_3d.is_finite():
 			_marker(goal)
-		if goal and not layout.cards.has("bearing") and (record.day==1 or confirmation):
+		if goal and not layout.cards.has("bearing") and (record.day==1 or confirmation or route_blocked):
 			_guide(goal)
 	if saved_left>0. and not fault:
 		layout.add("save","Saved",size*Vector2(.5,.90),23+2*int(Prefs.options.text))
@@ -273,7 +285,7 @@ func _marker(goal: String) -> void:
 		elif absf(p.x-size.x*.5)<92:
 			p.y = minf(p.y,size.y*.411)
 	var meters := "%d\u00a0m" % roundi(maxf(far,remaining))
-	var tag := (goal+"   " if goal else "")+meters
+	var tag := (goal+"   " if goal else "")+("Bearing only" if directional_only else meters)
 	if turning and not on_side:
 		tag = "›   " + tag
 	var unit := layout.unit

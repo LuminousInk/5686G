@@ -31,7 +31,7 @@ func _init(session) -> void:
 	YardMoves.apply(game,plan)
 	crew = PlotCrew.new(self)
 	if plan.get("yard_layout")=="claude_long":
-		YardTrack.lay(self,plan.yard.tracks,game.get_parent().get_node("Sidings/Mesh").mesh,game.get_parent().lighting.hybrid)
+		YardTrack.lay(self,plan.yard.tracks,game.get_parent().get_node("Sidings/Mesh").mesh,game.get_parent().lighting.hybrid,preload("res://private_preview/optional_rail_visuals.gd").from_zone(game.get_parent()))
 
 
 func _ready() -> void:
