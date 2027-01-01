@@ -9,7 +9,7 @@ const NORMAL := "res://archive/freight/flatcar_normal.png"
 const ORM := "res://archive/freight/flatcar_orm.png"
 const SIZE := Vector2i(960,540)
 const SHOTS := [
-	["wide", Vector3(11.,7.2,16.), Vector3(0.,.9,0.), 45.],
+	["wide", Vector3(7.37,5.121,10.72), Vector3(0.,.9,0.), 45.],
 	["close", Vector3(3.,2.4,6.1), Vector3(2.5,.9,0.), 45.]
 ]
 var failure := 0
