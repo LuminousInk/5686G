@@ -24,7 +24,7 @@ func _init(owner) -> void:
 
 func _ready() -> void:
 	dice.randomize()
-	cheap = GameSettings.value("quality")<1
+	cheap = initial_low_budget(game)
 	blow(grit,160 if cheap else 620,Vector3(9,3.4,9),.55,Vector2(17,30))
 	var line := QuadMesh.new()
 	line.size = Vector2(.012,.42)
@@ -43,6 +43,14 @@ func _ready() -> void:
 	skim.process_material.scale_curve = swell
 	raise_weeds()
 	loosen_tin()
+
+
+# Front can automatically lower its live rendering budget independently
+# of the saved options table. Match the active exterior quality at the
+# instant this storm creates its authored particle/mesh populations.
+static func initial_low_budget(session) -> bool:
+	var level: int = session.front.level if is_instance_valid(session.front) else int(GameSettings.value("quality"))
+	return level<1
 
 
 func blow(node: GPUParticles3D, count: int, box: Vector3, life: float, speed: Vector2) -> void:
