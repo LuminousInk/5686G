@@ -1,20 +1,19 @@
 extends RefCounted
 
-# Read only the two derived architectural exports. Check the very same bytes
-# that GLTFDocument will decode, independent of stale editor import caches.
-# Never search archive aliases, import a source collection or add a scene.
+# Verify the two fitted architectural exports before loading their existing
+# Godot imports. Never search archive aliases or import a source collection.
 const Houses = preload("res://world/south/suburbs/houses.gd")
 
 
 static func ready() -> bool:
 	for path: String in Houses.PATHS.values():
-		if not FileAccess.file_exists(path):
+		if not FileAccess.file_exists(path) or not ResourceLoader.exists(path,"PackedScene"):
 			return false
 	return true
 
 
 static func authentic(tag: String,path: String,bytes: PackedByteArray) -> bool:
-	if not Houses.PATHS.has(tag) or path!=Houses.PATHS[tag] or bytes.is_empty():
+	if not Houses.PATHS.has(tag) or path!=Houses.PATHS[tag] or bytes.size()!=Houses.BYTES[tag]:
 		return false
 	var hash := HashingContext.new()
 	if hash.start(HashingContext.HASH_SHA256)!=OK or hash.update(bytes)!=OK:
@@ -26,16 +25,15 @@ static func read(tag: String) -> Dictionary:
 	if not Houses.PATHS.has(tag):
 		return {}
 	var path: String = Houses.PATHS[tag]
-	if not FileAccess.file_exists(path):
+	if not FileAccess.file_exists(path) or not ResourceLoader.exists(path,"PackedScene"):
 		return {}
 	var bytes := FileAccess.get_file_as_bytes(path)
 	if not authentic(tag,path,bytes):
 		return {}
-	var doc := GLTFDocument.new()
-	var state := GLTFState.new()
-	if doc.append_from_buffer(bytes,"",state)!=OK:
+	var packed := ResourceLoader.load(path,"PackedScene") as PackedScene
+	if not packed:
 		return {}
-	var scene := doc.generate_scene(state)
+	var scene := packed.instantiate()
 	if not scene:
 		return {}
 	var record := _extract(scene,tag)

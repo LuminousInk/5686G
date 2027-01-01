@@ -17,14 +17,15 @@ const PATHS := {
 	Blocks.CABIN:"res://archive/suburbs/standing_cabin.glb"
 }
 const DIGESTS := {
-	Blocks.EMPTY:"190e921cf499f797738c45b14cebbd3a5805095ef4d328ee642723eef0f3c753",
+	Blocks.EMPTY:"3719663389945bdf7e01fda86ff7f52b088ace8de783192c4e0cccb3b9be2926",
 	Blocks.CABIN:"2a37ee6a5e303ec46c674dca2bd6a13edaf2154d269b6627a19a3a70dfd0e714"
 }
-# Native bounds, triangle count, original fitted mesh nodes and materials.
+const BYTES := {Blocks.EMPTY:642852,Blocks.CABIN:3241196}
+# Native bounds, triangle count, fitted mesh nodes and original materials.
 # Empty Ruined House is a low shell. The cabin is Old House/Model (56),
 # structural children 15–26, with the adjacent RV and furniture excluded.
 const FITS := {
-	Blocks.EMPTY:[Vector3(7.282,2.338,10.),9168,764,1],
+	Blocks.EMPTY:[Vector3(7.282,2.338,10.),9168,1,1],
 	Blocks.CABIN:[Vector3(7.311,4.5,9.039),7632,12,12]
 }
 
@@ -53,7 +54,7 @@ static func selected(tag: String,record: Variant) -> bool:
 		return false
 	if record.get("source_sha256")!=DIGESTS[tag] or record.get("resolved_path")!=PATHS[tag]:
 		return false
-	if not record.get("parts") is Array or record.parts.is_empty() or record.source_nodes.size()!=FITS[tag][2]:
+	if not record.get("parts") is Array or record.parts.size()!=FITS[tag][2] or record.source_nodes.size()!=FITS[tag][2]:
 		return false
 	var seen := {}
 	for path in record.source_nodes:
@@ -89,44 +90,15 @@ static func upper_cover(faces: PackedVector3Array,box: AABB) -> float:
 	return hits/1280.
 
 
-# A one-material ruin has hundreds of source parts. Collapse its render
-# data once per stock, preserving the fitted triangle order used by Jolt.
-# Decline mirrored, skewed or incompatible inputs rather than change normals.
-static func join_shell(parts: Array,faces: PackedVector3Array) -> ArrayMesh:
-	var first: ArrayMesh = parts[0][0]
-	var format := first.surface_get_format(0)
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for pair in parts:
-		var mesh: ArrayMesh = pair[0]
-		var pose: Transform3D = pair[1]
-		if mesh.get_surface_count()!=1 or mesh.surface_get_format(0)!=format:
-			return null
-		if not mesh.surface_get_material(0)==first.surface_get_material(0) or pose.basis.determinant()<=0.:
-			return null
-		var b := pose.basis
-		if not b.orthonormalized().scaled(Vector3.ONE*b.x.length()).is_equal_approx(b):
-			return null
-		tool.append_from(mesh,0,pose)
-	var joined := tool.commit()
-	if not joined or joined.get_surface_count()!=1:
-		return null
-	var baked := joined.get_faces()
-	if baked.size()!=faces.size():
-		return null
-	for i in faces.size():
-		if baked[i].distance_squared_to(faces[i])>1.e-8:
-			return null
-	joined.surface_set_material(0,first.surface_get_material(0))
-	return joined
-
-
+# The approved shell has already been consolidated to one surface. Never
+# publish hundreds of source pieces or try to reconcile a different export.
 static func prepare(tag: String,record: Variant) -> Dictionary:
 	if not selected(tag,record):
 		return {}
 	var faces := PackedVector3Array()
 	var batches := {}
 	var materials := {}
+	var surfaces := 0
 	for pair in record.parts:
 		if not pair is Array or pair.size()!=2 or not pair[0] is ArrayMesh or not pair[1] is Transform3D:
 			return {}
@@ -138,6 +110,7 @@ static func prepare(tag: String,record: Variant) -> Dictionary:
 			if mesh.surface_get_primitive_type(surface)!=Mesh.PRIMITIVE_TRIANGLES or not mesh.surface_get_material(surface):
 				return {}
 			materials[mesh.surface_get_material(surface)] = true
+			surfaces += 1
 		var points := mesh.get_faces()
 		if points.is_empty() or points.size()%3!=0:
 			return {}
@@ -158,19 +131,15 @@ static func prepare(tag: String,record: Variant) -> Dictionary:
 	if box.size.x>MAX_SIZE.x or box.size.z>MAX_SIZE.z or box.size.y>MAX_SIZE.y or not box.has_volume():
 		return {}
 	var expected: Vector3 = FITS[tag][0]
-	if faces.size()!=3*FITS[tag][1] or materials.size()!=FITS[tag][3] or not box.size.is_finite():
+	if surfaces!=FITS[tag][3] or materials.size()!=FITS[tag][3]:
+		return {}
+	if faces.size()!=3*FITS[tag][1] or not box.size.is_finite():
 		return {}
 	if (box.size-expected).length()>.05:
 		return {}
 	var cover := upper_cover(faces,box)
 	if cover<0.:
 		return {}
-	if tag==Blocks.EMPTY and record.parts.size()>1:
-		var shell := join_shell(record.parts,faces)
-		if not shell:
-			return {}
-		batches.clear()
-		batches[shell] = [Transform3D.IDENTITY]
 	var shape := ConcavePolygonShape3D.new()
 	shape.backface_collision = true
 	shape.set_faces(faces)
