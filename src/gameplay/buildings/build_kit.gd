@@ -15,13 +15,7 @@ const FINISH := {
 	"glow":[GLOW,"ffbf6e"],"cold":[GLOW,"cfe6ff"],"ember":[GLOW,"ff5a1c"],"alarm":[GLOW,"ff3020"],"screen":[GLOW,"6fe08a"]}
 const WAVE := .16
 
-class Chunk:
-	var pos := PackedVector3Array()
-	var nor := PackedVector3Array()
-	var uv := PackedVector2Array()
-	var uv2 := PackedVector2Array()
-	var col := PackedColorArray()
-	var order := PackedInt32Array()
+const Chunk = preload("res://gameplay/buildings/build_chunk.gd")
 
 var chunks := {}
 var solids := []
@@ -81,6 +75,7 @@ func face(c: Chunk, a: Vector3, b: Vector3, d: Vector3, e: Vector3, n: Vector3, 
 		c.nor.append(n)
 		c.uv2.append(tag)
 		c.col.append(ink)
+	c.edge(w,h)
 	for i: int in [0,2,1,0,3,2]:
 		c.order.append(at+i)
 
