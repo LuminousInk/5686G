@@ -118,7 +118,7 @@ func pair(from: String,to: String) -> void:
 	var shape := true
 	var distinct := {}
 	for fraction in [.07,.29,.52,.83]:
-		var time := clip.length*fraction
+		var time: float = clip.length*float(fraction)
 		ap.seek(time,true)
 		ap.advance(0.)
 		bp.seek(time,true)
