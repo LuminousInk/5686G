@@ -239,16 +239,16 @@ func boards() -> void:
 
 func props(id: String, rows: Array) -> void:
 	var found := pieces(id)
-	# A partial owner installation may have the Drive kit without the old
-	# street furniture. Never put an invisible parked car in the lane.
-	if found.is_empty() and not industry.sites.is_empty():
+	var mesh: Mesh = found.values()[0] if not found.is_empty() else null
+	# Optional street furniture without a usable mesh must not block the lane.
+	# This applies whether or not the industrial sites are installed.
+	if mesh == null or mesh.get_surface_count() == 0:
 		return
 	var solid: Vector3 = SOLID[id]
 	var body := StaticBody3D.new()
 	body.name = id.to_pascal_case()
 	add_child(body)
 	var crowd: MultiMesh
-	var mesh: Mesh = found.values()[0] if not found.is_empty() else null
 	if mesh:
 		crowd = MultiMesh.new()
 		crowd.transform_format = MultiMesh.TRANSFORM_3D
