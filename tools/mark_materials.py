@@ -111,8 +111,8 @@ def silt(rng):
     spots = rng.uniform(-1, 1, (150, 2))
     d = np.sort(np.stack([np.hypot(X - a, Y - b) for a, b in spots]), axis=0)
     gap = (1 - smooth(0.004, 0.022, d[1] - d[0])) * (1 - smooth(0.42, 0.60, reach))
-    cover = np.clip(skin * 0.50 + rings * 0.34 + gap * 0.35, 0, 0.85) * fade(0.84)
-    colour = lerp(lerp([0.56, 0.47, 0.35], [0.24, 0.18, 0.12], np.clip(rings, 0, 1)), [0.16, 0.12, 0.08], gap)
+    cover = np.clip(skin * 0.40 + rings * 0.34 + gap * 0.35, 0, 0.85) * fade(0.84)
+    colour = lerp(lerp([0.37, 0.30, 0.215], [0.17, 0.13, 0.085], np.clip(rings, 0, 1)), [0.16, 0.12, 0.08], gap)
     return colour, cover, normal(-gap * 1.3 + rings * 0.3, 1.2), 1 - gap * 0.4, np.full_like(R, 0.97)
 
 
