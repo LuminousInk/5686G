@@ -35,6 +35,17 @@ func run() -> void:
 	await wait(2)
 
 	survey()
+	# Keep to flat ground, and round anybody standing about.
+	for c: Vector2i in high:
+		if absf(high[c])>.25 and absf(LO.x+c.x*STEP)<60 and absf(LO.y+c.y*STEP)<60:
+			grid.set_point_solid(c)
+	for body in game.people.here.values():
+		if is_instance_valid(body) and body.visible:
+			var mid := cell(Vector2(body.global_position.x,body.global_position.z))
+			for dz in range(-1,2):
+				for dx in range(-1,2):
+					if grid.is_in_boundsv(mid+Vector2i(dx,dz)):
+						grid.set_point_solid(mid+Vector2i(dx,dz))
 	var center: Vector3 = mast.find_children("*","CollisionShape3D",true,false)[0].global_position
 	var from := nearest_free(grid,cell(Vector2(game.player.position.x,game.player.position.z)))
 	var spot := stand(flood(grid,from),mast,center)
@@ -105,8 +116,18 @@ func walk(from: Vector2i, to: Vector2i) -> bool:
 			p.rotation.y = atan2(-(q.x-p.position.x),-(q.y-p.position.z))
 			await physics_frame
 			t += 1
-			if t>240:
+			if t%80==0:
+				# In somebody's way: step aside, as a player would.
+				var side: Key = KEY_A if t%160 else KEY_D
+				press(side,true)
+				await wait(20)
+				press(side,false)
+			if t>400:
 				press(KEY_W,false)
+				var met := []
+				for n in p.get_slide_collision_count():
+					met.append(str(p.get_slide_collision(n).get_collider().name))
+				print("blocked at ",p.position," by ",met)
 				return false
 	press(KEY_W,false)
 	await wait(20)
