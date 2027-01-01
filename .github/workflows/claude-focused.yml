@@ -12,7 +12,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: act1-onwards, script: 'act1_onwards', watch: '0', touch: '1', args: ''}
+          - {name: act1-desk, script: 'act1_onwards', watch: '0', touch: '', args: ''}
+          - {name: act1-touch, script: 'act1_onwards', watch: '00', touch: '1', args: ''}
+          - {name: sides-desk, script: 'act1_sides', watch: '0', touch: '', args: ''}
+          - {name: sides-touch, script: 'act1_sides', watch: '00', touch: '1', args: ''}
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +43,7 @@ jobs:
             export ROUNDHOUSE_TEST_SAVE="$(mktemp)"
             cmd=(godot --headless --path src --script res://tests/run_all.gd)
           elif [ -n "${{ matrix.script }}" ]; then
-            export LONESTAR_FRONT=1 LONESTAR_TOUCH=${{ matrix.touch }}
+            export LONESTAR_FRONT=1 LONESTAR_TOUCH=${{ matrix.touch }} PLAY_TOUCH=${{ matrix.watch == '00' && '1' || '' }}
             cmd+=(-s res://tests/${{ matrix.script }}.gd)
           fi
           timeout 1500s "${cmd[@]}" ${{ matrix.args }} 2>&1 | tee "$RUNNER_TEMP/run.log"

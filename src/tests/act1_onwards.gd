@@ -18,6 +18,84 @@ func step(ok: bool, text: String) -> bool:
 	return ok
 
 
+# ---- hands
+# With PLAY_TOUCH=1 every button is a real finger on something the screen shows. Walking stays on W.
+const PADS := {KEY_E:"E",KEY_ESCAPE:"Escape",KEY_V:"V",KEY_H:"H",KEY_R:"R",KEY_TAB:"Tab",KEY_SPACE:"Space",KEY_B:"B"}
+var untappable := {}
+
+
+func fingers() -> bool:
+	return OS.get_environment("PLAY_TOUCH")=="1" and is_instance_valid(beta) and is_instance_valid(beta.game) and beta.game.front!=null and is_instance_valid(beta.game.front.thumbs)
+
+
+func tap(at: Vector2) -> void:
+	for down in [true,false]:
+		var e := InputEventScreenTouch.new()
+		e.index = 4
+		e.position = at
+		e.pressed = down
+		root.push_input(e,true)
+	await physics_frame
+	await process_frame
+
+
+func spot(name: String) -> Vector2:
+	var screen = beta.game.hud.screen
+	for item in screen.spots:
+		if item.get("key","")==name:
+			return screen.get_global_transform_with_canvas()*item.rect.get_center()
+	return Vector2.INF
+
+
+func keycode(code: Key) -> void:
+	if not fingers():
+		await super(code)
+		return
+	var game = beta.game
+	var t: Thumbs = game.front.thumbs
+	await process_frame
+	var mode: String = t.current()
+	if mode=="page":
+		await tap(root.get_visible_rect().get_center())
+		return
+	if mode=="front":
+		for item in game.front.spots:
+			if item.key==code:
+				await tap(game.front.get_global_transform_with_canvas()*item.rect.get_center())
+				return
+	if mode=="talk" and code>=KEY_1 and code<=KEY_9:
+		await ticks(4)
+		for item in game.hud.screen.spots:
+			if item.get("row",-1)==code-KEY_1 or game.hud.screen.choices().is_empty() and item.has("row"):
+				await tap(game.hud.screen.get_global_transform_with_canvas()*item.rect.get_center())
+				return
+	if code in [KEY_F5,KEY_F9]:
+		if mode=="walk":
+			await keycode(KEY_ESCAPE)
+			await ticks(2)
+			for i in 6:
+				await process_frame
+		var at := spot("F5" if code==KEY_F5 else "F9")
+		if at.is_finite():
+			await tap(at)
+			return
+	if PADS.has(code):
+		t.lay()
+		for item in t.pads:
+			if item.id==PADS[code]:
+				await tap(t.get_global_transform_with_canvas()*item.at)
+				return
+	var named := spot({KEY_ENTER:"Enter",KEY_ESCAPE:"Esc",KEY_E:"E"}.get(code,""))
+	if named.is_finite():
+		await tap(named)
+		return
+	var where := "%s in %s" % [OS.get_keycode_string(code),mode]
+	if not untappable.has(where):
+		untappable[where] = true
+		note("nothing on the touch screen does "+where)
+	await super(code)
+
+
 func ticks(n: int) -> void:
 	for i in n:
 		await physics_frame
@@ -443,6 +521,14 @@ func battle(game, over: Callable, limit: int, give_ground := true) -> String:
 			if game.delay==0 and game.seat==0 and game.rounds>0:
 				await physics_frame
 				var before: int = game.rounds
+				if fingers():
+					game.front.thumbs.lay()
+					for item in game.front.thumbs.pads:
+						if item.id=="fire":
+							await tap(game.front.thumbs.get_global_transform_with_canvas()*item.at)
+							break
+					shots += before-game.rounds
+					continue
 				for down in [true,false]:
 					var e := InputEventMouseButton.new()
 					e.button_index = MOUSE_BUTTON_LEFT
