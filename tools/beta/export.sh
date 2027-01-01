@@ -2,6 +2,15 @@
 # Run after stage.py with matching 4.6.3 release templates installed.
 set -euo pipefail
 root=$(realpath "${1:?Pass the output root containing project/ and notices/}")
+# A verified release archive is never replaced by pack.py. Refuse the
+# collision before either export can overwrite intermediate build files.
+for target in Linux Windows; do
+    archive="$root/Lone-Star-$target.zip"
+    if [[ -e "$archive" || -L "$archive" ]]; then
+        echo "Use a fresh release output root; prior $target archive is untouched" >&2
+        exit 1
+    fi
+done
 cd "$(dirname "$0")/../.."
 mkdir -p "$root/build/"{Linux,Windows}
 checked() {

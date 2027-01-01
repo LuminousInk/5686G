@@ -76,6 +76,11 @@ func choose(role:String)->void:
  var c:String=roles[role]
  if state!=c:state=c;clock=0.
 
+# An authored aim-idle loop is not a finite raise-to-aim transition.
+# Honor only the existing native linear loop flag; finite aim still holds.
+func looping_aim()->bool:
+ return state==roles.aim and player.get_animation(state).loop_mode==Animation.LOOP_LINEAR
+
 # Actual flat displacement, not merely a requested walking state. A blocked
 # Person can retain walking=true; use a small stop hysteresis to avoid flicker.
 func sample_locomotion(dt:float)->void:
@@ -111,11 +116,11 @@ func _physics_process(dt:float)->void:
   choose("aim" if aiming else "idle")
  elif state==roles.action and clock>=player.get_animation(state).length-.0001:
   choose("aim" if aiming else "idle")
-  if aiming:clock=player.get_animation(state).length
+  if aiming and not looping_aim():clock=player.get_animation(state).length
  elif state not in [roles.hurt,roles.action]:
   choose("walk" if observed_walking else ("aim" if aiming else "idle"))
  var length:float=player.get_animation(state).length
- var periodic:=state in [roles.idle,roles.walk]
+ var periodic:=state in [roles.idle,roles.walk] or looping_aim()
  clock=preload("res://story/authored_repeat.gd").clock(clock+dt,length) if periodic else minf(clock+dt,length)
  holder.position=base_shift
  _sample_visual_pose(periodic)

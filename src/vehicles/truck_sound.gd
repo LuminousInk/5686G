@@ -18,6 +18,8 @@ func setup(vehicle) -> void:
 	name = "Sound"
 	car.add_child(self)
 	position = Vector3(0,1,.8)
+	# Share the established Effects/World path even when the vehicle is built before Score.
+	SoundBank.make_buses()
 	for id in LOOPS:
 		loops[id] = speaker(9)
 	hits = speaker(12)
@@ -31,6 +33,7 @@ func speaker(size: float) -> AudioStreamPlayer3D:
 	node.unit_size = size
 	node.max_distance = 90
 	node.volume_db = -80
+	node.bus = "World"
 	node.attenuation_filter_cutoff_hz = 9000
 	add_child(node)
 	return node

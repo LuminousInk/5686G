@@ -18,6 +18,18 @@ func dress(part: StaticBody3D, tag: String) -> void:
 		"landmark.red_rocket": station(part)
 		"vehicle.comanche_buggy": interceptor()
 		"landmark.chop_shop": garage()
+	publish(tag)
+
+
+# The reviewed original shell occupies the same existing station slot. Keep the
+# separately authored faction awning, its support collision and its branding.
+func dress_station_extension(part: StaticBody3D) -> void:
+	visual = part.get_node("VisualRoot")
+	station_extension(part)
+	publish("landmark.red_rocket")
+
+
+func publish(tag: String) -> void:
 	for key in groups:
 		groups[key].publish(visual,"Steel",paint(key.get_slice("/",0)))
 		var node := visual.get_child(-1) as MultiMeshInstance3D
@@ -87,6 +99,10 @@ func station(part: StaticBody3D) -> void:
 		for i in 10:
 			piece(AQUA if i in [6,7] else RUST,Vector3(x,.44+i*.42,5.26),Vector3(4.15,.36,.08))
 		piece(LIGHT,Vector3(x,4.75,5.24),Vector3(2.12,.11,.16))
+	station_extension(part)
+
+
+func station_extension(part: StaticBody3D) -> void:
 	piece(RED,Vector3(-2,5.65,10),Vector3(23,.61,12),-5)
 	piece(BONE,Vector3(-2,5.64,16.04),Vector3(23,.16,.07),-5)
 	for x in [-10,-5,0,5]:

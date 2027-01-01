@@ -36,6 +36,8 @@ func run() -> void:
 			and not host.startup.title.saved, "Expected fresh First Watch New game"):
 		return
 	await capture("new_game")
+	new_game_at = wall()
+	milestone("new_game_requested")
 	await press(KEY_ENTER)
 	if not check(host.startup.pending == "new", "Enter did not request New game"):
 		return
@@ -85,6 +87,7 @@ func run() -> void:
 	if not check(game.convoy.day == 2 and saved.get("day") == 2
 			and saved.runtime.convoy.route == game.convoy.route, "Missing or stale dawn checkpoint"):
 		return
+	milestone("dawn_verified route="+game.convoy.route)
 	await capture("day_two")
 	await press(KEY_L)
 	if not check(watch.logbook.visible and watch.logbook.selected == game.convoy.route, "Expected chosen destination"):
@@ -97,7 +100,7 @@ func run() -> void:
 		return
 	await walk("road")
 	if stopped or not check(moving_ticks >= LIVE_SECONDS * tick_rate
-			and wall() >= LIVE_SECONDS, "Short or accelerated run"):
+			and wall() >= LIVE_SECONDS and elapsed_receipt, "Short, accelerated or missing elapsed receipt"):
 		return
 	await capture("minute_15")
 	if not stopped:
@@ -124,6 +127,7 @@ func opening() -> void:
 		return
 	await capture("mara")
 	await answer("survivors")
+	milestone("first_story_choice survivors")
 	if not await wait_for(func(): return watch.sub.cue == "Power on", 240, "No power switch"):
 		return
 	await capture("power_on")
@@ -139,6 +143,7 @@ func opening() -> void:
 		await press(KEY_E)
 	if not check(game.convoy.active() and game.bag.count("circuitry") == 0, "Manifest not signed or unexpected starting parts"):
 		return
+	milestone("manifest_signed")
 	await capture("briefing")
 	await wait_for(func(): return watch.overlay.visible and not watch.busy(), 180, "Debrief did not finish")
 

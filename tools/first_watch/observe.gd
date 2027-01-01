@@ -22,6 +22,8 @@ var bend := 0
 var stopped := false
 var trace: FileAccess
 var start := Time.get_ticks_msec()
+var new_game_at := -1.0
+var elapsed_receipt := false
 
 
 func wall() -> float:
@@ -38,6 +40,29 @@ func record(label: String) -> void:
 	if trace:
 		trace.store_line(line)
 		trace.flush()
+
+
+# This clock includes actual loading and story time after requesting New Game.
+# It does not replace or relax the existing 900-second movement requirement.
+func milestone(label: String) -> void:
+	if new_game_at>=0.:
+		record("WATCH_MILESTONE elapsed_from_new=%8.2f %s" % [wall()-new_game_at,label])
+
+
+func elapsed_snapshot() -> void:
+	var elapsed := wall()-new_game_at
+	if elapsed_receipt or new_game_at<0. or elapsed<900.:
+		return
+	var state: ConvoyState = game.convoy
+	var details := {"signed":state.active(),"day":state.day,"route":state.route,
+		"tracked":state.tracked,"visited":state.visited,"heard":state.heard,
+		"found":state.found,"fixed":state.fixed,"stock":game.bag.stock,
+		"quest_stage":game.story.quests["act1_timetable"].stage,
+		"opening":watch.opening.phase,"chat":watch.chat.person,
+		"note":watch.note.origin if watch.note.visible else "",
+		"creator":watch.creator.visible,"logbook":watch.logbook.visible,"busy":watch.busy()}
+	elapsed_receipt = true
+	record("WATCH_ELAPSED_15 elapsed_from_new=%8.2f state=%s" % [elapsed,JSON.stringify(details)])
 
 
 func sample() -> void:
@@ -62,6 +87,7 @@ func sample() -> void:
 	if watch.overlay.fault:
 		hold(watch.overlay.fault)
 		return
+	elapsed_snapshot()
 	if paused or watch.busy() or watch.legacy() or watch.opening.phase:
 		story_ticks += 1
 		previous = Vector3.INF
@@ -129,6 +155,7 @@ func transaction(before: Dictionary, id: String) -> bool:
 			hold("Unexpected %s balance after %s" % [item, id])
 			return false
 	record("%s verified %s" % [id, after])
+	milestone(("salvage_verified " if pickup else "repair_verified ")+id)
 	return true
 
 
