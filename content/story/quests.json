@@ -1801,6 +1801,236 @@
      "summary": "Hollis heard a northern station reading counts of iron and people. He has no confirmed word of Inez."
     }
    ]
+  },
+  {
+   "id": "side_inez_rescue",
+   "title": "Inez Rios — Bring Her Home",
+   "giver": "jo",
+   "initial_stage": "locked",
+   "terminal_stages": [
+    "returned_public",
+    "returned_private"
+   ],
+   "stages": [
+    {
+     "id": "locked",
+     "objective": "Corroborate Hollis's radio lead with Jo's register.",
+     "at": []
+    },
+    {
+     "id": "road",
+     "objective": "Follow Jo's work-gang lead to Milepost 9. Free the prisoners and find Inez.",
+     "at": [
+      "milepost"
+     ]
+    },
+    {
+     "id": "search",
+     "objective": "The prisoners are free. Find Inez in person; her return is not confirmed.",
+     "at": [
+      "inez_camp!convoy_home",
+      "inez_home"
+     ]
+    },
+    {
+     "id": "home",
+     "objective": "Check on Inez after the freed prisoners return to the yard.",
+     "at": [
+      "inez_home"
+     ]
+    },
+    {
+     "id": "report",
+     "objective": "Tell Mara that you found Inez alive.",
+     "at": [
+      "ticket"
+     ]
+    },
+    {
+     "id": "returned_public",
+     "objective": "Inez is home; Mara can close the missing-person notice.",
+     "at": []
+    },
+    {
+     "id": "returned_private",
+     "objective": "Inez is home; Mara will keep the report private.",
+     "at": []
+    }
+   ],
+   "transitions": [
+    {
+     "id": "inez_milepost_accept",
+     "from": "locked",
+     "to": "road",
+     "requires": [
+      "inez_radio_lead",
+      "ranch_register_checked"
+     ],
+     "needs": [
+      "first_watch",
+      "inez_reported"
+     ],
+     "set_flags": [
+      "inez_milepost_followup"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Jo's actual register links the northern iron work gang to missing convoy tags. Inez is not confirmed there."
+    },
+    {
+     "id": "inez_milepost_late",
+     "from": "locked",
+     "to": "search",
+     "requires": [
+      "inez_radio_lead",
+      "ranch_register_checked",
+      "gang_freed"
+     ],
+     "needs": [
+      "first_watch",
+      "inez_reported"
+     ],
+     "set_flags": [
+      "inez_milepost_followup"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "The existing work gang was released. Find Inez among the survivors rather than reopening the pen."
+    },
+    {
+     "id": "inez_release_seen",
+     "from": "road",
+     "to": "search",
+     "requires": [
+      "inez_milepost_followup",
+      "gang_freed"
+     ],
+     "needs": [
+      "first_watch",
+      "inez_reported"
+     ],
+     "set_flags": [],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "The original Milepost 9 release succeeded. Inez still needs to be identified in person.",
+     "event": "quest:scout_free"
+    },
+    {
+     "id": "inez_found_camp",
+     "from": "search",
+     "to": "home",
+     "requires": [
+      "inez_milepost_followup",
+      "gang_freed"
+     ],
+     "needs": [
+      "first_watch",
+      "inez_reported"
+     ],
+     "set_flags": [
+      "inez_identified"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Spoke to Inez at the freed camp. Her return to the yard is not confirmed."
+    },
+    {
+     "id": "inez_found_home",
+     "from": "search",
+     "to": "report",
+     "requires": [
+      "inez_milepost_followup",
+      "gang_freed"
+     ],
+     "needs": [
+      "first_watch",
+      "inez_reported",
+      "convoy_home"
+     ],
+     "set_flags": [
+      "inez_identified",
+      "inez_return_confirmed"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Met Inez alive in the yard after the convoy returned."
+    },
+    {
+     "id": "inez_home_confirm",
+     "from": "home",
+     "to": "report",
+     "requires": [
+      "inez_identified",
+      "gang_freed"
+     ],
+     "needs": [
+      "first_watch",
+      "inez_reported",
+      "convoy_home"
+     ],
+     "set_flags": [
+      "inez_return_confirmed"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Inez confirmed in person that she made it back to the yard."
+    },
+    {
+     "id": "inez_finish_public",
+     "from": "report",
+     "to": "returned_public",
+     "requires": [
+      "inez_return_confirmed"
+     ],
+     "needs": [
+      "first_watch",
+      "inez_reported",
+      "inez_gate"
+     ],
+     "set_flags": [
+      "inez_rescue_reported",
+      "inez_return_public"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Mara heard in person that Inez is back and can close Deacon's public missing-person notice."
+    },
+    {
+     "id": "inez_finish_private",
+     "from": "report",
+     "to": "returned_private",
+     "requires": [
+      "inez_return_confirmed"
+     ],
+     "needs": [
+      "first_watch",
+      "inez_reported"
+     ],
+     "set_flags": [
+      "inez_rescue_reported",
+      "inez_return_sealed"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Mara heard in person that Inez is back. The report stays private."
+    }
+   ]
   }
  ]
 }

@@ -95,6 +95,7 @@ else
 - What should our crew build first? [if story.at("act1_timetable","build")] => build
 - About Inez Rios and the missing. [if story.has("first_watch")] => inez
 - I’ll ask Hollis in Temple about Inez. [if story.can("inez_radio_offer")] => inez_temple
+- Inez is back. I spoke with her. [if story.can("inez_finish_private")] => inez_return
 - About the tanker and the 4:10. [if story.at("act1_timetable","last_call")] => plan
 - I've changed my mind about the plan. [if story.can("t_unhold") or story.can("t_unsend") or story.can("t_untalk") and not story.has("parley")] => rethink
 - What's in the tanker? [if (story.has("heard_conductor") or story.has("tanker_read")) and not story.has("act1_complete") and not story.has("tanker_told")] => tanker
@@ -369,3 +370,20 @@ do story.apply("t_unsend")
 do story.apply("t_untalk")
 Quartermaster: Good. I'd worry about a person who was sure.
 => plan
+
+~ inez_return
+Quartermaster: Alive? You spoke to her yourself?
+Quartermaster: Good. Give me a minute. I kept that seat open.
+- Tell Deacon he can take her name off the missing list. [if story.can("inez_finish_public") and not story.has("inez_clinic")] => inez_return_public
+- Let it stay between us. She's home, and that's enough. [if story.can("inez_finish_private")] => inez_return_private
+- I'll come back. => END
+
+~ inez_return_public
+do story.apply("inez_finish_public")
+Quartermaster: I'll tell him. No more looking for her on the road.
+=> END
+
+~ inez_return_private
+do story.apply("inez_finish_private")
+Quartermaster: I'll close the book. She can tell people when she's ready.
+=> END
