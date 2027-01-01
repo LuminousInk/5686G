@@ -19,15 +19,15 @@ var lattice := {}
 var rng := RandomNumberGenerator.new()
 
 
-static func prepare(id: String, grid: Dictionary, entries: Array, source, route: Dictionary) -> void:
-	if not route.has(id) or entries.is_empty():
+static func prepare(id: String, grid: Dictionary, entries: Array, source, sounds: Dictionary) -> void:
+	if not sounds.has(id) or entries.is_empty():
 		return
 	var detail = new()
 	detail.streamer = source
 	detail.lattice = grid
 	detail.generate(id)
 	entries[0].furniture = detail.kit
-	entries[0].mail_point = source.location(id,route[id][0],grid)
+	entries[0].sound_point = source.location(id,sounds[id],grid)
 
 
 func generate(id: String) -> void:

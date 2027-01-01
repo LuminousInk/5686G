@@ -17,7 +17,7 @@ static func draw_compact(desk, pixels: Vector2) -> void:
 	desk.draw_texture_rect_region(texture,picture,Rect2((tex-crop)*.5,crop))
 	desk.draw_rect(Rect2(pane.position,Vector2(pane.size.x,52)),Color("10191bcc"))
 	desk.label(pane.position.x+10,25,"LONE STAR",19,desk.GOLD)
-	desk.label(pane.position.x+10,44,"NIGHT MAIL / %d OF 5"%desk.mail.count() if desk.mail else ("CAMPAIGN  /  FREE EXPLORE" if desk.campaign_entry() else "SELECT A DESTINATION"),12,desk.MILK)
+	desk.label(pane.position.x+10,44,"CAMPAIGN  /  FREE EXPLORE" if desk.campaign_entry() else "SELECT A DESTINATION",12,desk.MILK)
 	var y := picture.end.y+22
 	desk.label(pane.position.x+10,y,stop[2],13,desk.GOLD)
 	desk.label(pane.position.x+10,y+24,stop[3],19)
@@ -35,8 +35,6 @@ static func draw_compact(desk, pixels: Vector2) -> void:
 		var mid := rect.get_center().y+5
 		desk.label(rect.position.x+9,mid,"%02d"%(i+1),13,desk.INK if active else desk.DIM)
 		desk.label(rect.position.x+35,mid,desk.display_stop(i)[1],16,desk.INK if active else desk.MILK)
-		if i>0 and desk.mail and desk.mail.recovered("river_walk" if i==3 else desk.STOPS[i][0]):
-			desk.star(Vector2(rect.end.x-17,rect.get_center().y),7,desk.INK if active else desk.GOLD)
 	if desk.can_leave():
 		draw_compact_button(desk,g.resume,"Resume" if desk.running else "Back",desk.hover==-1)
 	var quit_rect: Rect2 = g.quit_running if desk.can_leave() else g.quit_initial
@@ -72,8 +70,6 @@ static func draw_portrait(desk, pixels: Vector2) -> void:
 		var mid := rect.get_center().y+5
 		desk.label(rect.position.x+9,mid,"%02d"%(i+1),13,desk.INK if active else desk.DIM)
 		desk.label(rect.position.x+35,mid,desk.display_stop(i)[1],16,desk.INK if active else desk.MILK)
-		if i>0 and desk.mail and desk.mail.recovered("river_walk" if i==3 else desk.STOPS[i][0]):
-			desk.star(Vector2(rect.end.x-17,rect.get_center().y),7,desk.INK if active else desk.GOLD)
 	# Informational photo/text are optional on short screens; all six
 	# travel rows and both existing footer actions always retain their size.
 	if pane.size.y>=48.0:

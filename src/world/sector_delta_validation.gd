@@ -1,6 +1,6 @@
 extends RefCounted
 
-const Dispatch = preload("res://beta/dispatch.gd")
+const Stops = preload("res://beta/stops.gd")
 
 
 # Validate authored mutations once on save/restore; never prefetch rooms or modify live state.
@@ -28,8 +28,8 @@ static func valid_world_changes(game, changes: Dictionary, legacy_ids: Array) ->
 			var role: String = authored.get(id,"")
 			match row.kind:
 				"looted":
-					# Desktop receipts are dynamic, valid only at the five authored stops.
-					if id == Dispatch.FILE and Dispatch.ROUTE.has(sector):
+					# A side quest since removed left this record at five stops. Older saves still load.
+					if id == Stops.RETIRED and Stops.SOUND.has(sector):
 						continue
 					if role.get_slice(".",1) not in InventoryState.RESOURCES:
 						return false
