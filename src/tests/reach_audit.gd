@@ -87,7 +87,7 @@ func survey() -> void:
 		g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 		g.update()
 	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
-	var man := query(.34,1.35)
+	var man := query(.42,1.35)
 	var truck := query(1.15,2.3)
 	for z in grid.region.size.y:
 		for x in grid.region.size.x:
