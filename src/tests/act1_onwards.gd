@@ -81,9 +81,31 @@ func completion_input(game, _limit: int) -> bool:
 	return game.story.at("act1_timetable","waybill")
 
 
-# The older driver tries to stand on the quartermaster's own feet. Talking distance is enough.
-func meet_ticket(game, choices: Array) -> bool:
-	return await talk(game,"ticket",choices)
+# From the quartermaster to the ring of the first bell.
+func journey(game) -> bool:
+	if not step(await talk(game,"ticket",["Settlers.","Randy check No. 6"]),"take the first job"):
+		return false
+	var randy = game.corridor.sectors.loaded.boneyard.get_node_or_null("mr_handy_randy_00")
+	for n in 2:
+		if not await use(game,randy,"Randy"):
+			return step(false,"repair Randy")
+	await use(game,randy,"Randy")
+	if not step(game.story.has("randy_diagnosed"),"Randy is repaired and has looked at No. 6"):
+		return false
+	if not step(await talk(game,"ticket",["The report says","Clinic first"]),"report to the quartermaster"):
+		return false
+	if not step(await use(game,game.plots.bodies[0],"the Plot 1 sign",2.2),"use the Plot 1 sign"):
+		return false
+	for tries in 3:
+		if game.plots.sites[0].building:
+			break
+		await keycode(KEY_ENTER)
+		await ticks(4)
+	await keycode(KEY_ESCAPE)
+	if not step(game.story.at("act1_timetable","first_bell"),"the first building brings the bell"):
+		return false
+	await kept(game,"the yard, before the 6:40")
+	return step(await talk(game,"deacon",["Ring it. I'm ready."]),"tell Deacon to ring it")
 
 
 func next_raid_and_lead(game) -> bool:
@@ -259,21 +281,57 @@ func middle(body: Node3D) -> Vector3:
 	return shapes[0].global_position if not shapes.is_empty() else body.global_position+Vector3.UP
 
 
+# A spot on open ground from which the thing is in plain sight, nearest first.
+func stand(game, body: Node3D, near: float) -> Vector3:
+	var center := middle(body)
+	var from: Vector3 = game.player.global_position
+	var best := INF
+	var found := Vector3.INF
+	for far in [near,near+.6,maxf(1.1,near-.5)]:
+		for i in 16:
+			var way := Vector3.RIGHT.rotated(Vector3.UP,TAU*i/16)
+			var spot: Vector3 = Vector3(center.x,from.y,center.z)+way*far
+			var floor_hit: Dictionary = game.ray(Vector3(spot.x,center.y+.6,spot.z),Vector3(spot.x,center.y-4,spot.z),[game.player.get_rid()])
+			if floor_hit.is_empty():
+				continue
+			var eye: Vector3 = floor_hit.position+Vector3.UP*1.65
+			if game.ray(eye,eye+eye.direction_to(center)*3.5,[game.player.get_rid()]).get("collider")!=body:
+				continue
+			var cost := from.distance_to(spot)
+			if cost<best:
+				var inside := maxf(absf(from.x),absf(from.z))<90 and maxf(absf(spot.x),absf(spot.z))<90
+				if inside:
+					var way_there := NavigationServer3D.map_get_path(game.get_world_3d().navigation_map,from,Vector3(spot.x,0,spot.z),true,2)
+					if way_there.size()<2 or Vector2(way_there[-1].x-spot.x,way_there[-1].z-spot.z).length()>.4:
+						continue
+				best = cost
+				found = spot
+	return found
+
+
 # Walk up to a person or a thing and press E on it.
 func use(game, body: Node3D, name: String, near := 1.9) -> bool:
 	if not is_instance_valid(body):
 		note(name+" is not there")
 		return false
+	if middle(body).distance_to(game.player.global_position)>60 and not await go(game,middle(body),8.0,name):
+		return false
 	for tries in 4:
-		if not await go(game,middle(body),near,name):
+		var spot := stand(game,body,near)
+		if spot==Vector3.INF:
+			if not await go(game,middle(body),near+2,name):
+				return false
+		elif not await go(game,spot,.35,name):
 			return false
+		if not is_instance_valid(body):
+			break
 		face(game,middle(body))
 		await ticks(2)
 		if game.aim(3.5)==body:
 			print("PLAY_USE ",name," prompt=",game.focus())
 			await keycode(KEY_E)
 			return true
-		near = maxf(1.1,near-.3)
+		near = maxf(1.1,near-.25)
 	note("%s cannot be picked from %s: aim=%s" % [name,game.player.global_position,game.aim(3.5)])
 	return false
 
