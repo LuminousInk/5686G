@@ -19,8 +19,15 @@ def stage_into(dest, windows=None, photos=None):
     if windows:
         shutil.copytree(windows,dest/"addons",dirs_exist_ok=True)
     shutil.copytree(ROOT/"content",dest/"content")
-    for f in (dest/"content/dialogue").glob("*.dialogue"):
-        f.rename(f.with_suffix(".txt"))
+    # ContentPath.file() uses .txt for packaged dialogue books at every depth.
+    # Preflight the entire unpublished tree before renaming any source copy.
+    aliases = [(f, f.with_suffix(".txt"))
+               for f in sorted((dest/"content").rglob("*.dialogue")) if f.is_file()]
+    for _, alias in aliases:
+        if alias.exists() or alias.is_symlink():
+            raise FileExistsError(f"Dialogue alias already exists: {alias.relative_to(dest)}")
+    for original, alias in aliases:
+        publish_no_replace(original, alias)
     profiles = []
     for i, (name,platform) in enumerate([("Linux","Linux"),("Windows","Windows Desktop")]):
         profiles.append(f'''[preset.{i}]
@@ -69,7 +76,7 @@ application/modify_resources=false
 
 
 def publish_no_replace(work, dest):
-    """Atomic directory rename that cannot replace a raced-in destination."""
+    """Atomic rename that cannot replace a raced-in destination."""
     if os.name == "nt":
         # Windows rename refuses an existing destination.
         work.rename(dest)
