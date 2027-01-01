@@ -10,10 +10,12 @@ func run() -> void:
 	root.add_child(zone)
 	game = zone.get_node("Game")
 	await wait(60)
-	for i in 4:
-		if game.front and not game.front.state.is_empty():
-			await tap(KEY_ENTER)
-			await wait(30)
+	# Title, then the morning paper, each put away with Enter.
+	for i in 12:
+		if not paused and game.modal.is_empty() and not game.news.reading() and (not game.front or game.front.state.is_empty()):
+			break
+		await tap(KEY_ENTER)
+		await wait(30)
 	game.bag.exchange({"circuitry":4})
 	report(game.story.apply("air_accept") and game.story.apply("air_parts"),"Hollis hands over the crystal","")
 	await wait(10)
