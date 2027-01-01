@@ -64,9 +64,14 @@ func update(delta: float) -> void:
 	if record.first_night() and Prefs.options.guidance:
 		if record.tracked:
 			guidance_hint = tracked_goal(record.tracked,record.fixed)
+			if record.tracked=="fire" and record.route:
+				var unheard: int = ConvoyState.CREW.size()-record.heard.size()
+				if unheard>0:
+					guidance_hint = "%d lead%s left / Or go to the fire" % [unheard,"" if unheard==1 else "s"]
 		elif record.route:
 			pin = "fire"
-			guidance_hint = "Return to the fire when ready"
+			var unheard: int = ConvoyState.CREW.size()-record.heard.size()
+			guidance_hint = ("%d lead%s left / Or go to the fire" % [unheard,"" if unheard==1 else "s"]) if unheard>0 else "Return to the fire when ready"
 		elif "breaker" in record.found and not w.ledger.requirement("randy") and w.camp.usable("randy"):
 			pin = "randy"
 			guidance_hint = tracked_goal(pin,record.fixed)
@@ -75,7 +80,7 @@ func update(delta: float) -> void:
 			guidance_hint = "Speak to "+ConvoyState.CREW[pin].name
 		elif not record.heard.is_empty():
 			guidance_hint = "Choose a route on the TX-77"
-	elif record.day>1 and not record.visited and not record.tracked and record.route in ConvoyState.CREW and Prefs.options.guidance:
+	elif record.day>1 and not record.visited and not record.tracked and record.route in ConvoyState.CREW and Prefs.options.guidance and not game.hud.has_live_side_goal(game):
 		# Existing world marker only: do not add a second Day2 HUD label or mutate the saved route.
 		pin = record.route
 	if position_3d.is_finite():

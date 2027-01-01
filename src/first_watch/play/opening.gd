@@ -31,6 +31,8 @@ func setup(director) -> void:
 func begin() -> bool:
 	w.freeze()
 	if ConvoyIntro.requested():
+		if is_instance_valid(w.game.score):
+			w.game.score.set_convoy_cinematic_audio(true)
 		intro = ConvoyIntro.new()
 		phase = "convoy_movie"
 		if not intro.open(w.layer,w.sub,_intro_finished):
@@ -70,6 +72,8 @@ func close_intro() -> void:
 	if intro:
 		intro.close()
 		intro = null
+	if is_instance_valid(w) and is_instance_valid(w.game) and is_instance_valid(w.game.score):
+		w.game.score.set_convoy_cinematic_audio(false)
 
 
 func _begin_treatment() -> void:
