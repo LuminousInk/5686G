@@ -1,0 +1,32 @@
+name: Atomic desktop stage focused QA
+on:
+  push:
+    branches: [review/pr176-atomic-stage-r001]
+    paths: [.github/workflows/pr176-atomic-stage-r001.yml]
+permissions:
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f3a19112a8fa02d414469d7919821422c331a768
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact source-only candidate and focused real filesystem tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = f3a19112a8fa02d414469d7919821422c331a768
+          test "$(git rev-parse HEAD^{tree})" = 4017bd4fc684e13ba112014dd14471626d225146
+          test "$(git rev-parse HEAD:tools/beta/stage.py)" = 9dc74998e3cdccc12c1c2465979d389c0e5c3983
+          test "$(git rev-parse HEAD:tools/beta/test_stage.py)" = 3a0057c0e5bb71828faa120a7ad1853b149757b4
+          python -m pip install Pillow==13.0.0
+          PYTHONDONTWRITEBYTECODE=1 python tools/beta/test_stage.py -v
+          git diff HEAD --exit-code
+          test -z "$(git status --porcelain)"
