@@ -1,0 +1,30 @@
+name: Exact bounded context inventory regression
+on:
+  push:
+    branches: [review/context-inventory-focus-r001]
+    paths: [.github/workflows/context-inventory-focus-r001.yml]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 246685eeac16c69b05a755e8d38afaba4f583d83
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact source and bounded context checks
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 246685eeac16c69b05a755e8d38afaba4f583d83
+          test "$(git rev-parse HEAD^{tree})" = 482e560f6fb6f477e2d8377bc31d28362df3603d
+          test "$(git rev-parse HEAD:tools/test_agent_context.py)" = ecad966b938db51f3250b666949781c4ccc2a6cb
+          test "$(git rev-parse HEAD:tools/agent_context.py)" = 64479ad6ecf30bff42e92992af85b5cdf18d5838
+          python3 tools/test_agent_context.py 2>&1 | tee "$RUNNER_TEMP/context-focus.log"
+          grep -Eq '^Ran 10 tests in ' "$RUNNER_TEMP/context-focus.log"
+          grep -Fxq 'OK' "$RUNNER_TEMP/context-focus.log"
+          git diff HEAD --exit-code
