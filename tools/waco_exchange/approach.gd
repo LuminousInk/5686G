@@ -199,20 +199,8 @@ func route() -> bool:
 	player.move(Vector2.ZERO)
 	player.velocity=Vector3.ZERO
 	if not await stream():return false
-	var mail
-	for child in root.get_children():
-		if child.get_script()==preload("res://beta/dispatch.gd"):mail=child
-	if not mail or not await through([[90,-5],[92,-9.55]]):return false
-	# The shared records fixture does not read the mail. Bind its live ledger here.
-	mail.ledger.mail=mail
-	var box=mail.boxes.get("dealey")
-	if not box:return false
+	if not await through([[90,-5],[92,-9.55]]):return false
 	var caps:int=game.bag.count("caps")
-	player.camera.look_at(box.global_position+Vector3.UP*.68)
-	if mail.available()!=box or not mail.read_mail() or not mail.mail_open:return false
-	mail.close_mail()
-	player.camera.rotation=Vector3.ZERO
-	if not mail.recovered("dealey") or game.bag.count("caps")!=caps+10:return false
 	if not await through([[90,-5],[78,-5],[78,-38],[74.5,-39],[74.5,-44]]):return false
 	for key in PARTS:
 		if not inspect(key):
@@ -252,15 +240,15 @@ func route() -> bool:
 	var before_save:Dictionary=game.saves.deltas.changes()
 	var rows:Dictionary=before_save.get("dealey",{})
 	if rows.get("dealey_corporate_vault_18",{}).get("kind")!="opened":return false
-	for token in ["night_mail","dealey_payroll_phone","dealey_payroll_typewriter"]:
+	for token in ["dealey_payroll_phone","dealey_payroll_typewriter"]:
 		if rows.get(token,{}).get("kind")!="looted":return false
 	panels.clear()
 	if not game.saves.restore(JSON.stringify(game.saves.snapshot(),"",true,true)) or not await stream():return false
-	if old_sector==sector.get_instance_id() or game.bag.count("caps")!=caps+10:return false
-	if before_save!=game.saves.deltas.changes() or sector.has_node("corporate_vault_18") or not mail.recovered("dealey"):return false
+	if old_sector==sector.get_instance_id() or game.bag.count("caps")!=caps:return false
+	if before_save!=game.saves.deltas.changes() or sector.has_node("corporate_vault_18"):return false
 	for key in LOOT:
 		if sector.has_node("payroll_"+key):return false
 	for key in PARTS:
 		if not mounted(key):return false
-	print("PASS Night Mail, transfer yard, vault ramp and saved receipts")
+	print("PASS Transfer yard, vault ramp and saved receipts")
 	return true

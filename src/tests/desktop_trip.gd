@@ -76,14 +76,9 @@ static func tour(tree: SceneTree, host) -> bool:
 	await tree.physics_frame
 	if not await visit(tree,host,2):
 		return false
-	var box: Node3D = host.mail.boxes.mission
-	g.player.position = box.global_position+Vector3.BACK*1.65+Vector3.UP*.1
-	await tree.physics_frame
-	g.player.camera.look_at(box.global_position+Vector3.UP*.66)
+	# A save from before the Night Mail side quest was removed can hold its record.
 	var before: int = g.bag.count("caps")
-	if not host.mail.read_mail():
-		return false
-	host.mail.close_mail()
+	g.saves.deltas.record("mission",host.stops.RETIRED,{"kind":"looted"})
 	var saved := JSON.stringify(g.saves.snapshot())
 	if not g.saves.restore(saved):
 		return false
@@ -94,14 +89,11 @@ static func tour(tree: SceneTree, host) -> bool:
 	if w.sectors.busy():
 		return false
 	await tree.physics_frame
-	box = host.mail.boxes.mission
-	g.player.camera.look_at(box.global_position+Vector3.UP*.66)
-	if not host.mail.read_mail():
+	if g.bag.count("caps")!=before or not g.saves.deltas.sectors.mission.has(host.stops.RETIRED):
 		return false
-	host.mail.close_mail()
-	if g.bag.count("caps")!=before+10 or not host.mail.recovered("mission"):
+	if not w.sectors.loaded.mission.has_node("StopSound") or not w.sectors.loaded.mission.find_child("StreetFurniture",true,false):
 		return false
-	print("Desktop legacy and receipt OK")
+	print("Desktop legacy save and retired record OK")
 	var anchor: Vector3 = g.player.position
 	if not await visit(tree,host,5,true) or g.player.position.distance_to(anchor)>.5:
 		return false

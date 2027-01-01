@@ -11,7 +11,7 @@ Gameplay gates follow [the masterplan](docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md) an
 | --- | --- |
 | Integration provenance and alternative implementations | `docs/agents/INTEGRATION.md`, `tools/source_ref.py` |
 | Engine and desktop startup | `src/project.godot`, `src/beta/start.gd`, `src/main.tscn` |
-| Travel, Night Mail and the F1 desk | `src/beta/transit.gd`, `src/beta/dispatch.gd`, `src/tests/desktop_trip.gd` |
+| Travel, its stops and the F1 desk | `src/beta/transit.gd`, `src/beta/stops.gd`, `src/tests/desktop_trip.gd` |
 | Claude gunplay, truck and settings | `content/weapons/feel.json`, `src/gameplay/armory.gd`, `src/tests/feel_checks.gd` |
 | Sector save and restore | `src/gameplay/persistence.gd`, `src/world/sector_delta_validation.gd`, `src/tests/world_sector.gd` |
 | Route atlas, roadside stops and city plans | `docs/MOTOR_GUIDE.md`, `src/world/wayside.gd`, `src/world/cities/plan.gd` |

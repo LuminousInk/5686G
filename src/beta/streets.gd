@@ -27,7 +27,7 @@ static func prepare(id: String, grid: Dictionary, entries: Array, source, route:
 	detail.lattice = grid
 	detail.generate(id)
 	entries[0].furniture = detail.kit
-	entries[0].mail_point = source.location(id,route[id][0],grid)
+	entries[0].sound_point = source.location(id,route[id][0],grid)
 
 
 func generate(id: String) -> void:
