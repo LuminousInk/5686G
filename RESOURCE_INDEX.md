@@ -34,7 +34,9 @@ Gameplay gates follow [the masterplan](docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md) an
 | Light rig and G inspector | `src/rendering/lighting.gd`, `src/rendering/inspect.gdshader` |
 | Camera views and real Vulkan captures | `src/rendering/bookmarks.gd`, `tools/capture_bookmarks.gd`, `tools/render_qa.sh` |
 | Rendering regression checks | `src/tests/render_checks.gd` |
-| Steam Loco conversion and materials | `tools/prepare_loco.py`, `tools/steam_loco.py`, `README.md` |
+| Building controls, plots and Temple notes | `docs/BUILDING.md` |
+| Asset credits, licences and local model preparation | `docs/ASSET_CREDITS.md` |
+| Steam Loco conversion and materials | `tools/prepare_loco.py`, `tools/steam_loco.py` |
 | Offline build-time mesh authoring only | [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta) |
 | Offline build-time Blender automation only | [ifBars/blender-agent-studio](https://github.com/ifBars/blender-agent-studio) |
 | Valve, bracket and door geometry | `assets/props/ironwork.py`, `tools/roundhouse.py` |
