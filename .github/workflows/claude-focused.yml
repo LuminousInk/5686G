@@ -13,7 +13,6 @@ jobs:
       matrix:
         include:
           - {name: stock, method: forward_plus, driver: vulkan, touch: '', slots: '24'}
-          - {name: no-occlusion, method: forward_plus, driver: vulkan, touch: '', slots: '24\nreflections/specular_occlusion/enabled=false'}
     name: ${{ matrix.name }}
     env:
       LP_NUM_THREADS: '4'
