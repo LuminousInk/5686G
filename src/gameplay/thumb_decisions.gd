@@ -13,6 +13,21 @@ func reset()->void:
 	valid=false
 
 
+# Night Mail belongs to the travel host and its boxes are not in Interact.
+static func mail(t):
+	return t.game.get_parent().get_parent().get("mail") if t.front.hosted_ui else null
+
+
+static func reading(t)->bool:
+	var post=mail(t)
+	return post!=null and post.mail_open
+
+
+static func read(t)->bool:
+	var post=mail(t)
+	return post!=null and post.read_mail()
+
+
 static func find_enabled(t)->bool:
 	if t.mode!="walk" or not is_instance_valid(t.game.watch) or not t.game.convoy.active() or t.game.watch.legacy() or t.game.yard.defense.active or not t.game.is_inside_tree():
 		return false

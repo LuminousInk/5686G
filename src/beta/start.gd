@@ -211,7 +211,7 @@ func _input(event):
 		return
 	# Touch ownership stays with Thumbs after the game exists; it forwards Watch-owned overlays once.
 	var watch_touch: bool = is_instance_valid(game) and game.watch and game.front and is_instance_valid(game.front.thumbs) and (event is InputEventScreenTouch or event is InputEventScreenDrag)
-	if watch_touch:
+	if watch_touch and not mail.mail_open:
 		return
 	if is_instance_valid(game) and game.watch and game.watch.handle(event):
 		get_viewport().set_input_as_handled()
@@ -223,11 +223,12 @@ func _input(event):
 		return
 	if mail.mail_open:
 		get_viewport().set_input_as_handled()
-		if key in [KEY_LEFT,KEY_RIGHT]:
-			mail.ledger.show_file(mail.ledger.page+(-1 if key==KEY_LEFT else 1))
-			tick.play()
-		elif key in [KEY_ESCAPE,KEY_E,KEY_ENTER,KEY_F3]:
+		var turn: int = mail.ledger.command(event)
+		if turn==2:
 			mail.close_mail()
+		elif turn:
+			mail.ledger.show_file(mail.ledger.page+turn)
+			tick.play()
 		return
 	if not game or (game.shell and game.shell.opened()) or (game.front and not game.front.state.is_empty()) or game.modal or game.overview.visible or game.corridor.atlas.visible or game.car.bay.screen or game.pad.tab>=0 or game.armory.active or LimboConsole.is_open():
 		return
