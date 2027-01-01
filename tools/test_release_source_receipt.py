@@ -24,7 +24,7 @@ class SourceReceiptTests(unittest.TestCase):
         self.git("config", "user.email", "fixture@example.invalid")
         self.git("config", "core.autocrlf", "false")
         self.write(".gitattributes", b"*.gd text eol=lf\n")
-        self.write("assets/materials/a.bin", b"material")
+        self.write("assets/materials/roundhouse/a.bin", b"material")
         self.write("src/a.gd", b"extends Node\n")
         self.write("src/a/z.gd", b"extends Node3D\n")
         self.write("src/a.gd.uid", b"uid://fixture\n")
@@ -136,7 +136,7 @@ class SourceReceiptTests(unittest.TestCase):
             self.skipTest("Directory symlinks unavailable in this environment")
 
     def test_original_internal_materials_directory_link(self):
-        self.link("src/rendering/materials", "../../assets/materials")
+        self.link("src/rendering/materials", "../../assets/materials/roundhouse")
         head = self.commit()
         value = release.receipt(self.root, head)
         self.assertEqual(value["render_inputs_sha256"], self.digest)
@@ -152,7 +152,7 @@ class SourceReceiptTests(unittest.TestCase):
     def test_wrong_materials_directory_link_target_refused(self):
         self.link("src/rendering/materials", "../../content/assets")
         head = self.commit()
-        with self.assertRaisesRegex(release.ReceiptError, "unexpected target"):
+        with self.assertRaisesRegex(release.ReceiptError, "Non-regular tracked"):
             release.receipt(self.root, head)
 
     def test_stale_committed_report_refused(self):

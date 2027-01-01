@@ -22,7 +22,9 @@ SOURCE_SCOPE = ("src", "content", "tools", "assets", *REPORTS)
 BYTE_SCOPE = ("src", "content", "tools", "assets/materials", *REPORTS)
 HEX40 = re.compile(r"[0-9a-f]{40}")
 MATERIALS_LINK = PurePosixPath("src/rendering/materials")
-MATERIALS_TARGET = PurePosixPath("assets/materials")
+MATERIALS_TARGET = PurePosixPath("assets/materials/roundhouse")
+MATERIALS_LINK_TEXT = "../../assets/materials/roundhouse"
+MATERIALS_LINK_BLOB = "907d6084c5ea1eb28a2e31d94dd4f6d54cccd20a"
 
 
 class ReceiptError(Exception):
@@ -52,7 +54,7 @@ def parse_tree(raw):
             raise ReceiptError("Invalid tracked tree entry") from error
         if path.is_absolute() or ".." in path.parts or path in entries:
             raise ReceiptError("Invalid or duplicate tracked path")
-        link = mode == "120000" and path == MATERIALS_LINK
+        link = mode == "120000" and path == MATERIALS_LINK and oid == MATERIALS_LINK_BLOB
         if kind != "blob" or (mode not in {"100644", "100755"} and not link) or not HEX40.fullmatch(oid):
             raise ReceiptError("Non-regular tracked source entry: " + path.as_posix())
         entries[path] = (oid, mode)
@@ -104,7 +106,7 @@ def read_public_blob(root, batch, path, oid, mode):
         if path != MATERIALS_LINK or not target.is_symlink():
             raise ReceiptError("Expected the original tracked materials directory link")
         link = os.readlink(target)
-        if os.path.isabs(link) or target.resolve() != destination or not target.is_dir():
+        if link != MATERIALS_LINK_TEXT or target.resolve() != destination or not target.is_dir():
             raise ReceiptError("Tracked materials link has an unexpected target")
         if hashlib.sha256(os.fsencode(link)).digest() != value:
             raise ReceiptError("Tracked materials link byte mismatch")
