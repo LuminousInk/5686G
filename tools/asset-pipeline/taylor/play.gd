@@ -2,7 +2,7 @@ extends SceneTree
 
 # Optional normal-start launcher. Observe each new corridor before the first
 # travel request. Never patch the desk, stream, forecourt pack or project.
-const Town = preload("company_town.gd")
+const Town = preload("res://world/taylor/company_town.gd")
 const Corridor = preload("res://world/corridor.gd")
 
 

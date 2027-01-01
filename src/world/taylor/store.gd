@@ -4,6 +4,7 @@ extends RefCounted
 # cart on the way from the shift bus to the cottages. Forecourts' checked
 # extractions already have metric pivots. Never load the store source pack.
 const Stock = preload("stock.gd")
+const Plat = preload("plat.gd")
 const ROOT := "res://archive/forecourts/"
 const MART := "LS-46308EAAA3"
 # Exact role, archive code, source member and metres per stud in models.json.
@@ -45,7 +46,7 @@ static func records(resolver) -> Dictionary:
 		var path := ROOT+key+".glb"
 		if not resolver.mounted.has(path) or not FileAccess.file_exists(path):
 			return {}
-		if row.get("sha256")!=FileAccess.get_sha256(path) or not row.has("triangles"):
+		if not row.get("sha256") is String or not Plat.current_import(path,row.sha256) or not row.has("triangles"):
 			return {}
 		result[key] = {"ls_tag":expected[0],"mesh_path":path,"triangles":row.triangles}
 	return result

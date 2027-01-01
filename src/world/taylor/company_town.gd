@@ -7,7 +7,6 @@ const Plat = preload("plat.gd")
 const Stock = preload("stock.gd")
 const Store = preload("store.gd")
 const Streets = preload("streets.gd")
-const Pavement = preload("../forecourts/pavement.gd")
 const SITE := "TaylorCompanyTown"
 var plat
 var specs := {}
@@ -17,6 +16,9 @@ var waiting := []
 var lots := {}
 var store_frames := {}
 var done := false
+var verification := -1
+var result := {}
+var peak_step_us := 0
 
 
 static func bind_site(corridor) -> void:
@@ -32,24 +34,29 @@ static func begin(id: String, _entries: Array, stream) -> void:
 	var sector: Node3D = stream.loaded[id]
 	if sector.has_node(SITE):
 		return
-	var models := Plat.available(stream.resolver)
+	var models := Plat.candidates(stream.resolver)
 	if models.is_empty():
 		return
 	var site := new()
 	site.name = SITE
 	site.plat = Plat.new(stream)
 	site.specs = models
-	var fixtures := Store.records(stream.resolver)
-	if not fixtures.is_empty():
-		site.store_frames = Store.poses(site.plat)
-		if not site.store_frames.is_empty():
-			site.specs.merge(fixtures)
-	site.waiting = site.specs.keys()
 	sector.add_child(site)
+	site.verification = WorkerThreadPool.add_task(verify.bind(models,stream.resolver,site.result))
 	stream.steps.append(site.step)
 
 
+# The same read-only reference and mount tables as the sector workers.
+# Keep digest passes off the frame that attaches the original factory.
+static func verify(models: Dictionary, resolver, out: Dictionary) -> void:
+	if Plat.approved(models):
+		out.fixtures = Store.records(resolver)
+
+
 func _exit_tree() -> void:
+	if verification!=-1:
+		WorkerThreadPool.wait_for_task_completion(verification)
+		verification = -1
 	if loading!="":
 		ResourceLoader.load_threaded_get(loading)
 		loading = ""
@@ -58,7 +65,12 @@ func _exit_tree() -> void:
 # Publish through the ordinary sector queue so the travel desk waits for
 # collision even when gameplay is paused. Unload cancels remaining steps.
 func step() -> void:
-	if not advance():
+	if is_queued_for_deletion() or plat.stream.loaded.get("wattz")!=get_parent():
+		return
+	var start := Time.get_ticks_usec()
+	var accepted := advance()
+	peak_step_us = maxi(peak_step_us,Time.get_ticks_usec()-start)
+	if not accepted:
 		queue_free()
 		push_warning("Held Taylor housing. Check the fitted archive scenes and grade.")
 	elif not done:
@@ -66,6 +78,19 @@ func step() -> void:
 
 
 func advance() -> bool:
+	if verification!=-1:
+		if not WorkerThreadPool.is_task_completed(verification):
+			return true
+		WorkerThreadPool.wait_for_task_completion(verification)
+		verification = -1
+		if not result.has("fixtures"):
+			return false
+		if not result.fixtures.is_empty():
+			store_frames = Store.poses(plat)
+			if not store_frames.is_empty():
+				specs.merge(result.fixtures)
+		waiting = specs.keys()
+		return true
 	if not waiting.is_empty():
 		var code: String = waiting.back()
 		var spec: Dictionary = specs[code]
@@ -104,11 +129,18 @@ func advance() -> bool:
 		spec.instance_id = "wattz_"+spec.id
 		var house := Stock.body(stock[lot[1]],spec.id)
 		house.transform = lots[lot[0]]
-		plat.stream.resolver.tag(house,spec,spec.mesh_path)
+		# These fixed addresses do not consume procedural placement IDs.
+		var ref: Dictionary = plat.stream.resolver.references[spec.ls_tag]
+		for key in ["asset_tag","archive_key","mesh_path","instance_id","ls_tag","fit_sha256"]:
+			house.set_meta(key,spec[key])
+		for key in ["provider_id","tier"]:
+			house.set_meta(key,ref[key])
+		house.set_meta("resolved_path",spec.mesh_path)
+		house.set_meta("placeholder_pending",false)
 		add_child(house)
 	if not store_frames.is_empty():
 		Store.publish(self,stock,store_frames)
-	Streets.build(self,Pavement)
+	Streets.build(self,plat)
 	done = true
 	return true
 

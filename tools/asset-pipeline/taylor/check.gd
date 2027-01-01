@@ -2,11 +2,10 @@ extends "play.gd"
 
 # Use a fresh XDG_DATA_HOME. No synthetic house sources, test doubles or
 # manifest changes. Run the same test against the optional private project.
-const Store = preload("store.gd")
-const Stock = preload("stock.gd")
-const Plat = preload("plat.gd")
-const Streets = preload("streets.gd")
-const Pavement = preload("../forecourts/pavement.gd")
+const Store = preload("res://world/taylor/store.gd")
+const Stock = preload("res://world/taylor/stock.gd")
+const Plat = preload("res://world/taylor/plat.gd")
+const Streets = preload("res://world/taylor/streets.gd")
 var errors := 0
 var game
 var world
@@ -50,9 +49,11 @@ func run() -> void:
 	var before: int = stream.sector_started.get_connections().size()
 	Town.bind_site(world)
 	expect(stream.sector_started.get_connections().size()==before,"Duplicate Taylor listener")
-	var live := not Plat.available(world.resolver).is_empty()
-	if "owner" in OS.get_cmdline_user_args():
+	var live := Plat.approved(Plat.candidates(world.resolver))
+	var views := "views" in OS.get_cmdline_user_args()
+	if views or "owner" in OS.get_cmdline_user_args():
 		expect(live,"Owner check requires both original imported house scenes")
+		expect(stream.forecourts.has("wattz"),"Owner check requires the original Taylor forecourts")
 	var drive := "drive" in OS.get_cmdline_user_args()
 	var player = game.player
 	exclusions.append(player.get_rid())
@@ -91,9 +92,12 @@ func run() -> void:
 			quit(1)
 			return
 		await physics_frame
+		print("TAYLOR peak_step_us=",site_live.peak_step_us)
 		for lot in Plat.HOMES:
 			var home := site_live.get_node("taylor_"+lot[0]) as StaticBody3D
-			expect(home.get_meta("ls_tag")==lot[1] and not home.get_meta("placeholder_pending"),"Bad source")
+			expect(home.get_meta("ls_tag")==lot[1] and not home.get_meta("placeholder_pending")
+				and home.get_meta("fit_sha256")==Plat.SHA256[lot[1]]
+				and home.get_meta("resolved_path")==Plat.MODELS[lot[1]],"Bad source")
 			expect(contact(home,site_live.stock[lot[1]]),"Missing model collision at "+lot[0])
 			exclusions.append(home.get_rid())
 		for code: String in Plat.SOURCES:
@@ -105,16 +109,21 @@ func run() -> void:
 		expect(not site_live,"Absent or partial source activated housing")
 		preview = Marker3D.new()
 		sector.add_child(preview)
-		Streets.build(preview,Pavement)
+		Streets.build(preview,plat)
 		check_roads(preview)
 	# Reject a real unrelated imported mesh. Never put it on the map.
-	var sample := Stock.inspect(load("res://first_watch/kit/barrel.glb"))
+	const SAMPLE := "res://first_watch/kit/barrel.glb"
+	var sample := Stock.inspect(load(SAMPLE))
+	expect(Plat.current_import(SAMPLE,FileAccess.get_sha256(SAMPLE))
+		and not Plat.current_import(SAMPLE,Plat.SHA256[Plat.EMPTY]),"Source and import digest gate")
 	expect(not sample.is_empty() and not Stock.fitted(sample,Plat.CABIN)
 		and not Stock.fitted(sample,Plat.EMPTY) and Stock.upper_cover(sample)>0.,"Bad geometry admission")
 	check_lots()
 	expect(Store.poses(plat).size()==Store.MEMBERS.size(),"Store fixtures do not fit this terrain")
 	if live and stream.forecourts.has("wattz"):
 		expect(site_live.has_node("CompanyStore"),"Store source receipt or import missing")
+	if views and errors==0:
+		expect(await preload("review.gd").capture(self,game,site_live),"Private views failed")
 	if drive:
 		var trial = preload("drive.gd").new()
 		expect(await trial.run(game),"Powered gate-to-Shift trip failed")
