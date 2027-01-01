@@ -27,6 +27,13 @@ float ground_drift(vec2 v) {
 	return ground_noise(v) * 0.5 + ground_noise(v * 2.17 + 9.1) * 0.3 + ground_noise(v * 4.9 + 31.7) * 0.2;
 }
 
+// A rotated XZ chart has the opposite handedness from the +X/-Z tangent
+// plane. Decode, rotate in the common tangent frame, then re-encode XY.
+vec3 ground_chart_normal(vec3 encoded, mat2 turn) {
+	encoded.rg = (turn * (encoded.rg * 2.0 - 1.0)) * 0.5 + 0.5;
+	return encoded;
+}
+
 // The relief comes back as an encoded normal for a surface whose tangent is +X and binormal -Z.
 void yard_ground(vec2 p, float away, out vec3 color, out vec3 bumps, out vec3 data) {
 	mat2 turn = mat2(vec2(0.80, 0.60), vec2(-0.60, 0.80));
@@ -40,7 +47,8 @@ void yard_ground(vec2 p, float away, out vec3 color, out vec3 bumps, out vec3 da
 	float far = smoothstep(9.0, 42.0, away);
 	vec4 packed = mix(mix(fine, coarse, swap * 0.55), coarse, far * 0.6);
 	vec4 loose = mix(texture(sand_color, p / 2.1), texture(sand_color, turn * p / 5.3), 0.35 + 0.4 * far);
-	vec3 dirt_bump = mix(texture(dirt_normal, near_uv).rgb, texture(dirt_normal, wide_uv).rgb, swap * 0.4);
+	vec3 wide_bump = ground_chart_normal(texture(dirt_normal, wide_uv).rgb, turn);
+	vec3 dirt_bump = mix(texture(dirt_normal, near_uv).rgb, wide_bump, swap * 0.4);
 	vec3 loose_bump = texture(sand_normal, p / 2.1).rgb;
 
 	vec2 at = p / marks_span + 0.5;
