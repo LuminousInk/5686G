@@ -126,6 +126,43 @@ func inspect_lot(game,pose: Transform3D,skip: Array[RID]) -> void:
 			rays += 1
 
 
+# From each setback to its road, keep a metre clear of all other houses.
+# Work against the full padded envelopes, including the rear Austin lot.
+func open_frontage(p: Vector2,road: Vector2,plots: Array,index: int) -> bool:
+	for i in plots.size():
+		if i==index:
+			continue
+		var t: Transform3D = plots[i].pose
+		var c := Vector2(t.origin.x,t.origin.z)
+		var side := Vector2(t.basis.x.x,t.basis.x.z)*4.4
+		var front := Vector2(t.basis.z.x,t.basis.z.z)*5.5
+		var corners := [c-side-front,c-side+front,c+side+front,c+side-front]
+		for j in 4:
+			var near := Geometry2D.get_closest_points_between_segments(p,road,corners[j-1],corners[j])
+			if near[0].distance_to(near[1])<1.:
+				return false
+	return true
+
+
+func view_ranges(plots: Array,id: String) -> void:
+	for tag: String in Provider.Houses.REFERENCES:
+		var poses := []
+		for lot in plots:
+			if lot.tag==tag:
+				poses.append(lot.pose)
+		var rows := Provider.streets(poses)
+		check(rows.size()==(2 if id=="river_walk" else 1),"frontage batches "+id)
+		var total := 0
+		for row: Array in rows:
+			var box := AABB(row[0].origin,Vector3.ZERO)
+			for pose: Transform3D in row:
+				box = box.expand(pose.origin)
+			for pose: Transform3D in row:
+				check(pose.origin.distance_to(box.get_center())<120.,"late visibility "+id)
+				total += 1
+		check(total==poses.size(),"incomplete frontage "+id)
+
+
 func block(id: String) -> void:
 	var world = host.game.corridor
 	var stream = world.sectors
@@ -136,6 +173,7 @@ func block(id: String) -> void:
 	if plots.size()!=20:
 		check(false,"terrain rejected "+id)
 		return
+	view_ranges(plots,id)
 	var group := stream.loaded[id].get_node_or_null(Provider.ROOT) as Marker3D
 	var skip: Array[RID] = []
 	if owner:
@@ -154,6 +192,7 @@ func block(id: String) -> void:
 		check(street_distance(world,id,p)>(12. if id=="river_walk" else 18.),"road setback "+str(p))
 		check(Vector2(face.x,face.z).normalized().dot(p.direction_to(frontage))>.999,"door orientation "+str(p))
 		check(clear_parcels(world,p),"overlap with city or highway "+str(p))
+		check(open_frontage(p,frontage,plots,i),"blocked frontage "+str(p))
 		for previous: Vector2 in seen:
 			check(previous.distance_to(p)>12.5,"overlap with neighbour "+str(p))
 		seen.append(p)

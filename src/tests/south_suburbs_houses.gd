@@ -3,6 +3,7 @@ extends RefCounted
 const Provider = preload("res://world/south/suburbs/provider.gd")
 const Houses = Provider.Houses
 const Blocks = Provider.Blocks
+const FloresTerrain = preload("res://world/south/antone/review/flores_terrain.gd")
 
 
 static func sources(world,owner: bool,check: Callable) -> void:
@@ -37,6 +38,27 @@ static func sources(world,owner: bool,check: Callable) -> void:
 		if not Provider.Native.ready():
 			check.call(not Provider.install(world),"incomplete files installed")
 			check.call(not Provider.install(world,Callable(),read_forbidden),"unreviewed reader accepted")
+		if not world.relief.austin and not world.relief.antone:
+			verify_flores(world,check)
+
+
+# The existing isolated V2 terrain fixture applies the authored streets and
+# blast depressions without activating an owner model in the running game.
+static func verify_flores(world,check: Callable) -> void:
+	var profile = FloresTerrain.profile()
+	if not profile:
+		check.call(false,"missing independent Flores terrain profile")
+		return
+	profile.prepare_pads(world.stops)
+	var active := Blocks.survey(world.relief,"river_walk")
+	var alternate := Blocks.survey(profile,"river_walk")
+	if alternate.size()!=20 or active.size()!=20:
+		check.call(false,"missing San Antonio sites on V2 terrain")
+		return
+	for i in active.size():
+		check.call(active[i].pose.is_equal_approx(alternate[i].pose),"lot moved by Flores grade "+str(i))
+	if not world.relief.antone:
+		print("South | compared 20 sites with the isolated Flores V2 terrain fixture")
 
 
 static func live_shapes(group: Marker3D,plots: Array,check: Callable) -> Array[RID]:
@@ -68,14 +90,14 @@ static func live_shapes(group: Marker3D,plots: Array,check: Callable) -> Array[R
 		var views := body.find_children("*","MultiMeshInstance3D",false,false)
 		check.call(body.get_shape_owners().size()==count and not views.is_empty(),"missing original batches "+tag)
 		if tag==Blocks.EMPTY:
-			check.call(views.size()==1,"shell parts individually published")
+			check.call(views.size()==Provider.streets(body.get_meta("placements")).size(),"shell draw count")
 		var vertices := 0
 		for view in views:
 			var batch: MultiMesh = view.multimesh
 			if not view.is_visible_in_tree() or not batch or not batch.mesh is ArrayMesh or count==0:
 				check.call(false,"missing visible mesh "+tag)
 				continue
-			check.call(batch.instance_count%count==0 and batch.instance_count>0,"mesh batch "+tag)
+			check.call(batch.instance_count>0,"empty mesh batch "+tag)
 			vertices += batch.mesh.get_faces().size()*batch.instance_count
 		check.call(vertices==count*3*Houses.FITS[tag][1],"triangle census "+tag)
 	check.call(cover.get(Blocks.EMPTY,-1.)>=0. and cover.get(Blocks.EMPTY,1.)<cover.get(Blocks.CABIN,0.),"upper surface loss")

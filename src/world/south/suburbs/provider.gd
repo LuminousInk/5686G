@@ -75,9 +75,28 @@ static func build(tag: String,home: Dictionary,poses: Array) -> StaticBody3D:
 		hit.shape = home.shape
 		hit.transform = pose
 		body.add_child(hit)
-	# Batch repeated architecture parts as well as repeated houses.
-	for mesh: ArrayMesh in home.parts:
-		var parts: Array = home.parts[mesh]
+	for street: Array in streets(poses):
+		add_views(body,home.parts,street)
+	return body
+
+
+# MultiMesh range is measured from the batch centre. Keep the two distant
+# San Antonio rows separate, while sharing the original mesh and shape.
+# LOTS is authored in street order, including both sides of each street.
+static func streets(poses: Array) -> Array:
+	var groups := []
+	var row := []
+	for pose: Transform3D in poses:
+		if row.is_empty() or pose.origin.distance_to(row[0].origin)>240.:
+			row = []
+			groups.append(row)
+		row.append(pose)
+	return groups
+
+
+static func add_views(body: StaticBody3D,batches: Dictionary,poses: Array) -> void:
+	for mesh: ArrayMesh in batches:
+		var parts: Array = batches[mesh]
 		var instances := MultiMesh.new()
 		instances.transform_format = MultiMesh.TRANSFORM_3D
 		instances.mesh = mesh
@@ -92,4 +111,3 @@ static func build(tag: String,home: Dictionary,poses: Array) -> StaticBody3D:
 		view.visibility_range_end = 280.
 		view.visibility_range_end_margin = 28.
 		body.add_child(view)
-	return body
