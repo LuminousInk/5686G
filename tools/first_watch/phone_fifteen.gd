@@ -15,6 +15,7 @@ var start := Time.get_ticks_msec()
 var problems := []
 var density := 1.0
 var small := {}
+var seen := {}
 
 
 func _initialize() -> void:
@@ -81,10 +82,51 @@ func measure(view) -> void:
 		var key: String = view.get_script().resource_path.get_file()+":"+id
 		if minf(glass.x,glass.y)<40. and not small.has(key):
 			small[key] = "%dx%d" % [glass.x,glass.y]
+		if not Rect2(Vector2.ZERO,view.size).grow(6).encloses(view.targets[id]) and not seen.has("off "+key):
+			seen["off "+key] = true
+			problem("%s runs off the panel: %s in %s" % [key,view.targets[id],view.size])
+
+
+# What the walking player can read and press: words off screen or under a button.
+func hud(id: String) -> void:
+	if not is_instance_valid(t):
+		return
+	var whole := root.get_visible_rect()
+	say("%s mode=%s pads=%s action='%s' guide=%s" % [id,t.mode,t.pads.map(func(p): return p.text),watch.overlay.action,watch.overlay.layout.cards.keys()])
+	var discs := []
+	for p in t.pads:
+		var at := t.get_global_transform_with_canvas()*(p.at as Vector2)
+		discs.append([p.text,at,p.r])
+		if not whole.grow(2).has_point(at+Vector2(p.r,p.r)) or not whole.grow(2).has_point(at-Vector2(p.r,p.r)):
+			note_once("pad %s runs off the screen" % p.text)
+	for i in discs.size():
+		for j in i:
+			if discs[i][1].distance_to(discs[j][1])<(discs[i][2]+discs[j][2])*.98:
+				note_once("pads %s and %s overlap in %s" % [discs[i][0],discs[j][0],t.mode])
+	if not game.hud.is_visible_in_tree():
+		return
+	for key in game.hud.labels:
+		var label: Label = game.hud.labels[key]
+		if not label.is_visible_in_tree() or label.text.is_empty():
+			continue
+		var r := label.get_global_transform_with_canvas()*Rect2(Vector2.ZERO,label.size)
+		say("  label %s %dpx '%s' %s" % [key,label.get_theme_font_size("font_size"),label.text.replace("\n"," | "),r])
+		if not whole.grow(2).encloses(r):
+			note_once("HUD %s runs off the screen: '%s'" % [key,label.text])
+		for d in discs:
+			if r.grow(-4).grow_individual(d[2],d[2],d[2],d[2]).has_point(d[1]) and r.size.x<whole.size.x*.9:
+				note_once("HUD %s sits under %s in %s: '%s'" % [key,d[0],t.mode,label.text])
+
+
+func note_once(text: String) -> void:
+	if not seen.has(text):
+		seen[text] = true
+		problem(text)
 
 
 func shot(id: String) -> void:
 	say("screen "+id)
+	hud(id)
 	if not rendered:
 		return
 	root.disable_3d = false
@@ -222,6 +264,7 @@ func play() -> void:
 	await press(title.options,"back")
 	await press(title,"travel")
 	await shot("travel_desk")
+	say("desk offers a way back: "+str(host.menu.has_method("can_leave") and host.menu.can_leave()))
 	var esc := InputEventKey.new()
 	esc.keycode = KEY_ESCAPE
 	esc.pressed = true
