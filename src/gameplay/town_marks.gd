@@ -1,16 +1,16 @@
 class_name TownMarks
 extends Node3D
 
-# What two centuries put into Temple's surfaces: oil under the cars, patched and
-# broken tar, dried puddles in the gutters, rust below fixings, smoke over boarded
-# windows. Each mark carries colour, relief and shine, placed by rule from the plan.
+# What two centuries put into Temple's surfaces: oil by the kerbs, broken paving,
+# dried puddles in the gutters, rust below fixings, smoke over boarded windows. The
+# road's own shader already paints its patches and cracks, so those are left to it. Each mark carries colour, relief and shine, placed by rule from the plan.
 # tools/mark_materials.py makes the pictures.
 #
 # The desktop renderer projects them as decals, which cost no draw calls. The phone
 # renderer has no decals, so there the ground marks are draped sheets, a draw for
 # each kind in a cell, and the walls go without.
 const PICTURES := "res://world/marks/%s_%s.png"
-const GROUND := ["oil","crack","patch","silt"]
+const GROUND := ["oil","crack","silt"]
 const CELL := 36.0
 const SHEET := 4
 var town: Town
@@ -48,15 +48,13 @@ func carriageway(street: Dictionary) -> void:
 	var along := 1 if street.from[0]==street.to[0] else 0
 	var low: float = minf(street.from[along],street.to[along])+2
 	var high: float = maxf(street.from[along],street.to[along])-2
-	# Patches lie square to the road, where a pipe was dug up.
-	var at := low+dice.randf()*6
-	while at<high:
-		ground("patch",place(street,at,dice.randf_range(-2.9,2.9)),along*PI*.5+(PI*.5 if dice.randf()<.4 else 0.0),dice.randf_range(1.5,2.9),.9)
-		at += dice.randf_range(10,19)
-	at = low+dice.randf()*4
-	while at<high:
-		ground("crack",place(street,at,dice.randf_range(-3.6,3.6)),dice.randf()*TAU,dice.randf_range(1.6,3.4),.95)
-		at += dice.randf_range(4.5,9)
+	var at := 0.0
+	# Roots and frost broke the pavement slabs.
+	for side in [-1.0,1.0]:
+		at = low+dice.randf()*4
+		while at<high:
+			ground("crack",place(street,at,side*(street.half+street.walk*dice.randf_range(.3,.7))),dice.randf()*TAU,dice.randf_range(1.2,2.2),.95)
+			at += dice.randf_range(3.5,8)
 	# Water ran to the gutter and dried there. Engines idled by the kerb.
 	for side in [-1.0,1.0]:
 		at = low+dice.randf()*9

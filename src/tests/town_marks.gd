@@ -1,5 +1,5 @@
 extends SceneTree
-# Temple's stains, cracks and patches: on the surface they belong to, facing out of
+# Temple's stains and cracks: on the surface they belong to, facing out of
 # it, the same every time, and drawn by whichever way the renderer can.
 # godot --headless --path src -s res://tests/town_marks.gd
 var passed := 0
@@ -45,7 +45,7 @@ func run() -> void:
 	for view: MeshInstance3D in phone.get_children():
 		triangles += view.mesh.surface_get_array_index_len(0)/3
 	print("VIS marks=%d %s in_reach=%d built_ms=%.1f phone_draws=%d phone_triangles=%d phone_ms=%.1f" % [full.rows.size(),kinds,nearest,took,phone.get_child_count(),triangles,draped])
-	check(kinds.size()==6,"every kind is used")
+	check(kinds.size()==5,"every kind is used")
 	check(full.get_children().all(func(mark): return mark is Decal),"the desktop projects them")
 	# The renderer allows 512 lights, probes and decals in view together.
 	check(nearest<160,"far fewer in reach than the renderer's limit (%d)" % nearest)
