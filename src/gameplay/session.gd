@@ -113,6 +113,7 @@ func _ready() -> void:
 	town = Town.new()
 	add_child(town)
 	town.setup(self,data("towns/temple"))
+	TownMarks.spread(town)
 	people = People.new(self)
 	add_child(people)
 	fixtures = Fixtures.new(self)

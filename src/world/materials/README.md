@@ -5,3 +5,5 @@ These three 1024 px maps come from the [Terrain3D demo](https://github.com/Tokis
 WebP exports retain the RGB channels of the original packed PNGs. Height and roughness alpha data are discarded. Godot imports them with mipmaps and VRAM compression. The terrain shader combines the demo grass and rock colors with the existing soil material. Protruding shelves also use the rock normal map.
 
 The original `wash.png` is a separate tileable material mask. Red encodes silt deposits, green describes the broken clay crust and blue carries gravel detail. Regenerate it with `python tools/wash_material.py` at the repository root using NumPy, SciPy and Pillow. The pavement shader samples the same mask at different scales for aggregate, faded paint and cracks.
+
+The stains, cracks and patches in `../marks/` are original too: colour with coverage, normal and AO/roughness, 256 px each. Regenerate them with `python tools/mark_materials.py` using NumPy and Pillow. `gameplay/town_marks.gd` places them.
