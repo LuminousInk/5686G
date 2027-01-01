@@ -1,0 +1,201 @@
+name: San Antonio surveyed apron actual authored Crater coverage R003
+on:
+  push:
+    branches: [review/graphics-sa-ravel-diagnostic-r003]
+    paths: [.github/workflows/graphics-sa-ravel-native-r003.yml]
+permissions:
+  contents: read
+jobs:
+  exact-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      LP_NUM_THREADS: '2'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      SOURCE: 383e85f1fc8e1105ed34e99a8ca06d94c628df3a
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 383e85f1fc8e1105ed34e99a8ca06d94c628df3a
+          path: game
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Exact public source, unchanged terrain geometry and all 37 reviewed V2 pins
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(git diff --name-only 13dbf43abce60d116e2f3d8db8e9e0491fc9ea0d HEAD)" = tools/graphics_sa_ravel_native.gd
+          test "$(git rev-parse HEAD:src/world/cities/survey.gd)" = 3cc6b548aea567da0116455d3a36a9404b6ca43c
+          test "$(git rev-parse HEAD:tools/graphics_sa_ravel_native.gd)" = 22295c45e4abd8c819a297d4bc685342a4d9b643
+          test "$(git rev-parse HEAD:src/world/caliche.gd)" = 3137404e095e9215d17ef5b07c8494951bf8e7ec
+          test "$(git rev-parse HEAD:src/world/travel_tiles.gd)" = 5dee33c46ba5a695375097bca98495014d62ec51
+          test "$(git rev-parse HEAD:src/world/cities/plan.gd)" = 0d5e9036ee387d92ac2d261037e88df12d9826fd
+          test "$(git rev-parse HEAD:src/world/cities/badlands.gd)" = eb0d6079004bb84fc2687d2dec26dada6536317b
+          test "$(git rev-parse HEAD:src/world/south/antone/v2/grade.gd)" = 1840541415e9ac671ab2a0d2aece63756b83d229
+          test "$(git rev-parse HEAD:src/world/south/antone/v2/review_gate.gd)" = 4af9a18e7e1e706862d72a2dbf344c710cea0700
+          test "$(git rev-parse HEAD:src/world/south/antone/dispatch.gd)" = 7efef99ca9031a44dfc4b5b8d3dfba12d45cc44b
+          test "$(git rev-parse HEAD:content/zones/city_atlas.json)" = 22e6ee16c05b0247e44c484d82e7df9ee0eb8fa5
+          test "$(git rev-parse HEAD:tools/capture_load.gd)" = 6b22711c95c53fc3b44127f5df97e5fd1dcb7532
+          test "$(git rev-parse HEAD:tools/south/antone/v2/views.gd)" = 6e51fa02df5e14c3ff819851d477334ce3ecaa9f
+          test "$(git rev-parse HEAD:src/rendering/hyperrealism_preset.gd)" = fd83f15157c74d7eaf19efed110745602d3e6709
+          test "$(git rev-parse HEAD:src/weather/weather.gd)" = e4f243384613a360688c19d5896fb5506ce03645
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/evidence/render" "$RUNNER_TEMP/profile"/{home,data,config,cache}
+          echo "HOME=$RUNNER_TEMP/profile/home" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/profile/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/profile/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/profile/cache" >> "$GITHUB_ENV"
+          python3 - <<'PY'
+          import re,pathlib,hashlib
+          s=pathlib.Path("src/world/south/antone/v2/review_gate.gd").read_text()
+          block=s.split("const SOURCE_PINS := {",1)[1].split("}",1)[0]
+          pairs=re.findall(r'"([^"]+)":"([0-9a-f]{64})"',block)
+          assert len(pairs)==37
+          for p,h in pairs:
+              assert hashlib.sha256(pathlib.Path("src",p).read_bytes()).hexdigest()==h,p
+          print("UNCHANGED_EXACT_V2_SOURCE_PINS=37")
+          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing Python and Mesa software renderer dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install Pillow==13.0.0 jsonschema==4.26.0 numpy==2.3.5
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 libgl1-mesa-dri fonts-dejavu-core
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | tee evidence/godot-version.txt
+          grep -q '^4.6.3.stable.official.7d41c59c4' evidence/godot-version.txt
+      - name: Exact clean public source import and original content validation
+        run: |
+          set -euo pipefail
+          python tools/validate.py 2>&1 | tee "$RUNNER_TEMP/evidence/schema.log"
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/evidence/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/evidence/import.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets
+      - name: Actual Compatibility current camera material-only A B A, no private V2 activation
+        run: |
+          set -euo pipefail
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART LONESTAR_MODELS LONESTAR_ROADS V0_RELAY CITY_PRINT
+          export QA_DIR="$RUNNER_TEMP/evidence/render"
+          timeout --kill-after=15s 900s xvfb-run -a bash -c '
+            godot --fixed-fps 30 --path src --resolution 960x540 --audio-driver Dummy --rendering-method gl_compatibility --script "$PWD/tools/graphics_sa_ravel_native.gd"
+            status=$?
+            echo "ACTUAL_GODOT_EXIT=$status"
+            exit "$status"
+          ' 2>&1 | tee "$QA_DIR/run.log"
+          grep -Fxq 'ACTUAL_GODOT_EXIT=0' "$QA_DIR/run.log"
+          grep -qi llvmpipe "$QA_DIR/run.log"
+          grep -Eq '^SA_RAVEL_RESULT passed=[1-9][0-9]* failed=0 frames=6$' "$QA_DIR/run.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$QA_DIR/run.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets
+      - name: Independent actual fragment classes and fixed original selectivity screen
+        run: |
+          set -euo pipefail
+          export QA_DIR="$RUNNER_TEMP/evidence/render"
+          python - <<'PY'
+          import os,json,hashlib
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          p=Path(os.environ["QA_DIR"])
+          native=json.loads((p/"sa_ravel.json").read_text())
+          assert native["renderer"]=="gl_compatibility" and "llvmpipe" in native["device"].lower()
+          assert native["failed"]==0 and len(native["rows"])==6 and native["mask_counts"]["math_valid"]
+          assert native["mask_counts"]["offroad"]>0 and native["mask_counts"]["road"]>0
+          cameras={"flyover":([-820.52,39.1,7716.35],[-910.59,-7.03,7620.12],51,12), "crater":([-939.,67.,7254.],[-922.,3.,7130.],45,4)}
+          palette={"offroad":(1,0,0),"center":(0,1,0),"shoulder":(0,1,1),"transition":(0,0,1),"crater_core":(1,0,1),"scar":(1,1,0)}
+          pairs={}
+          def m(x,y):
+              d=y-x
+              return dict(mae=float(np.abs(d).mean()),signed_rgb8=float(d.mean()),fraction_above2=float(np.any(np.abs(d)>2,axis=-1).mean()))
+          for shot,(eye,aim,fov,step) in cameras.items():
+              info=native["shots"][shot]
+              assert info["fov"]==fov and np.allclose(info["eye"],eye,atol=.01,rtol=0)
+              assert np.allclose(info["aim"],aim,atol=.01,rtol=0)
+              direction=np.asarray(aim)-np.asarray(eye)
+              direction/=np.linalg.norm(direction)
+              assert np.allclose(info["forward"],direction,atol=.0001,rtol=0)
+              assert info["physical_sample_step_px"]==step
+              points=info["physical_points"]
+              assert len(points)==len(set(map(tuple,points)))
+              assert all((x-12)%step==0 and (y-12)%step==0 for x,y in points)
+              imgs=[]; rows=[]
+              for state in ("before","after","repeat"):
+                  file=p/f"{shot}_{state}.png"
+                  row=next(x for x in native["rows"] if x["file"]==file.name)
+                  assert row["sha256"]==hashlib.sha256(file.read_bytes()).hexdigest() and row["ravel_fix"]==(state=="after")
+                  im=np.asarray(Image.open(file).convert("RGB"),dtype=np.int16)
+                  assert im.shape==(540,960,3)
+                  imgs.append(im);rows.append(row)
+              maskfile=p/info["mask_file"]
+              assert info["mask_sha256"]==hashlib.sha256(maskfile.read_bytes()).hexdigest()
+              mask=np.asarray(Image.open(maskfile).convert("RGB"),dtype=np.uint8)
+              assert mask.shape==(540,960,3)
+              # Binary source shader classes, fixed thresholds before results. Ignore
+              # nonbinary/ambiguous colors and erode every class by two pixels.
+              classes=np.zeros((540,960),dtype=np.uint8)
+              for k,(name,bits) in enumerate(palette.items(),1):
+                  good=np.ones((540,960),dtype=bool)
+                  for channel,bit in enumerate(bits):
+                      good &= mask[:,:,channel]>=192 if bit else mask[:,:,channel]<=48
+                  classes[good]=k
+              groups={name:[] for name in palette}
+              for x,y in info["physical_points"]:
+                  if x<2 or y<2 or x>=958 or y>=538:
+                      continue
+                  k=int(classes[y,x])
+                  if k and np.all(classes[y-2:y+3,x-2:x+3]==k):
+                      groups[list(palette)[k-1]].append([x,y])
+              a,b,c=imgs
+              metrics={}
+              for name,pts in groups.items():
+                  xy=np.asarray(pts,dtype=np.int32).reshape(-1,2)
+                  metrics[name]={"count":len(xy),"gpu_class_pixels_uneroded":int((classes==list(palette).index(name)+1).sum())}
+                  if len(xy):
+                      x=a[xy[:,1],xy[:,0]]; y=b[xy[:,1],xy[:,0]]; z=c[xy[:,1],xy[:,0]]
+                      ab=m(x,y); aa=m(x,z)
+                      metrics[name].update(A_B=ab,A_A_temporal=aa,net_mae=ab["mae"]-aa["mae"])
+              pairs[shot]={"overall_A_B":m(a,b),"overall_A_A_temporal":m(a,c),"gpu_fragment_class_diagnostics":metrics,"draws":[r["draw_calls"] for r in rows],"primitives":[r["primitives"] for r in rows],"video_bytes":[r["video_bytes"] for r in rows]}
+          # Preserve original minimum sample count and selectivity screen. Center and
+          # supported shoulder must pass individually; weak transition is independent.
+          reasons=[]
+          f=pairs["flyover"]["gpu_fragment_class_diagnostics"]
+          off=f["offroad"]
+          if off["count"]<8 or off.get("net_mae",0.)<1:
+              reasons.append("insufficient selective offroad change")
+          limit=max(.8,off.get("net_mae",0.)*.5)
+          for label in ("center","shoulder"):
+              d=f[label]
+              if d["count"]<8 or d.get("net_mae",100.)>limit:
+                  reasons.append("insufficient or nonselective "+label)
+          c=pairs["crater"]["gpu_fragment_class_diagnostics"]
+          for label in ("crater_core","scar"):
+              d=c[label]
+              if d["count"]<8 or d.get("net_mae",100.)>.8:
+                  reasons.append("insufficient or altered "+label)
+          result={"source":os.environ["SOURCE"],"hardware_tested":False,"pairs":pairs,"native_guard_checks":native["passed"],"native_actual_map_counts":native["mask_counts"],"owner_road_source_in_public_fixture":native["owner_road_source"],"screen":"REVIEW_NATIVE_TERRAIN_FIX" if not reasons else "HOLD_VISUAL_ADMISSION","screen_reasons":reasons,"scope":native["scope"]+"; actual GPU classes independently matched to physically plausible terrain samples, class boundaries eroded 2px; not a private V2 world visual acceptance"}
+          (p/"independent-ravel-gpu-metrics.json").write_text(json.dumps(result,indent=2))
+          print("SA_RAVEL_GPU_INDEPENDENT",json.dumps(result))
+          PY
+      - name: Preserve actual public material evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: graphics-sa-ravel-native-r003
+          path: ${{ runner.temp }}/evidence
+          retention-days: 3
