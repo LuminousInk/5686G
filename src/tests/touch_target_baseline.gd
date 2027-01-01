@@ -107,7 +107,7 @@ func setup_doors() -> bool:
 func hold_turn(canceled:bool) -> bool:
 	var use_at:Vector2=pad("E")
 	var gaze_at:=Vector2(t.size.x*.46,t.size.y*.31)
-	var turn_to := BASE+Vector3(2,1.2,1)-game.player.camera.global_position
+	var turn_to: Vector3 = BASE+Vector3(2,1.2,1)-game.player.camera.global_position
 	var target_yaw:=atan2(-turn_to.x,-turn_to.z)
 	var rate:float=2.5/maxf(t.size.x,t.size.y)*t.front.feel
 	var dx:float=-angle_difference(game.player.rotation.y,target_yaw)/rate
