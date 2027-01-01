@@ -25,6 +25,20 @@ vec4 tx_control(ivec3 cell, int level) {
 """
 
 
+# Android GLES3 drivers have substantially smaller shader uniform budgets.
+# Match the Terrain3D material cap and the custom shader's region array length.
+# The 32x32 lookup map is a different coordinate grid and stays unmodified.
+static func region_budget(target: Terrain3DMaterial, code: String, android_compatibility: bool) -> String:
+	if not android_compatibility:
+		return code
+	const ORIGINAL := "#define MAX_REGIONS 1024"
+	if code.count(ORIGINAL)!=1:
+		push_error("Terrain region budget: expected exact lightweight shader define")
+		return code
+	target.max_regions = Terrain3DMaterial.MAX_REGIONS_128
+	return code.replace(ORIGINAL,"#define MAX_REGIONS 128")
+
+
 func setup(profile) -> void:
 	relief = profile
 	top_level = true
@@ -38,6 +52,7 @@ func setup(profile) -> void:
 	var shader := Shader.new()
 	var source := preload("res://addons/terrain_3d/extras/shaders/lightweight.gdshader")
 	var code := source.code
+	code = region_budget(material,code,OS.has_feature("android") and RenderingServer.get_current_rendering_method()=="gl_compatibility")
 	for axis in ["x","y"]:
 		for variable in ["V","v"]:
 			code = code.replace("dFd"+axis+"Coarse("+variable,"dFd"+axis+"("+variable)

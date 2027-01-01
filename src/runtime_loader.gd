@@ -46,7 +46,16 @@ func _ready() -> void:
 	player.position = vector(zone.player)
 	add_child(player)
 	lighting = preload("res://rendering/lighting.gd").new()
+	if lighting==null or lighting.hybrid==null:
+		push_error("COMPAT_TERRAIN_HOLD graphics material initialization failed; no Game created")
+		return
+	if not lighting.hybrid.compat_ready:
+		push_error("COMPAT_TERRAIN_HOLD exact scanned material arrays cannot be bound without losing source art")
+		return
 	lighting.setup(self, zone, player.camera)
+	if not lighting.hybrid.compat_ready:
+		push_error("COMPAT_TERRAIN_HOLD graphics surface readiness failed; no Game created")
+		return
 	var game := preload("res://gameplay/session.gd").new()
 	game.name = "Game"
 	add_child(game)
@@ -76,6 +85,16 @@ func _ready() -> void:
 		if Front.wanted():
 			var host: Script = get_parent().get_script() if get_parent() else null
 			Front.new().setup(game,host!=null and host.resource_path=="res://beta/start.gd")
+
+
+# Lighting allocates these three original nodes before setup parents them.
+# A refused pre-Game shell owns only the still-detached lights.
+func _exit_tree() -> void:
+	if lighting==null:
+		return
+	for lamp in [lighting.sun,lighting.lamp,lighting.headlamp]:
+		if is_instance_valid(lamp) and lamp.get_parent()==null:
+			lamp.free()
 
 
 func vector(values: Array) -> Vector3:

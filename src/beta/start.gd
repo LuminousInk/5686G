@@ -5,6 +5,7 @@ const Landscape = preload("res://private_preview/owner_landscape_resources.gd")
 const OwnerWrist = preload("res://private_preview/handcraft_wrist_pack.gd")
 const OWNER_WRIST_REFUSAL := "The exact original owner wrist could not verify. No fallback world was started."
 const OWNER_PROFILE_REFUSAL := "Owner yard or landscape could not verify. The earlier map was not loaded."
+const GRAPHICS_REFUSAL := "Graphics setup couldn't finish. Your checkpoint is unchanged."
 const LANDINGS := [[-3,.08,11],[-53,0,-52],[54.5,0,-16],[-43,0,28],[-5,0,43],[90,0,-1]]
 const IDS := ["","capitol","mission","river_walk","stockyards","dealey"]
 var menu := preload("res://beta/desk.gd").new()
@@ -339,17 +340,30 @@ func launch(index):
 		scene.process_mode=Node.PROCESS_MODE_PAUSABLE
 		add_child(scene)
 		owner_landscape_world = Landscape.requested()
+		var session = scene.get_node_or_null("Game")
+		var rig = scene.get("lighting")
+		var hybrid = rig.get("hybrid") if is_instance_valid(rig) else null
+		# This refusal precedes wrist/owner-role checks. A failed graphics
+		# shell must never become the visible game or bind a checkpoint.
+		if session==null or not is_instance_valid(rig) or not is_instance_valid(hybrid) or not bool(hybrid.get("compat_ready")):
+			var failure: String = OWNER_PROFILE_REFUSAL if owner_yard_requested() else GRAPHICS_REFUSAL
+			if startup:
+				startup.exit_to_title(failure)
+			else:
+				scene.queue_free()
+				get_tree().paused=false
+				get_viewport().disable_3d=false
+				halt(failure)
+			return
 		if owner_profile_requested():
-			var session = scene.get_node_or_null("Game")
 			var wrist_live: bool = OwnerWrist.live(session)
-			if not owner_profile_ready() or scene.lighting==null or session==null or not wrist_live:
-				# The failed fresh world must never become the visible/current game.
-				# Check cached error state before removing the scene.
+			if not owner_profile_ready() or not wrist_live:
+				# Preserve the original explicit owner admissions and refusal.
 				startup.exit_to_title(OWNER_WRIST_REFUSAL if OwnerWrist.requested() and not wrist_live else owner_profile_refusal())
 				return
 		scene.lighting.exposure.auto_exposure_min_exposure_value=3.65
 		scene.lighting.exposure.auto_exposure_scale=.87
-		game=scene.get_node("Game")
+		game=session
 		guide.game=game
 		guide.mail=mail
 		mail.setup(game)
