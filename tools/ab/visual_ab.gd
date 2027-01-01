@@ -8,6 +8,7 @@ const VIEWS := {
 	"gutter":[Vector3(146.6,1.5,66),Vector3(145.2,0,70)],
 	"alley":[Vector3(150,1.7,88-9.5+4),Vector3(144,.6,92)],
 	"yard":[Vector3(-3,1.7,11),Vector3(8,1,-6)],
+	"people":[Vector3(-4,1.7,-22),Vector3(-4,.2,-29)],
 	"plot":[Vector3(6.9,1.7,-3),Vector3(14.9,1.4,-4.4)],
 	"plot_close":[Vector3(9.6,1.6,-1.6),Vector3(13,1.0,-4.2)],
 	"turntable":[Vector3(9,2.2,9),Vector3(0,.2,0)]
@@ -57,6 +58,33 @@ static func compare(a: Image, b: Image) -> String:
 	return "changed=%.2f%% strongly=%.2f%% mean_change=%.2f/255 brightness %.1f -> %.1f" % [100.*changed/n,100.*strong/n,sum/n,lum_a/n,lum_b/n]
 
 
+# Mean change in each sixteenth of the width and ninth of the height, as digits.
+static func where(a: Image, b: Image) -> String:
+	var wide := a.get_width()
+	var x := a.get_data()
+	var y := b.get_data()
+	var sums := PackedFloat32Array()
+	sums.resize(144)
+	var hue_a := Vector3.ZERO
+	var hue_b := Vector3.ZERO
+	var hit := 0
+	for i in range(0,x.size(),3):
+		var n := i/3
+		var d: int = maxi(absi(x[i]-y[i]),maxi(absi(x[i+1]-y[i+1]),absi(x[i+2]-y[i+2])))
+		sums[(n/wide)*9/a.get_height()*16+(n%wide)*16/wide] += d
+		if d>12:
+			hit += 1
+			hue_a += Vector3(x[i],x[i+1],x[i+2])
+			hue_b += Vector3(y[i],y[i+1],y[i+2])
+	var text := ""
+	for row in 9:
+		text += " "
+		for col in 16:
+			var mean := sums[row*16+col]*144/(x.size()/3)
+			text += "." if mean<.3 else str(clampi(roundi(mean),1,9))
+	return "where%s  colour there %s -> %s" % [text,(hue_a/maxi(hit,1)).round(),(hue_b/maxi(hit,1)).round()]
+
+
 func run() -> void:
 	zone = load("res://main.tscn").instantiate()
 	root.add_child(zone)
@@ -75,6 +103,11 @@ func run() -> void:
 	var exposure = zone.lighting.exposure
 	exposure.auto_exposure_enabled = false
 	paused = true
+	# Frame blending and upscaling would bury a small change in shimmer.
+	root.use_taa = false
+	root.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	root.scaling_3d_scale = 1
+	zone.lighting.env.volumetric_fog_enabled = false
 	# Wind in the shaders would otherwise move between one picture and the next.
 	Engine.time_scale = 0
 	var script: Script = load(OS.get_environment("AB_WHAT"))
@@ -105,6 +138,7 @@ func run() -> void:
 			on.save_png(out.path_join(side+"_after.png"))
 		print("AB %s noise: %s" % [id,compare(still,off)])
 		print("AB %s effect: %s" % [id,compare(off,on)])
+		print("AB %s %s" % [id,where(off,on)])
 		print("AB %s draws %d -> %d  primitives %d -> %d  memory %d -> %d MB" % [id,before[0],after[0],before[1],after[1],before[2],after[2]])
 	quit(0)
 
