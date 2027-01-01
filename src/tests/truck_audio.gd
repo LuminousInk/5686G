@@ -59,10 +59,20 @@ func run() -> void:
 	root.add_child(vehicle)
 	sound = TruckSound.new()
 	sound.setup(vehicle)
-	var listener := AudioListener3D.new()
+	# Godot4.6.3 spatial mixing enumerates actual World3D cameras first.
+	# A lone AudioListener3D does not register a camera for the mixer.
+	root.audio_listener_enable_3d = true
+	var listener := Camera3D.new()
 	root.add_child(listener)
 	listener.position = Vector3(0,1,3)
 	listener.make_current()
+	await process_frame
+	await process_frame
+	if root.get_camera_3d()!=listener or not root.audio_listener_enable_3d:
+		print("TRUCK_AUDIO_HOLD active camera/listener unavailable")
+		quit(2)
+		return
+	print("TRUCK_AUDIO_LISTENER current camera and viewport listener ready")
 	var world_bus := AudioServer.get_bus_index("World")
 	var sfx_bus := AudioServer.get_bus_index("SFX")
 	var music_bus := AudioServer.get_bus_index("Music")
