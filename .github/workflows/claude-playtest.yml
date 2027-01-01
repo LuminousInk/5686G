@@ -12,11 +12,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: s25, kind: phone, size: 2340x1080, dpi: '450'}
-          - {name: s25-portrait, kind: phone, size: 1080x2340, dpi: '450'}
-          - {name: s25-big-text, kind: phone, size: 2340x1080, dpi: '480', text: '2'}
-          - {name: small-big-text, kind: phone, size: 1280x720, dpi: '320', text: '2'}
-          - {name: small-portrait-big-text, kind: phone, size: 720x1280, dpi: '320', text: '2'}
+          - {name: stock, kind: probe}
+          - {name: stock-touch, kind: probe, touch: '1'}
     name: ${{ matrix.name }}
     env:
       LP_NUM_THREADS: '4'

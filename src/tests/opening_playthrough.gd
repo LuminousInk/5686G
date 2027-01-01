@@ -10,6 +10,7 @@ var beta
 var clock := 0.0
 var beats := []
 var seen := {}
+var looked := Vector3.INF
 var last_change := 0.0
 var last_text := ""
 var last_say := ""
@@ -144,7 +145,8 @@ func follow() -> void:
 	if "locker beside me" in heard and not game.looted.has("locker"):
 		goal = game.get_parent().get_node("SupplyLocker").global_position
 	var before := progress()
-	await walk(goal)
+	# A wall can stand between us and a marker two steps away. Then go round to it.
+	await walk(goal,.9 if looked.is_equal_approx(goal) else 2.0)
 	if progress()!=before or busy():
 		return
 	# Look about for the thing the marker is on, as anybody would.
@@ -160,6 +162,7 @@ func follow() -> void:
 				await press(KEY_E)
 				await wait(.3)
 				return
+	looked = goal
 	await wait(1.0)
 	if clock-last_change>45:
 		probe(goal)
