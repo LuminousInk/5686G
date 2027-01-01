@@ -13,12 +13,13 @@ else
 
 ~ haul
 Cass: Envelopes. Once a goat. I didn't ask about the goat either.
+Cass: Freight orders go through the depot. If you're keeping a convoy moving, Hollis on Second Street can help you get on the air.
 => END
 
 ~ waybill
 Cass: I carry a lot of paper. I don't read it. Reading's extra.
 - [10 Caps] Then here's the extra. [if story.carry("caps") >= 10] => pay
-- [Settlers] You read it. Every driver reads it. You want to know if it's the kind you get shot for. [if story.was("driver")] => tell
+- [Driver] You read it. Every driver reads it. You want to know if it's the kind you get shot for. [if story.was("driver")] => tell
 - [Silver Tongue] They came at 6:40, Cass. It was on the page. You can say it to me or to them. [if story.perk("silver_tongue")] => tell
 - [Yard friend] The yard's going to ask next. They won't be sitting down. [if story.rep("roundhouse") >= 3] => tell
 - I'll look elsewhere. => END
@@ -36,6 +37,7 @@ Cass: He's at the bus station. He's always at the bus station.
 
 ~ case
 Cass: Sealed? Lord. I could get that to San Antone by Thursday. Ninety caps, and neither of us ever had this conversation.
+Cass: But if you meant it for your doctor at the yard, that's your call. I'm offering caps, not advice.
 - Deal. => sell
 - It belongs to the clinic. => END
 

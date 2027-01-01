@@ -41,6 +41,7 @@ elif story.has("raid_on_time")
 	Mabel: You've got walls, so you're where the trouble goes. We're very grateful. Please keep doing it.
 else
 	Mabel: Loud neighbors. But it's the good kind of loud. Sounds like it's happening to someone else.
+	Mabel: Blackland's cold room keeps my kitchen open. What I need is freight that arrives and customers who get home, not another flag over the depot.
 => END
 
 ~ offer
