@@ -94,9 +94,20 @@ func run() -> void:
 			return
 		await physics_frame
 		print("TAYLOR peak_step_us=",site_live.peak_step_us)
+		var counts := {Plat.EMPTY:0,Plat.CABIN:0}
+		expect(site_live.find_children("taylor_*","StaticBody3D",false,false).size()==10,"Extra or missing houses")
 		for lot in Plat.HOMES:
-			var home := site_live.get_node("taylor_"+lot[0]) as StaticBody3D
-			expect(home.get_meta("ls_tag")==lot[1] and not home.get_meta("placeholder_pending")
+			var home := site_live.get_node_or_null("taylor_"+lot[0]) as StaticBody3D
+			if not home:
+				expect(false,"Missing house "+lot[0])
+				continue
+			var visual := home.get_node_or_null("VisualRoot") as MeshInstance3D
+			expect(visual and visual.is_visible_in_tree() and visual.mesh==site_live.stock[lot[1]].mesh,
+				"Incorrect visible mesh at "+lot[0])
+			var tag: String = home.get_meta("ls_tag","")
+			if counts.has(tag):
+				counts[tag] += 1
+			expect(tag==lot[1] and not home.get_meta("placeholder_pending")
 				and home.get_meta("fit_sha256")==Plat.SHA256[lot[1]]
 				and home.get_meta("resolved_path")==Plat.MODELS[lot[1]],"Bad source")
 			expect(contact(home,site_live.stock[lot[1]]),"Missing model collision at "+lot[0])
@@ -105,6 +116,9 @@ func run() -> void:
 			var cover := Stock.upper_cover(site_live.stock[code])
 			print("TAYLOR ",code," upper_cover=",cover)
 			expect(cover>=0. and (cover<.65 if code==Plat.EMPTY else cover>.45),"Review roof condition for "+code)
+		expect(counts[Plat.EMPTY]==7 and counts[Plat.CABIN]==3,"Wrong mounted housing mix")
+		if errors==0:
+			print("TAYLOR mounted_shells=",counts[Plat.EMPTY]," mounted_cabins=",counts[Plat.CABIN])
 		check_roads(site_live)
 	else:
 		expect(not site_live,"Absent or partial source activated housing")
