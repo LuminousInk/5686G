@@ -12,7 +12,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: ab-desktop, method: forward_plus, driver: vulkan, touch: ''}
           - {name: ab-desktop-24, method: forward_plus, driver: vulkan, touch: '', slots: '24'}
     name: ${{ matrix.name }}
     env:
@@ -37,7 +36,7 @@ jobs:
           set -o pipefail
           export XDG_DATA_HOME="$(mktemp -d)" VK_DRIVER_FILES="$(ls /usr/share/vulkan/icd.d/lvp*.json | head -1)" LONESTAR_TOUCH=${{ matrix.touch }}
           mkdir -p "$RUNNER_TEMP/views" && export AB_OUT="$RUNNER_TEMP/views"
-          export AB_WHAT="$PWD/tools/ab/probes.gd" AB_VIEWS=main_street,avenue
+          export AB_WHAT="$PWD/tools/ab/probes.gd" AB_VIEWS=avenue,avenue,avenue,avenue
           timeout 50m xvfb-run -a -s "-screen 0 1280x720x24" godot --path src --resolution 1280x720 --audio-driver Dummy --rendering-method ${{ matrix.method }} --rendering-driver ${{ matrix.driver }} -s "$PWD/tools/ab/visual_ab.gd" 2>&1 | tee "$RUNNER_TEMP/run.log"
           ! grep -Eq 'SCRIPT ERROR|SHADER ERROR|Parse Error:' "$RUNNER_TEMP/run.log"
       - uses: actions/upload-artifact@v4
