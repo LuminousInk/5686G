@@ -1,0 +1,54 @@
+name: Storm dust restore focused native
+on:
+  push:
+    branches: [review/storm-dust-restore-native-r001]
+    paths: [.github/workflows/storm-dust-restore-native-r001.yml]
+permissions:
+  contents: read
+jobs:
+  storm-dust-restore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 798f27b52c64696804788ffd2131421d41ff4215
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact isolated weather source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 798f27b52c64696804788ffd2131421d41ff4215
+          test "$(git rev-parse HEAD^{tree})" = c6c57fd6e4a102782705ddee2af5fecef6d0f8c9
+          test "$(git rev-parse HEAD:src/weather/weather.gd)" = e4f243384613a360688c19d5896fb5506ce03645
+          test "$(git rev-parse HEAD:src/tests/storm_dust_restore.gd)" = 5d45f248c06ae6720aa3f090ef078584b3f39581
+          test -z "$(git status --porcelain)"
+      - name: Official exact Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | grep '^4.6.3.stable.official.7d41c59c4'
+      - name: Clean isolated Compatibility import
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"; mkdir -p "$p"/{home,data,config,cache}
+          HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" godot --headless --rendering-method gl_compatibility --path src --import 2>&1 | tee "$RUNNER_TEMP/storm-dust-import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/storm-dust-import.log"; then exit 1; fi
+      - name: Actual deposit node and litter restore lifecycle
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"; mkdir -p "$p"/{home,data,config,cache}
+          HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" timeout 120s godot --headless --rendering-method gl_compatibility --path src -s res://tests/storm_dust_restore.gd 2>&1 | tee "$RUNNER_TEMP/storm-dust-restore.log"
+          grep -Fxq 'STORM_DUST_RESTORE_RESULT passed=6 failed=0' "$RUNNER_TEMP/storm-dust-restore.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:|^STORM_DUST_RESTORE FAIL' "$RUNNER_TEMP/storm-dust-restore.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets artifacts
