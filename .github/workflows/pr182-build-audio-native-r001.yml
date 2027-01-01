@@ -1,0 +1,54 @@
+name: PR182 native centered construction mixer
+on:
+  push:
+    branches: [review/pr182-build-audio-native-r001]
+    paths: [.github/workflows/pr182-build-audio-native-r001.yml]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e4573272315f6722400448cd76ee756c934a2bdd
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact source-only component
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = e4573272315f6722400448cd76ee756c934a2bdd
+          test "$(git rev-parse HEAD^{tree})" = 510daa2903f0c952a94ac8e23e8a62165ef26790
+          test "$(git rev-parse HEAD:src/gameplay/build_feel.gd)" = fde6f39c3b4a86ec8498600307bbc0f0ba66ed9d
+          test "$(git rev-parse HEAD:src/tests/build_audio.gd)" = 251de066e02e68b5100cb153781a7ec9e8844585
+          test -z "$(git status --porcelain)"
+      - name: Official exact Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | grep '^4.6.3.stable.official.7d41c59c4'
+      - name: Clean public import
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"; mkdir -p "$p"/{home,data,config,cache}
+          HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" LONESTAR_PRIVATE_RECORDED_AUDIO=0 godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/build-import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/build-import.log"; then exit 1; fi
+      - name: Actual existing centered construction waves and native Effects controls
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"; mkdir -p "$p"/{home,data,config,cache}
+          HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" LONESTAR_PRIVATE_RECORDED_AUDIO=0 LONESTAR_BUILD_AUDIO_FIXTURE=1 godot --headless --path src --script res://tests/build_audio.gd 2>&1 | tee "$RUNNER_TEMP/build-audio.log"
+          grep -Fx 'BUILD_AUDIO_RESULT passed=7 failed=0' "$RUNNER_TEMP/build-audio.log"
+          if grep -E 'BUILD_AUDIO_FAIL|SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/build-audio.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets artifacts
