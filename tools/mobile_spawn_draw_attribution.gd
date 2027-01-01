@@ -33,6 +33,19 @@ func run() -> void:
 	if not check(not world.active and not is_instance_valid(world.terrain),"actual ordinary depot spawn, no Terrain3D yet"):
 		finish()
 		return
+	var front = game.front
+	if not check(is_instance_valid(front),"actual ordinary quality controller"):
+		finish()
+		return
+	var tuner_before := {"level":front.level,"tuned":front.tuned,"settle":front.settle,"frames":front.frames}
+	for frame in 480:
+		if front.tuned or front.level==0:
+			break
+		await process_frame
+	if not check(front.tuned or front.level==0,"ordinary tuner settled naturally before profiling"):
+		finish()
+		return
+	var tuner_after := {"level":front.level,"tuned":front.tuned,"settle":front.settle,"frames":front.frames}
 	var camp = game.watch.camp
 	if not check(is_instance_valid(camp) and camp.name==&"Encampment" and is_instance_valid(camp.ward) and is_instance_valid(camp.furnishings),"exact current Camp producer groups"):
 		finish()
@@ -65,10 +78,21 @@ func run() -> void:
 	var old_game: Node.ProcessMode = game.process_mode
 	var old_player: Node.ProcessMode = player.process_mode
 	var old_corridor: bool = world.is_physics_processing()
+	var old_front_process: bool = front.is_processing()
+	var old_front_mode: Node.ProcessMode = front.process_mode
+	var input_modes := {}
+	var input_previous := []
+	for child in player.get_children():
+		if child.get_script()==preload("res://gameplay/player_input.gd"):
+			input_modes[child]=child.process_mode
+			input_previous.append({"mode":child.process_mode,"processing":child.is_processing(),"physics_processing":child.is_physics_processing()})
+			child.process_mode=Node.PROCESS_MODE_DISABLED
+	front.set_process(false)
 	game.process_mode=Node.PROCESS_MODE_DISABLED
 	player.process_mode=Node.PROCESS_MODE_DISABLED
 	world.set_physics_process(false)
 	var inv := snapshot(cam)
+	check(not front.is_processing() and not input_modes.is_empty(),"actual Front tuner and PlayerInput suspended only after natural settle")
 	for frame in 12: await process_frame
 	await RenderingServer.frame_post_draw
 	var a := await record("baseline")
@@ -110,8 +134,15 @@ func run() -> void:
 	game.process_mode=old_game
 	player.process_mode=old_player
 	world.set_physics_process(old_corridor)
+	front.set_process(old_front_process)
+	for child in input_modes:
+		child.process_mode=input_modes[child]
+	var input_restored := true
+	for child in input_modes:
+		input_restored = input_restored and child.process_mode==input_modes[child]
+	check(front.is_processing()==old_front_process and front.process_mode==old_front_mode and input_restored,"original Front and PlayerInput processing restored")
 	var out := FileAccess.open(folder.path_join("spawn_draws.json"),FileAccess.WRITE)
-	if out: out.store_string(JSON.stringify({"scope":"public native first-spawn measurement only; temporarily change exact existing mesh leaves, restore all; no physical Android or optimization claim","renderer":RenderingServer.get_current_rendering_method(),"device":RenderingServer.get_video_adapter_name(),"cap":CAP,"prior_deficit":DEFICIT,"groups":groups,"rows":rows,"passed":passed,"failed":failed,"initial_quality":inv.quality}))
+	if out: out.store_string(JSON.stringify({"scope":"public native first-spawn measurement only; temporarily change exact existing mesh leaves, restore all; no physical Android or optimization claim","renderer":RenderingServer.get_current_rendering_method(),"device":RenderingServer.get_video_adapter_name(),"cap":CAP,"prior_deficit":DEFICIT,"groups":groups,"rows":rows,"passed":passed,"failed":failed,"initial_quality":inv.quality,"natural_tuner_before":tuner_before,"natural_tuner_after":tuner_after,"front_process_before":old_front_process,"front_mode_before":old_front_mode,"front_process_restored":front.is_processing()==old_front_process,"input_previous":input_previous,"input_modes_restored":input_restored}))
 	await process_frame
 	finish()
 
