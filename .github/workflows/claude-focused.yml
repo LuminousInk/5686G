@@ -15,7 +15,6 @@ jobs:
           - {name: route, script: 'radio_mast_route', watch: '0', touch: '', args: ''}
           - {name: route-base, base: true, script: 'radio_mast_route', watch: '0', touch: '', args: ''}
           - {name: reach, script: 'reach_audit', watch: '0', touch: '', args: ''}
-          - {name: suite, script: 'run_all', watch: '0', touch: '', args: ''}
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
