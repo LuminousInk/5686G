@@ -83,6 +83,7 @@ func publish(cell: int) -> void:
 	var group := Marker3D.new()
 	group.name = ROOT
 	group.set_meta("district",district.id)
+	group.set_meta("nearest_place",Plan.BLOCKS[district.id].place)
 	group.transform = section.global_transform.affine_inverse()*Transform3D(Basis.IDENTITY,district.origin)
 	group.add_child(Lanes.body_for(district.mesh,district.shape))
 	for code: String in district.homes:

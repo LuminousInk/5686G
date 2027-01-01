@@ -6,24 +6,37 @@ const RUIN := "LS-8433035F49"
 const CABIN := "LS-C1CF633715"
 const SOURCES := {RUIN:"roblox:328900553", CABIN:"roblox:103871163110674"}
 const HALF_LOT := Vector2(4,5)
-const PITCH := 14.
 # North to south, west to east. R = Empty Ruined House, C = the structural
 # group of Old Furnished. Surviving pairs face each other across the street.
 # The first two feeders meet surveyed road segments, the last meets the end
 # of the Waco approach. No changes to the through routes or city census.
 const BLOCKS := {
+	# Haslet approach. The wide central passage connects both streets
+	# through the back lane. Drives face in from the two ends of each row.
 	"fort_worth":{
-		"city":"dfw","centre":Vector2(-3040,-6574),"street":22.,"setback":12.,
+		"place":"Haslet","city":"dfw","centre":Vector2(-3040,-6574),"street":22.,"bend":75.,
+		"frontage":[[-65,-51,-37,-23,-9,9,23,37,51,65],[-65,-51,-37,-23,-9,9,23,37,51,65]],
+		"setbacks":[[13,13,12,12,12,14,13,12,12,13],[12,13,13,12,12,12,13,13,12,12],
+			[12,12,13,13,12,12,12,13,13,12],[13,13,14,12,12,12,12,13,14,14]],
 		"join":Vector2(-2940.333333,-6596),"entry":Vector2(1,-1),
 		"rows":["RRRCRRRRCC","RRCCRRRCCR","RRRRRCRRRC","CRRRRCCRRR"]
 	},
+	# Bear Creek Ranch approach. Two offset cuts lead through the alley
+	# behind the remaining pairs. The south street stops short of old lots.
 	"dallas":{
-		"city":"dfw","centre":Vector2(-420,-5954),"street":22.,"setback":12.,
-		"join":Vector2(-536.333333,-5976),"entry":Vector2(-1,-1),
+		"place":"Bear Creek Ranch","city":"dfw","centre":Vector2(-412,-5953),"street":22.,"bend":75.,
+		"frontage":[[-64,-50,-36,-22,-8,6,20,34,48,62],[-62,-48,-34,-20,-6,8,22,36,50,64]],
+		"setbacks":[[12,12,13,13,13,14,12,14,13,14],[12,12,13,12,12,12,13,13,12,12],
+			[13,12,12,12,12,13,12,12,13,13],[13,12,15,12,12,12,14,14,13,13]],
+		"join":Vector2(-536.388889,-5975),"entry":Vector2(-1,-1),
 		"rows":["CCRRCRRRRR","RCRRCCRRRR","RRRCCRRRCR","CRRCRRRRRC"]
 	},
+	# Crawford approach. Deeper yards and two through drives let carts
+	# reach the alley without using the entrance on the east return.
 	"waco":{
-		"city":"waco","centre":Vector2(-849,-1556),"street":27.,"setback":13.,
+		"place":"Crawford","city":"waco","centre":Vector2(-849,-1556),"street":27.,"bend":43.,
+		"frontage":[[-30,-16,-2,13,28],[-29,-14,1,16,31]],
+		"setbacks":[[14,13,12,13,15],[13,12,12,13,13],[13,13,12,12,13],[15,14,12,12,14]],
 		"join":Vector2(-806,-1495),"entry":Vector2(1,1),
 		"rows":["RRRCR","CRRCC","RRRRC","RCRRR"]
 	}
@@ -52,9 +65,7 @@ static func layout(id: String) -> Dictionary:
 	var block: Dictionary = BLOCKS[id]
 	var centre: Vector2 = block.centre
 	var street: float = block.street
-	var count: int = block.rows[0].length()
-	var span := (count-1)*PITCH*.5
-	var bend := span+(15. if id=="waco" else 12.)
+	var bend: float = block.bend
 	var corner: Vector2 = centre+block.entry*Vector2(bend,street)
 	var paths := [corridor("approach",block.join,corner,6.)]
 	# A continuous one-block circuit with the back lane through its middle.
@@ -68,24 +79,37 @@ static func layout(id: String) -> Dictionary:
 	for side: float in [-1.,1.]:
 		var across := centre+Vector2(side*outer,0)
 		paths.append(corridor("walk",across-Vector2(0,street+5.3),across+Vector2(0,street+5.3),1.6))
+	if id=="fort_worth":
+		paths.append(corridor("cut",centre-Vector2(0,17.5),centre+Vector2(0,17.5),2.4))
+	if id=="dallas":
+		for side: float in [-1.,1.]:
+			paths.append(corridor("cut",centre+side*Vector2(29,17.5),centre+side*Vector2(29,0),1.6))
 	var lots := []
 	for row in 4:
 		var front := 1. if row%2==0 else -1.
 		var curb := centre.y+(-street if row<2 else street)
 		var walk := curb-front*4.5
 		paths.append(corridor("walk",Vector2(centre.x-outer,walk),Vector2(centre.x+outer,walk),1.6))
-		for col in count:
-			var x := centre.x-span+col*PITCH
-			var position := Vector2(x,curb-front*block.setback)
+		var frontage: Array = block.frontage[row/2]
+		for col in frontage.size():
+			var x: float = centre.x+frontage[col]
+			var position := Vector2(x,curb-front*block.setbacks[row][col])
 			var code := RUIN if block.rows[row][col]=="R" else CABIN
 			var address := "north_%s_%d_%02d"%[id,row+1,col+1]
 			# Side drives leave the centre of each frontage open for pedestrians.
-			var drive := x+(5.5 if row<2 else -5.5)
-			paths.append(corridor("drive",Vector2(drive,curb-front*3.),Vector2(drive,position.y),2.6))
+			var on_right := row<2
+			if id=="fort_worth":
+				on_right = col<5
+			elif id=="dallas":
+				on_right = col>=(3 if row<2 else 7)
+			var drive := x+(5.5 if on_right else -5.5)
+			var through := id=="waco" and ((row==1 and col==0) or (row==2 and col==4))
+			var back := centre.y if through else position.y
+			paths.append(corridor("drive",Vector2(drive,curb-front*3.),Vector2(drive,back),2.6))
 			paths.append(corridor("foot",Vector2(x,walk),position+Vector2(0,front*5.3),1.1))
 			lots.append({"instance_id":address,"ls_tag":code,"xz":position,"front":Vector2(0,front),
 				"curb":Vector2(x,curb),"drive":Vector2(drive,position.y)})
-	return {"id":id,"city":block.city,"lots":lots,"paths":paths}
+	return {"id":id,"place":block.place,"city":block.city,"lots":lots,"paths":paths}
 
 
 # Terrain3D/Jolt and relief.grade use opposite diagonals on the 8 m lattice.

@@ -8,9 +8,11 @@ const ASPHALT := 0
 const CONCRETE := 1
 const GRAVEL := 2
 const LIFT := .025
+const LIP := .20
 var profile
 var cache := {}
 var samples := {}
+var perimeter := {}
 var centre: Vector2
 var surfaces: Array[SurfaceTool] = []
 var faces := PackedVector3Array()
@@ -101,14 +103,19 @@ func tile(start: Vector2, finish: Vector2, path: Dictionary) -> void:
 			halves[0].append(a)
 		if da>=0:
 			halves[1].append(a)
+		var cut := Vector2.INF
 		if da*db<0:
-			var cut := a.lerp(b,da/(da-db))
+			cut = a.lerp(b,da/(da-db))
 			halves[0].append(cut)
 			halves[1].append(cut)
+		# Every interior edge is seen twice in opposite directions, even
+		# across material changes. Only the open perimeter needs a lip.
+		if not perimeter.erase(Vector4(b.x,b.y,a.x,a.y)):
+			perimeter[Vector4(a.x,a.y,b.x,b.y)] = cut
 	var material := ASPHALT
 	if path.kind in ["walk","drive","foot"]:
 		material = CONCRETE
-	elif path.kind=="alley":
+	elif path.kind in ["alley","cut"]:
 		material = GRAVEL
 	var along: Vector2 = path.start.direction_to(path.end)
 	var st := surfaces[material]
@@ -150,12 +157,42 @@ static func finish_material(kind: int) -> Material:
 	return mat
 
 
+# Non-colliding exposed aggregate. Follow the same split as the top, then
+# continue below both terrain triangles so no daylight shows at the edge.
+func finish_edges(mesh: ArrayMesh) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_material(mesh.surface_get_material(GRAVEL))
+	for edge: Vector4 in perimeter:
+		var a := vertex(Vector2(edge.x,edge.y))
+		var b := vertex(Vector2(edge.z,edge.w))
+		var cut: Vector2 = perimeter[edge]
+		if cut.is_finite():
+			var mid := vertex(cut)
+			lip(st,a,mid)
+			lip(st,mid,b)
+		else:
+			lip(st,a,b)
+	st.index()
+	st.commit(mesh)
+
+
+static func lip(st: SurfaceTool, a: Vector3, b: Vector3) -> void:
+	var down := Vector3.DOWN*LIP
+	var normal := Vector3.UP.cross(b-a).normalized()
+	st.set_normal(normal)
+	for point: Vector3 in [a,a+down,b,b,a+down,b+down]:
+		st.set_uv(Vector2(point.x+point.z,point.y)*.35)
+		st.add_vertex(point)
+
+
 func finish_body() -> StaticBody3D:
 	var mesh := ArrayMesh.new()
 	for i in surfaces.size():
 		surfaces[i].set_material(finish_material(i))
 		surfaces[i].index()
 		surfaces[i].commit(mesh)
+	finish_edges(mesh)
 	var shell := ConcavePolygonShape3D.new()
 	shell.backface_collision = true
 	shell.set_faces(faces)

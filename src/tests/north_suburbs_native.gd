@@ -83,6 +83,8 @@ func run() -> void:
 	for id: String in Plan.BLOCKS:
 		var district := Plan.layout(id)
 		var atlas: Dictionary = relief.urban[district.city]
+		check(connected(district.paths),id+" disconnected path")
+		check(nearest_place(Plan.BLOCKS[id].centre)==district.place,id+" atlas locality")
 		var ruined := 0
 		var bounds := Rect2(Plan.BLOCKS[id].centre,Vector2.ZERO)
 		for path in district.paths:
@@ -117,9 +119,14 @@ func run() -> void:
 			for old in census[district.city].values():
 				for site in old:
 					closest = minf(closest,p.distance_to(Vector2(site[0])))
+			var size: Vector3 = Houses.MODELS[lot.ls_tag].size
+			var box := pose*AABB(Vector3(-.5,0,-.5)*size,size)
+			var projection := Rect2(Vector2(box.position.x,box.position.z),Vector2(box.size.x,box.size.z))
+			var pad_area := Rect2(p-Plan.HALF_LOT,2.*Plan.HALF_LOT).grow(.1)
 			for route: Dictionary in district.paths:
-				var pad_area := Rect2(p-Plan.HALF_LOT,2.*Plan.HALF_LOT).grow(.1)
-				check(not pad_area.intersects(Lanes.rect(route)),lot.instance_id+" "+route.kind)
+				var zone := Lanes.rect(route)
+				check(not zone.intersects(pad_area),lot.instance_id+" "+route.kind)
+				check(not zone.intersects(projection.grow(.04)),lot.instance_id+" tilted "+route.kind)
 		var cell := floori((position.z-Plan.BLOCKS[id].centre.y)/plan.chunk)
 		var packet: Dictionary = provider.districts[cell]
 		check(packet.id==id and packet.homes[Plan.RUIN].size()==ruined,id+" chunk ownership")
@@ -173,9 +180,20 @@ func check_lanes(district: Dictionary, packet: Dictionary) -> void:
 	await physics_frame
 	var space := street.get_world_3d().direct_space_state
 	var count := 0
+	var highest := 0.
 	var visual: Mesh = street.get_child(0).mesh
 	var shape: ConcavePolygonShape3D = street.get_child(1).shape
-	check(visual.get_faces().size()==shape.get_faces().size(),district.id+" road collision")
+	var top_vertices := 0
+	for i in 3:
+		top_vertices += visual.surface_get_array_index_len(i)
+	check(visual.get_surface_count()==4 and top_vertices==shape.get_faces().size(),district.id+" deck-only collision")
+	for vertex: Vector3 in shape.get_faces():
+		var q := street.position+vertex
+		var floors := Plan.heights(relief,Vector2(q.x,q.z),cache)
+		var gap := q.y-maxf(floors.x,floors.y)
+		check(absf(gap-Lanes.LIFT)<.002,district.id+" deck vertex")
+		highest = maxf(highest,q.y-minf(floors.x,floors.y))
+	check(highest<Lanes.LIP-.03,district.id+" shoulder height")
 	for path in district.paths:
 		var steps := ceili(path.start.distance_to(path.end))
 		for i in steps:
@@ -187,5 +205,38 @@ func check_lanes(district: Dictionary, packet: Dictionary) -> void:
 			check(hit.get("collider")==street and absf(hit.position.y-top.y)<.003,
 				"%s %s deck at %s"%[district.id,path.kind,p])
 			count += 1
-	print("Jolt ",district.id," ground rays=",count," deck triangles=",shape.get_faces().size()/3)
+	print("Jolt ",district.id," ground rays=",count," deck triangles=",shape.get_faces().size()/3," maximum lip=",highest)
 	street.free()
+
+
+func nearest_place(centre: Vector2) -> String:
+	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://world/texas.json"))
+	var best := INF
+	var label := ""
+	for place in map.places:
+		var distance := centre.distance_to(Vector2(place[2]+position.x,position.z-place[3]))
+		if distance<best:
+			best = distance
+			label = place[0]
+	return label
+
+
+# Starting at the atlas approach, a continuous strip at least one metre
+# across must connect every front walk, car pad and rear access.
+func connected(paths: Array) -> bool:
+	var pending := [0]
+	var visited := {0:true}
+	var areas := []
+	for path in paths:
+		areas.append(Lanes.rect(path))
+	while not pending.is_empty():
+		var a: Rect2 = areas[pending.pop_back()]
+		for index in areas.size():
+			if visited.has(index):
+				continue
+			var b: Rect2 = areas[index]
+			var overlap := a.end.min(b.end)-a.position.max(b.position)
+			if minf(overlap.x,overlap.y)>=-.001 and maxf(overlap.x,overlap.y)>=1.:
+				pending.append(index)
+				visited[index] = true
+	return visited.size()==areas.size()

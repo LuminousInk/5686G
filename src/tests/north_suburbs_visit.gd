@@ -2,11 +2,16 @@ extends SceneTree
 
 # Focused real-corridor visit. Use a fresh XDG_DATA_HOME and --fixed-fps 60.
 # Add -- --expect-houses in the exact private installation. The public run
-# checks original terrain, city streaming and the complete absence of ghosts.
+# checks original terrain, city streaming and the absence of new colliders.
+# --expect-houses --capture-houses requires a real display and writes only
+# to the fresh user profile. Missing architecture never produces a capture.
 const Plan = preload("res://world/north/suburbs/plan.gd")
 const Houses = preload("res://world/north/suburbs/houses.gd")
 const Provider = preload("res://world/north/suburbs/provider.gd")
 var required := "--expect-houses" in OS.get_cmdline_user_args()
+var captures := "--capture-houses" in OS.get_cmdline_user_args()
+var eye: Camera3D
+var captured := {}
 var game
 var world
 var contacts := 0
@@ -25,6 +30,10 @@ func run() -> void:
 		printerr("Use an isolated XDG_DATA_HOME")
 		quit(1)
 		return
+	if captures and (not required or DisplayServer.get_name()=="headless"):
+		printerr("NORTH_SUBURBS_VISIT private architecture and display required")
+		quit(1)
+		return
 	var scene = load("res://main.tscn").instantiate()
 	root.add_child(scene)
 	game = scene.get_node("Game")
@@ -37,6 +46,14 @@ func run() -> void:
 		printerr("NORTH_SUBURBS_VISIT unexpected role availability or registration, mounted=",mounted)
 		quit(1)
 		return
+	if captures:
+		eye = Camera3D.new()
+		scene.add_child(eye)
+		eye.far = 1500.
+		eye.make_current()
+		game.player.hide()
+		for layer in scene.find_children("*","CanvasLayer",true,false):
+			layer.hide()
 	for id in ["fort_worth","dallas","waco","fort_worth"]:
 		if not await visit(id):
 			printerr("NORTH_SUBURBS_VISIT_FAIL ",id)
@@ -47,7 +64,9 @@ func run() -> void:
 	world.refresh(game.player.position)
 	for i in 5:
 		await physics_frame
-	var ok: bool = all_released() and world.find_children("NorthResidential","Marker3D",true,false).is_empty() and seen.size()==(100 if mounted else 0)
+	var ok := all_released() and seen.size()==(100 if mounted else 0)
+	ok = ok and world.find_children("NorthResidential","Marker3D",true,false).is_empty()
+	ok = ok and (not captures or captured.size()==3)
 	print("NORTH_SUBURBS_VISIT ", "PASS" if ok else "FAIL"," mounted=",mounted,
 		" distinct homes=",seen.size()," house contacts=",contacts," terrain checks=",terrain_nodes)
 	quit(int(not ok))
@@ -107,6 +126,10 @@ func visit(id: String) -> bool:
 			var point := Vector3(p.x,maxf(ground.x,ground.y),p.y)
 			if ray(point).get("collider")!=road:
 				return false
+	if captures and not captured.has(id):
+		if not await photograph(id,centre,h.y):
+			return false
+		captured[id] = true
 	print("NORTH_VISIT ",id," chunk=",cell," city=",world.cities.totals[district.city],
 		" mounted=",mounted," canonical lots unchanged")
 	return true
@@ -143,3 +166,38 @@ func inspect(group: Node3D, lot: Dictionary, cache: Dictionary) -> bool:
 				seen[lot.instance_id] = true
 				return true
 	return false
+
+
+# Keep the game lighting and terrain. Check an oblique view of every lot,
+# then look along the carriageway from the entrance at pedestrian height.
+func photograph(id: String, centre: Vector2, level: float) -> bool:
+	var layout: Dictionary = Plan.BLOCKS[id]
+	var base := Vector3(centre.x,level,centre.y)
+	var reach := 86. if id=="waco" else 126.
+	var overview := base+Vector3(reach*.17,reach*.81,reach*.72)
+	if not await frame(id+"_loop",overview,base,52.):
+		return false
+	var side: Vector2 = layout.entry
+	var start := centre+side*Vector2(layout.bend-3.,layout.street)
+	var look := start-Vector2(side.x*25.,side.y*7.)
+	var a := Plan.heights(world.relief,start,{})
+	var b := Plan.heights(world.relief,look,{})
+	return await frame(id+"_frontage",Vector3(start.x,maxf(a.x,a.y)+1.68,start.y),
+		Vector3(look.x,maxf(b.x,b.y)+1.5,look.y),64.)
+
+
+func frame(label: String, at: Vector3, target: Vector3, fov: float) -> bool:
+	eye.global_position = at
+	eye.look_at(target)
+	eye.fov = fov
+	eye.reset_physics_interpolation()
+	for tick in 6:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	var picture := root.get_texture().get_image()
+	if not picture or picture.is_empty():
+		return false
+	var output := "user://north_"+label+".png"
+	if FileAccess.file_exists(output):
+		return false
+	return picture.save_png(output)==OK

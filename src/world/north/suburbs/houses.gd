@@ -28,6 +28,26 @@ static func spec(code: String) -> Dictionary:
 		"archive_key":path.trim_prefix("res://archive/").get_basename(),"fallback_greybox":{}}
 
 
+# Match the normal Godot scene import and its cache to the pinned bytes.
+# A raw model alone or an older cached scene cannot satisfy a role.
+static func current_import(path: String) -> bool:
+	if not FileAccess.file_exists(path+".import") or not ResourceLoader.exists(path,"PackedScene"):
+		return false
+	var side := ConfigFile.new()
+	if side.load(path+".import")!=OK or side.get_value("remap","type","")!="PackedScene":
+		return false
+	var dest: String = side.get_value("remap","path","")
+	if not dest.begins_with("res://.godot/imported/") or not dest.ends_with(".scn"):
+		return false
+	if side.get_value("deps","source_file","")!=path or side.get_value("deps","dest_files",[])!=[dest]:
+		return false
+	var record := dest.get_basename()+".md5"
+	if not FileAccess.file_exists(dest) or not FileAccess.file_exists(record):
+		return false
+	var receipt := FileAccess.get_file_as_string(record).split("\n",false)
+	return 'source_md5="%s"'%FileAccess.get_md5(path) in receipt and 'dest_md5="%s"'%FileAccess.get_md5(dest) in receipt
+
+
 static func ready(resolver) -> bool:
 	if not Plan.bound(resolver.references):
 		return false
@@ -35,10 +55,7 @@ static func ready(resolver) -> bool:
 		var path: String = MODELS[code].path
 		if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!=MODELS[code].sha256:
 			return false
-		# A mounted reference may alias a missing prepared architecture role.
-		# Reject drift in the imported route. Unimported exact files can be
-		# decoded directly with the same native GLTF path as Fort Hood.
-		if ResourceLoader.exists(path,"PackedScene") and resolver.lookup(spec(code))!=path:
+		if resolver.lookup(spec(code))!=path or not current_import(path):
 			return false
 	return true
 
@@ -111,15 +128,19 @@ static func bake(code: String) -> Dictionary:
 		return {}
 	var expected: Dictionary = MODELS[code]
 	var path: String = expected.path
-	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!=expected.sha256:
+	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path)!=expected.sha256 or not current_import(path):
 		return {}
-	# Use the authenticated derivative file itself. A stale .import cache
-	# must not replace the selected architecture or its original materials.
-	var doc := GLTFDocument.new()
-	var state := GLTFState.new()
-	if doc.append_from_file(path,state,64)!=OK:
+	var scene := ResourceLoader.load(path,"PackedScene") as PackedScene
+	if not scene or scene.resource_path!=path or not scene.can_instantiate():
 		return {}
-	var model := doc.generate_scene(state,30.,false,false)
+	var state := scene.get_state()
+	for i in state.get_node_count():
+		if state.get_node_type(i) not in [&"Node3D",&"MeshInstance3D"]:
+			return {}
+		for j in state.get_node_property_count(i):
+			if state.get_node_property_name(i,j)==&"script":
+				return {}
+	var model := scene.instantiate()
 	if not model:
 		return {}
 	var groups := {}
