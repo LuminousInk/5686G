@@ -1,0 +1,238 @@
+name: Isolated Flatcar mobile texture-pair native visual qualification
+on:
+  push:
+    branches: [review/mobile-flatcar-pair-native-r001]
+    paths: [.github/workflows/mobile-flatcar-pair-native-r001.yml]
+permissions:
+  contents: read
+jobs:
+  actual-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      LP_NUM_THREADS: '2'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      SOURCE: c8fc73a0e25fc882a2e76354d104ce7db6a88c2d
+      BASE: ee4d33e24e51ed6ae1e3861b2d5a837612a88076
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c8fc73a0e25fc882a2e76354d104ce7db6a88c2d
+          path: game
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Exact public source fixture only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(git rev-parse "$BASE^{tree}")" = f119973b108ce7d8440a348662357126d698a006
+          test "$(git diff --name-only "$BASE" HEAD)" = tools/mobile_flatcar_pair_native.gd
+          test "$(git rev-parse HEAD:tools/mobile_flatcar_pair_native.gd)" = bdb3bd7ca29f5cf712318da8b0e00bf033ad8484
+          echo '6a8001feca465d0949ff6e37b32b32cf46b376aedb430852f31c429ea32924d0  tools/mobile_flatcar_pair_native.gd' | sha256sum -c -
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/flatcar-evidence"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install exact existing software renderer dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install Pillow==13.0.0 numpy==2.3.5
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 libgl1-mesa-dri fonts-dejavu-core
+      - name: Exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | tee flatcar-evidence/godot-version.txt
+          grep -q '^4.6.3.stable.official.7d41c59c4' flatcar-evidence/godot-version.txt
+      - name: Create two fresh minimal exact source projects and isolate import settings
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib,json,os
+          source=Path('src/archive/freight')
+          work=Path(os.environ['RUNNER_TEMP'])/'flatcar-minimal'
+          ev=Path(os.environ['RUNNER_TEMP'])/'flatcar-evidence'
+          work.mkdir()
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          rawpins={
+              'flatcar.gltf':'e3fb44a2af91d4bba1f421465e275be4c78528c243bcec39cf066bc9fb37ab5a',
+              'flatcar.bin':'0b933c6e5f7867dc110b1bfa8dda7759a7ed6195fc5d5c358d234609480e0924',
+              'flatcar_color.png':'02ab903853fb61841d1edd81b1c08d2910c92e3d6e326d8c1fcb567c29c6281e',
+              'flatcar_normal.png':'53d235637ece2849fb6ecabe1542b83f87ff58855912c184f84aa448f37839df',
+              'flatcar_orm.png':'c6ab13b8268cf34bc84d54f833ba025ae2eafca82889b10845853476cbcf6515'}
+          sidecars=json.loads(r'''{"flatcar_color.png.import":"[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\nuid=\"uid://dycpl2jlxaysh\"\npath.s3tc=\"res://.godot/imported/flatcar_color.png-7616bb56051c42580530d0c9bcc28a8f.s3tc.ctex\"\npath.etc2=\"res://.godot/imported/flatcar_color.png-7616bb56051c42580530d0c9bcc28a8f.etc2.ctex\"\nmetadata={\n\"imported_formats\": [\"s3tc_bptc\", \"etc2_astc\"],\n\"vram_texture\": true\n}\n\n[deps]\n\nsource_file=\"res://archive/freight/flatcar_color.png\"\ndest_files=[\"res://.godot/imported/flatcar_color.png-7616bb56051c42580530d0c9bcc28a8f.s3tc.ctex\", \"res://.godot/imported/flatcar_color.png-7616bb56051c42580530d0c9bcc28a8f.etc2.ctex\"]\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=2\ncompress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nroughness/mode=0\nroughness/src_normal=\"\"\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n","flatcar_normal.png.import":"[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\nuid=\"uid://cm8qg3njgwu5j\"\npath.s3tc=\"res://.godot/imported/flatcar_normal.png-1913b1f3958a9982ad7df32e957d3584.s3tc.ctex\"\npath.etc2=\"res://.godot/imported/flatcar_normal.png-1913b1f3958a9982ad7df32e957d3584.etc2.ctex\"\nmetadata={\n\"imported_formats\": [\"s3tc_bptc\", \"etc2_astc\"],\n\"vram_texture\": true\n}\n\n[deps]\n\nsource_file=\"res://archive/freight/flatcar_normal.png\"\ndest_files=[\"res://.godot/imported/flatcar_normal.png-1913b1f3958a9982ad7df32e957d3584.s3tc.ctex\", \"res://.godot/imported/flatcar_normal.png-1913b1f3958a9982ad7df32e957d3584.etc2.ctex\"]\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=1\ncompress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nroughness/mode=0\nroughness/src_normal=\"\"\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n","flatcar_orm.png.import":"[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\nuid=\"uid://vjeu4cpwn30w\"\npath.s3tc=\"res://.godot/imported/flatcar_orm.png-b0fbf7227ed335a79b911405bdc50b67.s3tc.ctex\"\npath.etc2=\"res://.godot/imported/flatcar_orm.png-b0fbf7227ed335a79b911405bdc50b67.etc2.ctex\"\nmetadata={\n\"imported_formats\": [\"s3tc_bptc\", \"etc2_astc\"],\n\"vram_texture\": true\n}\n\n[deps]\n\nsource_file=\"res://archive/freight/flatcar_orm.png\"\ndest_files=[\"res://.godot/imported/flatcar_orm.png-b0fbf7227ed335a79b911405bdc50b67.s3tc.ctex\", \"res://.godot/imported/flatcar_orm.png-b0fbf7227ed335a79b911405bdc50b67.etc2.ctex\"]\n\n[params]\n\ncompress/mode=2\ncompress/high_quality=false\ncompress/lossy_quality=0.7\ncompress/uastc_level=0\ncompress/rdo_quality_loss=0.0\ncompress/hdr_compression=1\ncompress/normal_map=2\ncompress/channel_pack=0\nmipmaps/generate=true\nmipmaps/limit=-1\nroughness/mode=0\nroughness/src_normal=\"\"\nprocess/channel_remap/red=0\nprocess/channel_remap/green=1\nprocess/channel_remap/blue=2\nprocess/channel_remap/alpha=3\nprocess/fix_alpha_border=true\nprocess/premult_alpha=false\nprocess/normal_map_invert_y=false\nprocess/hdr_as_srgb=false\nprocess/hdr_clamp_exposure=false\nprocess/size_limit=0\ndetect_3d/compress_to=1\n","flatcar.gltf.import":"[remap]\n\nimporter=\"scene\"\nimporter_version=1\ntype=\"PackedScene\"\nuid=\"uid://fcsem820vjng\"\npath=\"res://.godot/imported/flatcar.gltf-42ac1526a0f64acdfcbaf040ac6398c4.scn\"\n\n[deps]\n\nsource_file=\"res://archive/freight/flatcar.gltf\"\ndest_files=[\"res://.godot/imported/flatcar.gltf-42ac1526a0f64acdfcbaf040ac6398c4.scn\"]\n\n[params]\n\nnodes/root_type=\"\"\nnodes/root_name=\"\"\nnodes/root_script=null\nnodes/apply_root_scale=true\nnodes/root_scale=1.0\nnodes/import_as_skeleton_bones=false\nnodes/use_name_suffixes=true\nnodes/use_node_type_suffixes=true\nmeshes/ensure_tangents=true\nmeshes/generate_lods=true\nmeshes/create_shadow_meshes=true\nmeshes/light_baking=1\nmeshes/lightmap_texel_size=0.2\nmeshes/force_disable_compression=false\nskins/use_named_skins=true\nanimation/import=true\nanimation/fps=30\nanimation/trimming=false\nanimation/remove_immutable_tracks=true\nanimation/import_rest_as_RESET=false\nimport_script/path=\"\"\nmaterials/extract=0\nmaterials/extract_format=0\nmaterials/extract_path=\"\"\n_subresources={}\ngltf/naming_version=2\ngltf/embedded_image_handling=1\n"}''')
+          sidepins={
+              'flatcar_color.png.import':'754ba6b7980a97ca9e14d06afafb1ca47392d6807d0336e185adf29b16d58a7d',
+              'flatcar_normal.png.import':'27ccd20480ad42922b6a990fe32db8f731db649263e7303c3803a23cf0dba438',
+              'flatcar_orm.png.import':'87bdbb125f443d89a4cbfe74a07a23a54306960e5be8826e4d029aa3e1ccb920',
+              'flatcar.gltf.import':'67aa0cedf38fa17dd934c9a214bd55e7c69d516b44d9e63374b6afd7566f129d'}
+          assert set(sidecars)==set(sidepins)
+          project='''config_version=5
+          [application]
+          config/name="Lone Star isolated flatcar texture witness"
+          config/features=PackedStringArray("4.6", "GL Compatibility")
+          [display]
+          window/size/viewport_width=960
+          window/size/viewport_height=540
+          [rendering]
+          renderer/rendering_method="gl_compatibility"
+          textures/vram_compression/import_s3tc_bptc=true
+          textures/vram_compression/import_etc2_astc=true
+          '''
+          receipt={}
+          for label in ('A-2048','B-1024'):
+              stage=work/label
+              sub=stage/'archive/freight'
+              sub.mkdir(parents=True)
+              (stage/'project.godot').write_text(project)
+              (ev/label).mkdir()
+              for n,h in rawpins.items():
+                  raw=(source/n).read_bytes()
+                  assert sha(raw)==h,n
+                  (sub/n).write_bytes(raw)
+                  receipt[label+'/'+n]=h
+              for n,h in sidepins.items():
+                  raw=sidecars[n].encode()
+                  assert sha(raw)==h,n
+                  if label=='B-1024' and n in ('flatcar_normal.png.import','flatcar_orm.png.import'):
+                      assert raw.count(b'process/size_limit=0')==1
+                      raw=raw.replace(b'process/size_limit=0',b'process/size_limit=1024')
+                  (sub/n).write_bytes(raw)
+                  receipt[label+'/'+n]=sha(raw)
+              profile=work/(label+'-profile')
+              for n in ('home','data','config','cache'):
+                  (profile/n).mkdir(parents=True)
+          (ev/'source-receipt.json').write_text(json.dumps(receipt,indent=2))
+          print('EXACT_PUBLIC_RAW_AND_STAGE_SIDECAR_PINS',len(receipt))
+          PY
+      - name: Import and render exact A and B with actual Compatibility display
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/flatcar-minimal"
+          ev="$RUNNER_TEMP/flatcar-evidence"
+          fixture="$PWD/tools/mobile_flatcar_pair_native.gd"
+          for label in A-2048 B-1024; do
+            profile="$work/$label-profile"
+            export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+            export FLATCAR_QA_LIMIT="${label#*-}" FLATCAR_QA_DIR="$ev/$label"
+            timeout --kill-after=10s 180s nice -n 10 godot --headless --path "$work/$label" --import 2>&1 | tee "$ev/$label-import.log"
+            ! grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$ev/$label-import.log"
+            timeout --kill-after=10s 150s xvfb-run -a -s '-screen 0 960x540x24' nice -n 10 godot --path "$work/$label" --resolution 960x540 --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 30 --script "$fixture" 2>&1 | tee "$ev/$label-render.log"
+            ! grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$ev/$label-render.log"
+            grep -Eq '^FLATCAR_RESULT passed=[1-9][0-9]* failed=0 frames=6$' "$ev/$label-render.log"
+          done
+          git diff HEAD --exit-code -- src content tools assets
+      - name: Independently check native A/B masks, unchanged source and fixed visual screen
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,hashlib,os,re,struct
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          work=Path(os.environ['RUNNER_TEMP'])/'flatcar-minimal'
+          ev=Path(os.environ['RUNNER_TEMP'])/'flatcar-evidence'
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          stages=('A-2048','B-1024')
+          a,b=[json.loads((ev/x/'receipt.json').read_text()) for x in stages]
+          assert [a['limit'],b['limit']]==[2048,1024] and all(r['failed']==0 and len(r['frames'])==6 and r['renderer']=='gl_compatibility' for r in (a,b))
+          assert a['device']==b['device'] and 'llvmpipe' in a['device'].lower()
+          for key in ('geometry_sha256','transform_sha256','aabb','vertices','triangles'):
+              assert a[key]==b[key],key
+          assert [a['vertices'],a['triangles']]==[22259,15298]
+          assert a['geometry_sha256']=='683e4ce59121372b7f7e6cf2a528b73432f61ef53f3d29e3bd130258d0a0cb09'
+          for k in a['bindings']:
+              if k not in ('normal','orm'):
+                  assert a['bindings'][k]==b['bindings'][k],k
+          for k in ('normal','orm'):
+              x,y=a['bindings'][k],b['bindings'][k]
+              assert x['size']==[2048,2048] and y['size']==[1024,1024]
+              assert {k:v for k,v in x.items() if k!='size'}=={k:v for k,v in y.items() if k!='size'},k
+          assert all(r['bindings']['albedo']['size']==[2048,2048] and r['bindings']['normal_enabled'] and r['bindings']['material_class']=='StandardMaterial3D' and r['bindings']['channels']=={'ao':0,'roughness':1,'metallic':2} for r in (a,b))
+          imports={}
+          for label,limit in zip(stages,(2048,1024)):
+              sub=work/label/'archive/freight'
+              for name in ('flatcar.gltf','flatcar.bin','flatcar_color.png','flatcar_normal.png','flatcar_orm.png'):
+                  assert sha(sub/name)==sha(work/stages[0]/'archive/freight'/name),name
+              row={}
+              for n in ('color','normal','orm'):
+                  p=sub/f'flatcar_{n}.png.import'
+                  t=p.read_text()
+                  assert f'process/size_limit={0 if limit==2048 or n=="color" else limit}' in t
+                  path=re.search(r'^path\.etc2="res://([^"]+)"',t,re.M).group(1)
+                  f=work/label/path
+                  header=struct.unpack('<4I',f.open('rb').read(16))
+                  edge=2048 if n=='color' else limit
+                  assert header==(0x32545347,1,edge,edge)
+                  row[n]={'size':[edge,edge],'bytes':f.stat().st_size,'sha256':sha(f)}
+              imports[label]=row
+          assert imports[stages[0]]['color']==imports[stages[1]]['color']
+          for n in ('flatcar_color.png.import','flatcar_normal.png.import','flatcar_orm.png.import','flatcar.gltf.import'):
+              x=(work/stages[0]/'archive/freight'/n).read_text()
+              y=(work/stages[1]/'archive/freight'/n).read_text()
+              assert x==y.replace('process/size_limit=1024','process/size_limit=0'),n
+          def read(r,label,name):
+              row=next(x for x in r['frames'] if x['id']==name)
+              f=ev/label/(name+'.png')
+              assert sha(f)==row['sha256']
+              im=np.asarray(Image.open(f).convert('RGB'),dtype=np.int16)
+              assert im.shape==(540,960,3)
+              return im,row
+          def erode(mask):
+              pad=np.pad(mask,2,constant_values=False)
+              return np.logical_and.reduce([pad[y:y+540,x:x+960] for y in range(5) for x in range(5)])
+          def metric(x,y,m):
+              d=np.abs(x[m]-y[m])
+              return {'mae':float(d.mean()),'p95':float(np.percentile(d.mean(axis=1),95)),'tail_gt12':float((d.max(axis=1)>12).mean())}
+          reasons=[];pairs={}
+          for shot,mae,p95,tail in [('wide',3.,12.,.05),('close',5.,18.,.10)]:
+              av=[];bv=[]
+              for state in ('first','repeat','mask'):
+                  x,ax=read(a,stages[0],shot+'_'+state)
+                  y,by=read(b,stages[1],shot+'_'+state)
+                  for key in ('eye','forward','fov'):
+                      assert ax[key]==by[key],key
+                  av.append(x);bv.append(y)
+                  if state!='mask':
+                      assert ax['draws']==by['draws'] and ax['triangles']==by['triangles']
+                      assert ax['draws']>0 and ax['triangles']>0
+                      if by['video_bytes']>ax['video_bytes']: reasons.append(shot+' native video memory regression')
+              am=np.all(av[2]>=192,axis=2);bm=np.all(bv[2]>=192,axis=2)
+              union=np.count_nonzero(am|bm)
+              iou=np.count_nonzero(am&bm)/max(1,union)
+              mask=erode(am&bm)
+              n=int(mask.sum())
+              out={'valid_pixels':n,'silhouette_iou':iou}
+              if n<25000 or iou<.999:
+                  reasons.append(shot+' silhouette/sample HOLD')
+              if n:
+                  aa=metric(av[0],av[1],mask);bb=metric(bv[0],bv[1],mask);ab=metric(av[0],bv[0],mask)
+                  out.update(A_A=aa,B_B=bb,A_B=ab)
+                  if aa['mae']>.2 or bb['mae']>.2: reasons.append(shot+' temporal stability HOLD')
+                  if ab['mae']>mae or ab['p95']>p95 or ab['tail_gt12']>tail: reasons.append(shot+' visual difference HOLD')
+              pairs[shot]=out
+          saving=sum(imports[stages[0]][n]['bytes']-imports[stages[1]][n]['bytes'] for n in ('normal','orm'))
+          result={'source':os.environ['SOURCE'],'renderer':a['renderer'],'device':a['device'],'hardware_tested':False,'native_geometry_sha256':a['geometry_sha256'],'native_selected_texture_formats':{k:a['bindings'][k]['format'] for k in ('albedo','normal','orm')},'etc2_imported':imports,'pair_payload_savings':saving,'pairs':pairs,'screen':'REVIEW_NATIVE_FLATCAR_PAIR' if not reasons else 'HOLD_VISUAL_ADMISSION','reasons':reasons,'scope':'standalone actual original model Compatibility software fixture; no current APK or Android hardware claim; close and wide review required'}
+          (ev/'independent-flatcar-pair.json').write_text(json.dumps(result,indent=2))
+          print('ACTUAL_FLATCAR_PAIR',json.dumps(result))
+          PY
+      - name: Preserve exact public source native frame evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-flatcar-pair-native-r001
+          path: ${{ runner.temp }}/flatcar-evidence
+          retention-days: 3
