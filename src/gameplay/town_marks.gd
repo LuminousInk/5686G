@@ -200,4 +200,7 @@ func sheet_paint(kind: String) -> StandardMaterial3D:
 	paint.normal_texture = load(PICTURES % [kind,"normal"])
 	paint.roughness_texture = load(PICTURES % [kind,"orm"])
 	paint.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	# The road's own shine is faint. At the usual strength a dark stain in the
+	# shade picks up so much sky that it turns paler than the tar.
+	paint.metallic_specular = .12
 	return paint
