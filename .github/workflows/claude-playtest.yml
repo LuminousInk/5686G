@@ -12,10 +12,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: phone-main, kind: phone, base: true, size: 2340x1080}
-          - {name: phone-fix, kind: phone, size: 2340x1080}
-          - {name: portrait-fix, kind: phone, size: 1080x2340}
-          - {name: small-phone, kind: phone, size: 1280x720}
+          - {name: probe-stock, kind: probe}
+          - {name: probe-stock-touch, kind: probe, touch: '1'}
     name: ${{ matrix.name }}
     env:
       LP_NUM_THREADS: '4'
@@ -57,6 +55,9 @@ jobs:
             stock)
               export LONESTAR_FRONT=1 PLAY_SHOTS="$out"
               timeout 80m xvfb-run -a -s "-screen 0 1280x720x24" godot --path src --resolution 1280x720 --audio-driver Dummy -s res://tests/opening_playthrough.gd 2>&1 | tee "$out/run.log" ;;
+            probe)
+              export LONESTAR_FRONT=1 LONESTAR_TOUCH=${{ matrix.touch }}
+              timeout 40m godot --headless --path src --fixed-fps 60 -s res://tests/opening_playthrough.gd 2>&1 | tee "$out/run.log" ;;
             suite)
               export ROUNDHOUSE_TEST_SAVE="$(mktemp)"
               timeout 2400s godot --headless --path src --script res://tests/run_all.gd 2>&1 | tee "$out/run.log" ;;

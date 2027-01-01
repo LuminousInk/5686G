@@ -162,6 +162,7 @@ func follow() -> void:
 				return
 	await wait(1.0)
 	if clock-last_change>45:
+		probe(goal)
 		failed = "stuck by the marker for "+last_text
 
 
@@ -375,3 +376,34 @@ func finish(why: String) -> void:
 		await beta.shutdown()
 	else:
 		quit(1 if why else 0)
+
+
+# Why the marker cannot be used: where we stand, and what each look meets.
+func probe(goal: Vector3) -> void:
+	var at: Vector3 = game.player.global_position
+	print("PROBE player %v goal %v flat %.2f eye %v" % [at,goal,Vector2(at.x-goal.x,at.z-goal.z).length(),game.player.camera.global_position])
+	var nav: RID = game.get_world_3d().navigation_map
+	print("PROBE nav nearest to goal %v; path %s" % [NavigationServer3D.map_get_closest_point(nav,goal),NavigationServer3D.map_get_path(nav,at,Vector3(goal.x,0,goal.z),true,2)])
+	for body in game.plots.bodies:
+		if is_instance_valid(body):
+			for shape in body.find_children("*","CollisionShape3D",true,false):
+				print("PROBE plot %s shape %s at %v off=%s %s" % [body.get_meta("plot","-"),shape.name,shape.global_position,shape.disabled,shape.shape])
+			break
+	var eye: Vector3 = game.player.camera.global_position
+	for high in [0.0,-.5,-1.0,-1.5,-2.0]:
+		for side in [-1.0,0.0,1.0]:
+			var to: Vector3 = goal+Vector3(side,high,0)
+			var hit: Dictionary = game.ray(eye,eye+eye.direction_to(to)*8,[game.player.get_rid()])
+			var who = hit.get("collider")
+			print("PROBE look high %.1f side %.1f meets %s at %.2f m plot=%s" % [high,side,str(who.get_path()) if who else "nothing",eye.distance_to(hit.position) if who else -1.,who.get_meta("plot","-") if who else "-"])
+	# Which standing spots round the sign can use it at all.
+	var post: Vector3 = goal-Vector3.UP
+	var good := []
+	for turn in 24:
+		for far in [1.2,1.8,2.4,3.0]:
+			var spot: Vector3 = post+Vector3(cos(turn*TAU/24),0,sin(turn*TAU/24))*far
+			spot.y = eye.y
+			var hit: Dictionary = game.ray(spot,spot+spot.direction_to(post)*3.5,[game.player.get_rid()])
+			if hit and hit.collider.has_meta("plot"):
+				good.append("%d/%.1f" % [turn*15,far])
+	print("PROBE usable spots (bearing/distance): ",good)
