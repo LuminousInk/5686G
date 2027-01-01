@@ -1,0 +1,54 @@
+name: FSR settings availability focused native
+on:
+  push:
+    branches: [review/fsr-availability-label-native-r001]
+    paths: [.github/workflows/fsr-availability-label-native-r001.yml]
+permissions:
+  contents: read
+jobs:
+  fsr-status:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0edd2dac5403ff86437ca45ce367ae0a1a5c4adc
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact isolated settings label source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 0edd2dac5403ff86437ca45ce367ae0a1a5c4adc
+          test "$(git rev-parse HEAD^{tree})" = 87217e8e6c136789c2e998e58775597146ac04dd
+          test "$(git rev-parse HEAD:src/ui/game_settings.gd)" = df9a11decdaf38fd275aab3f13326d550def5de5
+          test "$(git rev-parse HEAD:src/tests/fsr_status.gd)" = 73cd9f3e98c86501a2caf2d0f7729dcc2d415d75
+          test -z "$(git status --porcelain)"
+      - name: Official exact Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | grep '^4.6.3.stable.official.7d41c59c4'
+      - name: Clean isolated Compatibility import
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"; mkdir -p "$p"/{home,data,config,cache}
+          HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" godot --headless --rendering-method gl_compatibility --path src --import 2>&1 | tee "$RUNNER_TEMP/fsr-status-import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/fsr-status-import.log"; then exit 1; fi
+      - name: Actual unsupported settings labels and stored preferences
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"; mkdir -p "$p"/{home,data,config,cache}
+          HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" timeout 120s godot --headless --rendering-method gl_compatibility --path src -s res://tests/fsr_status.gd 2>&1 | tee "$RUNNER_TEMP/fsr-status.log"
+          grep -Fxq 'FSR_STATUS_RESULT passed=8 failed=0' "$RUNNER_TEMP/fsr-status.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:|^FSR_STATUS FAIL' "$RUNNER_TEMP/fsr-status.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets artifacts
