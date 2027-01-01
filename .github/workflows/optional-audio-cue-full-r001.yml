@@ -1,0 +1,1683 @@
+name: PRFINAL fresh strict numerical renderer QA Walk first
+on:
+  push:
+    branches: [review/optional-audio-cue-full-r001]
+    paths: [.github/workflows/optional-audio-cue-full-r001.yml]
+permissions:
+  contents: read
+jobs:
+  fresh-render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      FINAL_SOURCE: cf43021571ba17fe65b373580445892ec6b39beb
+      FINAL_TREE: 90430d1266c677565899ff23830ca7d907b052c0
+      FINAL_PARENT_SHAS: '15fe11978380fe3e3e83e28994497b833b0bf70b 39b004f5d4f65c8c4991558fc68dd09d9df7188e'
+      FINAL_INPUT_SHA: ''
+      QA_TIMEOUT: 2400s
+      LP_NUM_THREADS: '2'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cf43021571ba17fe65b373580445892ec6b39beb
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Confirm exact optional audio and cue source, two true parents and five paths
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$FINAL_SOURCE"
+          test "$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p' | paste -sd' ' -)" = "$FINAL_PARENT_SHAS"
+          git fetch --no-tags --depth=1 origin 15fe11978380fe3e3e83e28994497b833b0bf70b
+          test "$(git rev-parse FETCH_HEAD)" = 15fe11978380fe3e3e83e28994497b833b0bf70b
+          test "$(git rev-parse FETCH_HEAD^{tree})" = BASE90430d1266c677565899ff23830ca7d907b052c0
+          test "$(git diff --name-only 15fe11978380fe3e3e83e28994497b833b0bf70b HEAD | sort | paste -sd' ' -)" = 'src/first_watch/play/opening.gd src/first_watch/ui/wayfinding.gd src/story/score.gd src/tests/convoy_audio_gate.gd src/tests/first_watch_orders.gd'
+          test "$(git rev-parse 15fe11978380fe3e3e83e28994497b833b0bf70b:src/story/score.gd)" = 3231ecb591fec9fd3943a5b14a0064892376cf4f
+          test "$(git rev-parse HEAD:src/story/score.gd)" = 154de6b746e2245b8c52638dfb5cf7eed56f1e74
+          test "$(git ls-tree HEAD -- src/story/score.gd | awk '{print $1}')" = 100644
+          printf '%s  %s\n' '8f02f8889f2473225814c5b834b7ba160c2540bb87894e1e80a90fbab15fc39f' 'src/story/score.gd' | sha256sum -c -
+          test "$(git rev-parse 15fe11978380fe3e3e83e28994497b833b0bf70b:src/first_watch/play/opening.gd)" = 7c8fb2e45904e8b08e90bb24ff3c92a34c18a6a3
+          test "$(git rev-parse HEAD:src/first_watch/play/opening.gd)" = 1fd73527eca57aa61a2d8b4e4f088ec2230b8755
+          test "$(git ls-tree HEAD -- src/first_watch/play/opening.gd | awk '{print $1}')" = 100644
+          printf '%s  %s\n' '42c3f99a703c4541f7aa0c3ce4fbf0b41b095ccca905ebc82d86b9154f418592' 'src/first_watch/play/opening.gd' | sha256sum -c -
+          if git cat-file -e '15fe11978380fe3e3e83e28994497b833b0bf70b:src/tests/convoy_audio_gate.gd' 2>/dev/null; then exit 1; fi
+          test "$(git rev-parse HEAD:src/tests/convoy_audio_gate.gd)" = 6e34be50d605c94aa3e690c72626920a301a70c7
+          test "$(git ls-tree HEAD -- src/tests/convoy_audio_gate.gd | awk '{print $1}')" = 100644
+          printf '%s  %s\n' 'ef23466b9c60c9f7805659b212703f8e1e33afded4aa05bd31dfa3163a03ebdb' 'src/tests/convoy_audio_gate.gd' | sha256sum -c -
+          test "$(git rev-parse 15fe11978380fe3e3e83e28994497b833b0bf70b:src/first_watch/ui/wayfinding.gd)" = 61918b9c9a97fbd91062164640a82f7ae9b5172d
+          test "$(git rev-parse HEAD:src/first_watch/ui/wayfinding.gd)" = 16be883c59a85030d885ed342ed66cae66740645
+          test "$(git ls-tree HEAD -- src/first_watch/ui/wayfinding.gd | awk '{print $1}')" = 100644
+          printf '%s  %s\n' '0322995b2d7f7f7ab9bf1912754c9a28919a6cac009104f36c3659ec4a21e35d' 'src/first_watch/ui/wayfinding.gd' | sha256sum -c -
+          test "$(git rev-parse 15fe11978380fe3e3e83e28994497b833b0bf70b:src/tests/first_watch_orders.gd)" = cc146c5ee520527cffd7499e1e237222057b6815
+          test "$(git rev-parse HEAD:src/tests/first_watch_orders.gd)" = 8de78790d86d2431cd9d64d9bbca76672aa96f63
+          test "$(git ls-tree HEAD -- src/tests/first_watch_orders.gd | awk '{print $1}')" = 100644
+          printf '%s  %s\n' '940de66ddc4990526d7c472cc3cde9bc1e414f092c6c2a7036f25f47b73f4fe9' 'src/tests/first_watch_orders.gd' | sha256sum -c -
+          test "$(git rev-parse HEAD:src/tests/audio_route_playback.gd)" = dd7aee2344a7ebef3204fa50d2e3024a95f6a64c
+          test "$(git rev-parse 15fe11978380fe3e3e83e28994497b833b0bf70b:src/tests/audio_route_playback.gd)" = dd7aee2344a7ebef3204fa50d2e3024a95f6a64c
+          test "$(git rev-parse HEAD:src/tests/audio_mixer_checks.gd)" = 02ca165ae2e9c986c7a74e80aa7a584f197d6953
+          test "$(git rev-parse 15fe11978380fe3e3e83e28994497b833b0bf70b:src/tests/audio_mixer_checks.gd)" = 02ca165ae2e9c986c7a74e80aa7a584f197d6953
+          test "$(git rev-parse HEAD:src/tests/audio_shelter_return.gd)" = e7a014333aed4a44e1e19890ae97a0025c9c9880
+          test "$(git rev-parse 15fe11978380fe3e3e83e28994497b833b0bf70b:src/tests/audio_shelter_return.gd)" = e7a014333aed4a44e1e19890ae97a0025c9c9880
+          test "$(git rev-parse HEAD:src/first_watch/play/convoy_intro.gd)" = 8b19938dce0c35216e0167133796c9b51b9dd402
+          test "$(git rev-parse 15fe11978380fe3e3e83e28994497b833b0bf70b:src/first_watch/play/convoy_intro.gd)" = 8b19938dce0c35216e0167133796c9b51b9dd402
+          test "$(git rev-parse HEAD:src/ui/game_settings.gd)" = df9a11decdaf38fd275aab3f13326d550def5de5
+          test "$(git rev-parse 15fe11978380fe3e3e83e28994497b833b0bf70b:src/ui/game_settings.gd)" = df9a11decdaf38fd275aab3f13326d550def5de5
+          test "$(git rev-parse HEAD:content/audio/library.json)" = 36165c7fae519dd2250857cdb5270928d758efb2
+          test "$(git rev-parse 15fe11978380fe3e3e83e28994497b833b0bf70b:content/audio/library.json)" = 36165c7fae519dd2250857cdb5270928d758efb2
+          test "$(git rev-parse HEAD:src/tests/inez_auto_expedition_priority_native.gd)" = cbdd11b5f45f6953636d5ebb93c9393d4d1543dd
+          test "$(git rev-parse 15fe11978380fe3e3e83e28994497b833b0bf70b:src/tests/inez_auto_expedition_priority_native.gd)" = cbdd11b5f45f6953636d5ebb93c9393d4d1543dd
+          test "$(git rev-parse HEAD:src/tests/director_neighbor_current_building_native.gd)" = 7bee883aa0c0950e1bae0d03f91c8beaaf55d57d
+          test "$(git rev-parse 15fe11978380fe3e3e83e28994497b833b0bf70b:src/tests/director_neighbor_current_building_native.gd)" = 7bee883aa0c0950e1bae0d03f91c8beaaf55d57d
+          test ! -e src/.godot
+          test -z "$(git status --porcelain --untracked-files=all)"
+          python3 - <<'PY'
+          import json,pathlib
+          root=pathlib.Path('src').resolve()
+          lib=json.loads(pathlib.Path('content/audio/library.json').read_bytes())
+          for row in lib.get('music',{}).values():
+              path=row.get('file','')
+              if path:
+                  assert path.startswith('res://')
+                  q=(root/path.removeprefix('res://')).resolve()
+                  assert q.is_relative_to(root) and not q.exists(),'optional soundtrack present; HOLD without playback'
+          print('PUBLIC_OPTIONAL_SOUNDTRACK_ABSENT_NO_MEDIA_READ')
+          PY
+          test ! -e .github/workflows/mobile-depot-compat-r001.yml
+          test ! -e .github/workflows/mobile-graphics-failure-title-baseline-r001.yml
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$(git ls-tree HEAD -- src/gameplay/hud.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/tests/inez_auto_expedition_priority_native.gd)" = cbdd11b5f45f6953636d5ebb93c9393d4d1543dd
+          test "$(git ls-tree HEAD -- src/tests/inez_auto_expedition_priority_native.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/story/director.gd)" = 7fb540823b17c676a6c84b8745ef92ea7efd67d2
+          test "$(git ls-tree HEAD -- src/story/director.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/tests/director_neighbor_current_building_native.gd)" = 7bee883aa0c0950e1bae0d03f91c8beaaf55d57d
+          test "$(git ls-tree HEAD -- src/tests/director_neighbor_current_building_native.gd | awk '{print $1}')" = 100644
+          test "$(git ls-tree HEAD -- src/gameplay/plots.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/gameplay/yard_track.gd)" = 24ba6df2a5399f44793941090786983346e7e5bb
+          test "$(git ls-tree HEAD -- src/gameplay/yard_track.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/private_preview/optional_rail_visuals.gd)" = 42f22cede0f9814b1a8f3b4369dfab5bbc8db463
+          test "$(git ls-tree HEAD -- src/private_preview/optional_rail_visuals.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/tests/optional_rail_visuals.gd)" = 5fac77a8e244c012c538353148a5c73cdb8150c7
+          test "$(git ls-tree HEAD -- src/tests/optional_rail_visuals.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/tests/front_blank_touch_native_checks.gd)" = 241642e1cb6bf2ed2d89ba55112523b8fe513fe7
+          test "$(git ls-tree HEAD -- src/tests/front_blank_touch_native_checks.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/first_watch/play/footpath.gd)" = 4f9fec664757ec18808b7e4ac71756408d0c2da8
+          test "$(git ls-tree HEAD -- src/first_watch/play/footpath.gd | awk '{print $1}')" = 100644
+          test "$(git ls-tree HEAD -- src/first_watch/ui/wayfinding.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/tests/footpath_cache_microstep_native.gd)" = e2a09829fdaa1280a15c2b490da57f9dc6140cca
+          test "$(git ls-tree HEAD -- src/tests/footpath_cache_microstep_native.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:docs/HISTORY_ARCHIVE.md)" = 986254de6efdaf287437aa8c7bd998018f890ab6
+          test "$(git ls-tree HEAD -- docs/HISTORY_ARCHIVE.md | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:docs/first_watch/README.md)" = 790164d909af60d70644de3b4912500adfb440aa
+          test "$(git ls-tree HEAD -- docs/first_watch/README.md | awk '{print $1}')" = 100644
+          test ! -e docs/first_watch/research/feel.md
+          test ! -e docs/first_watch/research/flow.md
+          test ! -e docs/first_watch/research/habituation.md
+          test ! -e docs/first_watch/research/motion.md
+          test ! -e docs/first_watch/research/motivation.md
+          test ! -e docs/first_watch/research/pacing.md
+          test ! -e docs/first_watch/research/prediction.md
+          test ! -e docs/first_watch/research/sound.md
+          test ! -e docs/review/W6_TICKET_ADVICE.md
+          test "$(git rev-parse HEAD:tools/agent_context.py)" = 64479ad6ecf30bff42e92992af85b5cdf18d5838
+          test "$(git ls-tree HEAD -- tools/agent_context.py | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:tools/test_agent_context.py)" = ecad966b938db51f3250b666949781c4ccc2a6cb
+          test "$(git ls-tree HEAD -- tools/test_agent_context.py | awk '{print $1}')" = 100644
+          test "$(git ls-tree HEAD -- src/gameplay/picture.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/tests/picture_shadow_only.gd)" = c5e7e73d79149d4a911fcfa1e57db50091f2b6ba
+          test "$(git ls-tree HEAD -- src/tests/picture_shadow_only.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/gameplay/town.gd)" = 0750ca89308e692707d17c1d79f31a03df99ff0f
+          test "$(git ls-tree HEAD -- src/gameplay/town.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/tests/town_optional_props_native.gd)" = b34bb7dbe22aa03a70a75de8887663cbf396268e
+          test "$(git ls-tree HEAD -- src/tests/town_optional_props_native.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/tests/checkpoint_on_foot_native.gd)" = 2878054e5afa324b0df9de465bd7f2cdea456186
+          test "$(git ls-tree HEAD -- src/tests/checkpoint_on_foot_native.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/tests/mobile_graphics_failure_title.gd)" = bd1a7233a57a57953d3db5aa940293fecf0d0287
+          test "$(git ls-tree HEAD -- src/tests/mobile_graphics_failure_title.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/tests/mobile_graphics_failure_shell.gd)" = eac4f14b66260ae2d8825c84d1b7ddf8e7441f37
+          test "$(git ls-tree HEAD -- src/tests/mobile_graphics_failure_shell.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/beta/start.gd)" = a8d4046032b78727d875fbf5a7351aa0da30a5b6
+          test "$(git ls-tree HEAD -- src/beta/start.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:content/story/talk/cass.dialogue)" = 94d594ca69603376d9b5e1dc096ceb80e3bc5411
+          test "$(git ls-tree HEAD -- content/story/talk/cass.dialogue | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:content/story/talk/lottie.dialogue)" = fd00b85b5ed243493a15f41dd95c04af9d51135b
+          test "$(git ls-tree HEAD -- content/story/talk/lottie.dialogue | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:content/story/talk/mabel.dialogue)" = 4a5e2940505fc59d71ebe0bacc81886b9ca134cb
+          test "$(git ls-tree HEAD -- content/story/talk/mabel.dialogue | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:content/story/talk/rusk.dialogue)" = b184a117375bcd76ea76c2465559ff47789a8587
+          test "$(git ls-tree HEAD -- content/story/talk/rusk.dialogue | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/tests/temple_hub_dialogue.gd)" = 1e48f75e946daadaf498b0be3eabd8031438d8e2
+          test "$(git ls-tree HEAD -- src/tests/temple_hub_dialogue.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/first_watch/play/watch.gd)" = 5abd7576b9bb7008be22834571088bfb18b51e35
+          test "$(git ls-tree HEAD -- src/first_watch/play/watch.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/tests/lead_cue.gd)" = 0658ed677d8b4d7d48ea2fa3e1298a2c4b050739
+          test "$(git ls-tree HEAD -- src/tests/lead_cue.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/rendering/compat_terrain_maps.gd)" = 539b2a1bcbd940efae9883f3980f92931bf95a38
+          test "$(git ls-tree HEAD -- src/rendering/compat_terrain_maps.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/rendering/hybrid.gd)" = 23b71bcdb8cd41c4e9d5970f7c29c9667f760b02
+          test "$(git ls-tree HEAD -- src/rendering/hybrid.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/rendering/shaders/roundhouse_compat_atlas_plain.gdshader)" = 8e1b4c75190ec3ff3abe9695475ce7bd438b366b
+          test "$(git ls-tree HEAD -- src/rendering/shaders/roundhouse_compat_atlas_plain.gdshader | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/rendering/shaders/roundhouse_compat_atlas_plate.gdshader)" = 71f80362f52ce6a3a3a94692823f00a044ce70c0
+          test "$(git ls-tree HEAD -- src/rendering/shaders/roundhouse_compat_atlas_plate.gdshader | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/rendering/shaders/roundhouse_compat_atlas_soil.gdshader)" = 960e6dfb1ad69b82d6cbd51738ef6439cae1f81a
+          test "$(git ls-tree HEAD -- src/rendering/shaders/roundhouse_compat_atlas_soil.gdshader | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/rendering/shaders/roundhouse_compat_ground_arrays.gdshaderinc)" = fdaf38efdf8f3c5a592bcbbb35d68a25cf73b7f0
+          test "$(git ls-tree HEAD -- src/rendering/shaders/roundhouse_compat_ground_arrays.gdshaderinc | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/rendering/shaders/roundhouse_compat_probe_plain.gdshader)" = 5c14fc862ad3b255a9eb65b6275f4057de03d2f6
+          test "$(git ls-tree HEAD -- src/rendering/shaders/roundhouse_compat_probe_plain.gdshader | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/rendering/shaders/roundhouse_compat_probe_plate.gdshader)" = ef791bb7f7c6a398edc0afd7082e28a26faba18c
+          test "$(git ls-tree HEAD -- src/rendering/shaders/roundhouse_compat_probe_plate.gdshader | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/rendering/shaders/roundhouse_compat_probe_soil.gdshader)" = f5a74433d99c42af8e732c8f73608940aa6af0ba
+          test "$(git ls-tree HEAD -- src/rendering/shaders/roundhouse_compat_probe_soil.gdshader | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/rendering/shaders/roundhouse_hybrid_compat_object.gdshaderinc)" = d6da402ab44a317b89f1bf8e9403849df27df5cd
+          test "$(git ls-tree HEAD -- src/rendering/shaders/roundhouse_hybrid_compat_object.gdshaderinc | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/rendering/shaders/roundhouse_hybrid_compat_terrain.gdshaderinc)" = c7fd1a9138c921a1bd8af1e4d80dda16b3ca0f76
+          test "$(git ls-tree HEAD -- src/rendering/shaders/roundhouse_hybrid_compat_terrain.gdshaderinc | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/rendering/shaders/yard_ground_compat.gdshaderinc)" = 4b7a50c1d663620a52dad37de0cf48c8fb0dc5f5
+          test "$(git ls-tree HEAD -- src/rendering/shaders/yard_ground_compat.gdshaderinc | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/rendering/shaders/yard_ground_mobile.gdshaderinc)" = 84adfa78fa7d54b79dfed5f4f3a9168a11f11053
+          test "$(git ls-tree HEAD -- src/rendering/shaders/yard_ground_mobile.gdshaderinc | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/rendering/shaders/yard_soil_compat.gdshaderinc)" = 3190cf42348b0e63e46b63b93a8b0a507b3d8828
+          test "$(git ls-tree HEAD -- src/rendering/shaders/yard_soil_compat.gdshaderinc | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/rendering/shaders/yard_soil_mobile.gdshader)" = 566ecb82b04a7496618a9fa86fe57b785457d596
+          test "$(git ls-tree HEAD -- src/rendering/shaders/yard_soil_mobile.gdshader | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/runtime_loader.gd)" = 3214af0a092d07003ed4b556d4e31ea0c1ecb004
+          test "$(git ls-tree HEAD -- src/runtime_loader.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/tests/mobile_depot_compat_native.gd)" = 645f0eddaa9ebb841fb44e3913c8a84c78fcde9d
+          test "$(git ls-tree HEAD -- src/tests/mobile_depot_compat_native.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:tools/beta/stage.py)" = 9e8bc2c5efd4dbbcc92ce0a11f08f82637fde9be
+          test "$(git ls-tree HEAD -- tools/beta/stage.py | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:tools/beta/test_stage.py)" = 90dfdeba0be2f27aab1fa077f150f4a9aa293cdf
+          test "$(git ls-tree HEAD -- tools/beta/test_stage.py | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:content/story/quests.json)" = 45aa9dc330cd9615e0eed57a4a3fc354d90388a8
+          test "$(git ls-tree HEAD -- content/story/quests.json | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:content/story/talk/hollis.dialogue)" = 2d26e97e4d757a62a2f97bd719f5d1542d1191b6
+          test "$(git ls-tree HEAD -- content/story/talk/hollis.dialogue | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:content/story/talk/ticket.dialogue)" = 34220a51677af0227526e7e5e68310ceea8bc895
+          test "$(git ls-tree HEAD -- content/story/talk/ticket.dialogue | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/tests/first_watch_inez_temple_radio.gd)" = 6869b8a6ddd95ad96d6b4f0860db4c5e294312e4
+          test "$(git ls-tree HEAD -- src/tests/first_watch_inez_temple_radio.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:content/story/first_watch.json)" = 5fe9a0949aa02d64c7fbd9ad9ca75424bceab176
+          test "$(git ls-tree HEAD -- content/story/first_watch.json | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/gameplay/thumbs.gd)" = c63ebdd03f8738f9b72ac96c78e483db94429c8b
+          test "$(git ls-tree HEAD -- src/gameplay/thumbs.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/tests/touch_focus_layout.gd)" = 41471aa4604659a237501f236f3c2af3551ad1b7
+          test "$(git ls-tree HEAD -- src/tests/touch_focus_layout.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/gameplay/thumb_gestures.gd)" = acf231385f8790a1eddbf52f83680697ca4e8c7c
+          test "$(git ls-tree HEAD -- src/gameplay/thumb_gestures.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/tests/touch_target_baseline.gd)" = 15fac6128245167738db4aa96cc50fbbf6712d79
+          test "$(git ls-tree HEAD -- src/tests/touch_target_baseline.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/first_watch/play/convoy_intro.gd)" = 8b19938dce0c35216e0167133796c9b51b9dd402
+          test "$(git ls-tree HEAD -- src/first_watch/play/convoy_intro.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/first_watch/play/opening.gd)" = 1fd73527eca57aa61a2d8b4e4f088ec2230b8755
+          test "$(git ls-tree HEAD -- src/first_watch/play/opening.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/first_watch/play/startup.gd)" = c04ffef6b298807fce39a0bb143a10258d14b2e3
+          test "$(git ls-tree HEAD -- src/first_watch/play/startup.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/first_watch/play/watch.gd)" = 5abd7576b9bb7008be22834571088bfb18b51e35
+          test "$(git ls-tree HEAD -- src/first_watch/play/watch.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/tests/convoy_intro_source.gd)" = 6226ad5c48db630aab9d4313810d1b86e9f88800
+          test "$(git ls-tree HEAD -- src/tests/convoy_intro_source.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/tests/red_rocket_original_slot.gd)" = 122f0d7774f1c51360092d094ec605907a58eb61
+          test "$(git rev-parse HEAD:src/world/asset_tag_resolver.gd)" = c702568f031c7feae6477149765d8da794b45840
+          test "$(git rev-parse HEAD:src/world/comanche.gd)" = bccd5d32e3f62b9bb607308d7da22dacc286ca80
+          test "$(git rev-parse HEAD:src/tests/truck_audio.gd)" = 9ce3ad9c45302d5287fc57ae42ac2cd9f8b53c2f
+          test "$(git rev-parse HEAD:src/vehicles/truck_sound.gd)" = 1bdc3bf7278771220b22e54b121738ab2314cdc9
+          test "$(git rev-parse HEAD:src/tests/storm_air_budget.gd)" = b3a328611c6ac42a30c2799be08652326dc529eb
+          test "$(git rev-parse HEAD:src/weather/storm_air.gd)" = 4e76ee217b4025e731fb382d89d033e3d4c09fb8
+          test "$(git rev-parse HEAD:tools/first_watch/first_fifteen.gd)" = 6659b58e4f7d82c357b3010c34bcb577fa84300e
+          test "$(git rev-parse HEAD:tools/first_watch/observe.gd)" = 3897fe4e4e4f0987c343b68aebfa5714e2b66602
+          test "$(git rev-parse HEAD:src/story/person_authored_presentation.gd)" = 88b3f0f1285733b22a1cf180ded1e23d30228fd0
+          test "$(git rev-parse HEAD:src/tests/person_authored_aim_loop.gd)" = 808255a1e0e103e99063cc81d9839b675b9f5993
+          test "$(git rev-parse HEAD:src/tests/storm_dust_restore.gd)" = 5d45f248c06ae6720aa3f090ef078584b3f39581
+          test "$(git rev-parse HEAD:src/weather/weather.gd)" = e4f243384613a360688c19d5896fb5506ce03645
+          test "$(git rev-parse HEAD:tools/beta/stage.py)" = 9e8bc2c5efd4dbbcc92ce0a11f08f82637fde9be
+          test "$(git rev-parse HEAD:tools/beta/test_stage.py)" = 90dfdeba0be2f27aab1fa077f150f4a9aa293cdf
+          test "$(git rev-parse HEAD:tools/beta/pack.py)" = ed337a3e668ad4ba347fe2d193e160a882311aa7
+          test "$(git rev-parse HEAD:tools/beta/test_pack.py)" = 4b709c3f7fabd9d171fc03df7b9a3bd7247b2430
+          test "$(git rev-parse HEAD:src/tests/fsr_status.gd)" = 73cd9f3e98c86501a2caf2d0f7729dcc2d415d75
+          test "$(git rev-parse HEAD:src/ui/game_settings.gd)" = df9a11decdaf38fd275aab3f13326d550def5de5
+          test "$(git rev-parse HEAD:tools/beta/export.sh)" = d7298e43f22511212f2a216c17e7716ca4a48885
+          test "$(git rev-parse HEAD:tools/beta/test_export_preflight.py)" = df9a94b30bd11b8c2d516a3450174af366131e77
+          test "$(git rev-parse HEAD:src/tests/north_batch_visibility_range.gd)" = 5cf25a2839542259926cfa16414e14b1159d7d78
+          test "$(git rev-parse HEAD:src/world/north/site.gd)" = 6e7318f902af8c4fcb5ce11c95fde2d43a82b521
+          test "$(git rev-parse HEAD:src/tests/storm_bounce.gd)" = d64c2cae65c2e9aae5bff115b334aa90f7000ecc
+          test "$(git rev-parse HEAD:src/weather/storm_sky.gd)" = 8aa58f794d08f8954be8889166379c1f49565587
+          test "$(git rev-parse HEAD:src/gameplay/build_feel.gd)" = fde6f39c3b4a86ec8498600307bbc0f0ba66ed9d
+          test "$(git rev-parse HEAD:src/tests/build_audio.gd)" = c8146ddcaed6ebae6869b763716f1e1dfc79a82f
+          test "$(git rev-parse HEAD:src/first_watch/actors/stance_retarget.gd)" = fc77856a5d6432b0eac6a682f018c5c3246e00f6
+          test "$(git rev-parse HEAD:src/tests/stance_retarget_native.gd)" = da6ba64ee24fce2dc2dcfd12c4af084cf702bf4c
+          test "$(git rev-parse HEAD:tools/first_watch/bake_stances.gd)" = f64be1800fcc5b566df7e8dd727d9c40a79e9277
+          test "$(git rev-parse HEAD:src/gameplay/hud.gd)" = a8a8196d46ee3aad94f060eaf1d5f4e1ac5dbbed
+          test "$(git rev-parse HEAD:src/tests/first_watch_vehicle_bearing.gd)" = 1d9e7c6b30802a8b42dd8e4a23541472789011c7
+          test "$(git rev-parse HEAD:src/gameplay/arrival.gd)" = d8fb9a1d713cda81791fa43f38ab9f7a6680f536
+          test "$(git rev-parse HEAD:src/tests/arrival_audio.gd)" = e557af667a4dcac73ff208152cac4d5392e070da
+          test "$(git rev-parse HEAD:src/first_watch/play/field.gd)" = cc2e42c6698ba86586905accc77f71df331840a2
+          test "$(git rev-parse HEAD:src/tests/first_watch_orders.gd)" = 8de78790d86d2431cd9d64d9bbca76672aa96f63
+          test "$(git rev-parse HEAD:tools/beta/README.md)" = 103bd9ff01be604b9a92830ba2df59542b8a622c
+          test "$(git rev-parse HEAD:tools/release_source_receipt.py)" = 8b126c3a0ca5961bfc2448d9336d5926775dc6fe
+          test "$(git rev-parse HEAD:tools/test_release_source_receipt.py)" = 99eed38ebe3dba3b21e42cf8666e51e144cc2d66
+          test "$(git rev-parse HEAD:src/actors/legs.gd)" = 434dc780b5a8ed8690b87f0132186d5a8ed0cbe7
+          test "$(git rev-parse HEAD:src/tests/actor_gait_displacement.gd)" = c06a7721edcb926ffb38f151e2c428b5fd64229c
+          test "$(git rev-parse HEAD:src/gameplay/front.gd)" = 64a4d9fd474a8280a5a1db743042e0514c23c816
+          test "$(git ls-tree HEAD -- src/gameplay/front.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/gameplay/picture.gd)" = 3efbda6ced41a4d4332572cdd5403c61bb174450
+          test "$(git rev-parse HEAD:src/tests/picture_resize.gd)" = 63b4fa5573e0745099a96ea89154d1d8ad855bc9
+          test "$(git rev-parse HEAD:src/gameplay/plots.gd)" = c48617ed8ff561017d1041ec0d771f587b531e68
+          test "$(git rev-parse HEAD:src/tests/plot_foley.gd)" = 01ca411696f4436a0d44dafa171ffec9d752c03d
+          test "$(git rev-parse HEAD:src/story/person.gd)" = 7642db3375c95dc2894624c2d7ffefc96167b114
+          test "$(git rev-parse HEAD:src/tests/person_walk_visibility.gd)" = d638a2be7ce8d9e37f3df87cec86d68c445bd239
+          test -z "$(git status --porcelain)"
+          test -z "${LONESTAR_AFTERSTORM_SERVICE-}${LONESTAR_AFTERSTORM_GAMEPLAY_ONLY-}${LONESTAR_AFTERSTORM_DIRECTIONAL_WATCH-}${LONESTAR_OWNER_FLEET-}${LONESTAR_OWNER_FLEET_OFFER-}${LONESTAR_OWNER_FLEET_VARIANT-}${LONESTAR_OWNER_FLEET_CAMPAIGN_TEST-}${LONESTAR_OWNER_FLEET_CHASSIS_TEST-}"
+          test "$(git rev-parse HEAD:tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test ! -e tools/capture_teardown.gd
+          test "$(git rev-parse HEAD:tools/render_qa.sh)" = dd7ac057c74b741a54850985c1d0be93d9983c10
+          test "$(git rev-parse HEAD:tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          test "$(git rev-parse HEAD:tools/world_budget.py)" = ca23cb10755a0fbea6e47bdb127a439f747e8fb5
+          test "$(git rev-parse HEAD:tools/check_hud.py)" = 4934656fde254e7f745f2b385866c5ae12437acf
+          test "$(git rev-parse HEAD:tools/check_budget.py)" = 1726dbc49f04f6a4cd654aef9fc28c7b14cd92b9
+          test "$(git rev-parse HEAD:tools/check_gameplay_report.py)" = b6797ca59ea10228ac97d48221aed6f65f541797
+          test "$(git cat-file blob HEAD:src/world/south/antone/v2/weather.gd | sha256sum | awk '{print $1}')" = 8b6a453a2fb0254463e2f9ccd681e52ecf75d3d7d0257bf5b74ea7675b9897ed
+          if ! git cat-file -e 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{commit}; then
+            git fetch --no-tags --depth=1 origin 78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          fi
+          test "$(git rev-parse 78d634ecd9887ad9ed42f1be9f46d531130d88ac^{tree})" = 2c19d1d01327ae1c38f602318e203b4c07284b0a
+          test "$(git rev-parse HEAD:src/world/yard_sky.gdshader)" = 84468403bc9399a0345c7bdee3174c8e1f2a1320
+          test "$(git rev-parse HEAD:src/gameplay/sound_bank.gd)" = ec807666fcf0f69c7d317ea00bb922ecb8d72f43
+          test "$(git rev-parse HEAD:src/story/score.gd)" = 154de6b746e2245b8c52638dfb5cf7eed56f1e74
+          test "$(git rev-parse HEAD:src/tests/sound_checks.gd)" = dc703e7257a4a4f6b565c1b16f7cf38c36730348
+          test "$(git rev-parse HEAD:src/tests/convoy_rules.gd)" = 80cd3207f62a10cdba2cccf3c186a2e21331b215
+          test "$(git rev-parse HEAD:src/first_watch/play/field.gd)" = cc2e42c6698ba86586905accc77f71df331840a2
+          test "$(git rev-parse HEAD:src/first_watch/play/opening.gd)" = 1fd73527eca57aa61a2d8b4e4f088ec2230b8755
+          test "$(git rev-parse HEAD:src/first_watch/ui/creator.gd)" = 59515897c950082f2af3f212cb98d47f730deeee
+          test "$(git rev-parse HEAD:src/first_watch/ui/logbook.gd)" = 90913ede8fbe0f143dff7f1b568232676d1ed133
+          test "$(git rev-parse HEAD:src/first_watch/ui/survey.gd)" = a0c2ea92bfe41bf0b0afca929ff89c872b66d281
+          test "$(git rev-parse HEAD:src/first_watch/ui/wayfinding.gd)" = 16be883c59a85030d885ed342ed66cae66740645
+          test "$(git rev-parse HEAD:src/gameplay/field_pad.gd)" = 7b13f3192eb166e839043e358871b9b10e5f5a02
+          test "$(git rev-parse HEAD:src/first_watch/audio/voice.gd)" = d3ad57017b678e52757d2bc8de5e61bf94c5fa7d
+          test "$(git rev-parse HEAD:src/gameplay/foot_sounds.gd)" = 498ca86977d575bf9c40f3f0237019ed8e6cc376
+          test "$(git rev-parse HEAD:src/core/convoy_state.gd)" = f2dc8366b53d933b9491f8005f648c7ada7d3b82
+          test "$(git rev-parse HEAD:src/first_watch/play/watch.gd)" = 5abd7576b9bb7008be22834571088bfb18b51e35
+          test "$(git rev-parse HEAD:src/tests/transaction_foley.gd)" = 5f73ac12c78802f38c475788789639d2d0bb878e
+          test "$(git rev-parse HEAD:src/core/camp_ledger.gd)" = c07518cd84524e83eae00b0ab27be5a25480fdb0
+          test "$(git rev-parse HEAD:src/gameplay/thumb_decisions.gd)" = 23cec0d80591af5145c475de07e8f4c3119ec34c
+          test "$(git rev-parse HEAD:src/gameplay/thumbs.gd)" = c63ebdd03f8738f9b72ac96c78e483db94429c8b
+          test "$(git rev-parse HEAD:src/first_watch/ui/panel.gd)" = ee855e11eefce1d8979f3b704ca6109b2146e349
+          test "$(git rev-parse HEAD:src/gameplay/build_bar.gd)" = 2371d4b23a63c3f0d747cac5fb316c7f6b595718
+          test "$(git rev-parse HEAD:src/first_watch/ui/enrollment.gd)" = 81b7aa932927e98a31b79de1a6d5642677f36a48
+          test "$(git rev-parse HEAD:src/actors/brain.gd)" = 7181946c39e2eeedd400a95f049b343608d94abf
+          test "$(git rev-parse HEAD:src/actors/moves/skitter.gd)" = 4cc96ea57184bd323343766efc3109d7b8ecfcb4
+          test "$(git rev-parse HEAD:src/gameplay/hud.gd)" = a8a8196d46ee3aad94f060eaf1d5f4e1ac5dbbed
+          test "$(git rev-parse HEAD:src/gameplay/build_facts.gd)" = 8616b13be9154770c4c6b1d496c24602f6f3811e
+          test "$(git rev-parse HEAD:src/gameplay/yard_set.gd)" = 4d1764af2d3cd2daed7f41772ac96cf59cef5519
+          test "$(git rev-parse HEAD:content/buildings/plots.json)" = 1dc3bcf3af490698894a8a1d997f046ceae016f7
+          test "$(git rev-parse HEAD:src/gameplay/defense.gd)" = 51be72906ea8fea5302bf84f6a8ba687c90716f8
+          test "$(git rev-parse HEAD:artifacts/phase3_budget.json)" = 7a22d6bc0533820992365c61f242e9a0a840e08a
+          test "$(git rev-parse HEAD:artifacts/world_budget.json)" = 68ff7652d60f701f42773c7d318f8983d0a5958a
+          test "$(git rev-parse HEAD:src/gameplay/pad_screen.gd)" = 5d06dede0d2fb75a5f5031c58a54b11ee109abc4
+          test "$(git rev-parse HEAD:src/gameplay/yard_map.gd)" = 24efefe834c3922ec8b6780afc3e24c2bc1166c1
+          test "$(git rev-parse HEAD:content/story/pages.json)" = af051040582848bba9267d091a9efdcafdacf3ae
+          test "$(git rev-parse HEAD:content/story/quests.json)" = 45aa9dc330cd9615e0eed57a4a3fc354d90388a8
+          test "$(git rev-parse HEAD:content/story/talk/dealer.dialogue)" = 13a064c57c0ec6fa06d91ce28e3f045aff13566a
+          test "$(git rev-parse HEAD:content/story/talk/teel.dialogue)" = b73f7818d7b304c1a607516bd13f331dc9a30719
+          test "$(git rev-parse HEAD:content/story/talk/ticket.dialogue)" = 34220a51677af0227526e7e5e68310ceea8bc895
+          test "$(git rev-parse HEAD:src/beta/compass.gd)" = ccb94377070133657c74f97ce23c997a91b1d492
+          test "$(git rev-parse HEAD:src/gameplay/interact.gd)" = dc117d04a941556dc99dbc7be240cdcec9f99282
+          test "$(git rev-parse HEAD:src/gameplay/randy_interaction.gd)" = 77d531406915b5a7718e96d6565de357c131d1fa
+          test "$(git rev-parse HEAD:src/gameplay/ticket.gd)" = 379ad68924ebc9cb37ec759ff15340609d0b6e7d
+          test "$(git rev-parse HEAD:src/story/fixtures.gd)" = 5b35566ec423682004f8ae834f1c330a1a1ae066
+          test "$(git rev-parse HEAD:src/story/story.gd)" = a388b3f6f5b156bf6b6bf3e6a2a0f62c8cfef236
+          test "$(git rev-parse HEAD:src/tests/campaign_mobile_decisions.gd)" = 0ab5bb4e14b7719400c2a2f6fffa799a737e0f71
+          test "$(git rev-parse HEAD:src/tests/campaign_opening.gd)" = 005ad24d3860f5fc9e4d0296122ee5a3e9821a56
+          test "$(git rev-parse HEAD:src/tests/opening_playthrough.gd)" = 582cea808d83c6a29234f03dd81c4231a7bde931
+          test "$(git rev-parse HEAD:src/tests/story_checks.gd)" = 939306959203aac543ecb6c790b2968778b32b84
+          test "$(git rev-parse HEAD:src/tests/ticket_checks.gd)" = c78b6356fc9c4c3699328b30071b4859000308f8
+          test "$(git rev-parse HEAD:src/first_watch/play/startup.gd)" = c04ffef6b298807fce39a0bb143a10258d14b2e3
+          test "$(git rev-parse HEAD:src/story/news.gd)" = 32304ac1646732f1d66f2be7daace4a24d851019
+          test "$(git rev-parse HEAD:src/tests/short_walk_caption_geometry.gd)" = c6fdad6343e596a293ac8a7925878535bd2a0a44
+          test "$(git rev-parse HEAD:content/audio/library.json)" = 36165c7fae519dd2250857cdb5270928d758efb2
+          test "$(git rev-parse HEAD:src/tests/cc0_optional_foley_checks.gd)" = a10bfb16d23bbe3b5be939bc93f416bc294d1a16
+          test "$(git rev-parse HEAD:src/tests/short_walk_notice_geometry.gd)" = a827b6ebae3452fd57f57b84ee10b3f293c01659
+          test "$(git rev-parse HEAD:tools/schemas/content/audio/library.json)" = 5163e863187f9bfac4eab5656b7cf9ec87ae824d
+          test "$(git rev-parse HEAD:src/tests/randy_diagnostic_foley.gd)" = 39d27263e31b61f64fb20ecb5de285c5f310840d
+          test "$(git rev-parse HEAD:src/first_watch/play/conversation.gd)" = b78cb33e861085b725a0620d47b243e7eddb043d
+          test "$(git rev-parse HEAD:src/world/south/congress_traffic.gd)" = 831f2669c1eff181344151441374359dd24cbc83
+          test "$(git rev-parse HEAD:src/tests/congress_traffic_adapter.gd)" = 01f4800530a2e6e97f8c047e2183f17a4512db75
+          test "$(git rev-parse HEAD:content/story/first_watch.json)" = 5fe9a0949aa02d64c7fbd9ad9ca75424bceab176
+          test "$(git rev-parse HEAD:content/story/talk/deacon.dialogue)" = 8ec249dc292cfe13f02b41467329bc5df51f84e2
+          test "$(git rev-parse HEAD:content/story/talk/vance.dialogue)" = 7af5d0d6b76c4b3a7b8ca4c72695680081a5d861
+          test "$(git rev-parse HEAD:src/actors/legs.gd)" = 434dc780b5a8ed8690b87f0132186d5a8ed0cbe7
+          test "$(git rev-parse HEAD:src/actors/moves/conductor.gd)" = 139829070dfe9c4be1d5d5f7f8196e0f640c3361
+          test "$(git rev-parse HEAD:src/actors/moves/cover.gd)" = 85ed77f72262024e42f4e289e191d7c4b7ba1c38
+          test "$(git rev-parse HEAD:src/actors/moves/gun_ploy.gd)" = 4efe9af582308bf43e27502af9b3eb9480d92c45
+          test "$(git rev-parse HEAD:src/actors/moves/ironhide.gd)" = f9209f480d78914aef6c2b09134691687ea7785c
+          test "$(git rev-parse HEAD:src/actors/moves/raider.gd)" = 42c1bdf048fbf72f98b8c92adc4edab7f840240d
+          test "$(git rev-parse HEAD:src/actors/moves/signalman.gd)" = 2a25d589bf8170e26304ec29ac2a555d3c76a83a
+          test "$(git rev-parse HEAD:src/actors/senses.gd)" = b920cab672a948b8e3d4b7be913b5d0d43418a50
+          test "$(git rev-parse HEAD:src/beta/telemetry.gd)" = f67d722674ee0275e12b51e5f72c6e5d2deeeb70
+          test "$(git rev-parse HEAD:src/beta/transit.gd)" = c650d2c596037b053b5b65f5447a04985d597c70
+          test "$(git rev-parse HEAD:src/core/save_manager.gd)" = 6e5ac4a2d350cc52935d33ccaa65314d56c904ba
+          test "$(git rev-parse HEAD:src/first_watch/actors/actor.gd)" = a55a4ea42d266dc4ad50c88fcf67bb4bf84d5bfd
+          test "$(git rev-parse HEAD:src/first_watch/actors/boot_contact.gd)" = 0a22f190eb77f2179cb1543909af7e5127c5837c
+          test "$(git rev-parse HEAD:src/first_watch/actors/boot_contact.gd.uid)" = 591d3d4c2c5cffa16db663ea92e9cdaa120d1d34
+          test "$(git rev-parse HEAD:src/first_watch/actors/watch_stance.gd)" = 863c434b4d265dc2ceae51409c4fe45a0390322a
+          test "$(git rev-parse HEAD:src/first_watch/actors/watch_stance.gd.uid)" = 97da2fdc01cb8b96102d574f4f8e94d44ea5f902
+          test "$(git rev-parse HEAD:src/first_watch/stage/workshop.gd)" = 60af57517e22effc06b40c30b0d99f114c13478f
+          test "$(git rev-parse HEAD:src/first_watch/ui/convoy_registration.gd)" = dc8cee788ab57c542f925fc729857add7caae4d1
+          test "$(git rev-parse HEAD:src/first_watch/ui/identity.gd)" = d5229d7663b5f0a77c15fd1b56840884c62c3b22
+          test "$(git rev-parse HEAD:src/first_watch/ui/nameplate.gd)" = 3c2e548d2bbfdfb8fafdd6073304fb8f023a15c6
+          test "$(git rev-parse HEAD:src/first_watch/ui/options.gd)" = db2d772066e7dba62481e4e1248f0d49263aecea
+          test "$(git rev-parse HEAD:src/first_watch/ui/preview.gd)" = 26ea275d885013fbed6d0c59f93e6dd359662379
+          test "$(git rev-parse HEAD:src/first_watch/ui/wayfinding_layout.gd)" = 10ab39bbd10507485b5abc262df64bd29f2cf0d6
+          test "$(git rev-parse HEAD:src/gameplay/acoustics.gd)" = be595ee1356aec4001050a9ac2e661f4430ea420
+          test "$(git rev-parse HEAD:src/gameplay/audio_hooks.gd)" = d9a4322a236afe7ed285ccdebfb20ed4c5e5bcfb
+          test "$(git rev-parse HEAD:src/gameplay/build_feel.gd)" = fde6f39c3b4a86ec8498600307bbc0f0ba66ed9d
+          test "$(git rev-parse HEAD:src/gameplay/buildings/build_site.gd)" = 83e4a539b3e9992f7354bca78a32c5ab9e79885d
+          test "$(git rev-parse HEAD:src/gameplay/buildings/building.gdshader)" = 3a2c31858976b2d3cf175fcef246666dc0705002
+          test "$(git rev-parse HEAD:src/gameplay/feel_sounds.gd)" = 6689fcd238c928833fe30a60382b61295994e8b0
+          test "$(git rev-parse HEAD:src/gameplay/gun_shelf.gd)" = 239df737d21b96d4a629ec61b6f9265d5019d557
+          test "$(git rev-parse HEAD:src/gameplay/pad_ink.gd)" = b3f38f7d0285ccecb24cfd3e8732ee695d60dfd0
+          test "$(git rev-parse HEAD:src/gameplay/pad_layout.gd)" = 87ba3521e831e25fa645600f0d02d3182faf5b73
+          test "$(git rev-parse HEAD:src/gameplay/pad_pages.gd)" = 843db2cb358f6809caf0267fef9cbd506cbc0741
+          test "$(git rev-parse HEAD:src/gameplay/persistence.gd)" = 334226a2734bd85f5625146517391b1328ca3f9a
+          test "$(git ls-tree HEAD -- src/gameplay/persistence.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/gameplay/picture.gd)" = 3efbda6ced41a4d4332572cdd5403c61bb174450
+          test "$(git rev-parse HEAD:src/gameplay/save_preflight.gd)" = 54b61980ded09c68dbd1f113f782e7fb59b521b8
+          test "$(git rev-parse HEAD:src/gameplay/shot_fx.gd)" = 0d42d96ee9fbda3dda32dc53d19caac2566480d6
+          test "$(git rev-parse HEAD:src/gameplay/sound_mix.gd)" = bdaa7614324efb4703e5cedfdac7fafa37b29a2f
+          test "$(git rev-parse HEAD:src/gameplay/thumb_gestures.gd)" = acf231385f8790a1eddbf52f83680697ca4e8c7c
+          test "$(git rev-parse HEAD:src/gameplay/vfx_parts.gd)" = 49590bd4172e2152bfd2bb1587c0727bbeee5425
+          test "$(git rev-parse HEAD:src/gameplay/viewmodel.gd)" = 8adf08ea1dcdc78890ebf8709b878c8378603b6e
+          test "$(git rev-parse HEAD:src/gameplay/viewmodel_rig.gd)" = c24b1338580009b1b508f21d9b0f579d37ea009e
+          test "$(git rev-parse HEAD:src/gameplay/weapon_vfx_pool.gd)" = 5b08a4b33d263099851a007502df13179c45a5f2
+          test "$(git rev-parse HEAD:src/gameplay/wrist_pad.gd)" = 80871ebf302e704b7d5978949c49eaf015c4552a
+          test "$(git rev-parse HEAD:src/gameplay/yard_shop.gd)" = 2db82407074e18c5019d9a7903cfc4cdb94b3b52
+          test "$(git rev-parse HEAD:src/rendering/hyperrealism_preset.gd)" = fd83f15157c74d7eaf19efed110745602d3e6709
+          test "$(git rev-parse HEAD:src/rendering/lighting.gd)" = 2a2cf456262c3cb521b654868394e407c6ffbfca
+          test "$(git rev-parse HEAD:src/story/hours.gd)" = a900bc64ba8695f00aff35b21bf7f1b59a94bfc7
+          test "$(git rev-parse HEAD:src/story/night_sky.gdshader)" = 1305d66f3a9d29db3d943a818a580ec1012902c4
+          test "$(git rev-parse HEAD:src/tests/audio_mixer_checks.gd)" = 02ca165ae2e9c986c7a74e80aa7a584f197d6953
+          test "$(git rev-parse HEAD:src/tests/audio_route_playback.gd)" = dd7aee2344a7ebef3204fa50d2e3024a95f6a64c
+          test "$(git rev-parse HEAD:src/tests/audio_shelter_return.gd)" = e7a014333aed4a44e1e19890ae97a0025c9c9880
+          test "$(git rev-parse HEAD:src/tests/campaign_upgrade_limits.gd)" = 83dfa707eb5241b0b10e662d2626046ade406320
+          test "$(git rev-parse HEAD:src/tests/convoy_handheld.gd)" = a770b180ac1d31b9a3c091b675e1741a67ac3c24
+          test "$(git rev-parse HEAD:src/tests/convoy_registration.gd)" = 04ca8d6bdc6466dd4b8e9eb54230a1e22af5064d
+          test "$(git rev-parse HEAD:src/tests/field_checks.gd)" = 553df5065f71edefe4b12630350aab22ae862b7f
+          test "$(git rev-parse HEAD:src/tests/first_watch_cargo.gd)" = 0af06bd489202afabaa857bcc8f6ec11574fb169
+          test "$(git rev-parse HEAD:src/tests/first_watch_checkpoint.gd)" = 75bfe083d63f17f30cce8cb7dfcd2610add405a7
+          test "$(git rev-parse HEAD:src/tests/first_watch_creator.gd)" = 17090eba993e724b129c73ad0e7b85966e5d8087
+          test "$(git rev-parse HEAD:src/tests/first_watch_hud_entry.gd)" = 8bbec9ae3a6bdecc08d5503c2131984674868dd2
+          test "$(git rev-parse HEAD:src/tests/first_watch_hud_geometry.gd)" = 59d806832552a60247b0f0f0c3e9541652c51713
+          test "$(git rev-parse HEAD:src/tests/first_watch_inez.gd)" = fcdf87830e5d3b4c4da5fd0ccc1c87bb8fd3ddab
+          test "$(git rev-parse HEAD:src/tests/first_watch_inez.gd.uid)" = 2f52ebafe0472687aaec539aed9f7b755d83bec3
+          test "$(git rev-parse HEAD:src/tests/first_watch_inez_touch.gd)" = 40e2b1335bacaecd62af66e597801073cc7dd130
+          test "$(git rev-parse HEAD:src/tests/first_watch_inez_touch.gd.uid)" = 4f49c6290724561f2df48690ad66f7d959d67e7c
+          test "$(git rev-parse HEAD:src/tests/first_watch_orders.gd)" = 8de78790d86d2431cd9d64d9bbca76672aa96f63
+          test "$(git rev-parse HEAD:src/tests/first_watch_orders.gd.uid)" = 52c4f113d16ecd3f99d1c1a01f1dca4b9ff8ebc7
+          test "$(git rev-parse HEAD:src/tests/first_watch_settings_focus.gd)" = c4552866ad9076a219fa4a621aae41b7e872837e
+          test "$(git rev-parse HEAD:src/tests/first_watch_settings_focus.gd.uid)" = 589050a715ae8209a7dc25db858b25689edfdfd2
+          test "$(git rev-parse HEAD:src/tests/first_watch_stance_fallback.gd)" = cdb95538d6133e7a3b021ad3de995ea72ff5d401
+          test "$(git rev-parse HEAD:src/tests/first_watch_stance_fallback.gd.uid)" = 86207f1e1f74143d292654a54b3a93ec46a2b303
+          test "$(git rev-parse HEAD:src/tests/first_watch_stances.gd)" = 9200e717bf8c98e69375e20ef770ed456d774834
+          test "$(git rev-parse HEAD:src/tests/first_watch_stances.gd.uid)" = 38ebfa56c1cef6be6e5a1c056454596b3861d3ae
+          test "$(git rev-parse HEAD:src/tests/impact_vfx_checks.gd)" = 421da71a4eac7caec0de08641055bf5790d9707b
+          test "$(git rev-parse HEAD:src/tests/mutant_lab/clash_line.gd)" = d93166be7fafb937c05e181d4f6127cdb84178f2
+          test "$(git rev-parse HEAD:src/tests/mutant_lab/fall_entry.gd)" = 59389a4cfc81a4a712df6bab2866fc12ea588f86
+          test "$(git rev-parse HEAD:src/tests/mutant_lab/fit_witness.gd)" = bd6221f2e08950ed4582c530afc7ef539c01b0a2
+          test "$(git rev-parse HEAD:src/tests/mutant_lab/formation_line.gd)" = a7ccafc0b328777f966562068af1854c0a3a781c
+          test "$(git rev-parse HEAD:src/tests/mutant_lab/guard_schedule_controls.gd)" = 61ef5bba27109d1e4065bcef3ea2c600ad9e6ad7
+          test "$(git rev-parse HEAD:src/tests/mutant_lab/guard_track.gd)" = ec9345fd2316d27f2a2d57a3b77b17cc0915854f
+          test "$(git rev-parse HEAD:src/tests/mutant_lab/range.tscn)" = ce009d3606d0921894b48f79a49a7dc3ae21acb2
+          test "$(git rev-parse HEAD:src/tests/mutant_lab/selected_range.gd)" = 05b92eb8df2d1955a43b82f56880e5ef5345b970
+          test "$(git rev-parse HEAD:src/tests/mutant_lab/selected_range.gd.uid)" = 18ab42297f792ba1e13e64e45704304640b957a4
+          test "$(git rev-parse HEAD:src/tests/mutant_lab/selected_range_witness.gd)" = 18b2c9f83c80a23a718ca2098ffb85215ba6c189
+          test "$(git rev-parse HEAD:src/tests/mutant_lab/selected_range_witness.gd.uid)" = ad8a12c30a0434a4de2b987b018b521a9c12a79b
+          test "$(git rev-parse HEAD:src/tests/plot_materials.gd)" = 495e6dfc75a08df5d2ab0815de13509966895e24
+          test "$(git rev-parse HEAD:src/tests/plot_materials.gd.uid)" = 6db991b48a62c08742aa6641d0780bafeeeb8770
+          test "$(git rev-parse HEAD:src/tests/ranged_ai_checks.gd)" = d898351fcbebee56d79edc786dac11618111b320
+          test "$(git rev-parse HEAD:src/tests/route_bunchgrass.gd)" = 9d8c35b16307527b527c5bac075299f15e79c90c
+          test "$(git rev-parse HEAD:src/tests/san_antonio_v2_readiness.gd)" = cbd747d892e50d90ec72fde27bdfa696aca22e66
+          test "$(git rev-parse HEAD:src/tests/san_antonio_v2_stream.gd)" = 40e27887380786f9c1d71ac435796870ad9fb8a3
+          test "$(git rev-parse HEAD:src/tests/shed_door_checks.gd)" = 5d79b16aa855bdfc9c95333645379c4d5c747597
+          test "$(git rev-parse HEAD:src/tests/supply_locker.gd)" = 524a4c4a12ba10f503d8cb2b2ddfda8e293a8b6b
+          test "$(git rev-parse HEAD:src/tests/terrain_verge_native.gd)" = d06c230b35db92984182ef203032b9849ad4ef75
+          test "$(git rev-parse HEAD:src/tests/touch_drive.gd)" = bb318c2ee82c6c55f4c78e0277a5b264e9550552
+          test "$(git rev-parse HEAD:src/tests/touch_play.gd)" = ba0a127b33135eac43e7c845248de3b18cd50079
+          test "$(git rev-parse HEAD:src/tests/travel_arrival_failure.gd)" = bf0d539ea96226880eb8abea0c8cdb0d68902138
+          test "$(git rev-parse HEAD:src/tests/travel_streaming.gd)" = fca94193dc5db4d5313d6cc46dcbee84c3940664
+          test "$(git rev-parse HEAD:src/tests/vehicle_first_watch.gd)" = 395f953cc675af687e5754419adbe72699a7618f
+          test "$(git rev-parse HEAD:src/tests/vehicle_repair_vfx.gd)" = b8bf6004955712377d0fdc47cd32273c343fb013
+          test "$(git rev-parse HEAD:src/tests/weapon_equip_route.gd)" = 05105d3d9d4f5b884afc453f7d74f3bad3be107a
+          test "$(git rev-parse HEAD:src/tests/work_vfx_witness.gd)" = 144c6d19d998fa1ba6a74fab85e6525e09e033ca
+          test "$(git rev-parse HEAD:src/tests/wrist_inventory.gd)" = 89a56e1d101fcd758b23e9582829744466c7a594
+          test "$(git rev-parse HEAD:src/tests/wrist_start.gd)" = d3da8f6ac5e6103fb26ea3dd73464bb3f8573772
+          test "$(git rev-parse HEAD:src/tests/yard_atmosphere.gd)" = e9caff6a67ad1a5ab97f021a25d116740807eddb
+          test "$(git rev-parse HEAD:src/vehicles/drive_input.gd)" = c931fab7017d776613ba72b0bb27200df7d71ab9
+          test "$(git rev-parse HEAD:src/vehicles/truck_space.gd)" = 89e1b074920a0a515eef8f099c7e00842b846846
+          test "$(git rev-parse HEAD:src/vehicles/truck_view.gd)" = f3cf44252942063fea06ec248ba2ce49d396f183
+          test "$(git rev-parse HEAD:src/vehicles/truck_wheel.gd)" = 3703d1de610ff1f6fcbc6cd391a2cc18cd8c85ec
+          test "$(git rev-parse HEAD:src/vehicles/wasteland_vehicle.gd)" = fcb000e55951dfadf7ac43d3fa470276ef839497
+          test "$(git rev-parse HEAD:src/weather/storm_sky.gd)" = 8aa58f794d08f8954be8889166379c1f49565587
+          test "$(git rev-parse HEAD:src/weather/storm_sound.gd)" = bfbb4fc507d008154f4434b2ce515dec121cebad
+          test "$(git rev-parse HEAD:src/weather/veil.gdshader)" = 75b3d743096326426f1864a386db8720bc592e49
+          test "$(git rev-parse HEAD:src/world/asset_tag_resolver.gd)" = c702568f031c7feae6477149765d8da794b45840
+          test "$(git rev-parse HEAD:src/world/caliche.gd)" = 69fcb3c5e40e07eb6167198a8e9feefcb1d9d8df
+          test "$(git ls-tree HEAD -- src/world/caliche.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:tools/mobile_terrain_regions_native.gd)" = 1fecc020320889591e14d027e0bbd286e7975261
+          test "$(git ls-tree HEAD -- tools/mobile_terrain_regions_native.gd | awk '{print $1}')" = 100644
+          test "$(git rev-parse HEAD:src/world/cities/badlands.gd)" = eb0d6079004bb84fc2687d2dec26dada6536317b
+          test "$(git rev-parse HEAD:src/world/cities/districts.gd)" = 944b5a4fbc1f8089d2bdc5d4a6dfbf23fade97b1
+          test "$(git rev-parse HEAD:src/world/corridor.gd)" = 65556a75481181169d62da67914aa48f0bd1e7a7
+          test "$(git rev-parse HEAD:src/world/eden/crowns.gd)" = 6ecda2e9cdb966f84633ac1df296d87cff530804
+          test "$(git rev-parse HEAD:src/world/eden/hollow.gd)" = 241640576a1856df639ce6cd932e503dc7c6df65
+          test "$(git rev-parse HEAD:src/world/eden/trunks.gd)" = 8afa1b66041d0b3b5d94f6e74f6e8fa4da6ce682
+          test "$(git rev-parse HEAD:src/world/eden/waterworks.gd)" = 189c61b91b2f13d941a288229eff540d2af106b1
+          test "$(git rev-parse HEAD:src/world/highway.gd)" = 5780c20554376117af984982bd9768cdd693c356
+          test "$(git rev-parse HEAD:src/world/north/library.gd)" = b78ec963e845a3edd866d99d747ea4113abbb292
+          test "$(git rev-parse HEAD:src/world/north/site.gd)" = 6e7318f902af8c4fcb5ce11c95fde2d43a82b521
+          test "$(git rev-parse HEAD:src/world/pavement.gdshader)" = 08b0b1a21389b8fb5a562ccbfe2ab9b42a00a4b1
+          test "$(git rev-parse HEAD:src/world/publish_budget.gd)" = 4afee753c849512ebf8ef9e93570feb51e2bf945
+          test "$(git rev-parse HEAD:src/world/relief.gd)" = 6eef28ee8bb68b6aa319ce16194080537cfd0767
+          test "$(git rev-parse HEAD:src/world/scrub.gdshader)" = 26044fc0a52b9fc3845af3ddf0ab94e2045b0ca7
+          test "$(git rev-parse HEAD:src/world/static_batch.gd)" = 8c41bbe9efd28d032fab26b9b869eb6c727254a7
+          test "$(git rev-parse HEAD:src/world/travel_tiles.gd)" = 5dee33c46ba5a695375097bca98495014d62ec51
+          test "$(git rev-parse HEAD:src/world/woodland.gd)" = c8cdb47299b3d72117a073104f58a61273d5af77
+          test "$(git rev-parse HEAD:tools/asset-pipeline/metroplex/build.py)" = db563b9eff47738a02a1dca50a3d9574373e91f3
+          test "$(git rev-parse HEAD:tools/asset-pipeline/metroplex/catalog.py)" = 6aeb3fc2eee86142dbf2c368a1181171b67540f7
+          test "$(git rev-parse HEAD:tools/asset-pipeline/metroplex/checks/arrival.gd)" = 89135b3307562e4d1248569c9dbc0a7da3e988d9
+          test "$(git rev-parse HEAD:tools/asset-pipeline/metroplex/checks/survey.gd)" = 26b91b243a7479fc6f17c71e21c9a6ac0ff653db
+          test "$(git rev-parse HEAD:tools/asset-pipeline/metroplex/test_roles.py)" = 621c4a284a7e4811ec102018c20a6c220f16944b
+          test "$(git rev-parse HEAD:tools/eden/arrival.gd)" = 18d3155f398595fc5814ba894797fb37b993e763
+          test "$(git rev-parse HEAD:tools/eden/visit.gd)" = 1a8019f79f34dc91fa29dd0909fab5d4d56d98d2
+          test "$(git rev-parse HEAD:tools/eden/works.gd)" = 88f29562f62cc6f3ef22976f28a58445f0dd856f
+          test "$(git rev-parse HEAD:tools/first_watch/bake_stances.gd)" = f64be1800fcc5b566df7e8dd727d9c40a79e9277
+          test "$(git rev-parse HEAD:tools/first_watch/capture_bundle.py)" = c359b4e2d512896df0eb9806c47c87fc7eee5630
+          test "$(git rev-parse HEAD:tools/first_watch/first_fifteen.gd)" = 6659b58e4f7d82c357b3010c34bcb577fa84300e
+          test "$(git rev-parse HEAD:tools/first_watch/observe.gd)" = 3897fe4e4e4f0987c343b68aebfa5714e2b66602
+          test "$(git rev-parse HEAD:tools/first_watch/playtest.sh)" = 60c62d818ab417a13d8f55f62d117bf5e04633d3
+          test "$(git rev-parse HEAD:tools/north/abbott_arrival.gd)" = f01c39e77e0cce4d42dd420bf6b7db6029464f3f
+          test "$(git rev-parse HEAD:tools/north/draws.gd)" = f9543a953a4312a09e5b3bbb2d49f3467d69e073
+          test "$(git rev-parse HEAD:tools/north/visit.gd)" = 89ce808f61c73067337fc9205f2a4602139c4bd1
+          test "$(git rev-parse HEAD:tools/schemas/save_state.v1.schema.json)" = 2f237dfdb9fc298450d82431d4a0a2e983870db5
+          test "$(git rev-parse HEAD:tools/south/antone/v2/inventory.gd)" = 90ffc385b78a21db44240a3f2e562def36697629
+          test "$(git rev-parse HEAD:tools/test_rpg_data.py)" = c3622091c317881c9cca2d0d13fed135cfb3b62c
+          test "$(git rev-parse HEAD:tools/validate_rpg_data.py)" = 1c2bc4c5ee2516aae21f173225d93d77b29bd40a
+          test "$(git rev-parse HEAD:tools/waco_exchange/iron_roles.gd)" = 7ccc0ec034d25fa93b521c6869bb4f3b3b2510cb
+          test "$(git rev-parse HEAD:tools/waco_exchange/model_audit.gd)" = 8d561cf8ce889b9d1837f7d7e1ba6e5edd99f4f0
+          test "$(git rev-parse HEAD:tools/waco_exchange/stage.py)" = 32b7973ce3a20eb806a07810f6ffa022b11d9878
+          test "$(git rev-parse HEAD:tools/waco_exchange/test_shared_salvage.py)" = 1ca5df7779da50720a6526559a8425d2269567fa
+          test "$(git rev-parse HEAD:tools/waco_exchange/triage.gd)" = c62666bbf590b9b74eab23d041deea5fa320d4ae
+          test "$(git rev-parse HEAD:tools/waco_exchange/waco.gd)" = 1b10f84abc4e96387444c75bf89fd69f310483ee
+          test "$(git rev-parse HEAD:src/tests/creator_handheld.gd)" = 28352227d4291f4b7c840a2b6750f3b5dc448e6c
+          test "$(git rev-parse HEAD:src/tests/first_watch_lyle.gd)" = bf5f8192f26a1408c95aeba47d3e2d2f3e5f0972
+          test "$(git rev-parse HEAD:src/tests/first_watch_lyle.gd.uid)" = 8aaf146934f31a485cbd9d4f2d025e48e67fdd40
+          test "$(git rev-parse HEAD:src/gameplay/plot_build.gd)" = f183169caf36128a40343aa72b883cc18d0173a4
+          test "$(git rev-parse HEAD:src/tests/first_watch_hud_repair.gd)" = b346782233f68108798a4c0eb8c578163d705db5
+          test "$(git rev-parse HEAD:src/tests/first_watch_yard_priority.gd)" = f53c4d6c5a376e82eef19835dd29c0eddab62ac8
+          test "$(git rev-parse HEAD:src/actors/moves/dragoon.gd)" = cc45085678d82d4cc1e9a75924c3268d4af4eb12
+          test "$(git rev-parse HEAD:src/actors/moves/gandy.gd)" = 086ec76c31637df78ede4d3cd66f895b39c75b77
+          test "$(git rev-parse HEAD:src/actors/moves/tyrant.gd)" = 98ecfa8b6b23217bcdeb710e90aeed94507903b4
+          test "$(git rev-parse HEAD:src/tests/charge_ai_checks.gd)" = 91964b6d2321641af9b9e7fc345ead151acd9945
+          test "$(git rev-parse HEAD:src/tests/first_watch_scouts.gd)" = 3dd36844e478c42d277d09787b030bd17ece90a2
+          test "$(git rev-parse HEAD:src/tests/ranged_ai_fixture.gd)" = 7ccb534252f07ba2fcbee3a001abce0c621f1b98
+          test "$(git rev-parse HEAD:src/tests/vehicle_camera_clearance.gd)" = a334fabb2b06a9aceffae17b1e109a1fdac3003b
+          test "$(git rev-parse HEAD:src/tests/vehicle_controller.gd)" = 2746f3730a6ce505e87c53c726f37d7d51efc7c3
+          test "$(git rev-parse HEAD:src/tests/vehicle_dismount.gd)" = 70a961bc768f49932f162c170ae0b0d353e6758f
+          test "$(git rev-parse HEAD:src/tests/vehicle_pursuit.gd)" = 8939cb9e652cc40cce29838a5cc470613020a449
+          test "$(git rev-parse HEAD:src/tests/terrain_apron_native.gd)" = ddeb976e18b33757ea814c1a4969ffbf3cfffb9b
+          test "$(git rev-parse HEAD:src/tests/terrain_horizon_native.gd)" = 351204bba43ffdd445099fe74085e706e5b62762
+          test "$(git rev-parse HEAD:src/world/terrain_aprons.gd)" = 2d40610fac71cf788059f4594fc4abb092751048
+          test "$(git rev-parse HEAD:tools/asset-pipeline/metroplex/checks/maps.gd)" = db66928fdfa74935d5be6cb680ac7884126e08fd
+          test "$(git rev-parse HEAD:tools/asset-pipeline/metroplex/checks/test_roles.gd)" = 54729ce9549ac0359fd9ab2dfefedda634afc1a6
+          test "$(git rev-parse HEAD:tools/waco_exchange/highway.gd)" = a3636e03500bc365c835496de30bc73b2f6ccf2d
+          test "$(git rev-parse HEAD:src/tests/north_suburbs_native.gd)" = 2dc144d10fba5697659cc219e1cb4d5563f84ea5
+          test "$(git rev-parse HEAD:src/tests/north_suburbs_visit.gd)" = 01149107069870a9e579eaa08c352d425e6a4268
+          test "$(git rev-parse HEAD:src/tests/south_suburbs.gd)" = 00af153f0fba267f9eca9a7bd73048fead4d5fac
+          test "$(git rev-parse HEAD:src/tests/south_suburbs_houses.gd)" = bc4f0a6aa2e921cf24ab2f5726f2de06dac4c5fa
+          test "$(git rev-parse HEAD:src/world/north/suburbs/houses.gd)" = d19df1aaa6fdaae1dca016a60eb58067fed7a5f0
+          test "$(git rev-parse HEAD:src/world/north/suburbs/lanes.gd)" = 1f60536488e22edf95ea4026e3be3eb6232a42d3
+          test "$(git rev-parse HEAD:src/world/north/suburbs/plan.gd)" = 3a7afc08cbd05c9cd98d525b14d97ea79102a95c
+          test "$(git rev-parse HEAD:src/world/north/suburbs/provider.gd)" = 2029b40aaaa464d095551b6721c34269716b7683
+          test "$(git rev-parse HEAD:src/world/south/suburbs/blocks.gd)" = 50ef1a60f3f8021c14338c33a7820bfadd810e7d
+          test "$(git rev-parse HEAD:src/world/south/suburbs/houses.gd)" = 022022e216e2d823e7e0afe2d0e06cd6750dbe4b
+          test "$(git rev-parse HEAD:src/world/south/suburbs/native.gd)" = 2530a9c0fb7d09d7105fe16977eb965697c747f3
+          test "$(git rev-parse HEAD:src/world/south/suburbs/provider.gd)" = e28ff1ff6ce5538e82bfcf982ebf9ee33513c877
+          test "$(git rev-parse HEAD:src/world/taylor/company_town.gd)" = 01bc6dccb38b28f10519b387a124d83e1c2ed1dd
+          test "$(git rev-parse HEAD:src/world/taylor/plat.gd)" = 0ff768540a1c6c5201e8f2403992857d35a6bccf
+          test "$(git rev-parse HEAD:src/world/taylor/stock.gd)" = 8a520f638ca505a6b1dbd88d8d4a97d0f7067e60
+          test "$(git rev-parse HEAD:src/world/taylor/store.gd)" = 2f93c3c57d76bc3f0500d52534efe575814a1657
+          test "$(git rev-parse HEAD:src/world/taylor/streets.gd)" = 26c5e574ce73a796a3a28234fa18ea8c83265dce
+          test "$(git rev-parse HEAD:tools/asset-pipeline/taylor/README.md)" = 8cc2c517eb1e2ea45e0abf9e5a8833013aa34a33
+          test "$(git rev-parse HEAD:tools/asset-pipeline/taylor/check.gd)" = ce048d0de50341a6d26081c09c674dd0cb433968
+          test "$(git rev-parse HEAD:tools/asset-pipeline/taylor/controls.gd)" = 3d692880a4ea3cdc85d8fb8adf6a6c65997296de
+          test "$(git rev-parse HEAD:tools/asset-pipeline/taylor/drive.gd)" = 844595c31f0e774c1a475db27d631bb733b4cd06
+          test "$(git rev-parse HEAD:tools/asset-pipeline/taylor/frontage.gd)" = d1f0a844a85acdda8ec39174d247b048f888c3f8
+          test "$(git rev-parse HEAD:tools/asset-pipeline/taylor/play.gd)" = a5140cc72b1106eac67ec5fbec5906e552e72567
+          test "$(git rev-parse HEAD:tools/asset-pipeline/taylor/review.gd)" = cfcca416d1586167d269e99d8af550f89e497add
+          test "$(git rev-parse HEAD:src/tests/north_suburbs_witness.gd)" = 10089a41eff01d12722aa8cf5f52cd573f28de99
+          FINAL_INPUT_SHA="$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')"
+          test "$FINAL_INPUT_SHA" != d8e51b98332cf44c716ad8b27db29ecb9c8e8b1499d5919ed6a1f322423b6406
+          test "$FINAL_INPUT_SHA" != 6e9ec418f634c5060ba6c4eb42739c72267d04d91355fc33686506731bd4cace
+          test "$FINAL_INPUT_SHA" != 335c92afb25d43db1c431ca12695c50a6a246c70fc77c223914d3da85ca54bee
+          test "$FINAL_INPUT_SHA" != ec8a1baa87e260bb510faced40a6d189b5da7ebd547c880d0806cc9171686aed
+          test "$FINAL_INPUT_SHA" != fc1e7cb9cb1f0956db8d1ce2131803c9bab244fddde6df170384a2676c17d397
+          test "$FINAL_INPUT_SHA" != 7060d4e8a536c66a120658ec1825cc8882d9aa52b462de25fcec383e6a71ccd4
+          test "$FINAL_INPUT_SHA" != 070a8549f9bdb19613c0efe491d20c43e2161890dbef927ededf7b41aa187609
+          test "$FINAL_INPUT_SHA" != 17458e1b4ba1fcc2dd34506a3b9815f3a867882d6c5015ccc607808b2389f0e6
+          test "$FINAL_INPUT_SHA" != a5ff819339644062097923f4b9b21b285e657881406cbeb6cd65da4e7629e3d9
+          test "$FINAL_INPUT_SHA" != 576d32e718723b7fb2b964e0a4f71b3111604d506e1991fdc96c7a31fbd639dc
+          test "$FINAL_INPUT_SHA" != 2a959949d216f13abe0119f4f966c5a8d0cfea41cac50aa7877e84bed23107f9
+          test "$FINAL_INPUT_SHA" != a3c0ee86e63cd7d6d3b0d6c84ea381939312eb7c8540b2d975c6e2c76e8550d1
+          test "$FINAL_INPUT_SHA" != 6990064a24f6d499b3f08e9eae484ee8fb68a3dac5b1afa4743fc38c89473df9
+          test "$FINAL_INPUT_SHA" != 85c54f2c3b0c10b61c8f3db91bd5a23b3197da3aeddd245279b9df472899c687
+          test "$FINAL_INPUT_SHA" != 5574d091a5239ed3e22ff97d599fe37b43c87aa2e5a29e0f2f814a92523a4db7
+          test "$FINAL_INPUT_SHA" != 0e3847abab13f46752fcc2a65e4ea579413f82b4d5ecd0f1963a2f01d6969e0a
+          test "$FINAL_INPUT_SHA" != 45099a52cdf83970368c2ae7060b4b7ffcea3c05b19e471f28e4ccc0ff44aad0
+          test "$FINAL_INPUT_SHA" != 86bf4cbaabbffa1b5dffd080819754e7d2bd0e400c4b709134aa51c9519b09a1
+          test "$FINAL_INPUT_SHA" != f4c0fde9c13e1215e3b07460bd3575eeb3b945dea171765843084e0199b08350
+          test "$FINAL_INPUT_SHA" != b62139ceea04e097f0e79a36e1e0a934b4a3c0bcf75d84dbdd2c568a022f1bbe
+          echo "FINAL_INPUT_SHA=$FINAL_INPUT_SHA" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/current-evidence" "$RUNNER_TEMP/isolated-game-profile"/{home,data,config,cache}
+          echo "HOME=$RUNNER_TEMP/isolated-game-profile/home" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/isolated-game-profile/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/isolated-game-profile/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/isolated-game-profile/cache" >> "$GITHUB_ENV"
+          echo "ACTUAL_PRFINAL_RENDER_SOURCE=$FINAL_SOURCE TREE=$FINAL_TREE INPUT=$FINAL_INPUT_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing Python dependencies
+        run: python -m pip install Pillow==13.0.0 jsonschema==4.26.0 numpy==2.3.5
+      - name: Actual original content schema preflight before renderer
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python tools/validate.py 2>&1 | tee "$RUNNER_TEMP/current-evidence/pre-render-content-schema.log"
+          grep -Fxq 'PASS audio/library.json' "$RUNNER_TEMP/current-evidence/pre-render-content-schema.log"
+          python -c 'import json; doc=json.load(open("content/story/quests.json")); assert doc["quests"][0]["stages"][3]["objective"]=="Use the Plot 1 sign to clear and build there. A Salvage Yard pays metal and wood after each raid."; print("PLOT_1_OBJECTIVE_EXACT_PASS")'
+          git diff HEAD --exit-code -- src content tools assets
+      - name: Install software Vulkan
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 libgl1-mesa-dri fonts-dejavu-core
+          dpkg-query -W xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | tee current-evidence/godot-version.txt
+          grep -q '^4.6.3.stable.official.7d41c59c4' current-evidence/godot-version.txt
+      - name: Exact clean public source import
+        id: source_import
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/current-evidence/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/current-evidence/import.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets
+      - name: Actual short walk notice geometry before renderer
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/isolated-notice-profile"/{home,data,config,cache}
+          export HOME="$RUNNER_TEMP/isolated-notice-profile/home"
+          export XDG_DATA_HOME="$RUNNER_TEMP/isolated-notice-profile/data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/isolated-notice-profile/config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/isolated-notice-profile/cache"
+          log="$RUNNER_TEMP/current-evidence/notice-native.log"
+          godot --headless --path src --script res://tests/short_walk_notice_geometry.gd 2>&1 | tee "$log"
+          grep -Eq '^SHORT_NOTICE_GEOMETRY passed=(1[3-9]|[2-9][0-9]|[1-9][0-9]{2,}) failed=0 font=' "$log"
+          grep -Fq 'PASS actual observed old Randy report overlaps controls' "$log"
+          grep -Fq 'PASS no safe full-text strip retains original fallback' "$log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+      - name: Generic reviewed traffic callback on exact combined source
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/isolated-traffic-profile"/{home,data,config,cache}
+          export HOME="$RUNNER_TEMP/isolated-traffic-profile/home"
+          export XDG_DATA_HOME="$RUNNER_TEMP/isolated-traffic-profile/data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/isolated-traffic-profile/config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/isolated-traffic-profile/cache"
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          log="$RUNNER_TEMP/current-evidence/traffic-native.log"
+          godot --headless --path src --script res://tests/congress_traffic_adapter.gd 2>&1 | tee "$log"
+          grep -Fxq 'CONGRESS_TRAFFIC_ADAPTER_RESULT passed=10 failed=0' "$log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets
+      - name: Actual authored Randy diagnostic on exact combined source
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/isolated-randy-profile"/{home,data,config,cache}
+          export HOME="$RUNNER_TEMP/isolated-randy-profile/home"
+          export XDG_DATA_HOME="$RUNNER_TEMP/isolated-randy-profile/data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/isolated-randy-profile/config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/isolated-randy-profile/cache"
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          export LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_RANDY_DIAGNOSTIC_FOLEY_FIXTURE=1
+          log="$RUNNER_TEMP/current-evidence/randy-native.log"
+          godot --headless --path src --script res://tests/randy_diagnostic_foley.gd 2>&1 | tee "$log"
+          grep -Eq '^RANDY_DIAGNOSTIC_REPAIR_STOCK before_breaker=5 before_repair=8 after_repair=5 confirm_before=([0-9]+) confirm_after=\1$' "$log"
+          grep -Fxq 'RANDY_DIAGNOSTIC_FOLEY_RESULT passed=13 failed=0' "$log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets
+      - name: Native actual setting resolution in Forward Plus and same retained setting
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache"
+          cat > "$RUNNER_TEMP/picture-quality.gd" <<'GD'
+          extends SceneTree
+          class NoFront:
+              extends RefCounted
+              var front: Node = null
+          func _initialize() -> void:
+              var expected := int(GameSettings.value("quality"))
+              var actual := Picture.sky_detail(NoFront.new())
+              var same := not Picture.simple() and actual == expected
+              print("PICTURE_RUNTIME_QUALITY expected=",expected," actual=",actual," forward=",not Picture.simple()," pass=",same)
+              quit(0 if same else 1)
+          GD
+          export LP_NUM_THREADS=2 LIBGL_ALWAYS_SOFTWARE=1
+          xvfb-run -a godot --audio-driver Dummy --rendering-method forward_plus --path src --resolution 640x360 --script "$RUNNER_TEMP/picture-quality.gd" 2>&1 | tee "$RUNNER_TEMP/picture-quality.log"
+          grep -Eq '^PICTURE_RUNTIME_QUALITY expected=([0-2]) actual=\1 forward=true pass=true$' "$RUNNER_TEMP/picture-quality.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/picture-quality.log"; then exit 1; fi
+          git diff HEAD --exit-code
+          echo ACTUAL_PICTURE_RUNTIME_QUALITY_PASS
+      - name: Original gameplay suite strict native and detached save verification
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache"
+          export ROUNDHOUSE_TEST_SAVE="$(mktemp)"
+          trap 'rm -f "$ROUNDHOUSE_TEST_SAVE" "$ROUNDHOUSE_TEST_SAVE.tmp"' EXIT
+          run_checked() {
+            local status=0
+            "$@" 2>&1 | tee "$RUNNER_TEMP/prfinal-native.log" || status=$?
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/prfinal-native.log"; then exit 1; fi
+            if (( status != 0 )); then exit "$status"; fi
+          }
+          python tools/check_uv.py
+          python tools/asset-pipeline/metroplex/test_roles.py
+          python tools/waco_exchange/test_shared_salvage.py
+          python tools/test_rpg_data.py
+          run_checked godot --headless --path src --script res://tests/run_all.gd
+          grep -Eq '^RESULT passed=[1-9][0-9]* failed=0$' "$RUNNER_TEMP/prfinal-native.log"
+          python tools/validate_rpg_data.py --save "$ROUNDHOUSE_TEST_SAVE"
+          run_checked godot --headless --path src --script res://tests/scarlet_source_only_witness.gd
+          grep -q 'SCARLET_STREAMED_DIALOGUE_PASS' "$RUNNER_TEMP/prfinal-native.log"
+          run_checked godot --headless --path src --script res://tests/class_source_only_witness.gd
+          grep -Eq '^CLASS_PICKER_SUMMARY [1-9][0-9]*/0$' "$RUNNER_TEMP/prfinal-native.log"
+          git diff HEAD --exit-code -- src content tools assets artifacts
+          printf '%s %s %s\n' "$FINAL_SOURCE" "$FINAL_TREE" "$FINAL_INPUT_SHA" > "$RUNNER_TEMP/current-evidence/native-preflight-receipt"
+      - name: Focused integrated semantic and public route cases
+        run: |
+          set -euo pipefail
+          failed=0
+          run_case() {
+            local name="$1" script="$2" marker="$3" arg="$4"; shift 4
+            local p log
+            local -a args=() timing=(--fixed-fps 60)
+            if [[ -n "$arg" ]]; then args=(-- "$arg"); fi
+            # Native audio buffers finish in real time, not accelerated game ticks.
+            if [[ "$name" == intro-source || "$name" == temple-hub || "$name" == audio || "$name" == shelter || "$name" == arrival-audio || "$name" == plot-foley || "$name" == truck-audio || "$name" == build-audio ]]; then timing=(); fi
+            if [[ "$name" == lead-cue ]]; then timing=(--audio-driver Dummy); fi
+            if [[ "$name" == storm-air || "$name" == storm-dust || "$name" == fsr-status || "$name" == storm-bounce ]]; then timing=(--rendering-method gl_compatibility); fi
+            p="$(mktemp -d)"
+            mkdir -p "$p"/{home,data,config,cache}
+            if [[ "$name" == upgrades ]]; then set -- "$@" "ROUNDHOUSE_TEST_SAVE=$p/upgrade.save"; fi
+            log="$RUNNER_TEMP/prfinal-$name.log"
+            echo "PRFINAL_NATIVE_CASE $name"
+            if [[ "$script" == tools/* ]]; then script="$PWD/$script"; else script="res://tests/$script.gd"; fi
+            if env -u LONESTAR_FIRST_WATCH -u LONESTAR_TOUCH -u LONESTAR_FRONT -u LONESTAR_INEZ -u LONESTAR_NATIVE_DESK_LOGICAL_WINDOW HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" "$@" timeout 1200s godot --headless "${timing[@]}" --path src --script "$script" "${args[@]}" 2>&1 | tee "$log"; then
+              if grep -Eq "$marker" "$log" && ! grep -Eq '(^FAIL |^INEZ FAIL|^FIRST_WATCH_CREATOR_FAIL |^FIRST_WATCH_HUD_FAIL |^FIRST_WATCH_GEOMETRY_FAIL |^AUDIO_FAIL |^WORK_VFX FAIL |^STREAM FAIL |^DRIVE_FAIL |^RED_ROCKET_FAIL|^NORTH_BATCH_FAIL|^TEMPLE_HUB_FAIL|^LEAD_CUE_FAIL|^CHECKPOINT FAIL|SCRIPT ERROR|ERROR:|Parse Error:)' "$log"; then
+                echo "PRFINAL_NATIVE_CASE_PASS $name"
+              else
+                echo "PRFINAL_NATIVE_CASE_HOLD $name marker or strict errors"; failed=1
+              fi
+            else
+              echo "PRFINAL_NATIVE_CASE_HOLD $name native exit"; failed=1
+            fi
+          }
+          run_case temple-hub temple_hub_dialogue '^TEMPLE_HUB_SOURCE_RESULT 16/0$' ''
+          run_case lead-cue lead_cue '^LEAD_CUE_RESULT passed=12 failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_LEAD_CUE_FIXTURE=1 LONESTAR_PRIVATE_RECORDED_AUDIO=0
+          run_case touch-focus touch_focus_layout '^TOUCH_FOCUS_LAYOUT_RESULT passed=21 failed=0$' '' LONESTAR_FIRST_WATCH=0 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_NATIVE_DESK_LOGICAL_WINDOW=1
+          run_case touch-target touch_target_baseline '^TOUCH_TARGET_BASELINE_CHECKS passed=34 failed=0$' '' LONESTAR_FIRST_WATCH=0 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_NATIVE_DESK_LOGICAL_WINDOW=1
+          grep -Fxq 'TOUCH_TARGET_BASELINE_RESULT a_open=false b_open=false reproduced=false' "$RUNNER_TEMP/prfinal-touch-target.log"
+          run_case inez-radio-gate first_watch_inez_temple_radio '^INEZ_TEMPLE_RADIO_PASS gate ordinary Mara and save; isolated Hollis dialogue, no road traversal or rescue$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_INEZ=gate
+          run_case inez-radio-clinic first_watch_inez_temple_radio '^INEZ_TEMPLE_RADIO_PASS clinic ordinary Mara and save; isolated Hollis dialogue, no road traversal or rescue$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_INEZ=clinic
+          grep -Fxq 'FIRST_WATCH_INEZ_PASS gate' "$RUNNER_TEMP/prfinal-inez-radio-gate.log"
+          grep -Fxq 'FIRST_WATCH_INEZ_PASS clinic' "$RUNNER_TEMP/prfinal-inez-radio-clinic.log"
+          run_case intro-source convoy_intro_source '^INTRO_SOURCE_RESULT 11/0$' ''
+          run_case touch-watch touch_play '^TOUCH_PLAY watch=true travel=false passed=[1-9][0-9]* failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_NATIVE_DESK_LOGICAL_WINDOW=1
+          run_case touch-stock touch_play '^TOUCH_PLAY watch=false travel=false passed=[1-9][0-9]* failed=0$' '' LONESTAR_FIRST_WATCH=0 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_NATIVE_DESK_LOGICAL_WINDOW=1
+          run_case touch-travel touch_play '^TOUCH_PLAY watch=true travel=true passed=[1-9][0-9]* failed=0$' --touch-travel LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_NATIVE_DESK_LOGICAL_WINDOW=1
+          run_case vehicle vehicle_first_watch '^DRIVE_RESULT failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case wrist-touch wrist_inventory '^WRIST_INVENTORY [1-9][0-9]*/0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1
+          run_case creator first_watch_creator '^FIRST_WATCH_CREATOR_RESULT passed=[1-9][0-9]* failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1
+          run_case convoy convoy_registration '^CONVOY_REGISTRATION failures=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1
+          run_case hud-touch first_watch_hud_entry '^FIRST_WATCH_HUD_PASS notice expires and interaction stays current$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1
+          run_case inez-touch-clinic first_watch_inez_touch '^FIRST_WATCH_INEZ_PASS clinic$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_INEZ=clinic
+          run_case terrain terrain_verge_native '^TERRAIN_VERGE_PASS ' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case bunchgrass route_bunchgrass '^ROUTE_BUNCHGRASS failures=0$' --route-sweep LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case streaming travel_streaming '^STREAM RESULT failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case stream-opening travel_streaming '^STREAM RESULT failed=0$' --opening LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case public-south san_antonio_v2_stream '^PASS San Antonio travel \| owner=false issues=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case audio audio_route_playback '^AUDIO_RESULT passed=34 failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_AUDIO_FIXTURE=1 LONESTAR_PRIVATE_RECORDED_AUDIO=0
+          run_case atmosphere yard_atmosphere '^ATMOSPHERE_RESULT passed=[1-9][0-9]* failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case work-vfx work_vfx_witness '^WORK_VFX_RESULT passed=62 failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_WORK_VFX_TEST=1
+          run_case materials plot_materials '^PLOT_MATERIALS tiers=[1-9][0-9]* failures=0$' ''
+          run_case randy randy_diagnostic_foley '^RANDY_DIAGNOSTIC_FOLEY_RESULT passed=13 failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_RANDY_DIAGNOSTIC_FOLEY_FIXTURE=1
+          run_case traffic congress_traffic_adapter '^CONGRESS_TRAFFIC_ADAPTER_RESULT passed=10 failed=0$' ''
+          run_case orders-gate first_watch_orders '^FIRST_WATCH_INEZ_PASS gate$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_INEZ=gate
+          run_case orders-clinic first_watch_orders '^FIRST_WATCH_INEZ_PASS clinic$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_INEZ=clinic
+          run_case convoy-handheld convoy_handheld '^CONVOY_REGISTRATION failures=0$' '--landscape' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1
+          run_case settings first_watch_settings_focus '^FIRST_WATCH_SETTINGS_FOCUS failed=0$' ''
+          run_case stance first_watch_stances '^WATCH_STANCE_RESULT passed=[1-9][0-9]* failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case stance-fallback first_watch_stance_fallback '^WATCH_FALLBACK_RESULT passed=[1-9][0-9]* failed=0$' ''
+          run_case pad-class weapon_equip_route '^WEAPON_EQUIP_ROUTE_PASS$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_WEAPON_EQUIP_FIXTURE=1 LONESTAR_WEAPON_JOB=2
+          run_case checkpoint first_watch_checkpoint '^CHECKPOINT RESULT failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_CHECKPOINT_FIXTURE=1
+          run_case locker supply_locker '^LOCKER RESULT failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_CHECKPOINT_FIXTURE=1
+          run_case upgrades campaign_upgrade_limits '^UPGRADES RESULT failed=0$' ''
+          run_case abbott tools/north/abbott_arrival.gd '^ABBOTT_ARRIVAL PASS ' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case shelter audio_shelter_return '^SHELTER_RESULT passed=15 failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_AUDIO_FIXTURE=1 LONESTAR_PRIVATE_RECORDED_AUDIO=0
+          run_case vehicle-vfx vehicle_repair_vfx '^WORK_VFX_RESULT passed=18 failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_WORK_VFX_TEST=1
+          run_case vehicle-vfx-reduced vehicle_repair_vfx '^WORK_VFX_RESULT passed=18 failed=0$' '--reduced' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_WORK_VFX_TEST=1
+          run_case creator-handheld creator_handheld '^FIRST_WATCH_CREATOR_RESULT passed=[1-9][0-9]* failed=0$' --landscape LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1
+          run_case lyle-stance first_watch_lyle '^WATCH_STANCE_RESULT passed=[1-9][0-9]* failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case hud-repair first_watch_hud_repair '^FIRST_WATCH_HUD_PASS save confirmation clears without losing the new prompt or objective$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1
+          run_case yard-priority first_watch_yard_priority '^FIRST_WATCH_HUD_PASS ringing the bell starts a real raid and retains its warning$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case yard-priority-touch first_watch_yard_priority '^FIRST_WATCH_HUD_PASS ringing the bell starts a real raid and retains its warning$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1
+          run_case wrist-desktop wrist_inventory '^WRIST_INVENTORY [1-9][0-9]*/0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case vehicle-controller vehicle_controller '^DRIVE_RESULT failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case vehicle-dismount vehicle_dismount '^DRIVE_RESULT failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case vehicle-camera vehicle_camera_clearance '^DRIVE_RESULT failed=0$' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case pursuit vehicle_pursuit '^PASS a minute of pursuit on I-35:' '' PURSUIT_SEED=3
+          run_case terrain-apron terrain_apron_native '^TERRAIN_APRON_PASS ' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case terrain-horizon terrain_horizon_native '^TERRAIN_RELOAD_PASS ' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case scouts first_watch_scouts '^FIRST_WATCH_SCOUTS_RESULT passed=[1-9][0-9]* shots=[1-9][0-9]* hits=[1-9][0-9]* hp=' '' LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1
+          run_case arrival-audio arrival_audio '^ARRIVAL_AUDIO_RESULT passed=9 failed=0$' '' LONESTAR_PRIVATE_RECORDED_AUDIO=0
+          run_case plot-foley plot_foley '^PLOT_FOLEY_RESULT passed=10 failed=0$' '' LONESTAR_PRIVATE_RECORDED_AUDIO=0 LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_PLOT_FOLEY_FIXTURE=1
+          run_case gait actor_gait_displacement '^GAIT_DISPLACEMENT_RESULT passed=8 failed=0$' ''
+          run_case walk-visible person_walk_visibility '^PERSON_WALK_VISIBILITY_RESULT passed=8 failed=0$' ''
+          p="$(mktemp -d)"; mkdir -p "$p"/{home,data,config,cache}
+          log="$RUNNER_TEMP/prfinal-picture-resize.log"
+          if HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" timeout 120s godot --headless --rendering-method gl_compatibility --path src -s res://tests/picture_resize.gd 2>&1 | tee "$log"; then
+            if ! grep -Fxq 'PICTURE_RESIZE_RESULT passed=20 failed=0' "$log" || grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then failed=1; fi
+          else failed=1; fi
+          PYTHONDONTWRITEBYTECODE=1 python tools/test_release_source_receipt.py -v
+          run_case red-rocket red_rocket_original_slot '^RED_ROCKET_SOURCE_FIXTURE checks=115 failures=0; public test shape only, no private assets$' ''
+          run_case north-batch north_batch_visibility_range '^NORTH_BATCH_SOURCE_FIXTURE checks=39 failures=0; public shape, authored rows, no private assets$' ''
+          run_case truck-audio truck_audio '^TRUCK_AUDIO_RESULT passed=10 failed=0$' '' LONESTAR_PRIVATE_RECORDED_AUDIO=0 LONESTAR_TRUCK_AUDIO_FIXTURE=1
+          run_case build-audio build_audio '^BUILD_AUDIO_RESULT passed=7 failed=0$' '' LONESTAR_PRIVATE_RECORDED_AUDIO=0 LONESTAR_BUILD_AUDIO_FIXTURE=1
+          run_case storm-air storm_air_budget '^STORM_AIR_BUDGET_RESULT passed=7 failed=0$' ''
+          run_case storm-dust storm_dust_restore '^STORM_DUST_RESTORE_RESULT passed=6 failed=0$' ''
+          run_case fsr-status fsr_status '^FSR_STATUS_RESULT passed=8 failed=0$' ''
+          run_case storm-bounce storm_bounce '^STORM_BOUNCE_RESULT passed=7 failed=0$' ''
+          run_case authored-aim person_authored_aim_loop '^AUTHORED_AIM_LOOP_RESULT passed=9 failed=0$' ''
+          run_case stance-bake stance_retarget_native '^STANCE_RETARGET_RESULT passed=10 failed=0$' ''
+          # Include RED_ROCKET_FAIL, NORTH_BATCH_FAIL, CHECKPOINT FAIL and all existing
+          # exact native errors in strict log rejection; no ignored errors or gate changes.
+
+          # Signed driving bearing exact fixture needs detached external save validation:
+          p="$(mktemp -d)"; mkdir -p "$p"/{home,data,config,cache}
+          log="$RUNNER_TEMP/final-second-bearing.log"
+          if HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" LONESTAR_CHECKPOINT_FIXTURE=1 LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 timeout 1200s godot --headless --fixed-fps 60 --path src --script res://tests/first_watch_vehicle_bearing.gd 2>&1 | tee "$log"; then
+              if ! grep -Fxq 'FIRST_WATCH_VEHICLE_BEARING_PASS' "$log" ||
+                 ! grep -Fxq 'CHECKPOINT PASS automatic untracked driving bearing follows the real selected route' "$log" ||
+                 ! grep -Fxq 'CHECKPOINT PASS expedition bearing updates after real vehicle movement' "$log" ||
+                 ! grep -Fxq 'CHECKPOINT PASS active raid retains actual story bearing' "$log" ||
+                 [[ "$(grep -c '^CHECKPOINT PASS ' "$log")" != 22 ]] ||
+                 grep -Eq 'CHECKPOINT FAIL|SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then
+                  failed=1
+              fi
+              mapfile -t saves < <(find "$p/data" -type f -name first-watch.v1.json)
+              if [[ "${#saves[@]}" != 1 ]]; then failed=1
+              elif ! python tools/validate_rpg_data.py --save "${saves[0]}"; then failed=1; fi
+          else failed=1; fi
+
+          # Actual synthetic tooling regression, before any slow fresh renderer:
+          PYTHONDONTWRITEBYTECODE=1 python tools/beta/test_stage.py -v
+          PYTHONDONTWRITEBYTECODE=1 python tools/beta/test_pack.py -v
+          test -x tools/beta/export.sh
+          bash -n tools/beta/export.sh
+          PYTHONDONTWRITEBYTECODE=1 python tools/beta/test_export_preflight.py -v
+          # Keep #171 exact existing release receipt unit tests (13) and all original gate
+          # logic. Canonical receipt requires actual new report-only head, not stale report.
+          # #167 real elapsed proof independently verified exact 900.01s and 54k moving ticks,
+          # no automatic second 17min run unless integrated opening authority changed.
+
+          # Intentional publisher-refusal fixture: its two exact known errors are observed, all unexpected errors still fail.
+          p="$(mktemp -d)"; mkdir -p "$p"/{home,data,config,cache}
+          log="$RUNNER_TEMP/prfinal-arrival-negative.log"
+          if HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" timeout 900s godot --headless --fixed-fps 60 --path src --script res://tests/travel_arrival_failure.gd 2>&1 | tee "$log"; then
+            if ! grep -Fxq 'ARRIVAL RESULT passed=true expected_errors=2 unexpected_errors=0' "$log" ||
+               grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$log" | grep -vE '^ERROR: Unable to publish the San Antonio district'; then failed=1; fi
+          else failed=1; fi
+          p="$(mktemp -d)"; mkdir -p "$p"/{home,data,config,cache}
+          for pass in 1 2; do
+            log="$RUNNER_TEMP/prfinal-cargo-$pass.log"
+            if HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_CHECKPOINT_FIXTURE=1 timeout 900s godot --headless --fixed-fps 60 --path src --script res://tests/first_watch_cargo.gd 2>&1 | tee "$log"; then
+              if ! grep -Fxq 'CARGO RESULT failed=0' "$log" || grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|^CHECKPOINT FAIL ' "$log"; then failed=1; fi
+            else failed=1; fi
+          done
+          git diff HEAD --exit-code -- src content tools assets artifacts
+          test "$failed" = 0
+          echo PRFINAL_FOCUSED_NATIVE_COMPLETE
+      - name: Original normal corridor hook and actual missing-source refusal
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"; mkdir -p "$p"/{home,data,config,cache}
+          export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache"
+          cat > "$RUNNER_TEMP/geography-hooks.gd" <<'GD'
+          extends SceneTree
+          const Town = preload("res://world/taylor/company_town.gd")
+          const North = preload("res://world/north/suburbs/provider.gd")
+          const South = preload("res://world/south/suburbs/provider.gd")
+          func _initialize() -> void:
+              run.call_deferred()
+          func run() -> void:
+              var zone = load("res://main.tscn").instantiate()
+              root.add_child(zone)
+              for i in 15:
+                  await physics_frame
+              var world = zone.get_node("Game").corridor
+              var stream = world.sectors
+              var callback := Town.begin.bind(stream)
+              var bound: bool = stream.sector_started.is_connected(callback)
+              var before: int = stream.sector_started.get_connections().size()
+              Town.bind_site(world)
+              var unique: bool = stream.sector_started.get_connections().size()==before
+              var sequence: int = world.resolver.sequence
+              var north: bool = not world.has_node(NodePath(North.ROOT)) and not North.install(world)
+              var south: bool = not stream.has_meta(South.BOUND) and not South.install(world)
+              var ok: bool = bound and unique and north and south and world.resolver.sequence==sequence
+              print("GEOGRAPHY_PUBLIC_HOOK Taylor=",bound," unique=",unique," north_held=",north," south_held=",south," resolver_unchanged=",world.resolver.sequence==sequence," pass=",ok)
+              zone.queue_free()
+              await process_frame
+              quit(0 if ok else 1)
+          GD
+          godot --headless --fixed-fps 60 --path src --script "$RUNNER_TEMP/geography-hooks.gd" 2>&1 | tee "$RUNNER_TEMP/geography-hooks.log"
+          grep -Fxq 'GEOGRAPHY_PUBLIC_HOOK Taylor=true unique=true north_held=true south_held=true resolver_unchanged=true pass=true' "$RUNNER_TEMP/geography-hooks.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/geography-hooks.log"; then exit 1; fi
+      - name: Taylor frontage and truck source survey, North and South stream lifecycle
+        run: |
+          set -euo pipefail
+          failed=0
+          run_case() {
+            local name="$1" script="$2" marker="$3" arg="$4"; shift 4
+            local p log
+            local -a args=()
+            if [[ -n "$arg" ]]; then args=(-- "$arg"); fi
+            p="$(mktemp -d)"; mkdir -p "$p"/{home,data,config,cache}
+            log="$RUNNER_TEMP/geo-$name.log"
+            if env HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" "$@" timeout 900s godot --headless --fixed-fps 60 --path src --script "$script" "${args[@]}" 2>&1 | tee "$log"; then
+              if grep -Eq "$marker" "$log" && ! grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|^FAIL ' "$log"; then echo "GEO_PUBLIC_PASS $name"; else failed=1; fi
+            else failed=1; fi
+          }
+          run_case taylor-walk "$PWD/tools/asset-pipeline/taylor/check.gd" '^TAYLOR homes=10 .* live=false errors=0$' ''
+          run_case taylor-drive "$PWD/tools/asset-pipeline/taylor/check.gd" '^TAYLOR homes=10 .* live=false errors=0$' drive
+          run_case north-layout res://tests/north_suburbs_native.gd '^NORTH_SUBURBS_NATIVE failures=0 qualified roles=0$' ''
+          run_case north-visit res://tests/north_suburbs_visit.gd '^NORTH_SUBURBS_VISIT PASS mounted=false distinct homes=0 ' --probe-streets
+          run_case south-visit res://tests/south_suburbs.gd '^PASS South suburbs \| owner=false corridor_only=false tested=60 issues=0$' ''
+          git diff HEAD --exit-code -- src content tools assets artifacts
+          test "$failed" = 0
+          echo GEOGRAPHY_PUBLIC_SOURCE_NATIVE_COMPLETE
+
+      - name: Actual direct mobile Compatibility native depot day and night
+        timeout-minutes: 12
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          LP_NUM_THREADS: '2'
+          LONESTAR_FIRST_WATCH: '1'
+          LONESTAR_FRONT: '1'
+          LONESTAR_TOUCH: '1'
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$(mktemp -d)"
+          export MOBILE_DEPOT_CAPTURE_DIR="$(mktemp -d)"
+          godot --headless --path src --check-only --script res://tests/mobile_depot_compat_native.gd 2>&1 | tee "$RUNNER_TEMP/mobile-depot-script.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|Compile Error' "$RUNNER_TEMP/mobile-depot-script.log"; then exit 1; fi
+          timeout 360s xvfb-run -a -s '-screen 0 1280x720x24' godot --path src --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 960x540 --audio-driver Dummy --script res://tests/mobile_depot_compat_native.gd 2>&1 | tee "$RUNNER_TEMP/mobile-depot.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|MOBILE_DEPOT FAIL' "$RUNNER_TEMP/mobile-depot.log"; then exit 1; fi
+          grep -Fxq 'MOBILE_DEPOT_RESULT 17/17 failed=0' "$RUNNER_TEMP/mobile-depot.log"
+          test -s "$MOBILE_DEPOT_CAPTURE_DIR/plain.png"
+          test -s "$MOBILE_DEPOT_CAPTURE_DIR/night.png"
+          sha256sum "$MOBILE_DEPOT_CAPTURE_DIR/plain.png" "$MOBILE_DEPOT_CAPTURE_DIR/night.png"
+      - name: Actual Android GLES region public access terrain scoped witness (whole spawn separately reported)
+        timeout-minutes: 18
+        run: |
+          set -euo pipefail
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART LONESTAR_MODELS LONESTAR_ROADS V0_RELAY CITY_PRINT
+          export QA_DIR="$RUNNER_TEMP/mobile-region-render" LONESTAR_FRONT=1 LONESTAR_FIRST_WATCH=1
+          mkdir -p "$QA_DIR"
+          export XDG_DATA_HOME="$(mktemp -d)" XDG_CONFIG_HOME="$(mktemp -d)" XDG_CACHE_HOME="$(mktemp -d)"
+          timeout --kill-after=15s 900s xvfb-run -a bash -c '
+            godot --fixed-fps 60 --path src --resolution 960x540 --audio-driver Dummy --rendering-method gl_compatibility --script "$PWD/tools/mobile_terrain_regions_native.gd"
+            status=$?
+            echo "ACTUAL_GODOT_EXIT=$status"
+            exit "$status"
+          ' 2>&1 | tee "$QA_DIR/run.log"
+          grep -Fxq 'ACTUAL_GODOT_EXIT=0' "$QA_DIR/run.log"
+          grep -qi llvmpipe "$QA_DIR/run.log"
+          grep -Eq '^REGION_BUDGET_RESULT passed=[1-9][0-9]* failed=0 frames=5$' "$QA_DIR/run.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$QA_DIR/run.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets
+      - name: Independent actual terrain contribution and beauty parity (no phone claim)
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          export QA_DIR="$RUNNER_TEMP/mobile-region-render" SOURCE="$FINAL_SOURCE"
+          python - <<'PY'
+          import os,json,hashlib
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          p=Path(os.environ["QA_DIR"]); n=json.loads((p/"mobile_regions.json").read_text())
+          assert n["renderer"]=="gl_compatibility" and "llvmpipe" in n["device"].lower()
+          assert n["failed"]==0 and len(n["rows"])==5
+          imgs={}; rows={}
+          for row in n["rows"]:
+              file=p/row["file"]; assert hashlib.sha256(file.read_bytes()).hexdigest()==row["sha256"]
+              im=np.asarray(Image.open(file).convert("RGB"),dtype=np.float64)
+              assert im.shape==(540,960,3)
+              imgs[file.stem]=im; rows[file.stem]=row
+          assert set(imgs)=={"spawn_reference","access_before","access_after","access_repeat","access_hidden"}
+          for state in ("before","after","repeat"):
+              r=rows["access_"+state]; assert r["reduced"]==(state=="after") and not r["hidden"]
+          assert rows["access_hidden"]["hidden"]
+          spawn=rows["spawn_reference"]
+          full_spawn_ok=spawn["draw_calls"]>0 and spawn["draw_calls"]<=2000 and spawn["triangles"]>0 and spawn["triangles"]<=4500000 and spawn["video_bytes"]<=6000000000
+          assert full_spawn_ok==n["full_world_spawn_budget_ok"]
+          shot=n["shots"]["access"]
+          direction=np.asarray(shot["walk_direction"]); forward=np.asarray(shot["capture_forward"]); forward[1]=0; forward/=np.linalg.norm(forward)
+          assert np.dot(direction,forward)>.99
+          pts=shot["points"]; assert len(pts)==len(set(map(tuple,pts)))
+          assert 0<shot["tile_count"]<=4 and shot["height_count"]==49
+          reasons=[]
+          if len(pts)<24 or len(shot["nearby_collision"])<8: reasons.append("insufficient actual terrain physical witness")
+          out={}
+          if pts:
+              xy=np.asarray(pts,dtype=int)
+              assert np.all((xy-20)%8==0)
+              a,b,c,h=[imgs["access_"+s][xy[:,1],xy[:,0]] for s in ("before","after","repeat","hidden")]
+              def metric(x,y):
+                  d=np.abs(x-y)
+                  return {"mae":float(d.mean()),"fraction_above2":float(np.any(d>2,axis=-1).mean())}
+              out={"A_B":metric(a,b),"A_A":metric(a,c),"A_hidden":metric(a,h),"B_hidden":metric(b,h)}
+              if out["A_B"]["mae"]-out["A_A"]["mae"]>.8: reasons.append("reduced shader beauty differs beyond prior temporal control")
+              for name in ("A_hidden","B_hidden"):
+                  if out[name]["mae"]<3 or out[name]["fraction_above2"]<.5: reasons.append("terrain visibility control does not prove actual beauty contribution "+name)
+          draw=[rows["access_"+s]["draw_calls"] for s in ("before","after","repeat")]
+          tri=[rows["access_"+s]["triangles"] for s in ("before","after","repeat")]
+          vram=[rows["access_"+s]["video_bytes"] for s in ("before","after","repeat")]
+          if draw[1]>max(draw[0],draw[2])+3 or tri[1]>max(tri[0],tri[2])+1000 or vram[1]>max(vram[0],vram[2])+1048576: reasons.append("unexpected renderer workload increase")
+          result={"source":os.environ["SOURCE"],"screen":"HOLD_VISUAL_ADMISSION" if reasons else "REVIEW_NATIVE_REGION_BUDGET","reasons":reasons,"native_checks":n["passed"],"initial_spawn":n["initial_spawn"],"full_world_spawn_budget":"PASS" if full_spawn_ok else "HOLD", "full_world_spawn_metrics":spawn,"whole_mobile_release_admission":"HOLD" if reasons or not full_spawn_ok else "REQUIRES_UNION_AND_PHYSICAL_DEVICE", "terrain_points":len(pts),"collision_points":len(shot["nearby_collision"]),"region_tiles":shot["tile_count"],"height_points":shot["height_count"],"metrics":out,"draw_calls":draw,"triangles":tri,"vram_estimate":vram,"scope":n["scope"]+"; physical phone unverified"}
+          (p/"independent-region-budget.json").write_text(json.dumps(result,indent=2))
+          print("REGION_BUDGET_INDEPENDENT",json.dumps(result))
+          assert not reasons, reasons
+          PY
+      - name: Ordinary fresh title failure injection, checkpoint absent
+        env:
+          LONESTAR_FIRST_WATCH: '1'
+          LONESTAR_FRONT: '1'
+          LONESTAR_TOUCH: '1'
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$(mktemp -d)"
+          timeout 90s godot --headless --path src --fixed-fps 60 --audio-driver Dummy --script res://tests/mobile_graphics_failure_title.gd 2>&1 | tee "$RUNNER_TEMP/graphics-refusal.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|GRAPHICS_REFUSAL FAIL' "$RUNNER_TEMP/graphics-refusal.log"; then exit 1; fi
+          grep -F 'GRAPHICS_REFUSAL_RESULT 0' "$RUNNER_TEMP/graphics-refusal.log"
+      - name: Create an actual signed checkpoint in separate isolated campaign
+        env:
+          LONESTAR_FIRST_WATCH: '1'
+          LONESTAR_FRONT: '1'
+          LONESTAR_TOUCH: '1'
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$(mktemp -d)"
+          echo "GRAPHICS_CONTINUE_HOME=$XDG_DATA_HOME" >> "$GITHUB_ENV"
+          timeout 90s godot --headless --path src --fixed-fps 60 --audio-driver Dummy --script res://tests/first_watch_hud_entry.gd 2>&1 | tee "$RUNNER_TEMP/graphics-signed.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|FIRST_WATCH_HUD_FAIL' "$RUNNER_TEMP/graphics-signed.log"; then exit 1; fi
+          grep -F 'FIRST_WATCH_HUD_PASS save key shows a timed acknowledgement after a successful checkpoint' "$RUNNER_TEMP/graphics-signed.log"
+          mapfile -t slots < <(find "$XDG_DATA_HOME" -type f -name 'first-watch.v1.json' -print)
+          test "${#slots[@]}" = 1
+          test -s "${slots[0]}"
+          echo "GRAPHICS_CONTINUE_SLOT=${slots[0]}" >> "$GITHUB_ENV"
+          echo "GRAPHICS_CONTINUE_SHA=$(sha256sum "${slots[0]}" | cut -d' ' -f1)" >> "$GITHUB_ENV"
+      - name: Ordinary Continue graphics refusal preserves actual signed bytes
+        env:
+          LONESTAR_FIRST_WATCH: '1'
+          LONESTAR_FRONT: '1'
+          LONESTAR_TOUCH: '1'
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$GRAPHICS_CONTINUE_HOME"
+          test "$(sha256sum "$GRAPHICS_CONTINUE_SLOT" | cut -d' ' -f1)" = "$GRAPHICS_CONTINUE_SHA"
+          timeout 90s godot --headless --path src --fixed-fps 60 --audio-driver Dummy --script res://tests/mobile_graphics_failure_title.gd -- --continue 2>&1 | tee "$RUNNER_TEMP/graphics-continue.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|GRAPHICS_REFUSAL FAIL' "$RUNNER_TEMP/graphics-continue.log"; then exit 1; fi
+          grep -F 'GRAPHICS_REFUSAL_RESULT 0' "$RUNNER_TEMP/graphics-continue.log"
+          test "$(sha256sum "$GRAPHICS_CONTINUE_SLOT" | cut -d' ' -f1)" = "$GRAPHICS_CONTINUE_SHA"
+          echo 'Actual signed checkpoint SHA unchanged'
+
+      - name: Actual on-foot checkpoint storage failure recovery and bounded retry
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache,slots}
+          env HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" ROUNDHOUSE_TEST_SAVE="$p/slots/on-foot.json" timeout 240s godot --headless --fixed-fps 60 --path src --script res://tests/checkpoint_on_foot_native.gd 2>&1 | tee "$RUNNER_TEMP/checkpoint-fix.log"
+          if grep -Eq 'SCRIPT ERROR|Parse Error:|^ERROR:|ONFOOT HOLD|ONFOOT FAIL' "$RUNNER_TEMP/checkpoint-fix.log"; then exit 1; fi
+          grep -Fq 'ONFOOT ACTUAL temporary blocked bytes_equal=true owed=true' "$RUNNER_TEMP/checkpoint-fix.log"
+          grep -Fq 'ONFOOT ACTUAL temporary after retry bytes_changed=true owed=false notice=Progress saved' "$RUNNER_TEMP/checkpoint-fix.log"
+          grep -Fq 'ONFOOT ACTUAL persistent after retry bytes_changed=false owed=false notice=Could not save' "$RUNNER_TEMP/checkpoint-fix.log"
+          grep -Fq 'ONFOOT ACTUAL load after retry bytes_changed=false owed=false' "$RUNNER_TEMP/checkpoint-fix.log"
+          grep -Fq 'ONFOOT FIX RESULT passed=47 failed=0' "$RUNNER_TEMP/checkpoint-fix.log"
+      - name: Actual original at-wheel reward and checkpoint regression
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache,slots}
+          env HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" ROUNDHOUSE_TEST_SAVE="$p/slots/at-wheel.json" timeout 240s godot --headless --fixed-fps 60 --path src --script res://tests/campaign_upgrade_limits.gd 2>&1 | tee "$RUNNER_TEMP/checkpoint-at-wheel.log"
+          if grep -Eq 'SCRIPT ERROR|Parse Error:|^ERROR:|UPGRADES (FAIL|REFUSED)' "$RUNNER_TEMP/checkpoint-at-wheel.log"; then exit 1; fi
+          grep -Fq 'UPGRADES PASS wave supply payout at the wheel in the temporary case' "$RUNNER_TEMP/checkpoint-at-wheel.log"
+          grep -Fq 'UPGRADES PASS wave supply payout at the wheel in the persistent case' "$RUNNER_TEMP/checkpoint-at-wheel.log"
+          grep -Fq 'UPGRADES PASS wave supply payout at the wheel in the load case' "$RUNNER_TEMP/checkpoint-at-wheel.log"
+          grep -Fq 'UPGRADES RESULT failed=0' "$RUNNER_TEMP/checkpoint-at-wheel.log"
+      - name: Exact independent context tooling regression and archived paths
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          python3 tools/test_agent_context.py 2>&1 | tee "$RUNNER_TEMP/context-regression.log"
+          grep -Eq '^Ran 10 tests in ' "$RUNNER_TEMP/context-regression.log"
+          grep -Fxq 'OK' "$RUNNER_TEMP/context-regression.log"
+      - name: Actual original shadow-only proxy stays invisible at all simple quality levels
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          env HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" timeout 120s godot --headless --path src --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/picture_shadow_only.gd 2>&1 | tee "$RUNNER_TEMP/picture-shadow-only.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|PICTURE_SHADOW FAIL' "$RUNNER_TEMP/picture-shadow-only.log"; then exit 1; fi
+          grep -Fxq 'PICTURE_SHADOW_RESULT passed=32 failed=0' "$RUNNER_TEMP/picture-shadow-only.log"
+      - name: Actual town optional prop fallback, source identity and native collision
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          env HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" timeout 120s godot --headless --path src --audio-driver Dummy --script res://tests/town_optional_props_native.gd 2>&1 | tee "$RUNNER_TEMP/town-optional-props.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|TOWNPROPS FAIL' "$RUNNER_TEMP/town-optional-props.log"; then exit 1; fi
+          grep -Fxq 'TOWNPROPS RESULT passed=80 failed=0' "$RUNNER_TEMP/town-optional-props.log"
+      - name: Actual public optional rail absent-provider and fallback identity
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          env HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" timeout 120s godot --headless --path src --script res://tests/optional_rail_visuals.gd 2>&1 | tee "$RUNNER_TEMP/optional-rail.log"
+          if grep -E '^FAIL |SCRIPT ERROR|ERROR:|Parse Error|Compile Error' "$RUNNER_TEMP/optional-rail.log"; then exit 1; fi
+          grep -Fxq 'FINAL failures 0' "$RUNNER_TEMP/optional-rail.log"
+          test "$(grep -c '^PASS ' "$RUNNER_TEMP/optional-rail.log")" -eq 9
+      - name: Actual Front touch modal stale-hit and blank interaction refusal
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          printf '%s\n' '263d55423fab6d5d74ce8d42bfd2e629d81a37342c1b3868c1dc588eb070a46c  src/gameplay/front.gd' '883a5ff7885c7d164bf40d9134dbce148d38a270a5990dab248cbf3e939e54c2  src/tests/front_blank_touch_native_checks.gd' | sha256sum -c -
+          test "$(git hash-object src/gameplay/front.gd)" = '64a4d9fd474a8280a5a1db743042e0514c23c816'
+          test "$(git hash-object src/tests/front_blank_touch_native_checks.gd)" = '241642e1cb6bf2ed2d89ba55112523b8fe513fe7'
+          godot --version | grep -E '^4\.6\.3\.stable\.official\.7d41c59c4'
+          # Separate isolated user directories per phase, not user/owner data.
+          root="$(mktemp -d)"
+          mkdir -p "$root/parser/data" "$root/parser/cache" "$root/parser/config" "$root/native/data" "$root/native/cache" "$root/native/config"
+          export LONESTAR_PRIVATE_RECORDED_AUDIO=0
+          unset LONESTAR_CONVOY_INTRO LONESTAR_OWNER_DERIVED_YARD LONESTAR_OWNER_DERIVED_LANDSCAPE LONESTAR_PRIVATE_SUBURBS LONESTAR_AFTERSTORM_SERVICE LONESTAR_AFTERSTORM_GAMEPLAY_ONLY LONESTAR_CC0_FOLEY_FIXTURE
+          XDG_DATA_HOME="$root/parser/data" XDG_CACHE_HOME="$root/parser/cache" XDG_CONFIG_HOME="$root/parser/config" timeout --kill-after=5s 45s godot --headless --path src --check-only --script res://tests/front_blank_touch_native_checks.gd 2>&1 | tee "$root/parser.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|WARNING:|Parse Error|Compile Error' "$root/parser.log"; then exit 1; fi
+          XDG_DATA_HOME="$root/native/data" XDG_CACHE_HOME="$root/native/cache" XDG_CONFIG_HOME="$root/native/config" timeout --kill-after=5s 60s godot --headless --path src --audio-driver Dummy --script res://tests/front_blank_touch_native_checks.gd 2>&1 | tee "$root/native.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|WARNING:|Parse Error|Compile Error|FRONT_TOUCH_FAIL ' "$root/native.log"; then exit 1; fi
+          test "$(grep -Fc 'FRONT_TOUCH_CANVAS size=(480.0, 320.0)' "$root/native.log")" = 1
+          test "$(grep -c '^FRONT_TOUCH_PASS ' "$root/native.log")" = 14
+          test "$(grep -Fxc 'FRONT_TOUCH_RESULT checks=14 failed=0' "$root/native.log")" = 1
+          test ! -e "$root/native/data/LoneStarPlaytest/first-watch.v1.json"
+          sha256sum "$root/parser.log" "$root/native.log"
+      - name: Actual footpath microstep cache, obstruction and directional guidance
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          env HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" timeout 120s godot --headless --path src --script res://tests/footpath_cache_microstep_native.gd 2>&1 | tee "$RUNNER_TEMP/footpath-cache.log"
+          if grep -E '^FOOTPATH_CACHE FAIL |SCRIPT ERROR|ERROR:|Parse Error|Compile Error' "$RUNNER_TEMP/footpath-cache.log"; then exit 1; fi
+          grep -Fxq 'FOOTPATH_CACHE RESULT passed=15 failed=0' "$RUNNER_TEMP/footpath-cache.log"
+          test "$(grep -c '^FOOTPATH_CACHE PASS ' "$RUNNER_TEMP/footpath-cache.log")" -eq 15
+      - name: Actual selected live side objective priority preserves explicit expedition and raid controls
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache"
+          godot --headless --path src --audio-driver Dummy --check-only --script res://tests/inez_auto_expedition_priority_native.gd 2>&1 | tee "$RUNNER_TEMP/inez-priority-parser.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|Compile Error' "$RUNNER_TEMP/inez-priority-parser.log"; then exit 1; fi
+          timeout 120s godot --headless --path src --audio-driver Dummy --script res://tests/inez_auto_expedition_priority_native.gd 2>&1 | tee "$RUNNER_TEMP/inez-priority-native.log"
+          if grep -E '^INEZ_AUTO_EXPEDITION_PRIORITY FAIL |SCRIPT ERROR|ERROR:|Parse Error|Compile Error' "$RUNNER_TEMP/inez-priority-native.log"; then exit 1; fi
+          grep -Fxq 'INEZ_AUTO_EXPEDITION_PRIORITY RESULT passed=18 failed=0' "$RUNNER_TEMP/inez-priority-native.log"
+          test "$(grep -c '^INEZ_AUTO_EXPEDITION_PRIORITY PASS ' "$RUNNER_TEMP/inez-priority-native.log")" -eq 18
+      - name: Actual current construction guard and original neighbor event/reward lifecycle
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache"
+          godot --headless --path src --audio-driver Dummy --check-only --script res://tests/director_neighbor_current_building_native.gd 2>&1 | tee "$RUNNER_TEMP/neighbor-current-parser.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|Compile Error' "$RUNNER_TEMP/neighbor-current-parser.log"; then exit 1; fi
+          timeout 120s godot --headless --path src --audio-driver Dummy --script res://tests/director_neighbor_current_building_native.gd 2>&1 | tee "$RUNNER_TEMP/neighbor-current-native.log"
+          if grep -E '^NEIGHBOR_CURRENT_BUILDING FAIL |SCRIPT ERROR|ERROR:|Parse Error|Compile Error' "$RUNNER_TEMP/neighbor-current-native.log"; then exit 1; fi
+          grep -Fxq 'NEIGHBOR_CURRENT_BUILDING RESULT passed=11 failed=0' "$RUNNER_TEMP/neighbor-current-native.log"
+          test "$(grep -c '^NEIGHBOR_CURRENT_BUILDING PASS ' "$RUNNER_TEMP/neighbor-current-native.log")" -eq 11
+      - name: Actual public direct state-only audio gate and original shelter-return control
+        timeout-minutes: 9
+        run: |
+          set -euo pipefail
+          for key in $(compgen -e | grep -E '^(LONESTAR_|WATCH_R003_)' || true); do unset "$key"; done
+          export LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_AUDIO_FIXTURE=1 LONESTAR_CONVOY_INTRO=0 LONESTAR_PRIVATE_RECORDED_AUDIO=0
+          for f in convoy_audio_gate audio_shelter_return; do
+            p="$(mktemp -d)"
+            mkdir -p "$p"/{home,data,config,cache}
+            export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache"
+            timeout 45s godot --headless --audio-driver Dummy --rendering-method gl_compatibility --path src --check-only --script "res://tests/$f.gd" 2>&1 | tee "$RUNNER_TEMP/$f-parser.log"
+            if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|Compile Error' "$RUNNER_TEMP/$f-parser.log"; then exit 1; fi
+            timeout 240s godot --headless --audio-driver Dummy --rendering-method gl_compatibility --path src --script "res://tests/$f.gd" 2>&1 | tee "$RUNNER_TEMP/$f-native.log"
+            if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|Compile Error|^AUDIO_FAIL |^SHELTER_FAIL ' "$RUNNER_TEMP/$f-native.log"; then exit 1; fi
+          done
+          test "$(grep -Fxc 'PUBLIC_CONVOY_AUDIO_GATE_RESULT passed=15 failed=0' "$RUNNER_TEMP/convoy_audio_gate-native.log")" -eq 1
+          test "$(grep -Fxc 'SHELTER_RESULT passed=15 failed=0' "$RUNNER_TEMP/audio_shelter_return-native.log")" -eq 1
+      - name: Actual ordinary tracked fire cue layout gate and clinic, original orders flow
+        timeout-minutes: 9
+        run: |
+          set -euo pipefail
+          for key in $(compgen -e | grep -E '^(LONESTAR_|WATCH_R003_)' || true); do unset "$key"; done
+          export LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_PRIVATE_RECORDED_AUDIO=0 LONESTAR_CONVOY_INTRO=0
+          for mode in gate clinic; do
+            p="$(mktemp -d)"
+            mkdir -p "$p"/{home,data,config,cache}
+            export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" LONESTAR_INEZ="$mode"
+            timeout 45s godot --headless --fixed-fps 60 --audio-driver Dummy --path src --check-only --script res://tests/first_watch_orders.gd 2>&1 | tee "$RUNNER_TEMP/orders-$mode-parser.log"
+            if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|Compile Error' "$RUNNER_TEMP/orders-$mode-parser.log"; then exit 1; fi
+            timeout 240s godot --headless --fixed-fps 60 --audio-driver Dummy --path src --script res://tests/first_watch_orders.gd 2>&1 | tee "$RUNNER_TEMP/orders-$mode-native.log"
+            if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|Compile Error|INEZ FAIL|HOLD' "$RUNNER_TEMP/orders-$mode-native.log"; then exit 1; fi
+            test "$(grep -Fxc "FIRST_WATCH_INEZ_PASS $mode" "$RUNNER_TEMP/orders-$mode-native.log")" -eq 1
+            test "$(grep -c '^OPTIONAL_FIRE_CUE_PUBLIC_LAYOUT ' "$RUNNER_TEMP/orders-$mode-native.log")" -eq 3
+            for n in 5 1 0; do test "$(grep -Ec "^OPTIONAL_FIRE_CUE_PUBLIC_LAYOUT .* unheard=$n " "$RUNNER_TEMP/orders-$mode-native.log")" -eq 1; done
+          done
+      - name: Actual existing transaction Foley fixture on same exact combined source
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/isolated-transaction-profile"/{home,data,config,cache}
+          export HOME="$RUNNER_TEMP/isolated-transaction-profile/home"
+          export XDG_DATA_HOME="$RUNNER_TEMP/isolated-transaction-profile/data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/isolated-transaction-profile/config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/isolated-transaction-profile/cache"
+          export LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TRANSACTION_FOLEY_FIXTURE=1
+          log="$RUNNER_TEMP/current-evidence/transaction-native.log"
+          godot --headless --path src --script res://tests/transaction_foley.gd 2>&1 | tee "$log"
+          grep -Fxq 'TRANSACTION_FOLEY_RESULT passed=13 failed=0' "$log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets artifacts
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$FINAL_INPUT_SHA"
+          echo 'ACTUAL_PRFINAL_TRANSACTION_NATIVE_COMPLETE'
+
+      - name: Actual standalone short walk caption geometry
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/isolated-caption-profile"/{home,data,config,cache}
+          export HOME="$RUNNER_TEMP/isolated-caption-profile/home"
+          export XDG_DATA_HOME="$RUNNER_TEMP/isolated-caption-profile/data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/isolated-caption-profile/config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/isolated-caption-profile/cache"
+          log="$RUNNER_TEMP/current-evidence/caption-native.log"
+          godot --headless --path src --script res://tests/short_walk_caption_geometry.gd 2>&1 | tee "$log"
+          grep -Eq '^SHORT_CAPTION_GEOMETRY passed=17 failed=0 font=' "$log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+
+      - name: Install exact QA-only post-disposal sync helper and observer
+        id: install_helper
+        
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/current-evidence"
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('tools/capture_bookmarks.gd')
+          s=p.read_text()
+          before='\t\tvar success: bool = await corridor_views(zone,camera)\n\t\tawait process_frame\n\t\tquit(0 if success else 1)'
+          after='\t\tvar success: bool = await corridor_views(zone,camera)\n\t\tvar lifecycle = load(get_script().resource_path.get_base_dir().path_join("capture_teardown.gd"))\n\t\tsuccess = await lifecycle.finish(self,zone,camera,success)\n\t\tquit(0 if success else 1)'
+          assert s.count(before)==1
+          s=s.replace(before,after)
+          before='\tvar file := FileAccess.open(folder.path_join(id+".json"),FileAccess.WRITE)\n\tfile.store_string(JSON.stringify(metrics))\n\treturn true'
+          after='\treturn load(get_script().resource_path.get_base_dir().path_join("capture_teardown.gd")).commit_metrics(folder,id,metrics)'
+          assert s.count(before)==1
+          s=s.replace(before,after)
+          before='\tfor id in views:\n\t\tif selected != "" and not id in selected.split(","):\n\t\t\tcontinue\n\t\tvar view: Array = views[id]'
+          after='\tfor id in views:\n\t\tif selected != "" and not id in selected.split(","):\n\t\t\tcontinue\n\t\tprint("CAPTURE_VIEW_BEGIN ",id)\n\t\tvar view: Array = views[id]'
+          assert s.count(before)==1
+          p.write_text(s.replace(before,after))
+          PY
+          cat > tools/capture_teardown.gd <<'GD'
+          extends RefCounted
+          # QA-only lifecycle witness. The normal path keeps the original one-frame quit.
+          # Optional explicit disposal happens only after original render/evidence gates.
+          
+          static func finish(tree: SceneTree, zone: Node, camera: Camera3D, success: bool) -> bool:
+          	var game = zone.get_node("Game")
+          	var world = game.corridor
+          	var defense = game.yard.defense
+          	print("CAPTURE_TEARDOWN_BEGIN success=",success,
+          		" render_loop=",RenderingServer.render_loop_enabled,
+          		" sector_jobs=",world.sectors.jobs.size()," sector_building=",world.sectors.building.size(),
+          		" sector_pending=",world.sectors.pending!=null,
+          		" city_jobs=",world.cities.jobs.size()," city_cancelled=",world.cities.cancelled.size(),
+          		" city_pending=",world.cities.kit.body!=null," defense_baking=",defense.baking)
+          	# Graphical QA uses Dummy audio, but the actual game still starts low-priority
+          	# sound synthesis workers because its guard checks the display, not audio.
+          	print("CAPTURE_AUX_TASKS_BEFORE_FRAME ",aux_tasks(zone,game))
+          	# Original capture script had exactly this await before quit.
+          	await tree.process_frame
+          	print("CAPTURE_TEARDOWN_ORIGINAL_FRAME_RETURNED")
+          	var aux:=aux_tasks(zone,game)
+          	print("CAPTURE_AUX_TASKS_AFTER_FRAME ",aux)
+          	if OS.get_environment("QA_EXPLICIT_TEARDOWN")!="1" or not success:
+          		print("CAPTURE_TEARDOWN_QUIT_REQUEST original=true success=",success)
+          		return success
+          	# Do not hide, cancel or drain incomplete work. A would-be successful capture
+          	# with unsettled state is a failing QA run and retains the original evidence.
+          	if not RenderingServer.render_loop_enabled or world.sectors.failed or world.sectors.busy() or world.cities.busy() or defense.baking:
+          		push_error("Capture teardown refused unsettled native world")
+          		return false
+          	for row: Dictionary in aux:
+          		if row.task>=0 and not row.completed:
+          			push_error("Capture teardown refused unfinished auxiliary task "+row.node)
+          			return false
+          	for item: Dictionary in world.cities.kit.bindings:
+          		if not item.get("resolved","").is_empty() and not item.has("prefetched"):
+          			push_error("Capture teardown refused uncollected optional city request")
+          			return false
+          	var utility:Dictionary=world.cities.kit.utility_cache
+          	if not utility.get("resolved","").is_empty() and not utility.has("prefetched"):
+          		push_error("Capture teardown refused uncollected optional utility request")
+          		return false
+          	# No rendering or resource changes occurred before evidence was written.
+          	# Dispose during a live SceneTree rather than inside engine finalization.
+          	zone.process_mode = Node.PROCESS_MODE_DISABLED
+          	print("CAPTURE_TEARDOWN_ZONE_QUEUE_FREE_BEGIN")
+          	zone.queue_free()
+          	for i in 8:
+          		await tree.process_frame
+          		if not is_instance_valid(zone):
+          			break
+          	if is_instance_valid(zone):
+          		push_error("Capture teardown zone not freed")
+          		return false
+          	print("CAPTURE_TEARDOWN_ZONE_FREED")
+          	camera.queue_free()
+          	await tree.process_frame
+          	if is_instance_valid(camera):
+          		push_error("Capture teardown camera not freed")
+          		return false
+          	print("CAPTURE_TEARDOWN_CAMERA_FREED")
+          	# Capture is already complete. Give the empty scene one genuine final draw,
+          	# then stop queueing window presentation before the native quit path.
+          	print("CAPTURE_TEARDOWN_EMPTY_FRAME_BEGIN")
+          	await RenderingServer.frame_post_draw
+          	print("CAPTURE_TEARDOWN_EMPTY_FRAME_DRAWN")
+          	RenderingServer.render_loop_enabled = false
+          	print("CAPTURE_TEARDOWN_RENDER_SYNC_BEGIN")
+          	RenderingServer.force_sync()
+          	print("CAPTURE_TEARDOWN_RENDER_SYNC_DONE")
+          	await tree.process_frame
+          	print("CAPTURE_TEARDOWN_NO_MORE_PRESENTS")
+          	print("CAPTURE_TEARDOWN_QUIT_REQUEST explicit=true success=true")
+          	return true
+          
+          static func commit_metrics(folder: String,id: String,metrics: Dictionary) -> bool:
+          	var path:=folder.path_join(id+".json")
+          	var file:=FileAccess.open(path,FileAccess.WRITE)
+          	if file==null:
+          		push_error("Capture metrics open failed "+id)
+          		return false
+          	var text:=JSON.stringify(metrics)
+          	file.store_string(text)
+          	var state:=file.get_error()
+          	file.close()
+          	if state!=OK or FileAccess.get_file_as_string(path)!=text:
+          		push_error("Capture metrics write failed "+id)
+          		return false
+          	print("CAPTURE_EVIDENCE_COMMITTED ",id)
+          	return true
+          
+          static func aux_tasks(zone: Node, game: Node) -> Array:
+          	var rows:Array=[]
+          	var candidates:Array=[game.sounds,game.car.get_node_or_null("Sound"),
+          		game.car.get_node_or_null("EngineVoice"),zone.find_child("RefinerySkyline",true,false)]
+          	candidates.append_array(zone.get_tree().get_nodes_in_group("eden_canopy"))
+          	for node in candidates:
+          		if not is_instance_valid(node):
+          			continue
+          		var task:int=node.task
+          		rows.append({"node":str(node.get_path()),"task":task,
+          			"completed":task<0 or WorkerThreadPool.is_task_completed(task)})
+          	return rows
+          GD
+          cat > "$out/native-observer.sh" <<'SH'
+          #!/usr/bin/env bash
+          # QA-only native child/wrapper diagnostic. No process signal except stopping
+          # its own observer after genuine child exit. Outer timeout remains mandatory.
+          set -uo pipefail
+          : "${QA_NATIVE_VIEW_LOG:?fresh actual per-view tee log path}"
+          : "${QA_NATIVE_THREAD_LOG:?fresh actual thread diagnostic path}"
+          godot "$@" &
+          native=$!
+          echo "QA_NATIVE_PID $native"
+          (
+            seen=0
+            snapshots=0
+            while kill -0 "$native" 2>/dev/null; do
+              sleep 5
+              kill -0 "$native" 2>/dev/null || break
+              if grep -Fq 'CAPTURE_EVIDENCE_COMMITTED ' "$QA_NATIVE_VIEW_LOG" 2>/dev/null; then
+                ((seen+=5))
+                if (( seen>=20 && snapshots<3 && seen%20==0 )); then
+                  {
+                    echo "QA_NATIVE_STILL_ALIVE_AFTER_CAPTURE seconds_at_least=$seen"
+                    ps -L -p "$native" -o pid,tid,stat,pcpu,wchan:32,comm || true
+                    if [[ -r /proc/$native/status ]]; then
+                      grep -E '^(Name|State|Threads|VmRSS|VmSwap|voluntary_ctxt_switches|nonvoluntary_ctxt_switches):' "/proc/$native/status" || true
+                    fi
+                  } >> "$QA_NATIVE_THREAD_LOG"
+                  ((snapshots+=1))
+                fi
+              fi
+            done
+          ) >/dev/null 2>&1 &
+          observer=$!
+          wait "$native"
+          rc=$?
+          echo "QA_NATIVE_EXIT status=$rc"
+          kill "$observer" 2>/dev/null || true
+          wait "$observer" 2>/dev/null || true
+          exit "$rc"
+          SH
+          echo '7acaf83b6a29442dd4f9c9cfb469aeac8a83467c3d4799549052d3d1bd9a7a09  tools/capture_bookmarks.gd' | sha256sum -c -
+          echo '168738d2eeca6a4a8717e0f5c873553d4f64dae4a645ba1fe85c1ae3467ce58a  tools/capture_teardown.gd' | sha256sum -c -
+          (cd "$out"; echo '91c19eb7140f0dd99003a7ddaab6602748798145129363ccbc19dc67dbe4e4fc  native-observer.sh' | sha256sum -c -)
+          bash -n "$out/native-observer.sh"
+          git diff -- tools/capture_bookmarks.gd > "$out/diagnostic.diff"
+          test "$(git diff --name-only -- src content tools assets)" = tools/capture_bookmarks.gd
+          git diff HEAD --exit-code -- src content assets
+      - name: Capture Walk first, Mission and Chapel with actual post-disposal sync
+        id: world3
+        if: ${{ !cancelled() && steps.install_helper.outcome == 'success' }}
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/current-evidence"
+          export QA_DIR="$out/world"
+          mkdir -p "$QA_DIR"
+          restore() {
+            git show HEAD:tools/capture_bookmarks.gd > tools/capture_bookmarks.gd
+            rm -f tools/capture_teardown.gd
+          }
+          trap restore EXIT
+          export QA_EXPLICIT_TEARDOWN=1
+          # Hosted public tracked assets only, no optional owner pack/feature injection.
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR QA_DISPLAY_READY CITY_PRINT
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          test -f "${icds[0]}"
+          export VK_DRIVER_FILES="${icds[0]}"
+          failed=0
+          for view in walk mission chapel; do
+            export WORLD_VIEW="$view"
+            export QA_NATIVE_VIEW_LOG="$out/world-$view.log"
+            export QA_NATIVE_THREAD_LOG="$out/world-$view-threads.log"
+            set +e
+            timeout --kill-after=15s 300s xvfb-run -a bash "$out/native-observer.sh" --fixed-fps 30 --path src --resolution 1280x720 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- world 2>&1 | tee "$QA_NATIVE_VIEW_LOG"
+            statuses=("${PIPESTATUS[@]}")
+            status=${statuses[0]}
+            log_status=${statuses[1]}
+            set -e
+            echo "ACTUAL_WRAPPER_EXIT=$status" | tee -a "$QA_NATIVE_VIEW_LOG"
+            bad=0
+            test "$status" = 0 && test "$log_status" = 0 || bad=1
+            grep -Fxq 'QA_NATIVE_EXIT status=0' "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fxq 'ACTUAL_WRAPPER_EXIT=0' "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fxq "CAPTURE_VIEW_BEGIN $view" "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fxq "CAPTURE_EVIDENCE_COMMITTED $view" "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fq 'CAPTURE_TEARDOWN_BEGIN success=true render_loop=true sector_jobs=0 sector_building=0 sector_pending=false city_jobs=0 city_cancelled=0 city_pending=false defense_baking=false' "$QA_NATIVE_VIEW_LOG" || bad=1
+            for marker in CAPTURE_TEARDOWN_ORIGINAL_FRAME_RETURNED CAPTURE_TEARDOWN_ZONE_QUEUE_FREE_BEGIN CAPTURE_TEARDOWN_ZONE_FREED CAPTURE_TEARDOWN_CAMERA_FREED CAPTURE_TEARDOWN_EMPTY_FRAME_BEGIN CAPTURE_TEARDOWN_EMPTY_FRAME_DRAWN CAPTURE_TEARDOWN_RENDER_SYNC_BEGIN CAPTURE_TEARDOWN_RENDER_SYNC_DONE CAPTURE_TEARDOWN_NO_MORE_PRESENTS; do
+              grep -Fxq "$marker" "$QA_NATIVE_VIEW_LOG" || bad=1
+            done
+            grep -Fxq 'CAPTURE_TEARDOWN_QUIT_REQUEST explicit=true success=true' "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -qi llvmpipe "$QA_NATIVE_VIEW_LOG" || bad=1
+            grep -Fq "$view.png mean=" "$QA_NATIVE_VIEW_LOG" || bad=1
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$QA_NATIVE_VIEW_LOG"; then bad=1; fi
+            test -s "$QA_DIR/$view.png" || bad=1
+            test -s "$QA_DIR/$view.json" || bad=1
+            if (( bad != 0 )); then
+              echo "ACTUAL_VIEW_HOLD $view wrapper=$status log=$log_status" | tee -a "$out/world-status.log"
+              failed=1
+              if test -s "$QA_NATIVE_THREAD_LOG"; then
+                echo 'CAPTURE_NATIVE_WAIT_CHANNEL_DIAGNOSTICS_BEGIN'
+                cat "$QA_NATIVE_THREAD_LOG"
+                echo 'CAPTURE_NATIVE_WAIT_CHANNEL_DIAGNOSTICS_END'
+              fi
+            else
+              echo "ACTUAL_VIEW_PASS $view" | tee -a "$out/world-status.log"
+            fi
+          done
+          restore
+          trap - EXIT
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          git diff HEAD --exit-code -- src content tools assets
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$FINAL_INPUT_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$(git cat-file blob HEAD:src/world/south/antone/v2/weather.gd | sha256sum | awk '{print $1}')" = 8b6a453a2fb0254463e2f9ccd681e52ecf75d3d7d0257bf5b74ea7675b9897ed
+          test "$failed" = 0
+      - name: Actual fresh twelve Phase3 frames and original numeric HUD and budget validators
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          export QA_DIR="$RUNNER_TEMP/current-evidence/phase3"
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR WORLD_VIEW ISOLATE_VIEWS QA_DISPLAY_READY CITY_PRINT QA_EXPLICIT_TEARDOWN
+          SKIP_WORLD_CAPTURE=1 bash tools/render_qa.sh 2>&1 | tee "$RUNNER_TEMP/current-evidence/phase3.log"
+          echo 'ACTUAL_PHASE3_WRAPPER_EXIT=0' | tee -a "$RUNNER_TEMP/current-evidence/phase3.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/current-evidence/phase3.log"; then exit 1; fi
+          test -s "$QA_DIR/budget_report.json"
+          cp "$QA_DIR/budget_report.json" artifacts/phase3_budget.json
+          python tools/check_gameplay_report.py
+          git diff HEAD --exit-code -- src content tools assets
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$FINAL_INPUT_SHA"
+      - name: Capture all fifteen original ordinary world views with genuine exits
+        id: world15
+        if: ${{ success() && steps.world3.outcome == 'success' }}
+        timeout-minutes: 85
+        run: |
+          set -euo pipefail
+          export QA_DIR="$RUNNER_TEMP/current-evidence/world"
+          mkdir -p "$QA_DIR"
+          # Hosted public tracked assets only, no optional owner pack/feature injection.
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART
+          unset LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR QA_DISPLAY_READY CITY_PRINT QA_EXPLICIT_TEARDOWN
+          icds=(/usr/share/vulkan/icd.d/lvp*.json)
+          test -f "${icds[0]}"
+          export VK_DRIVER_FILES="${icds[0]}"
+          views=(highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey rocket poseidon paluxy relief boxcar_gate capitol stockyards entry)
+          failed=0
+          for view in "${views[@]}"; do
+            export WORLD_VIEW="$view"
+            log="$RUNNER_TEMP/current-evidence/world-$view.log"
+            set +e
+            timeout --kill-after=15s 300s xvfb-run -a bash -c '
+              godot --fixed-fps 30 --path src --resolution 1280x720 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan -s "$PWD/tools/capture_bookmarks.gd" -- world
+              status=$?
+              echo "ACTUAL_GODOT_EXIT=$status"
+              exit "$status"
+            ' 2>&1 | tee "$log"
+            statuses=("${PIPESTATUS[@]}")
+            status=${statuses[0]}
+            log_status=${statuses[1]}
+            set -e
+            echo "ACTUAL_WRAPPER_EXIT=$status" | tee -a "$log"
+            bad=0
+            test "$status" = 0 || bad=1
+            test "$log_status" = 0 || bad=1
+            grep -Fxq 'ACTUAL_GODOT_EXIT=0' "$log" || bad=1
+            grep -Fxq 'ACTUAL_WRAPPER_EXIT=0' "$log" || bad=1
+            if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$log"; then bad=1; fi
+            grep -qi llvmpipe "$log" || bad=1
+            grep -Fq "$view.png mean=" "$log" || bad=1
+            test -s "$QA_DIR/$view.png" || bad=1
+            test -s "$QA_DIR/$view.json" || bad=1
+            if (( bad != 0 )); then
+              echo "ACTUAL_VIEW_HOLD $view wrapper=$status log=$log_status" | tee -a "$RUNNER_TEMP/current-evidence/world-status.log"
+              failed=1
+            else
+              echo "ACTUAL_VIEW_PASS $view" | tee -a "$RUNNER_TEMP/current-evidence/world-status.log"
+            fi
+          done
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          git diff HEAD --exit-code -- src content tools assets
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$FINAL_INPUT_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$(git cat-file blob HEAD:src/world/south/antone/v2/weather.gd | sha256sum | awk '{print $1}')" = 8b6a453a2fb0254463e2f9ccd681e52ecf75d3d7d0257bf5b74ea7675b9897ed
+          test "$failed" = 0
+      - name: Independently check fresh actual frames, numerical limits and exact two report bytes
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/current-evidence"
+          export REPORTS="$RUNNER_TEMP/mobile-depot-temple-r001-numeric-reports"
+          mkdir -p "$REPORTS"
+          python tools/check_budget.py "$out/phase3"
+          python tools/check_hud.py "$out/phase3"
+          python tools/check_gameplay_report.py
+          python tools/world_budget.py "$out/world"
+          python - <<'PY'
+          import hashlib,json,os,re,shutil
+          from pathlib import Path
+          from PIL import Image
+          out=Path(os.environ["RUNNER_TEMP"])/"current-evidence"
+          reports=Path(os.environ["REPORTS"])
+          digest=os.environ["FINAL_INPUT_SHA"]
+          phase=out/"phase3"; world=out/"world"
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          def clean(log):return not re.search(r"SCRIPT ERROR|ERROR:|Parse Error:",log)
+          actual_phase=json.loads((phase/"budget_report.json").read_text())
+          assert actual_phase["pass"] and actual_phase["render_inputs_sha256"]==digest
+          assert (phase/"budget_report.json").read_bytes()==Path("artifacts/phase3_budget.json").read_bytes()
+          names={x+".png" for x in actual_phase["frames"]}|{x+".png" for x in actual_phase["extras"]}|{"yard_overview.png","defense_map.png"}
+          assert len(names)==12 and set(actual_phase["png_sha256"])==names|{"gi_comparison_sheet.png"}
+          assert actual_phase["png_sha256"]=={f.name:sha(f) for f in phase.glob("*.png")}
+          for png in phase.glob("*.png"):
+              with Image.open(png) as im:
+                  assert im.format=="PNG"
+                  assert im.size==((1280,720) if png.name in names else (1960,2468))
+                  im.verify()
+          plog=(out/"phase3.log").read_text()
+          assert clean(plog) and "ACTUAL_PHASE3_WRAPPER_EXIT=0" in plog.splitlines()
+          expected="highway_hero river_bridge ground_detail skyline_approach biome_contrast nukees dealey rocket poseidon paluxy relief boxcar_gate capitol mission stockyards walk entry chapel".split()
+          status=(out/"world-status.log").read_text().splitlines()
+          assert set(status)=={f"ACTUAL_VIEW_PASS {a}" for a in expected} and len(status)==18
+          assert {p.stem for p in world.glob("*.png")}==set(expected)
+          assert {p.stem for p in world.glob("*.json") if p.name!="world_budget.json"}==set(expected)
+          for view in expected:
+              log=(out/f"world-{view}.log").read_text()
+              assert clean(log) and "ACTUAL_WRAPPER_EXIT=0" in log.splitlines() and "llvmpipe" in log.lower() and f"{view}.png mean=" in log,view
+              if view in ("mission","chapel","walk"):
+                  required=["QA_NATIVE_EXIT status=0",f"CAPTURE_VIEW_BEGIN {view}",f"CAPTURE_EVIDENCE_COMMITTED {view}","CAPTURE_TEARDOWN_ORIGINAL_FRAME_RETURNED","CAPTURE_TEARDOWN_ZONE_QUEUE_FREE_BEGIN","CAPTURE_TEARDOWN_ZONE_FREED","CAPTURE_TEARDOWN_CAMERA_FREED","CAPTURE_TEARDOWN_EMPTY_FRAME_BEGIN","CAPTURE_TEARDOWN_EMPTY_FRAME_DRAWN","CAPTURE_TEARDOWN_RENDER_SYNC_BEGIN","CAPTURE_TEARDOWN_RENDER_SYNC_DONE","CAPTURE_TEARDOWN_NO_MORE_PRESENTS","CAPTURE_TEARDOWN_QUIT_REQUEST explicit=true success=true"]
+                  assert all(marker in log.splitlines() for marker in required),view
+                  assert "CAPTURE_TEARDOWN_BEGIN success=true render_loop=true sector_jobs=0 sector_building=0 sector_pending=false city_jobs=0 city_cancelled=0 city_pending=false defense_baking=false" in log
+              else:
+                  assert "ACTUAL_GODOT_EXIT=0" in log.splitlines(),view
+              with Image.open(world/f"{view}.png") as im:
+                  assert im.format=="PNG" and im.size==(1280,720)
+                  im.verify()
+              metrics=json.loads((world/f"{view}.json").read_text())
+              assert min(metrics["draw_calls"],metrics["primitives"],metrics["video_bytes"])>0
+          actual_world=json.loads((world/"world_budget.json").read_text())
+          assert actual_world["passed"] and actual_world["render_inputs_sha256"]==digest and actual_world["hardware_tested"] is False
+          assert set(actual_world["frames"])==set(expected) and len(actual_world["png_sha256"])==18
+          assert actual_world["png_sha256"]=={p.name:sha(p) for p in world.glob("*.png")}
+          shutil.copy2(phase/"budget_report.json",reports/"phase3_budget.json")
+          shutil.copy2(world/"world_budget.json",reports/"world_budget.json")
+          assert {p.name for p in reports.iterdir()}=={"phase3_budget.json","world_budget.json"}
+          print("REPORT_SOURCE_SHA="+os.environ["FINAL_SOURCE"])
+          print("REPORT_SOURCE_TREE="+os.environ["FINAL_TREE"])
+          print("REPORT_INPUT_SHA256="+digest)
+          for name in ("phase3_budget.json","world_budget.json"):
+              raw=(reports/name).read_bytes(); blob=hashlib.sha1(("blob %d\0"%len(raw)).encode()+raw).hexdigest()
+              print("REPORT_BYTES "+name+" size="+str(len(raw))+" sha256="+hashlib.sha256(raw).hexdigest()+" git_blob="+blob)
+          print("ACTUAL_PRFINAL_FRESH_12_PHASE3_18_WORLD_REPORTS_COMPLETE")
+          PY
+          test "$(git rev-parse HEAD)" = "$FINAL_SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$FINAL_INPUT_SHA"
+          test "$(git hash-object tools/capture_bookmarks.gd)" = 0d18bde86c84491c0efc13fdccd22ae7fb99fa05
+          test ! -e tools/capture_teardown.gd
+          git diff HEAD --exit-code -- src content tools assets
+          test "$(git diff --name-only)" = artifacts/phase3_budget.json
+      - name: Complete original release gate components against fresh exact reports
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          reports="$RUNNER_TEMP/mobile-depot-temple-r001-numeric-reports"
+          cp "$reports/phase3_budget.json" artifacts/phase3_budget.json
+          cp "$reports/world_budget.json" artifacts/world_budget.json
+          test "$(git rev-parse HEAD)" = "$FINAL_SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = "$FINAL_TREE"
+          test "$(python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())')" = "$FINAL_INPUT_SHA"
+          test "$(cat "$RUNNER_TEMP/current-evidence/native-preflight-receipt")" = "$FINAL_SOURCE $FINAL_TREE $FINAL_INPUT_SHA"
+          python tools/validate.py
+          python tools/check_uv.py
+          python tools/check_budget.py
+          python tools/check_gameplay_report.py
+          git diff HEAD --exit-code -- src content tools assets
+          test "$(git diff --name-only | sort | paste -sd' ' -)" = "artifacts/phase3_budget.json artifacts/world_budget.json"
+          cmp "$reports/phase3_budget.json" artifacts/phase3_budget.json
+          cmp "$reports/world_budget.json" artifacts/world_budget.json
+          echo 'ACTUAL_PRFINAL_COMBINED_STRICT_NATIVE_COMPLETE'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: optional-audio-cue-r001-exact-fresh-numeric-reports-only
+          path: |
+            ${{ runner.temp }}/mobile-depot-temple-r001-numeric-reports/phase3_budget.json
+            ${{ runner.temp }}/mobile-depot-temple-r001-numeric-reports/world_budget.json
+          if-no-files-found: error
+          retention-days: 7
