@@ -35,7 +35,7 @@ jobs:
           test "$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p' | paste -sd' ' -)" = "$FINAL_PARENT_SHAS"
           git fetch --no-tags --depth=1 origin 15fe11978380fe3e3e83e28994497b833b0bf70b
           test "$(git rev-parse FETCH_HEAD)" = 15fe11978380fe3e3e83e28994497b833b0bf70b
-          test "$(git rev-parse FETCH_HEAD^{tree})" = BASE90430d1266c677565899ff23830ca7d907b052c0
+          test "$(git rev-parse FETCH_HEAD^{tree})" = b106d60012a81e5a1e08b0a6f22e45ebe7839caa
           test "$(git diff --name-only 15fe11978380fe3e3e83e28994497b833b0bf70b HEAD | sort | paste -sd' ' -)" = 'src/first_watch/play/opening.gd src/first_watch/ui/wayfinding.gd src/story/score.gd src/tests/convoy_audio_gate.gd src/tests/first_watch_orders.gd'
           test "$(git rev-parse 15fe11978380fe3e3e83e28994497b833b0bf70b:src/story/score.gd)" = 3231ecb591fec9fd3943a5b14a0064892376cf4f
           test "$(git rev-parse HEAD:src/story/score.gd)" = 154de6b746e2245b8c52638dfb5cf7eed56f1e74
