@@ -23,6 +23,8 @@ var dice := RandomNumberGenerator.new()
 # Each row is [shape, pose, colour].
 var rows := []
 var keep_off := []
+# Each lot as [world to its own corner, half its front, depth], in the flat.
+var walls := []
 
 
 static func few() -> bool:
@@ -56,6 +58,9 @@ func clearings() -> void:
 			keep_off.append([Vector2(row[0],row[1]),maxf(solid.x,solid.z)+.1])
 	for row in town.plan.freight:
 		keep_off.append([Vector2(row[1],row[2]),3.3])
+	for row in town.plan.lots:
+		var design: Dictionary = town.plan.designs[row.design]
+		walls.append([town.get_node(String(row.id)).transform.affine_inverse(),design.bays*town.plan.bay*.5+.17,design.deep*town.plan.bay+.17])
 
 
 func gutters(street: Dictionary) -> void:
@@ -150,10 +155,9 @@ func blocked(p: Vector2) -> bool:
 	for row in keep_off:
 		if p.distance_to(row[0])<row[1]:
 			return true
-	for row in town.plan.lots:
-		var design: Dictionary = town.plan.designs[row.design]
-		var local: Vector3 = town.get_node(String(row.id)).transform.affine_inverse()*Vector3(p.x,0,p.y)
-		if absf(local.x)<design.bays*town.plan.bay*.5+.17 and local.z<.17 and local.z>-design.deep*town.plan.bay-.17:
+	for row in walls:
+		var local: Vector3 = row[0]*Vector3(p.x,0,p.y)
+		if absf(local.x)<row[1] and local.z<.17 and local.z>-row[2]:
 			return true
 	return false
 
