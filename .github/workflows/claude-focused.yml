@@ -12,16 +12,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: lamp-main, base: true, script: first_watch_phone_lamp, watch: '1', touch: '1', args: ''}
-          - {name: lamp-touch, script: first_watch_phone_lamp, watch: '1', touch: '1', args: ''}
-          - {name: lamp-desktop, script: first_watch_phone_lamp, watch: '1', args: ''}
-          - {name: objective-main, base: true, script: opening_playthrough, watch: '', args: ''}
-          - {name: objective-desktop, script: opening_playthrough, watch: '', args: ''}
-          - {name: objective-touch, script: opening_playthrough, watch: '', touch: '1', args: ''}
-          - {name: hud-repair-touch, script: first_watch_hud_repair, watch: '1', touch: '1', args: ''}
-          - {name: hud-entry-desktop, script: first_watch_hud_entry, watch: '1', args: ''}
-          - {name: touch-watch, script: touch_play, watch: '1', touch: '1', args: ''}
-          - {name: native-suite, script: run_all, watch: '0', args: ''}
+          - {name: cost-stock, script: frame_cost_stock, watch: '', touch: '1', args: ''}
+          - {name: cost-watch, script: frame_cost_watch, watch: '1', touch: '1', args: ''}
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
