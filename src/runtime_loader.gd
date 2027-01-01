@@ -87,6 +87,16 @@ func _ready() -> void:
 			Front.new().setup(game,host!=null and host.resource_path=="res://beta/start.gd")
 
 
+# Lighting allocates these three original nodes before setup parents them.
+# A refused pre-Game shell owns only the still-detached lights.
+func _exit_tree() -> void:
+	if lighting==null:
+		return
+	for lamp in [lighting.sun,lighting.lamp,lighting.headlamp]:
+		if is_instance_valid(lamp) and lamp.get_parent()==null:
+			lamp.free()
+
+
 func vector(values: Array) -> Vector3:
 	return Vector3(values[0], values[1], values[2])
 
