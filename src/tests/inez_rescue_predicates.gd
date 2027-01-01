@@ -16,6 +16,8 @@ class Session:
 	var bag := InventoryState.new()
 	var progress := ProgressionState.new()
 	var watch = null
+	var director = null
+	var news := News.new()
 	var convoy := ConvoyState.new()
 	var notices := []
 
@@ -26,6 +28,7 @@ class Session:
 		notices.append(message)
 
 	func setup() -> void:
+		news.setup(self)
 		bag.setup(data("items/consumables_loot").items,{"caps":15,"food":2,"water":2,"ammo":24,"circuitry":9})
 		progress.setup(data("perks/perks").perks)
 
@@ -119,8 +122,8 @@ func run() -> void:
 	check(jo!=null and story.at(Q,"locked") and story.order==order,"ordinary Jo dialogue allows deferral without quest change")
 	jo=await choose("jo",await line_at("jo","start",story),story,"Hollis heard")
 	var accepted=await choose("jo",jo,story,"I'll check when")
-	check(accepted!=null and story.at(Q,"road") and story.order.count("inez_milepost_accept")==1 and story.tracked=="act1_timetable",
-		"explicit native Jo offer records one side quest; main tracker remains")
+	check(accepted!=null and story.at(Q,"road") and story.order.count("inez_milepost_accept")==1 and story.tracked=="act1_timetable" and session.news.head.title=="Inez Rios — Bring Her Home" and not session.news.head.done,
+		"explicit native Jo offer records one side quest and actual News announcement; main tracker remains")
 	story=round_trip(story,session,"road")
 	check(not story.can("inez_found_camp") and not story.can("inez_found_home") and not story.can("inez_finish_private") and not story.has("gang_freed"),
 		"no Inez recognition or report before existing release")
@@ -181,5 +184,7 @@ func run() -> void:
 	story=round_trip(story,late,"returned_private")
 	check(late.bag.stock==late_stock and late.progress.xp==0 and not story.apply("inez_finish_private") and story.order.count("scout_free")==1 and story.order.count("inez_finish_private")==1,
 		"old release replay never duplicates reward, stock, pen or Inez completion")
+	session.news.free()
+	late.news.free()
 	print("INEZ_RESCUE_SOURCE_RESULT ",checks-failed,"/",failed,"; no current Inez cast or physical-play claim")
 	quit(1 if failed else 0)
