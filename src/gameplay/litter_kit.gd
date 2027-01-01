@@ -63,7 +63,7 @@ static func slab(size: Vector3) -> Array:
 		var at: Vector3 = face[0]
 		var u: Vector3 = face[1]
 		var v: Vector3 = face[2]
-		for pair in [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]:
+		for pair in [[-1,-1],[1,1],[1,-1],[-1,-1],[-1,1],[1,1]]:
 			corners.append((at+u*pair[0]+v*pair[1])*h+Vector3.UP*h.y)
 	return facets(corners)
 
@@ -97,7 +97,7 @@ static func stone() -> Array:
 	var low := Vector3(0,-.1,0)
 	var corners := PackedVector3Array()
 	for i in 4:
-		corners.append_array([tips[i],top,tips[(i+1)%4],tips[(i+1)%4],low,tips[i]])
+		corners.append_array([tips[i],tips[(i+1)%4],top,tips[(i+1)%4],tips[i],low])
 	return facets(corners)
 
 

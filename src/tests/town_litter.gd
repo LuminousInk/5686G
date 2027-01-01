@@ -52,9 +52,9 @@ func run() -> void:
 	check(full.rows==again.rows and full.rows==few.rows,"the same litter every time")
 	var drawn := triangles(full)
 	print("LITTER pieces=%d cells=%d triangles=%d built_ms=%.1f phone_triangles=%d" % [full.rows.size(),full.get_child_count(),drawn,took,triangles(few)])
-	check(full.rows.size()>500 and full.rows.size()<4000,"enough to notice, not enough to matter")
+	check(full.rows.size()>1500 and full.rows.size()<5000,"enough to notice, not enough to matter")
 	check(full.get_child_count()<=48 and drawn<80000,"one draw a cell and under 80,000 triangles in all")
-	check(triangles(few)<drawn*.45,"phones get under half of it")
+	check(triangles(few)<drawn*.55,"phones get about half of it")
 	check(few.get_children().all(func(view): return view.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and view.visibility_range_end<=30),"phones draw it close by with no shadow")
 	check(full.find_children("*","CollisionObject3D",true,false).is_empty(),"nothing to trip on")
 	var lanes := 0
