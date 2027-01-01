@@ -1,0 +1,62 @@
+name: Release public source receipt focused QA
+on:
+  push:
+    branches: [review/pr164-public-source-receipt-r003]
+    paths: [.github/workflows/pr164-public-source-receipt-r003.yml]
+permissions:
+  contents: read
+jobs:
+  receipt:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b7b60c715cbefa54f6321860874f5c225bc88d3f
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact reviewed tool source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = b7b60c715cbefa54f6321860874f5c225bc88d3f
+          test "$(git rev-parse HEAD^{tree})" = 897cd257cebc06ab7e241129f18a16e6b33387e8
+          test "$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p')" = e6cccd665206d8ea3866fe0907d32430e48dac68
+          test "$(git rev-parse HEAD:tools/release_source_receipt.py)" = 8b126c3a0ca5961bfc2448d9336d5926775dc6fe
+          test "$(git rev-parse HEAD:tools/test_release_source_receipt.py)" = 99eed38ebe3dba3b21e42cf8666e51e144cc2d66
+          test "$(git rev-parse HEAD:tools/beta/README.md)" = 103bd9ff01be604b9a92830ba2df59542b8a622c
+          test -z "$(git status --porcelain)"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Real isolated Git fixture unit and CLI tests
+        run: |
+          set -euo pipefail
+          PYTHONDONTWRITEBYTECODE=1 python tools/test_release_source_receipt.py -v
+      - name: Actual exact full public source receipt and independent original renderer digest
+        run: |
+          set -euo pipefail
+          export PYTHONDONTWRITEBYTECODE=1
+          python tools/release_source_receipt.py --expect b7b60c715cbefa54f6321860874f5c225bc88d3f > "$RUNNER_TEMP/source-receipt.json"
+          python - "$RUNNER_TEMP/source-receipt.json" <<'PY'
+          import json, subprocess, sys
+          sys.path.insert(0, "tools")
+          import evidence
+          from pathlib import Path
+          x=json.loads(Path(sys.argv[1]).read_text())
+          assert x["scope"]=="committed_public_source_only"
+          assert x["source_commit"]=="b7b60c715cbefa54f6321860874f5c225bc88d3f"
+          assert x["source_tree"]=="897cd257cebc06ab7e241129f18a16e6b33387e8"
+          assert x["render_inputs_sha256"]==evidence.inputs()=="a5ff819339644062097923f4b9b21b285e657881406cbeb6cd65da4e7629e3d9"
+          assert x["tracked_render_files"]>0 and x["tracked_source_files"]>=x["tracked_render_files"]
+          assert not x["private_assets_verified"] and not x["native_runtime_verified"]
+          assert x["reports"]["phase3_budget.json"]["git_blob"]=="1df33be8f12bf3a305189e598e9befce824e5d87"
+          assert x["reports"]["world_budget.json"]["git_blob"]=="01ef48890f9282dc4fc34dbdf91f92902656450f"
+          print("ACTUAL_PUBLIC_SOURCE_RECEIPT_PASS", json.dumps(x,sort_keys=True))
+          PY
+          git diff HEAD --exit-code
+          test -z "$(git status --porcelain)"
