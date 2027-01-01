@@ -100,6 +100,8 @@ func _ready():
 		continuing = true
 		launch(0))
 	menu.quit_requested.connect(shutdown)
+	if menu.LOADING.touch_loading():
+		get_tree().quit_on_go_back = false
 	auto_quit = get_tree().auto_accept_quit
 	get_tree().auto_accept_quit = false
 	get_window().close_requested.connect(shutdown)
@@ -120,6 +122,16 @@ func _ready():
 		check.run.call_deferred(self,"--beta-capture" in args)
 	elif not beta_demo_mode:
 		launch.call_deferred(0)
+
+
+# Android Back is Escape on the title and travel desk. Front takes over in play.
+func _notification(what: int) -> void:
+	if what==NOTIFICATION_WM_GO_BACK_REQUEST and not is_instance_valid(game):
+		var event := InputEventKey.new()
+		event.keycode = KEY_ESCAPE
+		event.physical_keycode = KEY_ESCAPE
+		event.pressed = true
+		get_viewport().push_input(event)
 
 
 func voice(id, loop):
@@ -262,7 +274,7 @@ func pause():
 	guide.hide()
 	menu.opened=true
 	get_viewport().disable_3d=true
-	menu.hint="WASD  Move    E  Use    R  Reload    H  Eat    B  Build    N  Atlas"
+	menu.hint="" if Front.touch else "WASD  Move    E  Use    R  Reload    H  Eat    B  Build    N  Atlas"
 	menu.queue_redraw()
 
 
@@ -316,9 +328,9 @@ func launch(index):
 	if menu.loading:
 		return
 	if game and (game.car.driving or game.yard.defense.active or game.hp<=0):
-		menu.hint="Resume and exit the truck with E." if game.car.driving else "Finish the raid before traveling."
+		menu.hint=("Resume, then tap EXIT to leave the truck." if Front.touch else "Resume and exit the truck with E.") if game.car.driving else "Finish the raid before traveling."
 		if game.hp<=0:
-			menu.hint="Resume and press F9 to reload or restart."
+			menu.hint="Resume to reload or restart." if Front.touch else "Resume and press F9 to reload or restart."
 		menu.queue_redraw()
 		return
 	if startup:
@@ -423,7 +435,11 @@ func launch(index):
 		continuing = false
 		game.notify(menu.front_page.welcome(game))
 	else:
-		game.notify("E   Interact     •     B   Build     •     V   Start raid" if not index else menu.STOPS[index][1]+"    /    F1   Travel")
+		var place: String = menu.STOPS[index][1]
+		if Front.touch:
+			game.notify(place)
+		else:
+			game.notify("E   Interact     •     B   Build     •     V   Start raid" if not index else place+"    /    F1   Travel")
 
 
 func halt(reason: String):
