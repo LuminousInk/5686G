@@ -286,7 +286,7 @@ func _physics_process(delta: float) -> void:
 		built = true
 	if built and game.story.at("act1_timetable","build"):
 		game.story.fire("built")
-	if built and game.story.at("side_neighbors","locked") and game.story.has("raid_640"):
+	if game.story.built() and game.story.at("side_neighbors","locked") and game.story.has("raid_640"):
 		game.story.fire("envoy_here")
 
 
