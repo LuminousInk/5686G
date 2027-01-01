@@ -192,13 +192,13 @@
     "visible_triangles": 4500000
   },
   "passed": true,
-  "render_inputs_sha256": "d8e51b98332cf44c716ad8b27db29ecb9c8e8b1499d5919ed6a1f322423b6406",
+  "render_inputs_sha256": "25a767186d35c97d357987b23d5f8ad4c506118192d75b5975fe0a953d3d7bfc",
   "png_sha256": {
     "biome_contrast.png": "7b55838fe7a23df654293b661ca772cd4e166d5d856e7a472799fc5a142a9854",
-    "boxcar_gate.png": "96dd11747e22d024eef84e295ad9b762d18b031fb98d08df218de290c492ab74",
+    "boxcar_gate.png": "ff4ba12bac0b64e90995dcf54f4e9ca4c434d47f269cbcc5df2c006b02c37328",
     "capitol.png": "e837346c1490005a6d567b4ae2bcb664f71c3b921ff5b698bf45721c18d695aa",
     "chapel.png": "54a449ea685be7101f1ed21ea7dfb00ff634bddffa170ba704ffac274bab2e6a",
-    "dealey.png": "3a142ce7cf70b7bad560ff9dcd7f9ba48081efee6474b9f3c9f9108d808facc4",
+    "dealey.png": "d70ce0933838c45372263d70fc90909dd43671cf0c78b92936b938427dfde923",
     "entry.png": "a9ced94095a7f80877f1237d7e92507f6969804e780fe07b812b7d3c36d268da",
     "ground_detail.png": "051894a30de7079366fc856c030aee9f9de611d064c52965469011b4ff349ff7",
     "highway_hero.png": "bacd473cef52a3f36caa35c1f856a50964a01b6b111bd99e095069496779f3b6",
@@ -209,7 +209,7 @@
     "relief.png": "afbf75fd70b61a447323da2f8ff9bf119fc72edc8cdc3615dc0a568c8f86ed57",
     "river_bridge.png": "31a76a0a3ee4837806b1a5422063cd382ba2bd9da5b18013fe170cedcb55a672",
     "rocket.png": "95b99b5ec0ce2ba70f991e1772bd14b998db593e8ed87f0c07524d17f8389f32",
-    "skyline_approach.png": "c24f1be2beee4e35ffcbb88d8b65cb72d92fc49570c447e2584226562fde423b",
+    "skyline_approach.png": "61a90b0fd1d1aff42d050ae0d1f1e66bcafc586fbc84dc13e38a3ae3b9a7551b",
     "stockyards.png": "8444f92b6dc3e368a499cbfb2b81b56e58661a0301dc064f03255eff3bedc340",
     "walk.png": "102553e6697d437f646e8d6e91e94f3c1b0ad9e619263728c5529d2272e32421"
   },
