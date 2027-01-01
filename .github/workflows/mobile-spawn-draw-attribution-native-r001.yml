@@ -1,0 +1,171 @@
+name: Mobile ordinary spawn draw attribution R001
+on:
+  push:
+    branches: [review/mobile-spawn-draw-attribution-r001]
+    paths: [.github/workflows/mobile-spawn-draw-attribution-native-r001.yml]
+permissions:
+  contents: read
+jobs:
+  exact-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      LP_NUM_THREADS: '2'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      SOURCE: 96bdc61cfb4d2e0fe08ac5467c6ccebe9efec0be
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 96bdc61cfb4d2e0fe08ac5467c6ccebe9efec0be
+          path: game
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Exact public source, unchanged terrain geometry and all 37 reviewed V2 pins
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(git diff --name-only 7bab8cc0599daa46644e1bc4a3f283411a5faa2f HEAD)" = tools/mobile_spawn_draw_attribution.gd
+          test "$(git rev-parse HEAD:tools/mobile_spawn_draw_attribution.gd)" = faf61ba2ffd4cf617aa80a806f1b064c1f19b74d
+          test "$(git rev-parse HEAD:src/world/caliche.gd)" = 69fcb3c5e40e07eb6167198a8e9feefcb1d9d8df
+          test "$(git rev-parse HEAD:src/world/cities/survey.gd)" = 92d40e2f3aeb1f1c2bfad431451b5db34d0eb830
+          test "$(git rev-parse HEAD:src/world/travel_tiles.gd)" = 5dee33c46ba5a695375097bca98495014d62ec51
+          test "$(git rev-parse HEAD:src/world/cities/plan.gd)" = 0d5e9036ee387d92ac2d261037e88df12d9826fd
+          test "$(git rev-parse HEAD:src/world/cities/badlands.gd)" = eb0d6079004bb84fc2687d2dec26dada6536317b
+          test "$(git rev-parse HEAD:src/world/south/antone/v2/grade.gd)" = 1840541415e9ac671ab2a0d2aece63756b83d229
+          test "$(git rev-parse HEAD:src/world/south/antone/v2/review_gate.gd)" = 4af9a18e7e1e706862d72a2dbf344c710cea0700
+          test "$(git rev-parse HEAD:src/world/south/antone/dispatch.gd)" = 7efef99ca9031a44dfc4b5b8d3dfba12d45cc44b
+          test "$(git rev-parse HEAD:content/zones/city_atlas.json)" = 22e6ee16c05b0247e44c484d82e7df9ee0eb8fa5
+          test "$(git rev-parse HEAD:tools/capture_load.gd)" = 6b22711c95c53fc3b44127f5df97e5fd1dcb7532
+          test "$(git rev-parse HEAD:tools/south/antone/v2/views.gd)" = 6e51fa02df5e14c3ff819851d477334ce3ecaa9f
+          test "$(git rev-parse HEAD:src/rendering/hyperrealism_preset.gd)" = fd83f15157c74d7eaf19efed110745602d3e6709
+          test "$(git rev-parse HEAD:src/weather/weather.gd)" = e4f243384613a360688c19d5896fb5506ce03645
+          test "$(git rev-parse HEAD:src/rendering/hybrid.gd)" = 23b71bcdb8cd41c4e9d5970f7c29c9667f760b02
+          test "$(git rev-parse HEAD:src/rendering/lighting.gd)" = 2a2cf456262c3cb521b654868394e407c6ffbfca
+          test "$(git rev-parse HEAD:src/gameplay/front.gd)" = 75a3a0bcaa5f3315ee96766c92e65a77ee9c0402
+          test "$(git rev-parse HEAD:src/gameplay/picture.gd)" = 029ac1ae5ce7f5e9dc9e67e7aa5f05fe5b058914
+          test "$(git rev-parse HEAD:src/runtime_loader.gd)" = 7f1ab3fa159ba4599333bdc1bf8c578148dccc4e
+          test "$(git rev-parse HEAD:src/tests/terrain_verge_native.gd)" = d06c230b35db92984182ef203032b9849ad4ef75
+          test "$(git rev-parse HEAD:src/first_watch/stage/camp.gd)" = f2c77b1fc4027007f8e09b2bd799285259a0d704
+          test "$(git rev-parse HEAD:src/first_watch/stage/hardware.gd)" = 73014c73cdc9049d266b9ad93728407db503947f
+          test "$(git rev-parse HEAD:src/gameplay/yard_set.gd)" = 4d1764af2d3cd2daed7f41772ac96cf59cef5519
+          test "$(git rev-parse HEAD:src/first_watch/play/startup.gd)" = c04ffef6b298807fce39a0bb143a10258d14b2e3
+          test "$(git rev-parse HEAD:src/first_watch/play/opening.gd)" = 7c8fb2e45904e8b08e90bb24ff3c92a34c18a6a3
+          test "$(git rev-parse HEAD:src/ui/game_settings.gd)" = df9a11decdaf38fd275aab3f13326d550def5de5
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/evidence/render" "$RUNNER_TEMP/profile"/{home,data,config,cache}
+          echo "HOME=$RUNNER_TEMP/profile/home" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/profile/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/profile/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/profile/cache" >> "$GITHUB_ENV"
+          python3 - <<'PY'
+          import re,pathlib,hashlib
+          s=pathlib.Path("src/world/south/antone/v2/review_gate.gd").read_text()
+          block=s.split("const SOURCE_PINS := {",1)[1].split("}",1)[0]
+          pairs=re.findall(r'"([^"]+)":"([0-9a-f]{64})"',block)
+          assert len(pairs)==37
+          for p,h in pairs:
+              assert hashlib.sha256(pathlib.Path("src",p).read_bytes()).hexdigest()==h,p
+          print("UNCHANGED_EXACT_V2_SOURCE_PINS=37")
+          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing Python and Mesa software renderer dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install Pillow==13.0.0 jsonschema==4.26.0 numpy==2.3.5
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 libgl1-mesa-dri fonts-dejavu-core
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | tee evidence/godot-version.txt
+          grep -q '^4.6.3.stable.official.7d41c59c4' evidence/godot-version.txt
+      - name: Exact clean public source import and original content validation
+        run: |
+          set -euo pipefail
+          python tools/validate.py 2>&1 | tee "$RUNNER_TEMP/evidence/schema.log"
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/evidence/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/evidence/import.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets
+      - name: Actual ordinary same-spawn mesh-only shadow and visibility attribution
+        run: |
+          set -euo pipefail
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART LONESTAR_MODELS LONESTAR_ROADS V0_RELAY CITY_PRINT
+          export QA_DIR="$RUNNER_TEMP/evidence/render" LONESTAR_FRONT=1 LONESTAR_FIRST_WATCH=1
+          timeout --kill-after=15s 900s xvfb-run -a bash -c '
+            godot --fixed-fps 60 --path src --resolution 960x540 --audio-driver Dummy --rendering-method gl_compatibility --script "$PWD/tools/mobile_spawn_draw_attribution.gd"
+            status=$?
+            echo "ACTUAL_GODOT_EXIT=$status"
+            exit "$status"
+          ' 2>&1 | tee "$QA_DIR/run.log"
+          grep -Fxq 'ACTUAL_GODOT_EXIT=0' "$QA_DIR/run.log"
+          grep -qi llvmpipe "$QA_DIR/run.log"
+          grep -Eq '^SPAWN_DRAWS_RESULT passed=[1-9][0-9]* failed=0 frames=(15|19)$' "$QA_DIR/run.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$QA_DIR/run.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets
+      - name: Independent measured pass attribution, immutable cap and restore screen
+        run: |
+          set -euo pipefail
+          export QA_DIR="$RUNNER_TEMP/evidence/render"
+          python - <<'PY'
+          import os,json,hashlib
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          p=Path(os.environ["QA_DIR"]); n=json.loads((p/"spawn_draws.json").read_text())
+          assert n["renderer"]=="gl_compatibility" and "llvmpipe" in n["device"].lower()
+          assert n["failed"]==0 and n["cap"]==2000 and n["prior_deficit"]==312
+          assert n["natural_tuner_after"]["tuned"] or n["natural_tuner_after"]["level"]==0
+          assert n["front_process_restored"] and n["input_modes_restored"] and len(n["input_previous"])>0
+          rows={}; imgs={}
+          for row in n["rows"]:
+              f=p/row["file"]; assert hashlib.sha256(f.read_bytes()).hexdigest()==row["sha256"]
+              im=np.asarray(Image.open(f).convert("RGB"),dtype=np.float64); assert im.shape==(540,960,3)
+              assert row["id"] not in rows; rows[row["id"]]=row; imgs[row["id"]]=im
+          groups=[k for k,v in n["groups"].items() if v["native_mesh_leaves"]>0]
+          assert "ward" in groups and "furnishings" in groups
+          expected={"initial_getup","baseline","baseline_repeat"}
+          for group in [*groups,"combined"]:
+              expected.update(group+"_"+suffix for suffix in ("shadow_off","shadow_restore","hidden","hidden_restore"))
+          assert set(rows)==expected
+          keys=("global_draws","visible_draws","shadow_draws","canvas_draws","triangles")
+          a=rows["baseline"]; aa=rows["baseline_repeat"]
+          assert all(a[k]==aa[k] for k in keys)
+          aa_mae=float(np.abs(imgs["baseline"]-imgs["baseline_repeat"]).mean()); reasons=[]
+          if aa_mae>1.: reasons.append("unstable A/A beauty")
+          results={}
+          for group in [*groups,"combined"]:
+              r={}
+              for mode,restore in [("shadow_off","shadow_restore"),("hidden","hidden_restore")]:
+                  state=rows[group+"_"+mode]; restored=rows[group+"_"+restore]
+                  assert all(a[k]==restored[k] for k in keys)
+                  restore_mae=float(np.abs(imgs["baseline"]-imgs[group+"_"+restore]).mean())
+                  if restore_mae>max(1.,aa_mae+.5): reasons.append("visual temporal restore "+group+" "+mode)
+                  r[mode]={k:a[k]-state[k] for k in keys}
+                  r[mode]["restored_mae"]=restore_mae
+              results[group]=r
+          largest=max((q["global_draws"],group,mode) for group,value in results.items() for mode,q in value.items())
+          current_gap=max(0,a["global_draws"]-2000)
+          result={"source":os.environ["SOURCE"],"scope":n["scope"],"native_checks":n["passed"],"screen":"HOLD_UNSTABLE_DIAGNOSTIC" if reasons else "MEASURED_ATTRIBUTION_ONLY","reasons":reasons,"full_spawn_budget":"PASS" if 0<a["global_draws"]<=2000 and 0<a["triangles"]<=4500000 and a["video_bytes"]<=6000000000 else "HOLD","prior_deficit":312,"actual_current_gap":current_gap,"natural_tuner_before":n["natural_tuner_before"],"natural_tuner_after":n["natural_tuner_after"],"initial_quality":n["initial_quality"],"front_input_restored":True,"historical_prior_getup_draws":2312,"actual_current_initial_getup":rows["initial_getup"],"baseline":a,"baseline_repeat_mae":aa_mae,"groups":n["groups"],"actual_deltas":results,"measured_upper_bound":{"draw_difference":largest[0],"group":largest[1],"mode":largest[2],"at_least_prior_312":largest[0]>=312},"admission":"No optimization or hardware FPS claim. Removing shadows or visual groups is diagnostic only; any real batching must preserve source geometry, materials, culling and visual quality."}
+          (p/"independent-spawn-draw-attribution.json").write_text(json.dumps(result,indent=2))
+          print("SPAWN_DRAWS_INDEPENDENT",json.dumps(result))
+          PY
+      - name: Preserve actual public native evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-spawn-draw-attribution-native-r001
+          path: ${{ runner.temp }}/evidence
+          retention-days: 3
