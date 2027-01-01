@@ -27,7 +27,18 @@ class RoutingTests(unittest.TestCase):
     def test_default_is_metadata_only_and_deterministic(self):
         a=self.call('soft');b=self.call('soft');self.assertEqual(a,b);self.assertIn('No code or asset contents read',a);self.assertLess(len(a.encode()),18000)
     def test_focus_and_bounded_read(self):
-        a=self.call('soft','--focus','src/rendering','--limit','5');self.assertIn('src/rendering/lighting.gd',a);self.assertNotIn('src/archive/',a)
+        # The focused list grows as rendering gains helpers. Derive the expected
+        # sorted text inventory directly from Git, not from the CLI's output.
+        raw=subprocess.check_output(['git','-C',str(self.root),'ls-files','-z','--','src/rendering'])
+        paths=sorted({p.decode('utf-8') for p in raw.split(b'\0') if p and pathlib.PurePosixPath(p.decode('utf-8')).suffix.lower() in scope.TEXT})
+        self.assertGreater(len(paths),5)
+        sizes={p:(self.root/p).stat().st_size for p in paths}
+        a=self.call('soft','--focus','src/rendering','--limit','5')
+        self.assertIn(f'Scoped tracked text: {len(paths):,} files / {sum(sizes.values()):,} bytes (metadata, not prompt bytes)',a)
+        expected='Exact paths (up to 5):\n'+''.join(f'  {p} ({sizes[p]:,} B)\n' for p in paths[:5])+f'  … {len(paths)-5} more; narrow --focus.\n'
+        self.assertEqual(a.split('Exact paths (up to 5):\n',1)[1].split('No code or asset contents read.',1)[0],expected.split('Exact paths (up to 5):\n',1)[1])
+        self.assertNotIn('src/archive/',a);self.assertIn('No code or asset contents read.',a)
+        a=self.call('soft','--read','src/rendering/lighting.gd','--lines','1:12');self.assertIn('extends RefCounted',a);self.assertNotIn('13:',a)
         a=self.call('story','--read','src/story/news.gd','--lines','1:12');self.assertIn('class_name News',a);self.assertNotIn('13:',a)
     def test_large_manifest_and_cross_lane_rejected(self):
         self.assertIn('large manifest',self.call('world','--read','content/zones/city_atlas.json',ok=False))
