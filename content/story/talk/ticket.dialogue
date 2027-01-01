@@ -94,6 +94,7 @@ else
 - What should I do next? [if story.at("act1_pilot_light","inspect")] => waiting
 - What should our crew build first? [if story.at("act1_timetable","build")] => build
 - About Inez Rios and the missing. [if story.has("first_watch")] => inez
+- I’ll ask Hollis in Temple about Inez. [if story.can("inez_radio_offer")] => inez_temple
 - About the tanker and the 4:10. [if story.at("act1_timetable","last_call")] => plan
 - I've changed my mind about the plan. [if story.can("t_unhold") or story.can("t_unsend") or story.can("t_untalk") and not story.has("parley")] => rethink
 - What's in the tanker? [if (story.has("heard_conductor") or story.has("tanker_read")) and not story.has("act1_complete") and not story.has("tanker_told")] => tanker
@@ -152,6 +153,15 @@ Quartermaster: I'll get his description from Deacon. Every driver who takes her 
 do story.mark("inez_reported")
 Quartermaster: Ines. Same mistake in the freight column. I've been looking for two women.
 Quartermaster: One less name on the roll. Still one seat to keep open. I'll go through the rest with Vance, here in the yard.
+=> END
+
+~ inez_temple
+do story.apply("inez_radio_offer")
+Quartermaster: Hollis repairs radios on Second Street. He listens more than he talks.
+if story.has("inez_gate")
+	Quartermaster: Ask him about northbound traffic. That description stays with Deacon.
+else
+	Quartermaster: Ask him about northbound traffic. Keep the spelling between us.
 => END
 
 ~ waiting

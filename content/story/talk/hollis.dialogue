@@ -12,6 +12,7 @@ else
 - Four boards. As ordered. [if story.can("air_parts") and story.carry("circuitry") >= 4] => parts
 - The mast's live. [if story.can("air_news")] => choose
 - Ever hear anything out there? => hear
+- Mara sent me. Have you heard anything up north? [if story.can("inez_radio_record")] => inez_radio
 - Leave => END
 
 ~ hear
@@ -47,4 +48,18 @@ Hollis: The news. I'll need a serious voice. This isn't it. I'll work on it.
 ~ music
 do story.apply("air_music")
 Hollis: Side B. You won't regret it. You'll regret it by Thursday, but not today.
+=> END
+
+~ inez_radio
+Hollis: There's a northern station that reads out numbers. Iron, people. Never says what the figures are for.
+if story.has("inez_gate")
+	Hollis: I can listen for convoy traffic without putting her name on the air.
+else
+	Hollis: Keep the details between you and your doctor. I'll listen to the counts.
+- Log that station. We'll listen for more. => inez_log
+- Not yet. We'll come back. => END
+
+~ inez_log
+do story.apply("inez_radio_record")
+Hollis: A direction, not an address. I've heard nothing that proves she's alive. I'll keep listening.
 => END
