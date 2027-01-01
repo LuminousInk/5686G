@@ -47,10 +47,11 @@ func setup(profile) -> void:
 	code = code.replace("texelFetch(_height_maps,","tx_height(")
 	code = code.replace("texelFetch(_control_maps,","tx_control(")
 	code = code.replace("float interpolated_height(",FETCHES+"float interpolated_height(")
-	# With region_blend=.89, finish the transition 142 m before a missing
-	# tile. Even the coarsest morph (128 m) plus its normal tap (8 m) fits.
-	# Keep the full-resolution surface untouched around the player.
-	code = code.replace("smoothstep(0.0, 1.0, get_region_blend(","smoothstep(.10, .50, get_region_blend(")
+	# Terrain3D returns twice the missing weight, after a nonlinear falloff.
+	# At region_blend=.98, .40 leaves at least 153 m before a missing tile
+	# for the coarsest morph (128 m) and its normal tap (8 m). Even at a
+	# corner, .15 keeps the whole unmorphed near mesh on the streamed map.
+	code = code.replace("smoothstep(0.0, 1.0, get_region_blend(","smoothstep(.15, .40, get_region_blend(")
 	# Continue the real elevation lattice across Terrain3D's coarse clipmap rings.
 	# Two normalized bytes interpolate linearly even across a 256 m boundary.
 	var dem := Image.create_from_data(449,705,false,Image.FORMAT_RG8,profile.grid)
@@ -113,7 +114,7 @@ func _ready() -> void:
 	material.set_shader_param("city_grid",Survey.raster(relief.urban))
 	if Roads.city():
 		material.set_shader_param("road_city",Roads.city())
-	material.set_shader_param("region_blend",.89)
+	material.set_shader_param("region_blend",.98)
 
 
 func generate(tile: Vector2i) -> void:
