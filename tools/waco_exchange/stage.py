@@ -63,13 +63,16 @@ def iron_roles(entries, manifest, public=(), public_only=False):
     if public_only:
         roles = {key: row for key, row in roles.items() if row["ls_tag"] in public}
     codes = {row["ls_tag"] for row in roles.values()} | set(public)
+    paths = {f"res://assets/archive/{code}.glb" for code in codes}
+    aliases = {key for key, slot in manifest["slots"].items() if slot.get("mesh_path") in paths}
     seen = set()
     for path, rows in entries.items():
         for row in rows:
             key = row["instance_id"]
-            # lookup() also tries the LS reference when a different direct
-            # path is absent. Such a consumer would escape the sharing check.
-            if row["ls_tag"] in codes and path != f"res://assets/archive/{row['ls_tag']}.glb":
+            # After a direct miss lookup() also tries the LS reference, then
+            # archive_key and asset_tag. None may activate a different slot.
+            if ((row["ls_tag"] in codes and path != f"res://assets/archive/{row['ls_tag']}.glb")
+                    or (path not in paths and (row["archive_key"] in aliases or row["asset_tag"] in aliases))):
                 raise ValueError("Indirect Iron binding " + key)
             if key not in roles:
                 continue

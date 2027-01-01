@@ -7,8 +7,10 @@ const RELIEF := 9.0
 const STEP := 8
 const WATER_Y := -4.6
 var hills := FastNoiseLite.new()
+var horizon: Image
 var route_nodes := {}
 var foundations := {}
+var terrain_offsets := {}
 var pullouts: Array = []
 var grid := FileAccess.get_file_as_bytes("res://world/texas.bin")
 var depot: Vector3
@@ -96,13 +98,38 @@ func land(x: float, z: float) -> float:
 	var radius := maxf(absf(x-depot.x),absf(z-depot.z))
 	if radius<116:
 		return 0.0
+	var h := sample(x,z)*RELIEF+hill_offset(x,z)
+	return h*smoothstep(116,370,radius)
+
+
+func hill_offset(x: float, z: float) -> float:
 	var broad := hills.get_noise_2d(x,z)
 	var fold := hills.get_noise_2d(x*1.85+813,z*1.85)
 	var ridge := smoothstep(.05,.62,absf(fold))
 	# The fault belt opens into gently rolling Blackland Prairie toward Dallas.
 	var prairie := smoothstep(6200,10800,-z)
-	var h := sample(x,z)*RELIEF+(38.0*broad+11.0*ridge-3.3)*lerpf(1.0,.42,prairie)
-	return h*smoothstep(116,370,radius)
+	return (38.0*broad+11.0*ridge-3.3)*lerpf(1.0,.42,prairie)
+
+
+# Outer rings sample the same broad relief as the streamed terrain. Keep
+# the original 32 m survey separate so the 64 m folds never blur its ridges.
+# Cache once per profile, including trips back through the depot.
+func horizon_offsets() -> Image:
+	if horizon:
+		return horizon
+	var offsets := PackedFloat32Array()
+	offsets.resize(225*353)
+	for row in 353:
+		var z := row*64-18432
+		for col in 225:
+			var x := col*64-7168
+			var offset := hill_offset(x,z)
+			if maxf(absf(x-depot.x),absf(z-depot.z))<370.:
+				offset = land(x,z)-sample(x,z)*RELIEF
+			offsets[row*225+col] = offset
+	horizon = Image.create_from_data(225,353,false,Image.FORMAT_RF,offsets.to_byte_array())
+	horizon.convert(Image.FORMAT_RH)
+	return horizon
 
 
 # Offset along the old river and half-length of each remaining spring-fed pool.
@@ -130,6 +157,7 @@ func prepare_pads(stops:Array) -> void:
 				fade = maxf(fade,smoothstep(11.5,15.5,offset.y))
 				if fade<1:
 					foundations[at] = lerpf(level,ground(at.x,at.y),fade)
+	terrain_offsets = preload("res://world/terrain_aprons.gd").offsets(self)
 	route_nodes.clear()
 
 
@@ -186,8 +214,15 @@ func node_height(x: int, z: int, lattice: Dictionary) -> float:
 func terrain_node(x: int, z: int, cached := false) -> float:
 	var radius := maxf(absf(x-depot.x),absf(z-depot.z))
 	if radius<116.:
-		return lerpf(-.27,-.035,smoothstep(72.,88.,radius))*(1.-smoothstep(88.,116.,radius))
-	return node_height(x,z,route_nodes) if cached else ground(x,z)
+		var apron := lerpf(-.27,-.035,smoothstep(72.,88.,radius))*(1.-smoothstep(88.,116.,radius))
+		# The cutout mast and salvage stand on the original low bench, past
+		# the northeast edge of the baked floor. Ease back to the apron
+		# over two lattice intervals, clear of the railway and access road.
+		var edge := (Vector2(x-depot.x,z-depot.z)-Vector2(92,-92)).abs()-Vector2(12,12)
+		var distance := edge.max(Vector2.ZERO).length()
+		return lerpf(-.27,apron,smoothstep(0.,2.*STEP,distance)) if distance<2.*STEP else apron
+	var h := node_height(x,z,route_nodes) if cached else ground(x,z)
+	return h+terrain_offsets.get(Vector2i(x,z),0.)
 
 
 # A gravel toe must tuck beneath both triangles. The road planner splits

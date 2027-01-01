@@ -1,15 +1,23 @@
 class_name TruckSpace
 extends RefCounted
 
-# Finds room: for the parked truck after a load, and for the driver's feet.
+# Parked truck placement and the driver's transition between the road and seat.
 const SLACK := .05
+const FOOT_LIFT := .03
+const ROOF_LIFT := .05
 var car
 var game
+var standing := CapsuleShape3D.new()
+var torso := CapsuleShape3D.new()
 
 
 func _init(vehicle) -> void:
 	car = vehicle
 	game = car.game
+	standing.radius = game.player.capsule.radius
+	standing.height = FPSController.TALL
+	torso.radius = standing.radius
+	torso.height = standing.height-FPSController.HOME_STEP
 
 
 func others() -> Array[RID]:
@@ -121,6 +129,44 @@ func board_near() -> bool:
 	return false
 
 
+func can_board() -> bool:
+	if car.driving or game.hp<=0 or game.modal or not board_near():
+		return false
+	if game.watch!=null and (not game.convoy.active() or "truck" not in game.convoy.fixed):
+		game.notify("The convoy truck needs repair first.")
+		return false
+	return true
+
+
+func seat_driver() -> void:
+	var driver: FPSController = game.player
+	# A last step or queued jump must not resume on the first exit tick.
+	driver.move(Vector2.ZERO)
+	driver.velocity = Vector3.ZERO
+	driver.jump_requested = false
+	driver.jump_wait = 0
+	driver.set_physics_process(false)
+	driver.collision_layer = 0
+	car.add_collision_exception_with(driver)
+	car.parting = 0
+	driver.hide()
+	game.yard.select(-1)
+	game.conversation.camera.make_current()
+
+
+func release_driver(at: Vector3) -> void:
+	var driver: FPSController = game.player
+	driver.position = at
+	driver.velocity = Vector3.ZERO
+	driver.collision_layer = 1
+	# Keep the collision exception while the driver sweeps out of the seat.
+	car.parting = 4
+	driver.show()
+	driver.set_physics_process(true)
+	driver.rotation.y = car.rotation.y+PI
+	driver.camera.make_current()
+
+
 # Nearest clear pose, trying the same heading first. Null when the neighbourhood is full.
 func clear(at: Vector3, yaw: float):
 	for ring in 13:
@@ -139,41 +185,61 @@ func step_out() -> Vector3:
 	if not car.measured_fit.is_empty():
 		return measured_step_out()
 	var middle: Vector3 = car.global_transform*Vector3(0,1.2,0)
+	var turned := Basis(Vector3.UP,car.global_rotation.y)
+	var exclude := others()
 	for spot: Vector3 in [Vector3(1.6,0,.3),Vector3(-1.6,0,.3),Vector3(1.75,0,-1.5),Vector3(-1.75,0,-1.5),Vector3(1.75,0,2),Vector3(-1.75,0,2),
 		Vector3(0,0,-3.3),Vector3(0,0,3.4),Vector3(2.6,0,0),Vector3(-2.6,0,0),Vector3(0,0,-4.4),Vector3(0,0,4.6)]:
-		var turned := Basis(Vector3.UP,car.global_rotation.y)
-		var point: Vector3 = car.global_position+turned*spot
-		var top := Vector3(point.x,middle.y+.6,point.z)
-		# No stepping through a wall.
-		if game.ray(middle,Vector3(point.x,middle.y,point.z),others()):
-			continue
-		var hit: Dictionary = game.ray(top,top-Vector3.UP*4.2,others())
-		if hit and hit.normal.y>.75 and room(hit.position):
-			return hit.position+Vector3.UP*.03
+		var landing := door_landing(middle,car.global_position+turned*spot,exclude)
+		if landing.is_finite():
+			return landing
 	var roof: Vector3 = car.global_transform*Vector3(0,2.08,0)
-	return roof+Vector3.UP*.05 if car.global_basis.y.y>.9 and room(roof) else Vector3.INF
+	return roof+Vector3.UP*ROOF_LIFT if car.global_basis.y.y>.9 and room(roof,ROOF_LIFT) else Vector3.INF
 
 
 func measured_step_out() -> Vector3:
 	if car.measured_fit.scope!="full":
 		return Vector3.INF
 	var middle: Vector3=car.global_transform*car.measured_fit.seat
+	var exclude := others()
 	for row in car.measured_fit.door_exits:
-		var point: Vector3=car.global_transform*TruckChassis.vector(row)
-		var beside:=Vector3(point.x,middle.y,point.z)
-		if game.ray(middle,beside,others()):
-			continue
-		var top:=beside+Vector3.UP*.6
-		var hit: Dictionary=game.ray(top,top-Vector3.UP*4.2,others())
-		if not hit.is_empty() and hit.normal.y>.75 and room(hit.position):
-			return hit.position+Vector3.UP*.03
+		var landing := door_landing(middle,car.global_transform*TruckChassis.vector(row),exclude)
+		if landing.is_finite():
+			return landing
 	# No stock roof fallback on a different original shape.
 	return Vector3.INF
 
 
-func room(feet: Vector3) -> bool:
+func door_landing(middle: Vector3, point: Vector3, exclude: Array[RID]) -> Vector3:
+	var beside := Vector3(point.x,middle.y,point.z)
+	if game.ray(middle,beside,exclude):
+		return Vector3.INF
+	var top := beside+Vector3.UP*.6
+	var hit: Dictionary = game.ray(top,top-Vector3.UP*4.2,exclude)
+	if hit.is_empty() or hit.normal.y<=.75:
+		return Vector3.INF
+	# A post can have a flat top too. Only stock exit points use ground level.
+	if car.measured_fit.is_empty() and hit.position.y-point.y>FPSController.HOME_STEP+SLACK:
+		return Vector3.INF
+	if not room(hit.position):
+		return Vector3.INF
+	# A clear centre ray can pass over a guardrail or beside a narrow post.
+	# Sweep the driver's width above step height toward the actual landing.
+	var feet: Vector3 = hit.position+Vector3.UP*FOOT_LIFT
 	var query := PhysicsShapeQueryParameters3D.new()
-	query.shape = game.player.get_child(0).shape
-	query.transform = Transform3D(Basis.IDENTITY,feet+Vector3.UP*.94)
+	query.shape = torso
+	query.transform = Transform3D(Basis.IDENTITY,middle)
+	query.motion = feet+Vector3.UP*(standing.height-torso.height*.5)-middle
+	query.exclude = exclude
+	query.collision_mask = 1
+	var span: PackedFloat32Array = car.get_world_3d().direct_space_state.cast_motion(query)
+	return feet if span[0]>=1 else Vector3.INF
+
+
+func room(feet: Vector3, lift := FOOT_LIFT) -> bool:
+	# Saves restore a standing player. Check that full volume at the actual
+	# spawn height even when the live driver boarded crouched.
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = standing
+	query.transform = Transform3D(Basis.IDENTITY,feet+Vector3.UP*(lift+standing.height*.5))
 	query.exclude = [game.player.get_rid()]
 	return car.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty()

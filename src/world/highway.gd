@@ -10,6 +10,8 @@ const BIN := 32.0
 const CREST_WIDTH := .42
 const VERGE_WIDTH := 1.28
 const FASCIA_WIDTH := .018
+const FORWARD_QUAD := [0,1,2,3,4,5]
+const MIRRORED_QUAD := [0,2,1,4,3,5]
 var asphalt := StandardMaterial3D.new()
 var pavement: ShaderMaterial
 var stations := PackedFloat32Array()
@@ -101,7 +103,10 @@ func quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, paint
 	var widths := Vector2(lane.x,lane.y)
 	if end_widths==Vector2.INF:
 		end_widths = widths
-	for k in 6:
+	# Mirror winding on the left gravel and fascia. With culling disabled
+	# Forward+ flips back-face normals, even if we supply an upward normal.
+	# Keep the same diagonal, UVs and wheel triangles on both sides.
+	for k: int in MIRRORED_QUAD if lane.y<lane.x and not solid else FORWARD_QUAD:
 		var v: Vector3 = vertices[k]
 		if lane!=Vector4.ZERO:
 			var start := k==0 or k==2 or k==3
@@ -121,7 +126,8 @@ func apron(st: SurfaceTool, a: Vector3, b: Vector3) -> void:
 # deck. Each section depends only on its station, including at cell seams.
 func shoulder(edge: Vector3, outward: Vector3) -> PackedVector3Array:
 	var ground: float = terrain_profile.grade(edge.x,edge.z)
-	var bridge := smoothstep(.26,.65,edge.y-ground)
+	var lift := edge.y-ground
+	var bridge := smoothstep(.26,.65,lift)
 	# Keep a slight outward batter on both fascia strips so their normals
 	# face away from the deck even on the mirrored side of a straight bridge.
 	var crest := edge+outward*lerpf(CREST_WIDTH,FASCIA_WIDTH*.48/.65,bridge)
@@ -129,9 +135,12 @@ func shoulder(edge: Vector3, outward: Vector3) -> PackedVector3Array:
 	var floor_y: float = terrain_profile.verge_floor(toe.x,toe.z)
 	# The straight toe between two stations can bridge a low lattice
 	# corner by up to .20 m on the surveyed routes. Bury one deck depth.
-	toe.y = lerpf(floor_y-.22,edge.y-.65,bridge)
+	# Fold the shoulder in before releasing the toe from the bank. The
+	# concrete return stays buried through the last sloping interval, then
+	# tapers to the free span's 65 cm fascia above the river.
+	toe.y = lerpf(floor_y-.22,edge.y-.65,smoothstep(.65,1.,lift))
 	# Follow crossfall without building a sharp ridge above either end.
-	var rise := minf(.21,edge.y-ground)
+	var rise := minf(.21,lift)
 	var crown := lerpf(edge.y,floor_y,CREST_WIDTH/VERGE_WIDTH)+rise*.14
 	crest.y = lerpf(clampf(crown,minf(edge.y,floor_y),maxf(edge.y,floor_y)),edge.y-.48,bridge)
 	return PackedVector3Array([crest,toe])

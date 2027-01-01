@@ -245,11 +245,15 @@ func run() -> void:
 	if OS.has_environment("BRAZOS_TRACE"):
 		trace=FileAccess.open(OS.get_environment("BRAZOS_TRACE"),FileAccess.WRITE)
 		trace.store_line("physics_tick,mode,x,y,z")
-	var zone=load("res://main.tscn").instantiate()
-	root.add_child(zone)
-	for frame in 15:
-		await physics_frame
-	game=zone.get_node("Game")
+	# Waco has no desk destination. Enter the game through Austin first,
+	# then place the local walk at the existing Exchange approach.
+	var desk := preload("../asset-pipeline/metroplex/checks/arrival.gd").new()
+	if not await desk.open(self) or not await desk.land("capitol"):
+		printerr("Travel desk unavailable")
+		await desk.close()
+		quit(1)
+		return
+	game=desk.host.game
 	world=game.corridor
 	actor=game.player
 	for child in actor.get_children():
@@ -259,4 +263,5 @@ func run() -> void:
 	if trace:
 		trace.close()
 	print("Connally east triage ",good," strict ",strict," walk ticks ",steps)
+	await desk.close()
 	quit(0 if good else 1)

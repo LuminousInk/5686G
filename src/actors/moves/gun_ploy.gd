@@ -5,6 +5,9 @@ extends Ploy
 var since_shot := 999
 var fired := 0
 var marked: Node3D
+var footing: Cover
+const REPOSITION := 12
+var routed := false
 
 
 # Odds of one round. Distance, a target crossing the sights and a hurried first look all help the player.
@@ -23,14 +26,8 @@ func muzzle() -> Vector3:
 	return brain.flash.global_position if brain.flash else brain.eyes.eye()
 
 
-# Eyes ignore squadmates. Both sight and the visible shot must clear them.
 func line() -> bool:
-	if not brain.eyes.sees or not is_instance_valid(brain.eyes.prey):
-		return false
-	var spot: Vector3 = brain.eyes.spot()+Vector3.UP
-	var skip := [body.get_rid()]
-	return game.ray(brain.eyes.eye(),spot,skip).get("collider")==brain.eyes.prey \
-		and game.ray(muzzle(),spot,skip).get("collider")==brain.eyes.prey
+	return brain.eyes.clear_from(muzzle())
 
 
 # The warning belongs to one target. A different defender, a lost contact
@@ -43,17 +40,13 @@ func engage(ticks: int) -> bool:
 
 
 func tracking() -> bool:
-	if not brain.eyes.sees or not is_instance_valid(marked) or marked!=brain.eyes.prey:
-		return false
-	if marked==brain.eyes.body_of(game.player):
-		return game.hp>0
-	return marked in game.allies and int(marked.get_meta("hp",0))>0
+	return brain.eyes.tracks(marked)
 
 
 # Check again at release, even between the staggered vision samples.
 func clear_shot() -> bool:
 	return tracking() and body.position.distance_to(marked.position)<=brain.spec.range \
-		and brain.eyes.views(marked) and line() and game.ray(brain.eyes.eye(),muzzle(),[body.get_rid()]).is_empty()
+		and brain.eyes.views(marked) and line()
 
 
 # Brain owns the short attack. Check its turn as well, including the
@@ -76,6 +69,18 @@ func crowded(distance: float) -> bool:
 	return sidestep(brain.eyes.spot(),brain.reach+1.5)
 
 
+# A direct warning grows smoothly over the last 0.3 seconds. An attack
+# aimed elsewhere has a smaller, steady light, even without colour cues.
+func warn(size: float, tint: Color) -> void:
+	var direct: bool = tracking() and marked==brain.eyes.body_of(game.player)
+	var growth := 1.0-smoothstep(0.0,18.0,float(left))
+	var width := size*(1.0+.25*growth if direct else .65)
+	if not glint or not glint.visible:
+		shine(width,tint)
+	else:
+		glint.scale = Vector3.ONE*width
+
+
 func break_aim() -> void:
 	cancel()
 	brain.enter("patrol")
@@ -85,14 +90,84 @@ func break_aim() -> void:
 
 # Give an obstructed shooter a way out of the queue without charging.
 func sidestep(at: Vector3, space: float) -> bool:
-	brain.enter("cover")
 	var out := -flat_to(at)
 	var way := out.cross(Vector3.UP)*spin+out*clampf((space-body.position.distance_to(at))*.3,0,1)
 	brain.legs.crowd()
-	var hit: KinematicCollision3D = brain.legs.shift(way+brain.legs.push*1.5,brain.spec.speed,at)
+	way = (way+brain.legs.push*1.5).normalized()
+	# The fallback when no cover exit was available must also have ground.
+	if not footing:
+		footing = Cover.new(brain)
+	if not footing.supported(body.position,body.position+way*.55):
+		spin = -spin
+		brain.enter("patrol")
+		brain.face(at)
+		return true
+	brain.enter("cover")
+	var hit: KinematicCollision3D = brain.legs.shift(way,brain.spec.speed,at)
 	if hit and hit.get_collider() is StaticBody3D:
 		spin = -spin
 	return true
+
+
+# Look for a local step first. Leave the queue by a longer route only
+# when both sides are boxed in. A crossing reserves space, never a shot.
+func make_space(space: float) -> bool:
+	if not footing:
+		footing = Cover.new(brain)
+	var at: Vector3 = brain.eyes.contact()
+	post = footing.peek(body.position,at) if brain.squad else Vector3.INF
+	if not post.is_finite() and brain.squad and brain.squad.now>=next_flank and brain.squad.brains.size()>=3:
+		next_flank = brain.squad.now+180
+		post = footing.side_route(at,spin,space)
+		routed = post.is_finite()
+	if routed:
+		body.set_meta("repath",0)
+	phase(REPOSITION,320 if routed else 84)
+	reposition(space)
+	return true
+
+
+func reposition(space: float) -> void:
+	if not routed:
+		cross_to_post(space,72)
+		return
+	brain.enter("cover")
+	if left<=0 or brain.eyes.unseen>130 or brain.legs.go(post,1.0,0.0,.5):
+		routed = false
+		post = Vector3.INF
+		body.set_meta("repath",0)
+		step = -1
+
+
+func cancel() -> void:
+	if step==REPOSITION:
+		routed = false
+		post = Vector3.INF
+		body.set_meta("repath",0)
+	super()
+
+
+# Hold a supported exit long enough to cross a blind corner. If another
+# body cuts in after it was chosen, free the spot and try the other side.
+func cross_to_post(space: float, resume: int) -> void:
+	brain.enter("cover")
+	if left<=0 or (left<resume and line()):
+		step = -1
+		post = Vector3.INF
+		return
+	var at: Vector3 = brain.eyes.contact()
+	if not post.is_finite():
+		sidestep(at,space)
+		return
+	var way := (post-body.position)*Vector3(1,0,1)
+	if way.length()<=.15:
+		step = -1
+		post = Vector3.INF
+		return
+	var hit: KinematicCollision3D = brain.legs.shift(way,minf(brain.spec.speed,way.length()*60),at)
+	if hit and hit.get_normal().dot(way.normalized())<-.35:
+		spin = 1.0 if way.dot(flat_to(at).cross(Vector3.UP))>0 else -1.0
+		post = Vector3.INF
 
 
 # A released round counts even on a miss. Suppression can hit scenery only.

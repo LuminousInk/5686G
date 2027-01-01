@@ -16,14 +16,14 @@ func act(distance: float) -> bool:
 	rest = maxi(0,rest-1)
 	if not brain.eyes.sees or distance>brain.spec.range:
 		return false
-	# The slow spool can begin behind moving squadmates. Only release on
-	# a clear line, and move aside if it did not open in time.
+	if rest==0 and not line():
+		return make_space(9.0)
 	if rest==0 and engage(240):
 		before_stream = fired
 		brain.enter("attack")
-		shine(.3,Color("ffd070"))
 		sound("click",.7)
 		phase(SPIN,34)
+		warn(.3,Color("ffd070"))
 	elif rest==0 or not line():
 		return sidestep(brain.eyes.spot(),brain.spec.range*.55)
 	elif distance>brain.spec.range*.55:
@@ -37,6 +37,9 @@ func act(distance: float) -> bool:
 func run() -> void:
 	super()
 	left -= 1
+	if step==REPOSITION:
+		reposition(9.0)
+		return
 	if step!=COOL and not tracking():
 		interrupt_stream()
 		return
@@ -44,7 +47,9 @@ func run() -> void:
 	brain.face(at,.03)
 	match step:
 		SPIN:
-			if left<=0:
+			if left>0:
+				warn(.3,Color("ffd070"))
+			else:
 				shine(0)
 				burst = ROUNDS
 				phase(STREAM,1)

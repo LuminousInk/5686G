@@ -1,8 +1,11 @@
 class_name DriveInput
 extends RefCounted
 
+# Even a trace of pedal input releases the hill hold and requests a gear.
+const TRIGGER_REST := .04
 var waiting_shift := false
 var waiting_a: Array[int] = []
+var view_held: Array[int] = []
 
 
 # Sprint and First Watch's interact button also mean boost behind the wheel.
@@ -10,9 +13,12 @@ var waiting_a: Array[int] = []
 func board(pads: Array[int]) -> void:
 	waiting_shift = Input.is_physical_key_pressed(KEY_SHIFT)
 	waiting_a.clear()
+	view_held.clear()
 	for pad in pads:
 		if Input.is_joy_button_pressed(pad,JOY_BUTTON_A):
 			waiting_a.append(pad)
+		if Input.is_joy_button_pressed(pad,JOY_BUTTON_RIGHT_STICK):
+			view_held.append(pad)
 
 
 # One tick of driving from keys, mouse, touch and gamepad together.
@@ -38,10 +44,16 @@ func read(car, thumbs, axis: Vector2, pads: Array[int]) -> void:
 	for pad in pads:
 		var stick := Input.get_joy_axis(pad,JOY_AXIS_LEFT_X)
 		pedals.x -= stick if absf(stick)>.14 else 0.0
-		pedals.y += Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_RIGHT)-Input.get_joy_axis(pad,JOY_AXIS_TRIGGER_LEFT)
+		pedals.y += pedal(pad,JOY_AXIS_TRIGGER_RIGHT)-pedal(pad,JOY_AXIS_TRIGGER_LEFT)
 		var gaze := Vector2(Input.get_joy_axis(pad,JOY_AXIS_RIGHT_X),Input.get_joy_axis(pad,JOY_AXIS_RIGHT_Y))
 		if gaze.length()>.16:
 			car.look(gaze*.045)
+		# Clicking the look stick uses the same view switch and model limits as C.
+		if not Input.is_joy_button_pressed(pad,JOY_BUTTON_RIGHT_STICK):
+			view_held.erase(pad)
+		elif not view_held.has(pad):
+			view_held.append(pad)
+			car.toggle_camera()
 		hand = hand or Input.is_joy_button_pressed(pad,JOY_BUTTON_B)
 		var a := Input.is_joy_button_pressed(pad,JOY_BUTTON_A)
 		if not a:
@@ -59,3 +71,8 @@ func read(car, thumbs, axis: Vector2, pads: Array[int]) -> void:
 		car.fire_vehicle_weapon("hood_mount")
 	if lob:
 		car.lob.throw()
+
+
+static func pedal(pad: int, trigger: JoyAxis) -> float:
+	var value := Input.get_joy_axis(pad,trigger)
+	return value if value>TRIGGER_REST else 0.0

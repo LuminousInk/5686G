@@ -5,17 +5,21 @@ extends Control
 var spots := []
 var small := 16
 var dim := .7
+var stroke := 2.
 
 
 func box_line(box: Rect2, fade := 1.0) -> void:
-	for side: Rect2 in [Rect2(box.position,Vector2(box.size.x,2)),Rect2(box.position.x,box.end.y-2,box.size.x,2),Rect2(box.position,Vector2(2,box.size.y)),Rect2(box.end.x-2,box.position.y,2,box.size.y)]:
+	for side: Rect2 in [Rect2(box.position,Vector2(box.size.x,stroke)),
+			Rect2(box.position.x,box.end.y-stroke,box.size.x,stroke),
+			Rect2(box.position,Vector2(stroke,box.size.y)),
+			Rect2(box.end.x-stroke,box.position.y,stroke,box.size.y)]:
 		HudArt.line(self,side,fade)
 
 
 # A rule that turns down at its right end, as on the page header and item cells.
 func bracket(box: Rect2, drop := 12.0) -> void:
-	HudArt.line(self,Rect2(box.position,Vector2(box.size.x,2)))
-	HudArt.line(self,Rect2(box.end.x-2,box.position.y,2,drop))
+	HudArt.line(self,Rect2(box.position,Vector2(box.size.x,stroke)))
+	HudArt.line(self,Rect2(box.end.x-stroke,box.position.y,stroke,drop))
 
 
 func draw_rows(box: Rect2, rows: Array, chosen: int, side := -1, min_height := 0., label := Callable()) -> void:

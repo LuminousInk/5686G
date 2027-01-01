@@ -5,13 +5,29 @@ const START=9140.0
 const APPROACH=8240.0
 const END=11380.0
 const DALLAS=13948.0
+const Iron = preload("iron_roles.gd")
 
 func run() -> void:
-	var zone = load("res://main.tscn").instantiate()
-	root.add_child(zone)
-	for i in 15:
-		await physics_frame
-	game = zone.get_node("Game")
+	var desk := preload("../asset-pipeline/metroplex/checks/arrival.gd").new()
+	var from_yard := OS.get_environment("NORTH_FROM_YARD")=="1"
+	# Keep the original depot-start fixture's exact actor and car transforms.
+	# For the separate highway approach, exercise the title and cache gate.
+	if from_yard:
+		var zone = load("res://main.tscn").instantiate()
+		root.add_child(zone)
+		for i in 15:
+			await physics_frame
+		game = zone.get_node("Game")
+	else:
+		if not await desk.open(self) or not await desk.land("capitol"):
+			printerr("Travel desk unavailable")
+			await desk.close()
+			quit(1)
+			return
+		game = desk.host.game
+	# Only an explicit 0 tests the fallback bodies. The default remains strict.
+	var fallback := OS.get_environment("NORTH_MODELS")=="0"
+	print("HIGHWAY ", "fallback bodies" if fallback else "required models")
 	var player = game.player
 	for child in player.get_children():
 		if child.get_script()==preload("res://gameplay/player_input.gd"):
@@ -19,7 +35,7 @@ func run() -> void:
 	var car=game.car
 	var world=game.corridor
 	var road=world.roads[0]
-	if OS.get_environment("NORTH_FROM_YARD")=="1":
+	if from_yard:
 		if not await roundhouse_start():
 			printerr("Could not reach the northbound lane from the Roundhouse")
 			quit(1)
@@ -28,6 +44,7 @@ func run() -> void:
 		player.position = car.position+Vector3(1.6,-.52,0)
 		if not car.enter_vehicle():
 			printerr("Could not mount the buggy")
+			await desk.close()
 			quit(1)
 			return
 		# Preserve the short cold-entry fixture. The longer drive can also
@@ -124,11 +141,15 @@ func run() -> void:
 			var body=sec.get_node_or_null(sites[key][1]) if sec else null
 			var mounted: bool=body!=null and not body.get_meta("placeholder_pending",true)
 			mounted=mounted and body.get_meta("resolved_path","")!="" and body.get_meta("resolved_path")==body.get_meta("mesh_path","")
-			reached[key]=mounted
-			print("At ",key," mesh ",sites[key][1]," mounted ",mounted)
+			var pending: bool=body!=null and body.get_meta("placeholder_pending",false) and body.get_meta("resolved_path","")==""
+			var expected: String=sites[key][0]+"_"+sites[key][1]
+			reached[key]=(pending if fallback else mounted) and body.get_meta("instance_id","")==expected \
+				and Iron.verify(sites[key][0],sec,[],"0" if fallback else "1")
+			print("At ",key," mesh ",sites[key][1]," mounted ",mounted," pending ",pending," verified ",reached[key])
 		if north>=finish:
 			car.drive(Vector2.ZERO,true)
 			print("Distance ",traveled," m max lane error ",max_drift," ticks ",tick," ",reached)
+			await desk.close()
 			quit(0 if reached.size()==sites.size() and not reached.values().has(false) else 1)
 			return
 		var look: float=clampf(vv*.78,7.,16.)
@@ -138,4 +159,5 @@ func run() -> void:
 		var steer: float=clampf(deflection*lerpf(2.5,4.5,clampf(vv/18,0,1)),-1,1)
 		var speed_limit:=18.
 		car.drive(Vector2(steer,clampf((speed_limit-vv)*.22,-.6,.82)))
+	await desk.close()
 	quit(1)

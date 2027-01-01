@@ -71,7 +71,9 @@ func scrap_junk() -> bool:
 	var before: int = game.bag.count("metal_scrap")
 	var extra: int = game.progress.bonus("metal")
 	if not game.bag.scrap(junk.map(func(id): return items[id].yields),extra):
-		receipt = "No junk to scrap" if junk.is_empty() else "No room. Junk kept."
+		receipt = "No junk to scrap" if junk.is_empty() else PadPages.scrap_preview(game).shortage
+		if receipt.is_empty():
+			receipt = "Could not scrap. Junk kept."
 		return false
 	junk.clear()
 	if tab==0:
@@ -185,21 +187,27 @@ func setting_nudge(id: String, way: int) -> void:
 	GameSettings.nudge(game,id,way)
 
 
+func close() -> void:
+	tab = -1
+	game.modal = ""
+	receipt = ""
+	revision += 1
+
+
 func input_key(key: int) -> void:
 	if tab<0:
 		return
 	if key in [KEY_ESCAPE,KEY_TAB] or (key==KEY_I and game.watch):
 		if not game.wrist.up():
 			cue()
-		tab = -1
-		game.modal = ""
-		receipt = ""
-		revision += 1
+		close()
 		return
 	if key==KEY_KP_ENTER:
 		key = KEY_ENTER
 	if tab==4 and key in [KEY_LEFT,KEY_RIGHT,KEY_ENTER]:
 		setting_nudge(GameSettings.ROWS[cursor][0],-1 if key==KEY_LEFT else 1)
+		receipt = ""
+		revision += 1
 		cue()
 		return
 	match key:
@@ -234,6 +242,10 @@ func input_key(key: int) -> void:
 				receipt = "Select a site in the yard"
 			elif tab==3:
 				var known := PadPages.known(game)
+				if cursor<known.size() and PadPages.watch_record(game,known[cursor]):
+					close()
+					game.watch.open_record(1)
+					return
 				if cursor<known.size() and not game.story.finished(known[cursor]):
 					game.story.tracked = known[cursor]
 					receipt = "Following objective"

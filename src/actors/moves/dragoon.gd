@@ -5,6 +5,7 @@ extends Ploy
 enum {DRAW,GATHER,SPRING,WINDED}
 const BLAST := 2.7
 var mark := Vector3.INF
+var focus: Node3D
 var ring: MeshInstance3D
 var barb := 0
 
@@ -19,9 +20,10 @@ func act(distance: float) -> bool:
 	barb = maxi(0,barb-1)
 	if not brain.eyes.sees:
 		return false
-	if rest==0 and distance>5 and distance<14 and turn("claws",190):
-		mark = brain.legs.landing(brain.eyes.spot())
-		if mark!=Vector3.INF:
+	if rest==0 and distance>5 and distance<14:
+		mark = brain.legs.landing(brain.eyes.contact())
+		if mark!=Vector3.INF and turn("claws",190):
+			focus = brain.eyes.prey
 			brain.enter("attack")
 			brain.say("charge")
 			sound("blast",1.6,-6)
@@ -29,6 +31,7 @@ func act(distance: float) -> bool:
 			return true
 	if barb==0 and distance>8 and distance<26 and turn("guns",70):
 		brain.enter("attack")
+		focus = brain.eyes.prey
 		phase(DRAW,30)
 		return true
 	return false
@@ -36,15 +39,24 @@ func act(distance: float) -> bool:
 
 func run() -> void:
 	left -= 1
+	# Once the ring locks in, the leap goes there even if the target moves.
+	if (step==DRAW or (step==GATHER and left>16)) and not brain.eyes.tracks(focus):
+		cancel()
+		brain.enter("patrol")
+		return
 	match step:
 		DRAW:
-			brain.face(brain.eyes.spot(),.1)
+			brain.face(brain.eyes.contact(),.1)
 			brain.posture(Vector2(-.12,0))
 			shine(.35,Color("b6ff5a"))
 			if left<=0:
+				var from: Vector3 = body.position+Vector3.UP*1.5-body.basis.z*.9
+				if body.position.distance_to(focus.position)>26 or not brain.eyes.views(focus) or not brain.eyes.clear_from(from):
+					cancel()
+					brain.enter("patrol")
+					return
 				shine(0)
 				brain.swing()
-				var from: Vector3 = body.position+Vector3.UP*1.5-body.basis.z*.9
 				# Leads a runner a little, so changing direction beats it.
 				var lead: Vector3 = game.player.velocity*Vector3(1,0,1)*.35 if brain.eyes.prey==game.player else Vector3.ZERO
 				for i in ([-.09,0,.09] if brain.rage else [0]):
@@ -56,7 +68,7 @@ func run() -> void:
 		GATHER:
 			# The spot is fixed two thirds of the way through. Move after that.
 			if left>16:
-				var seen: Vector3 = brain.legs.landing(brain.eyes.spot())
+				var seen: Vector3 = brain.legs.landing(brain.eyes.contact())
 				mark = seen if seen!=Vector3.INF else mark
 			target(1.0-left/46.0)
 			brain.face(mark,.1)
@@ -88,6 +100,10 @@ func landed(_on: Object) -> void:
 
 
 func cancel() -> void:
+	if step==DRAW:
+		barb = maxi(barb,45)
+	if step in [GATHER,SPRING,WINDED]:
+		rest = maxi(rest,75)
 	super()
 	target(-1)
 

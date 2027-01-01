@@ -1,35 +1,8 @@
 extends "res://tests/wrist_start.gd"
 
 # Native inventory input after a signed New Game. See wrist_start.gd for flags.
-var screen: PadScreen
-
 func _initialize() -> void:
 	run.call_deferred()
-
-func tap(point: Vector2) -> void:
-	for down in [true,false]:
-		var event := InputEventScreenTouch.new()
-		event.position = point
-		event.index = 3
-		event.pressed = down
-		root.push_input(event,true)
-
-
-func mouse(point: Vector2, button: int) -> void:
-	for down in [true,false]:
-		var event := InputEventMouseButton.new()
-		event.position = point
-		event.button_index = button
-		event.pressed = down
-		root.push_input(event,true)
-
-
-func spot(field: String, value: Variant) -> Vector2:
-	for cell in screen.spots:
-		if cell.has(field) and cell[field]==value:
-			return screen.get_global_transform_with_canvas()*cell.rect.get_center()
-	return Vector2.INF
-
 
 func cells_fit(surface: PadScreen, tube := false) -> bool:
 	var physical := root.get_screen_transform()*surface.get_global_transform_with_canvas()
@@ -157,6 +130,14 @@ func controls() -> void:
 	check(game.pad.tab==0 and screen.kind=="pad" and not surface.spots.is_empty(),"Y opens a live inventory page")
 	check(game.pad.cursor==game.convoy.profile.job,"Inventory highlights the issued gun")
 	if game.wrist.up():
+		for i in 32:
+			await process_frame
+		var point := wrist_tab_point(1)
+		if point.is_finite():
+			if Front.touch: tap(point)
+			else: mouse(point,MOUSE_BUTTON_LEFT)
+		check(game.pad.tab==1,"A projected input hits the real Resources tab")
+		key(KEY_Q)
 		joy(JOY_BUTTON_RIGHT_STICK)
 		await settle()
 		check(game.wrist.enlarged and not screen.spots.is_empty(),"R3 opens the enlarged display")
@@ -194,6 +175,7 @@ func controls() -> void:
 
 func motion() -> void:
 	var wrist: WristPad = game.wrist
+	wrist.advance_lift(false,1.)
 	check(WristPad.fits(Vector2(1280,720)) and not WristPad.fits(Vector2(844,390)) and not WristPad.fits(Vector2(720,1280)),"Physical glass requires a readable displayed size")
 	wrist.advance_lift(true,.2)
 	var halfway := wrist.lift
@@ -216,7 +198,7 @@ func motion() -> void:
 func desktop_route() -> void:
 	Prefs.options.contrast = 1
 	key(KEY_I)
-	await settle()
+	await check_redraws(screen)
 	mouse(spot("tab",1),MOUSE_BUTTON_LEFT)
 	await settle()
 	mouse(spot("row",0),MOUSE_BUTTON_WHEEL_UP)
@@ -239,25 +221,48 @@ func desktop_route() -> void:
 
 func scrap_and_save() -> void:
 	var start: Vector3 = game.player.position
-	game.player.position = game.pad.bodies.toolbox.position+Vector3.UP*.4
-	check(game.pad.collect("toolbox"),"Collect a repair kit through the existing pickup verb")
+	var batch := ["toolbox","supply_crate"]
+	for id in batch:
+		game.player.position = game.pad.bodies[id].position+Vector3.UP*.4
+		check(game.pad.collect(id),"Collect "+id+" through the existing pickup verb")
 	game.player.position = start
 	var before: Dictionary = game.bag.stock.duplicate()
 	key(KEY_F5)
 	key(KEY_I)
 	for step in game.convoy.profile.job+1:
 		key(KEY_UP)
-	var fill: int = game.bag.limit("metal_scrap")-game.bag.count("metal_scrap")
-	game.bag.exchange({"metal_scrap":fill})
+	var preview: Dictionary = PadPages.build(game,"pad",game.pad.cursor).detail
+	var metal: int = 43+game.progress.bonus("metal")
+	check(metal>43 and preview.stats.size()==6 and ["Metal","+%d" % metal] in preview.stats and ["Water","+5"] in preview.stats,"Preview both pickups with the Settlers bonus once")
+	var fill: int = game.bag.limit("water")-game.bag.count("water")-2
+	game.bag.exchange({"water":fill})
 	var full: Dictionary = game.bag.stock.duplicate()
 	key(KEY_X)
-	check(game.pad.junk==["toolbox"] and game.bag.stock==full and "No room" in game.pad.receipt,"Full stack preserves the entire scrap batch")
-	game.bag.exchange({"metal_scrap":-fill})
+	check(game.pad.junk==batch and game.bag.stock==full and "3 more water" in game.pad.receipt,"A partial stack reports its shortfall and keeps the entire batch")
+	game.bag.exchange({"water":-fill})
 	key(KEY_X)
-	check(game.pad.junk.is_empty() and game.bag.count("metal_scrap")>before.metal_scrap and game.pad.cursor==game.pad.row_count()-1,"Scrap all returns the cursor to a live row")
+	check(game.pad.junk.is_empty() and game.pad.cursor==game.pad.row_count()-1,"Scrap all returns the cursor to a live row")
+	check(game.bag.count("metal_scrap")==before.metal_scrap+metal and game.bag.count("water")==before.water+5,"Scrapped amounts match the preview")
 	key(KEY_I)
 	key(KEY_F9)
-	check(game.bag.stock==before and game.pad.junk==["toolbox"] and not game.pad.bodies.toolbox.visible,"F5 and F9 restore the pending pickup and all inventory counts")
+	check(game.bag.stock==before and game.pad.junk==batch and not game.pad.bodies.toolbox.visible and not game.pad.bodies.supply_crate.visible,"F5 and F9 restore pending pickups and all inventory counts")
+
+
+func loaded_touch() -> void:
+	var previous := root.size
+	key(KEY_I)
+	for size in [Vector2i(320,480),Vector2i(480,320)]:
+		root.size = size
+		await settle()
+		tap(spot("tab",1))
+		await settle()
+		var ready: bool = game.pad.tab==1 and cells_fit(screen)
+		for id in ["R","H","J","X","Tab"]:
+			ready = ready and spot("key",id).is_finite()
+		check(ready,"All five Resources actions leave two visible rows after loading junk at "+str(size))
+	tap(spot("key","Tab"))
+	root.size = previous
+	await settle()
 
 
 func run() -> void:
@@ -269,12 +274,17 @@ func run() -> void:
 	screen = game.hud.screen
 	await controls()
 	await motion()
+	supply_cards()
+	await watch_leads()
 	if Front.touch:
 		await tube_layout()
 		await touch_route()
 	else:
 		await desktop_route()
 	scrap_and_save()
+	if Front.touch:
+		await loaded_touch()
+	await dawn_card()
 	for kind in ["AudioStreamPlayer","AudioStreamPlayer2D","AudioStreamPlayer3D"]:
 		for n in current_scene.find_children("*",kind,true,false):
 			n.stop()

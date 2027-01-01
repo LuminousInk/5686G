@@ -85,10 +85,7 @@ func max_hull() -> int:
 
 
 func enter_vehicle() -> bool:
-	if driving or game.hp<=0 or game.modal or not space.board_near():
-		return false
-	if game.watch!=null and (not game.convoy.active() or not "truck" in game.convoy.fixed):
-		game.notify("The convoy truck needs repair first.")
+	if not space.can_board():
 		return false
 	# A load still setting the truck down must not pull it back from under its driver.
 	landed = 0
@@ -96,14 +93,7 @@ func enter_vehicle() -> bool:
 	driving = true
 	running = true
 	settle()
-	game.player.set_physics_process(false)
-	game.player.collision_layer = 0
-	# The hidden driver rides at the origin and must not count as a knock.
-	add_collision_exception_with(game.player)
-	parting = 0
-	game.player.hide()
-	game.yard.select(-1)
-	game.conversation.camera.make_current()
+	space.seat_driver()
 	view.start()
 	if hp==0:
 		game.notify("Hull wrecked   ·   Repair to drive")
@@ -130,15 +120,7 @@ func leave(at: Vector3) -> void:
 	boost.reset()
 	drive(Vector2.ZERO)
 	view.stop()
-	game.player.position = at
-	game.player.velocity = Vector3.ZERO
-	game.player.collision_layer = 1
-	# The driver is swept from the seat to the ground next tick, and would shove the truck on the way.
-	parting = 4
-	game.player.show()
-	game.player.set_physics_process(true)
-	game.player.rotation.y = rotation.y+PI
-	game.player.camera.make_current()
+	space.release_driver(at)
 
 
 func toggle_camera() -> void:

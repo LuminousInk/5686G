@@ -10,6 +10,8 @@ const PICKUPS := {"dealey_last_coach_radio":"radio", "dealey_union_supper":"bean
 const BRACKETED := ["deck","travel","hotelblade","autoparts"]
 var travel := preload("arrival.gd").new()
 var source_only := OS.get_environment("DFW_SOURCE_ONLY")=="1"
+var targets := OS.get_cmdline_user_args()
+var layout := ""
 var rays: PhysicsDirectSpaceState3D
 var index: Dictionary
 var districts: Dictionary
@@ -37,7 +39,7 @@ func run() -> void:
 	if records is Dictionary:
 		index = records
 	if not source_only:
-		var layout := travel.generation(index,KIT)
+		layout = travel.generation(index,KIT)
 		if layout.is_empty():
 			print("METROPLEX_HOLD missing or mixed source generation")
 			quit(1)
@@ -45,7 +47,7 @@ func run() -> void:
 		# catalog.py verifies signage and exact map bytes. maps.gd checks GPU bindings.
 		print("METROPLEX glb_generation=",layout)
 	var visited := {}
-	for key in OS.get_cmdline_user_args():
+	for key in targets:
 		if not EXPECTED.has(key) or not districts.has(key) or visited.has(key):
 			print("METROPLEX_HOLD unexpected or duplicate district ",key)
 			quit(1)
@@ -63,6 +65,7 @@ func run() -> void:
 		ledger.store_csv_line(["sector","role","asset_tag","node","x","y","z","yaw","gap","triangles"])
 	if not await travel.open(self):
 		print("METROPLEX_HOLD travel desk unavailable")
+		await travel.close()
 		quit(1)
 		return
 	for key in visited:
@@ -72,7 +75,7 @@ func run() -> void:
 			break
 		await visit(key)
 	print("SOURCE_ONLY" if source_only else "SURVEY"," errors=",failed," district_instances=",total)
-	await travel.host.shutdown()
+	await travel.close()
 	quit(1 if failed or (not source_only and total==0) else 0)
 
 
@@ -123,7 +126,7 @@ func visit(key: String) -> void:
 				failed += 1
 				continue
 			var model := pickup_mesh(part,path)
-			if model==null or model.mesh!=scene_mesh(site.models[role]):
+			if model==null or model.mesh!=travel.scene_mesh(site.models[role]):
 				failed += 1
 				continue
 			var gap := clearance(site,site.global_transform.affine_inverse()*part.global_transform,contacts(model.mesh),part)
@@ -154,29 +157,16 @@ func exact_site(sector: Node, site, key: String) -> bool:
 	for role: String in districts[key]:
 		var model := site.models.get(role) as PackedScene
 		var record: Variant = index.get(role)
-		if not model or model.resource_path!=KIT+role+".glb" or not record is Dictionary \
-				or not record.get("spec") is Array or record.spec.size()<2 or not record.has("ls_tag") \
-				or not record.has("triangles") or not record.has("texture_edge"):
+		if not model or model.resource_path!=KIT+role+".glb" or not record is Dictionary:
 			return false
 	for role: String in site.batches:
 		if not site.models.has(role) or role in PICKUPS.values() or not site.meshes.get(role) is Mesh \
-				or site.meshes[role]!=scene_mesh(site.models[role]) or site.batches[role].is_empty():
+				or site.meshes[role]!=travel.scene_mesh(site.models[role]) or site.batches[role].is_empty():
 			return false
 	for child in site.get_children():
 		if child.has_meta("source_role") and not site.batches.has(child.get_meta("source_role")):
 			return false
 	return true
-
-
-func scene_mesh(scene: PackedScene) -> Mesh:
-	# Inspect the already-prefetched mesh instead of instantiating a second scene.
-	var state := scene.get_state()
-	for node in state.get_node_count():
-		if state.get_node_type(node)==&"MeshInstance3D":
-			for prop in state.get_node_property_count(node):
-				if state.get_node_property_name(node,prop)==&"mesh":
-					return state.get_node_property_value(node,prop) as Mesh
-	return null
 
 
 func pickup_mesh(part: Node, path: String) -> MeshInstance3D:
@@ -188,6 +178,9 @@ func pickup_mesh(part: Node, path: String) -> MeshInstance3D:
 	var meshes: Array[Node] = models[0].find_children("*","MeshInstance3D",true,false)
 	if meshes.size()!=1 or not meshes[0].mesh or not meshes[0].is_visible_in_tree():
 		return null
+	for surface in meshes[0].mesh.get_surface_count():
+		if meshes[0].get_active_material(surface)!=meshes[0].mesh.surface_get_material(surface):
+			return null
 	return meshes[0]
 
 
@@ -268,7 +261,7 @@ func check_clusters(site, role: String, source: Mesh, poses: Array, budget: Arra
 		if not child.has_meta("source_role") or child.get_meta("source_role")!=role:
 			continue
 		var data: MultiMesh = child.multimesh if child is MultiMeshInstance3D else null
-		if not data or data.mesh!=source or not child.is_visible_in_tree() or data.instance_count==0 \
+		if not data or data.mesh!=source or child.material_override or not child.is_visible_in_tree() or data.instance_count==0 \
 				or data.visible_instance_count not in [-1,data.instance_count]:
 			failed += 1
 			continue

@@ -39,11 +39,10 @@ var was_up := false
 var enlarged := false
 var mounted := false
 
-
 # The same page renderer, sized for the tube.
 class Page extends PadScreen:
-	func _process(_delta: float) -> void:
-		if game.wrist.visible and game.pad.tab>=0:
+	func _process(delta: float) -> void:
+		if game.wrist.visible and game.pad.tab>=0 and wrist_layout.needs_redraw(self,delta):
 			kind = "pad"
 			queue_redraw()
 
@@ -82,6 +81,7 @@ func setup(session) -> void:
 	light(Vector3(.4,.05,-.1),Color("b9cfe0"),.5,1.2)
 	glow = light(Vector3(0,0,-.085),HudArt.INK,0,.16)
 	glow.light_specular = 0
+	process_mode = Node.PROCESS_MODE_ALWAYS # Finish lowering behind the paused TX-77 record.
 	mounted = true
 
 
@@ -109,7 +109,6 @@ static func fit() -> Node3D:
 		instance.free()
 		return null
 	return instance as Node3D
-
 
 func light(at: Vector3, color: Color, energy: float, reach: float) -> OmniLight3D:
 	var lamp := OmniLight3D.new()
@@ -208,7 +207,7 @@ func advance_lift(raised: bool, delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	if not mounted:
+	if not mounted or (get_tree().paused and not was_up and lift<=0):
 		return
 	var raised := up()
 	advance_lift(raised,delta)

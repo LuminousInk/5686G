@@ -10,8 +10,7 @@ const PERKS := {
 }
 const USES := {
 	"wood_scrap":"Yard walls, barricades and magazines.","metal_scrap":"Weapon mods, yard pieces and repairs.",
-	"circuitry":"Optics, turrets and vehicle guns.","rubber":"Receivers, compensators and repairs.",
-	"food":"Restores health.","water":"Restores up to 45 AP."
+	"circuitry":"Optics, turrets and vehicle guns.","rubber":"Receivers, compensators and repairs."
 }
 const HELP := {"sensitivity":"How far the view turns for each move of the mouse.","motion":"Steps, landings and leaning move the view. Aim is never affected.","fov":"Wider shows more at the edges. Aiming still narrows it.",
 	"master":"Everything at once.","sfx":"Weapons, vehicles, footsteps and menus.","music":"Score.","radio":"Broadcasts and signals.",
@@ -90,11 +89,46 @@ static func items(game, cursor: int) -> Dictionary:
 	if cursor<game.armory.weapons.size()+2:
 		var id: String = ["food","water"][cursor-game.armory.weapons.size()]
 		keys.push_front(["Enter","Eat" if id=="food" else "Drink"])
-		var gain := ["HP","+%d" % (int(game.bag.catalog.food.restore_hp)+game.progress.bonus("healing"))] if id=="food" else ["AP","+45"]
-		return {"rows":rows,"keys":keys,"detail":{"title":label(id),"stats":[["Carried",str(game.bag.count(id))],gain],"text":USES[id]}}
-	var junk: Dictionary = game.pad.items[game.pad.junk[cursor-game.armory.weapons.size()-2]]
-	var batch := "Scrap this item." if game.pad.junk.size()==1 else "Scrap all %d items together." % game.pad.junk.size()
-	return {"rows":rows,"keys":keys,"detail":{"title":junk.name,"stats":junk.yields.keys().map(func(id): return [label(id),"+%d" % junk.yields[id]]),"text":batch}}
+		return {"rows":rows,"keys":keys,"detail":supply(game,id)}
+	return {"rows":rows,"keys":keys,"detail":scrap_preview(game)}
+
+
+# Preview what one unit can restore now. The live session still decides whether
+# the exchange succeeds and the receipt measures the actual change.
+static func supply(game, id: String, resource := false) -> Dictionary:
+	var food := id=="food"
+	var stat := "HP" if food else "AP"
+	var amount: int = int(game.bag.catalog.food.restore_hp)+game.progress.bonus("healing") if food else 45
+	var room: int = game.progress.max_hp()-game.hp if food else 100-game.ap
+	var count: int = game.bag.count(id)
+	var gain := "Empty" if count==0 else ("Full" if room<=0 else "+%d" % mini(room,amount))
+	var stock := "%d/%d" % [count,game.bag.limit(id)] if resource else str(count)
+	var stats := [["Carried",stock],[stat+" now",gain]]
+	if resource:
+		stats.append(["VAL",str(int(game.bag.catalog[id].value_caps))])
+	return {"title":label(id),"stats":stats,"text":"Restores up to %d %s." % [amount,stat]}
+
+
+# X always processes the whole batch. Preview all returns and the first stack
+# that cannot fit. InventoryState.scrap still decides and applies the exchange.
+static func scrap_preview(game) -> Dictionary:
+	var totals := {}
+	for pickup in game.pad.junk:
+		var yields: Dictionary = game.pad.items[pickup].yields
+		for id in yields:
+			totals[id] = totals.get(id,0)+int(yields[id])
+	if totals:
+		totals.metal_scrap = totals.get("metal_scrap",0)+game.progress.bonus("metal")
+	var rows := []
+	var shortage := ""
+	for id in totals:
+		var name := label(id.trim_suffix("_scrap"))
+		var missing: int = totals[id]+game.bag.count(id)-game.bag.limit(id)
+		if missing>0 and shortage.is_empty():
+			shortage = "Need room for %d more %s" % [missing,name.to_lower()]
+		rows.append([name,"+%d%s" % [totals[id]," !" if missing>0 else ""]])
+	var info := "Scrap this item." if game.pad.junk.size()==1 else "Total for all %d items." % game.pad.junk.size()
+	return {"title":"Scrap all","stats":rows,"text":shortage if shortage else info,"shortage":shortage}
 
 
 static func resources(game, cursor: int) -> Dictionary:
@@ -109,6 +143,8 @@ static func resources(game, cursor: int) -> Dictionary:
 			actions.push_front(["H","Eat"] if id=="food" else ["J","Drink"])
 	if game.pad.junk:
 		actions.append(["X","Scrap all"])
+	if id in ["food","water"]:
+		return {"rows":rows,"keys":actions,"detail":supply(game,id,true)}
 	return {"rows":rows,"keys":actions,"detail":{"title":label(id),
 		"stats":[["Carried","%d/%d" % [game.bag.count(id),game.bag.limit(id)]],["VAL",str(int(game.bag.catalog[id].value_caps))]],"text":USES[id]}}
 
@@ -132,12 +168,26 @@ static func perks(game, cursor: int) -> Dictionary:
 	return {"rows":rows,"keys":[["Enter","Unlock"]] if state=="Ready to unlock" else [],"detail":{"title":pick.name,"stats":[["XP",str(stats.xp)],["Points",str(stats.points())],["Status",state]],"text":PERKS.get(pick.effect,"%d") % pick.amount}}
 
 
+# The stock wake objective points at the gate, but the bell cannot be rung on
+# the signed first night. Keep that one entry in sync with the active watch.
+static func watch_record(game, id: String) -> bool:
+	return game.watch!=null and game.convoy.first_night() and id=="act1_timetable" and game.story.at(id,"wake")
+
+
 static func quests(game, cursor: int) -> Dictionary:
 	var list := known(game)
 	if list.is_empty():
 		return {"rows":[row("Nothing yet","",true)],"keys":[],"detail":{"title":"Quests","lead":"","stats":[],"text":"People in the yard will have work."}}
 	var rows := list.map(func(id): return row(game.story.specs[id].title,"Done" if game.story.finished(id) else "",game.story.finished(id),id==game.story.tracked))
 	var pick: String = list[mini(cursor,list.size()-1)]
+	var watch_index := list.find("act1_timetable")
+	if watch_index>=0 and watch_record(game,list[watch_index]):
+		rows[watch_index] = row("First Watch")
+		if pick==list[watch_index]:
+			var hint: String = game.watch.overlay.guidance_hint
+			if hint.is_empty() or not WristPad.Prefs.options.guidance:
+				hint = "Review your leads on the TX-77."
+			return {"rows":rows,"keys":[["Enter","TX-77 leads"]],"detail":{"title":"First Watch","lead":hint,"stats":[],"text":""}}
 	var quest: QuestEngine = game.story.quests[pick]
 	var log := []
 	for id in quest.history:
@@ -148,6 +198,11 @@ static func quests(game, cursor: int) -> Dictionary:
 		var active: Dictionary = game.story.active_guidance()
 		if active.get("quest","")==pick:
 			lead = String(active.get("objective",lead))
+		# A deliberate expedition marker can coexist with a pending yard bell.
+		if game.watch and pick=="act1_timetable" and game.story.at(pick,"wake") and game.convoy.day>1:
+			var pinned: bool = game.convoy.tracked==game.convoy.route and game.convoy.route in ConvoyState.CREW
+			if pinned and not game.yard.defense.active and not game.director.fighting and game.director.due()=="raid_prologue":
+				lead = "Ring the yard bell when ready to defend the gate."
 	return {"rows":rows,"keys":[] if game.story.finished(pick) else [["Enter","Follow"]],"detail":{"title":"Outcome" if game.story.finished(pick) else "Objective",
 		"lead":lead,"stats":[],"text":"\n\n".join(log)}}
 

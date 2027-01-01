@@ -35,12 +35,21 @@ func act(distance: float) -> bool:
 		return false
 	bound = 0
 	if brain.eyes.sees and distance<=brain.spec.range:
-		if rest==0 and line() and engage(130):
+		if rest>0:
+			hide()
+		elif not line():
+			# Commit to the crossing. A brief loss of sight must not pull
+			# us right back into the same crowd on the next sample.
+			post = Cover.new(brain).peek(body.position,brain.eyes.contact()) if brain.squad else Vector3.INF
+			if not post.is_finite() and crowded_flank():
+				brain.say("flanking")
+				return flank(distance)
+			phase(PEEK,70 if post.is_finite() else 42)
+			cross_to_post(preferred(),56)
+		elif engage(130):
 			aim()
-			return true
-		if rest==0:
+		else:
 			return sidestep(brain.eyes.spot(),preferred())
-		hide()
 		return true
 	# A holder can cover a reported position, never track an unseen body.
 	if role=="hold" and not brain.eyes.sees and brain.squad and brain.squad.fresh<KEEN and rest==0:
@@ -59,9 +68,18 @@ func aim(report := Vector3.INF) -> void:
 	suppress_at = report
 	brain.enter("attack")
 	brain.swing()
-	shine(.16,Color("ffc27a"))
 	burst = 3 if seasoned or role=="hold" else 2
 	phase(AIM,RAISE)
+	warn(.16,Color("ffc27a"))
+
+
+func cancel() -> void:
+	if step in [HIDE,WAIT,PEEK]:
+		post = Vector3.INF
+		shelter = Vector3.INF
+		cover = null
+		body.set_meta("repath",0)
+	super()
 
 
 func hide() -> void:
@@ -80,7 +98,7 @@ func run() -> void:
 		AIM: shooting()
 		HIDE: hiding()
 		WAIT: waiting()
-		PEEK: peeking()
+		PEEK: cross_to_post(preferred(),56)
 
 
 func shooting() -> void:
@@ -91,6 +109,8 @@ func shooting() -> void:
 	var at: Vector3 = (suppress_at if suppress else marked.position)+Vector3.UP
 	brain.face(at)
 	if left>0:
+		if glint.visible:
+			warn(.16,Color("ffc27a"))
 		return
 	if not shoot(at,suppress):
 		break_aim()
@@ -163,18 +183,17 @@ func waiting() -> void:
 	phase(PEEK if post!=Vector3.INF else -1,70)
 
 
-func peeking() -> void:
-	brain.enter("cover")
-	if brain.eyes.sees and left<56 or left<=0:
-		step = -1
-		post = Vector3.INF
-		return
-	var way := (post-body.position)*Vector3(1,0,1)
-	if way.length()>.15:
-		brain.legs.shift(way,minf(brain.spec.speed,way.length()*60),post)
-	else:
-		step = -1
-		post = Vector3.INF
+# Squad.roles coordinates multiple raiders. A lone raider behind a crowd
+# of other kinds can take the same route when no local exit is clear.
+func crowded_flank() -> bool:
+	if not brain.squad or role!="push" or brain.squad.now<next_flank or brain.squad.brains.size()<3:
+		return false
+	if brain.eyes.prey!=brain.eyes.body_of(game.player) or not brain.squad.known.is_finite():
+		return false
+	for mate in brain.squad.brains:
+		if mate!=brain and is_instance_valid(mate) and mate.ploy.can_flank:
+			return false
+	return plan_flank(spin)
 
 
 # Two legs: well out to the side first, then in on the shoulder.
@@ -206,7 +225,7 @@ func flank(distance: float) -> bool:
 		return false
 	brain.enter("cover")
 	left += 1
-	if brain.legs.go(post,1.25,0,1.0) or left>600 or (left>90 and brain.eyes.sees and distance<5):
+	if brain.legs.go(post,1.25,0,1.0) or left>600 or (left>90 and distance<5 and line()):
 		role = "push"
 		post = Vector3.INF
 		rest = 0
