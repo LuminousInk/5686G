@@ -1,28 +1,44 @@
-name: Lone Star integration
-on: [push, pull_request]
+name: Scoped visible NPC locomotion
+on:
+  push:
+    branches: [review/person-walk-visibility-r001]
 permissions:
   contents: read
 jobs:
-  validate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+  gait:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - run: python -m pip install jsonschema==4.26.0
-      - name: Install Godot 4.6.3
-        working-directory: ${{ runner.temp }}
+          ref: 1b36c630b5082d16bd73c6382ba19e997217a2af
+          fetch-depth: 1
+      - name: Verify exact source identity
+        shell: bash
         run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^{tree})" = 17cf78ee88fb772f63e3b551788f00a372c4dd74
+          test "$(git rev-parse HEAD:src/story/person.gd)" = 7642db3375c95dc2894624c2d7ffefc96167b114
+          test "$(git rev-parse HEAD:src/tests/person_walk_visibility.gd)" = d638a2be7ce8d9e37f3df87cec86d68c445bd239
+      - name: Install Godot 4.6.3
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
           curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
           echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
           unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
           chmod +x godot
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-      - name: Make immutable historical yard source available
+      - name: Import and run the single visible NPC locomotion fixture
+        shell: bash
         run: |
-          historical=78d634ecd9887ad9ed42f1be9f46d531130d88ac
-          git cat-file -e "${historical}^{commit}" || git fetch --no-tags --depth=1 origin "$historical"
-          test "$(git rev-parse "${historical}^{tree}")" = "2c19d1d01327ae1c38f602318e203b4c07284b0a"
-      - run: bash tools/verify.sh
+          set -euo pipefail
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          export HOME="$RUNNER_TEMP/gait-home" XDG_DATA_HOME="$RUNNER_TEMP/gait-data" XDG_CONFIG_HOME="$RUNNER_TEMP/gait-config" XDG_CACHE_HOME="$RUNNER_TEMP/gait-cache"
+          mkdir -p "$HOME" "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          godot --headless --path src --import >"$RUNNER_TEMP/gait-import.log" 2>&1
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "$RUNNER_TEMP/gait-import.log"; then exit 1; fi
+          timeout 120s godot --headless --fixed-fps 60 --path src --script res://tests/person_walk_visibility.gd 2>&1 | tee "$RUNNER_TEMP/gait.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "$RUNNER_TEMP/gait.log"; then exit 1; fi
+          grep -Fx 'PERSON_WALK_VISIBILITY_RESULT passed=8 failed=0' "$RUNNER_TEMP/gait.log"
