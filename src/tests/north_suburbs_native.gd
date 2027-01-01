@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Witness = preload("res://tests/north_suburbs_witness.gd")
 const Provider = preload("res://world/north/suburbs/provider.gd")
 const Houses = preload("res://world/north/suburbs/houses.gd")
 const Lanes = preload("res://world/north/suburbs/lanes.gd")
@@ -86,7 +87,12 @@ func run() -> void:
 				" triangles=",selected.mesh.get_faces().size()/3," surfaces=",selected.mesh.get_surface_count())
 	print("Prepared house files=",installed,"/",Plan.SOURCES.size())
 	var provider := Provider.new()
-	check(provider.prepare(self) and provider.districts.size()==3,"district preparation")
+	var started := Time.get_ticks_usec()
+	var prepared := provider.prepare(self)
+	print("NORTH_PROFILE standalone prepare_usec=",Time.get_ticks_usec()-started," without house import or publish")
+	check(prepared and provider.districts.size()==3,"district preparation")
+	if prepared and stock.size()==2:
+		check(Witness.profile_publication(root,position,provider,stock),"qualified publish")
 	var landscape := preload("res://world/landmarks.gd").new(self)
 	var occupied := []
 	var ids := {}

@@ -7,6 +7,8 @@ extends SceneTree
 # to the fresh user profile. Missing architecture never produces a capture.
 # --probe-streets additionally tests the real decks against the public
 # terrain in isolation, without registering a district or creating houses.
+# --expect-houses probes foundation contacts and standing entrances. Add
+# --require-openings to fail on a closed or inaccessible cabin doorway.
 const Plan = preload("res://world/north/suburbs/plan.gd")
 const Houses = preload("res://world/north/suburbs/houses.gd")
 const Provider = preload("res://world/north/suburbs/provider.gd")
@@ -23,6 +25,7 @@ var deck_contacts := 0
 var terrain_nodes := 0
 var mounted := false
 var seen := {}
+var witness := preload("res://tests/north_suburbs_witness.gd").new()
 
 
 func _initialize() -> void:
@@ -37,6 +40,10 @@ func run() -> void:
 		return
 	if captures and (not required or DisplayServer.get_name()=="headless"):
 		printerr("NORTH_SUBURBS_VISIT private architecture and display required")
+		quit(1)
+		return
+	if "--require-openings" in OS.get_cmdline_user_args() and not required:
+		printerr("Entrance qualification requires --expect-houses")
 		quit(1)
 		return
 	var scene = load("res://main.tscn").instantiate()
@@ -70,6 +77,14 @@ func run() -> void:
 	for i in 5:
 		await physics_frame
 	var ok := all_released() and seen.size()==(100 if mounted else 0)
+	if mounted or probe:
+		ok = ok and witness.joins==36 and witness.seams>0 and witness.walks==140
+		print("NORTH_STREETS joins=",witness.joins," side/seam contacts=",witness.seams," worst step=",witness.worst_step)
+		print("NORTH_WALKS capsule approaches=",witness.walks)
+	if mounted:
+		ok = ok and witness.sampled>=140 and contacts==140
+		print("NORTH_FOUNDATIONS sampled=",witness.sampled," signed gap range=",witness.gaps,
+			" clear cabin openings including return=",witness.openings,"/42")
 	ok = ok and world.find_children("NorthResidential","Marker3D",true,false).is_empty()
 	ok = ok and (not captures or captured.size()==3)
 	print("NORTH_SUBURBS_VISIT ", "PASS" if ok else "FAIL"," mounted=",mounted,
@@ -91,6 +106,7 @@ func visit(id: String) -> bool:
 	var h := Plan.heights(world.relief,centre,{})
 	game.player.position = Vector3(centre.x,h.y+1.,centre.y)
 	world.refresh(game.player.position)
+	world.terrain.collision_target = game.player
 	for tick in 2400:
 		await process_frame
 		if world.sectors.failed:
@@ -160,6 +176,10 @@ func check_streets(group: Node3D, district: Dictionary, cache: Dictionary) -> bo
 			deck_contacts += 1
 		if not ok:
 			break
+	if ok:
+		ok = witness.streets(world,district,road,ray,cache)
+	if ok:
+		ok = witness.frontage(game,district,road,group,cache)
 	if not group:
 		road.free()
 		await physics_frame
@@ -189,6 +209,8 @@ func inspect(group: Node3D, lot: Dictionary, cache: Dictionary) -> bool:
 	if DisplayServer.get_name()!="headless" and not view.multimesh.get_instance_transform(index).is_equal_approx(submitted):
 		return false
 	if not submitted.is_equal_approx(body.transform):
+		return false
+	if not witness.foundation(game,body,view.multimesh.mesh):
 		return false
 	for x in [-2.,0.,2.]:
 		for z in [-3.,0.,3.]:
