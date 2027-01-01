@@ -1,0 +1,50 @@
+name: Claude focused native checks
+on:
+  push:
+    branches: ['review/claude-**']
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: reach, script: 'reach_audit', watch: '0', touch: '', args: ''}
+          - {name: reach-base, base: true, script: 'reach_audit', watch: '0', touch: '', args: ''}
+          - {name: suite, script: 'run_all', watch: '0', touch: '', args: ''}
+          - {name: sides, script: 'act1_sides', watch: '0', touch: '', args: ''}
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - name: Keep only the new test on current main
+        if: matrix.base
+        run: git checkout origin/main -- src/beta src/gameplay src/first_watch src/story
+      - name: Official Godot 4.6.3
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: timeout 900s godot --headless --path src --import 2>&1 | tail -5
+      - name: Run
+        run: |
+          set -o pipefail
+          export XDG_DATA_HOME="$(mktemp -d)" LONESTAR_FIRST_WATCH=${{ matrix.watch }} LONESTAR_NATIVE_DESK_LOGICAL_WINDOW=1
+          cmd=(godot --headless --path src --fixed-fps 60)
+          if [ "${{ matrix.script }}" = run_all ]; then
+            export ROUNDHOUSE_TEST_SAVE="$(mktemp)"
+            cmd=(godot --headless --path src --script res://tests/run_all.gd)
+          elif [ -n "${{ matrix.script }}" ]; then
+            export LONESTAR_FRONT=1 LONESTAR_TOUCH=${{ matrix.touch }}
+            cmd+=(-s res://tests/${{ matrix.script }}.gd)
+          fi
+          timeout 1500s "${cmd[@]}" ${{ matrix.args }} 2>&1 | tee "$RUNNER_TEMP/run.log"
+          ! grep -Eq 'SCRIPT ERROR|Parse Error:|^ERROR:' "$RUNNER_TEMP/run.log"
