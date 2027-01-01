@@ -1,0 +1,84 @@
+name: Isolated First Watch faction lead clarity
+on:
+  push:
+    branches: [review/first-watch-faction-lead-clarity-r001]
+    paths: [.github/workflows/first-watch-faction-lead-clarity-r001.yml]
+permissions:
+  contents: read
+jobs:
+  faction-leads:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      EXACT_SOURCE: fbd7d9de535c45aaa3efa1edcba08ddac1866851
+      EXACT_PARENT: ee4d33e24e51ed6ae1e3861b2d5a837612a88076
+      EXACT_TREE: 8a379d583bca7bc5dda1f23eefc0f201f5b319b6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fbd7d9de535c45aaa3efa1edcba08ddac1866851
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact fixture-only identity
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXACT_SOURCE"
+          test "$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p' | paste -sd' ' -)" = "$EXACT_PARENT"
+          test "$(git rev-parse HEAD^{tree})" = "$EXACT_TREE"
+          test -z "$(git status --porcelain)"
+          test "$(git rev-parse HEAD:content/story/first_watch.json)" = 5fe9a0949aa02d64c7fbd9ad9ca75424bceab176
+          test "$(git rev-parse HEAD:src/core/convoy_state.gd)" = f2dc8366b53d933b9491f8005f648c7ada7d3b82
+          test "$(git rev-parse HEAD:src/core/camp_ledger.gd)" = c07518cd84524e83eae00b0ab27be5a25480fdb0
+          test "$(git rev-parse HEAD:src/first_watch/story/roster.gd)" = baa793f26dd0f3cfbcabee8f72c78ab151559585
+          test "$(git rev-parse HEAD:src/tests/first_watch_orders.gd)" = cc146c5ee520527cffd7499e1e237222057b6815
+      - name: Existing content validation
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check jsonschema
+          python tools/validate.py
+          python tools/validate_rpg_data.py
+      - name: Exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | tee godot-version.txt
+          grep -q '^4.6.3.stable.official.7d41c59c4' godot-version.txt
+      - name: Existing actual six-route mobile orders and Pilar delivery
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART LONESTAR_MODELS LONESTAR_ROADS V0_RELAY TRAILER_DIR
+          mkdir -p "$RUNNER_TEMP/isolated-faction-leads"/{home,data,config,cache}
+          export HOME="$RUNNER_TEMP/isolated-faction-leads/home"
+          export XDG_DATA_HOME="$RUNNER_TEMP/isolated-faction-leads/data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/isolated-faction-leads/config"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/isolated-faction-leads/cache"
+          import_log="$RUNNER_TEMP/faction-leads-import.log"
+          godot --headless --path src --import 2>&1 | tee "$import_log"
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$import_log"; then exit 1; fi
+          export LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_INEZ=clinic LONESTAR_FINAL_LEAD=pilar
+          log="$RUNNER_TEMP/faction-leads-orders.log"
+          set +e
+          godot --headless --path src --fixed-fps 60 --script res://tests/first_watch_orders.gd 2>&1 | tee "$log"
+          code=${PIPESTATUS[0]}
+          set -e
+          echo "ACTUAL_FACTION_LEADS_EXIT=$code"
+          if (( code != 0 )); then exit "$code"; fi
+          if grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|INEZ FAIL' "$log"; then exit 1; fi
+          grep -F 'six leads, one provisional order' "$log"
+          grep -F 'pilar delivered once, seven rations spent' "$log"
+          grep -Fxq 'FIRST_WATCH_INEZ_PASS clinic' "$log"
+          git diff HEAD --exit-code -- src content tools assets artifacts
+          test "$(git rev-parse HEAD^{tree})" = "$EXACT_TREE"
+          echo 'ACTUAL_FACTION_LEADS_CONTENT_AND_NATIVE_COMPLETE'
