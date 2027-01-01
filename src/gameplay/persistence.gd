@@ -8,6 +8,7 @@ const RELIEF_SLOT := "user://relief.v1.json"
 var slot := RELIEF_SLOT
 var owed := false
 var retry_at := 0
+var write_failed := false
 
 
 func _init(session) -> void:
@@ -66,6 +67,7 @@ func _prepare(text: String, legacy := false, temple := false) -> Dictionary:
 
 
 func save_game() -> bool:
+	write_failed = false
 	# The signed convoy has its own slot; do not overwrite an ordinary campaign or pre-sign draft.
 	if (slot==ConvoyState.SLOT)!=game.convoy.active() or (game.watch and not game.convoy.active()):
 		return false
@@ -77,6 +79,7 @@ func save_game() -> bool:
 	var temp := slot+".tmp"
 	var file := FileAccess.open(temp,FileAccess.WRITE)
 	if not file:
+		write_failed = true
 		return false
 	var bytes := text.to_utf8_buffer()
 	var ok := file.store_buffer(bytes)
@@ -85,14 +88,21 @@ func save_game() -> bool:
 	file.close()
 	ok = ok and FileAccess.get_file_as_bytes(temp)==bytes
 	ok = ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(temp),ProjectSettings.globalize_path(slot))==OK
+	write_failed = not ok
 	owed = owed and not ok
 	return ok
 
 
-# A wave won at the wheel cannot be saved there. Keep it owed and pay it once the driver is out.
+# A wave won at the wheel cannot be saved there; wait until the driver
+# is out. A verified on-foot snapshot whose write failed gets one delayed
+# retry too. Guard or preflight refusals do not become storage retries.
 func checkpoint() -> void:
 	retry_at = 0
-	owed = not save_game() and game.car.driving
+	var saved := save_game()
+	owed = not saved and (game.car.driving or write_failed)
+	if owed and write_failed:
+		retry_at = Engine.get_physics_frames()+2*Engine.physics_ticks_per_second
+		game.notify("Save delayed   ·   Retrying")
 
 
 func settle() -> void:

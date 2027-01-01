@@ -243,7 +243,10 @@ func _physics_process(_delta: float) -> void:
 	if fighting and not defense.active and defense.completed==cleared+1:
 		var got: Dictionary = game.bag.take(SUPPLIES)
 		game.saves.checkpoint()
-		game.notify("Wave %d clear   ·   %s" % [defense.completed,("   ".join(got.keys().map(func(id): return "+%d %s" % [got[id],PadPages.label(id)])) if got else "Bag full")+GunShelf.wave_news(game,true)+("   ·   Get out to save" if game.saves.owed else "")])
+		var save_notice := ""
+		if game.saves.owed:
+			save_notice = "   ·   Get out to save" if game.car.driving else "   ·   Save delayed"
+		game.notify("Wave %d clear   ·   %s" % [defense.completed,("   ".join(got.keys().map(func(id): return "+%d %s" % [got[id],PadPages.label(id)])) if got else "Bag full")+GunShelf.wave_news(game,true)+save_notice])
 		if defense.completed==defense.waves.size():
 			get_tree().create_timer(3,false).timeout.connect(show_state.bind("won"))
 	# Nobody should be stranded with an empty gun halfway through a wave.
