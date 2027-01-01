@@ -23,6 +23,11 @@ func ticks(n: int) -> void:
 		await physics_frame
 
 
+# The older driver tries to stand on the quartermaster's own feet. Talking distance is enough.
+func meet_ticket(game, choices: Array) -> bool:
+	return await talk(game,"ticket",choices)
+
+
 func next_raid_and_lead(game) -> bool:
 	beta = current_scene
 	if not await super(game):
