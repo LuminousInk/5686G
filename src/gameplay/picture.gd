@@ -20,9 +20,17 @@ static func sky_detail(game) -> int:
 	return int(settings.value("quality"))
 
 
+# Forward+ implements viewport debanding as a final-color dither. Keep the
+# low tier unchanged and leave Mobile/Compatibility renderer state alone.
+static func apply_debanding(view: Viewport, level: int) -> void:
+	if not simple():
+		view.use_debanding = level>=1
+
+
 static func apply(game, level: int) -> void:
 	var env: Environment = game.get_parent().lighting.env
 	var view: Viewport = game.get_viewport()
+	apply_debanding(view,level)
 	# Free travel can change quality while the story clock is stopped.
 	var dome: MeshInstance3D = game.get_node("YardSet").dome
 	if dome and dome.mesh and dome.mesh.material is ShaderMaterial:
