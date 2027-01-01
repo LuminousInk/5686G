@@ -1,0 +1,60 @@
+name: Native short and wide landscape HUD notice probe
+on:
+  push:
+    branches: [review/landscape-notice-native-probe-r001]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'a98470a0e7b1379a9c6c09f78260cbde0c22b608'
+      - name: Pin exact public source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 'a98470a0e7b1379a9c6c09f78260cbde0c22b608'
+          test "$(git rev-parse HEAD^{tree})" = '2c191f5a0e9a887aa9679e31c35a973c6d39dc06'
+          test "$(git rev-parse HEAD:src/gameplay/hud.gd)" = '8079f627776fc8ee92ed20a7ad808c68bb157b03'
+          test "$(git rev-parse HEAD:src/gameplay/thumbs.gd)" = 'ea9089ecccbae2a99bdb276b599cc0c67151e4df'
+          test "$(git rev-parse HEAD:src/gameplay/thumb_decisions.gd)" = '23cec0d80591af5145c475de07e8f4c3119ec34c'
+          test "$(git rev-parse HEAD:src/tests/landscape_notice_native.gd)" = '6e57a21dd4a36e57dd263ab3e4e51ae4f82c95a0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Content schema
+        run: |
+          python -m pip install jsonschema
+          python tools/validate.py
+      - name: Exact official Godot 4.6.3
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Import official source, no private inputs
+        run: |
+          set -euo pipefail
+          godot --version | grep '^4.6.3.stable'
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/landscape-notice-import.log"
+          ! grep -Eq 'SCRIPT ERROR|Parse Error:|^ERROR:' "$RUNNER_TEMP/landscape-notice-import.log"
+      - name: Actual signed route and native landscape notice measurements
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          set +e
+          env HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_INEZ=gate timeout 240s godot --headless --fixed-fps 60 --path src --script res://tests/landscape_notice_native.gd 2>&1 | tee "$RUNNER_TEMP/landscape-notice.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          echo "ACTUAL_LANDSCAPE_ENGINE_EXIT=$rc"
+          ! grep -Eq 'SCRIPT ERROR|Parse Error:|^ERROR:|NOTICE_FIXTURE_HOLD' "$RUNNER_TEMP/landscape-notice.log"
+          grep -Fq 'NOTICE_GEOMETRY_RESULT samples=4' "$RUNNER_TEMP/landscape-notice.log"
+          test "$rc" = 0
