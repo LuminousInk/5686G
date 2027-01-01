@@ -13,6 +13,7 @@ jobs:
       matrix:
         include:
           - {name: marks, script: 'town_marks', watch: '', touch: '', args: ''}
+          - {name: native-suite, script: 'run_all', watch: '0', touch: '', args: ''}
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
