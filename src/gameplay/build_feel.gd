@@ -11,8 +11,9 @@ var speaker := AudioStreamPlayer.new()
 
 func _init(owner) -> void:
 	yard = owner
-	if AudioServer.get_bus_index("UI")>=0:
-		speaker.bus = "UI"
+	# Centered construction feedback stays dry but obeys the Effects setting.
+	SoundBank.make_buses()
+	speaker.bus = "SFX"
 	speaker.volume_db = -9
 	yard.ghost.add_child(speaker)
 
