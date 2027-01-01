@@ -7,8 +7,7 @@ const DRESSED := "claude_long"
 const MARKS := {"deacon":{"raid":[5.2,17]},"jo":{"spots":[[-6.2,21],[-8,13.8],[-2.5,16]],"raid":[-6.5,15]},
 	"vance":{"spots":[[-9.5,-5.5],[-6.5,-7],[-12,-3]]},"nettie":{"spots":[[7,-9],[10,-6],[3,-11.5]]},
 	"survivor":{"spots":[[-12.5,13.5],[-5.5,11]]},"ruth":{"spots":[[6,12.5],[2.5,15.5]]},
-	"envoy_chrome":{"spots":[[12,-1],[9.6,2.5]]},"rider3":{"spots":[[-13,1]],"raid":[-13,1]},"hand3":{"spots":[[10.5,16]],"raid":[10.5,16]},
-	"cousin":{"spots":[[-1.4,20.5]],"raid":[-1.4,20.5]}}
+	"envoy_chrome":{"spots":[[12,-1],[9.6,2.5]]},"rider3":{"spots":[[-13,1]],"raid":[-13,1]},"hand3":{"spots":[[10.5,16]],"raid":[10.5,16]}}
 const TANKER := {"at":[-31,-0.1,-28.2],"yaw":90}
 # This layout keeps the container at (-8.2, 20), so the mast goes against its near side, not inside it.
 const MAST := {"at":[-6.5,0,18.5]}
