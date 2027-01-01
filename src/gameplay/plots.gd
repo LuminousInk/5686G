@@ -144,9 +144,12 @@ func clear_site(i: int) -> bool:
 	var gain := {}
 	for id in plan.clear_yield:
 		gain[id] = mini(int(plan.clear_yield[id]),game.bag.limit(id)-game.bag.count(id))
-	game.bag.exchange(gain)
+	var accepted: bool = game.bag.exchange(gain)
 	show_site(i)
 	dust(i)
+	# A full pack can still clear a site; only real recovered stock gets the pickup cue.
+	if accepted and game.watch and game.convoy.active() and gain.values().any(func(amount): return amount>0):
+		game.watch.cue("salvage")
 	game.notify("Site clear   ·   +%d Metal   +%d Wood" % [gain.metal_scrap,gain.wood_scrap])
 	return true
 
@@ -156,10 +159,13 @@ func build(i: int, id: String) -> bool:
 	if why:
 		game.notify(why)
 		return false
-	game.bag.exchange(price(catalog[id].tiers[0]))
+	var work_site: Vector3 = to_global(place(i).origin)
+	var paid: bool = game.bag.exchange(price(catalog[id].tiers[0]))
 	sites[i].building = id
 	sites[i].tier = 1
 	settle(i,1)
+	if paid and game.watch and game.convoy.active():
+		game.watch.cue("build",work_site)
 	game.notify(catalog[id].name+" going up")
 	return true
 
