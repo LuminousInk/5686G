@@ -1734,6 +1734,73 @@
      "summary": "Reactivated Unit #06-SFP. Randy can advise the group again."
     }
    ]
+  },
+  {
+   "id": "act1_inez_radio",
+   "title": "Inez Rios — A First Lead",
+   "giver": "ticket",
+   "initial_stage": "locked",
+   "terminal_stages": [
+    "clue"
+   ],
+   "stages": [
+    {
+     "id": "locked",
+     "objective": "Hear Mara's investigation first.",
+     "at": []
+    },
+    {
+     "id": "temple",
+     "objective": "Ask Hollis Pike at Temple's radio repair shop about the northern station.",
+     "at": [
+      "hollis"
+     ]
+    },
+    {
+     "id": "clue",
+     "objective": "A possible northern radio lead is recorded. Inez is still missing.",
+     "at": []
+    }
+   ],
+   "transitions": [
+    {
+     "id": "inez_radio_offer",
+     "from": "locked",
+     "to": "temple",
+     "requires": [],
+     "needs": [
+      "first_watch",
+      "inez_reported"
+     ],
+     "set_flags": [
+      "inez_radio_assigned"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Mara suggested asking Temple's radio repairman for a lead."
+    },
+    {
+     "id": "inez_radio_record",
+     "from": "temple",
+     "to": "clue",
+     "requires": [
+      "inez_radio_assigned"
+     ],
+     "needs": [
+      "inez_reported"
+     ],
+     "set_flags": [
+      "inez_radio_lead"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Hollis heard a northern station reading counts of iron and people. He has no confirmed word of Inez."
+    }
+   ]
   }
  ]
 }

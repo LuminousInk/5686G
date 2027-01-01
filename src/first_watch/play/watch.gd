@@ -81,8 +81,7 @@ func start(parent, mode: String, reviewed_owner_checkpoint: String="") -> bool:
 				return false
 			return game.saves.restore(reviewed_owner_checkpoint)
 		return game.saves.load_game()
-	opening.begin()
-	return true
+	return opening.begin()
 
 
 func bind_stock() -> void:
@@ -173,6 +172,7 @@ func open_record(index := 0) -> void:
 func take_break(message := "") -> void:
 	freeze()
 	voice.park(true)
+	opening.park_intro(true)
 	camp.process_mode = Node.PROCESS_MODE_DISABLED
 	pause.open(game,message)
 	cue("close")
@@ -190,9 +190,11 @@ func _menu(id: String) -> void:
 				pause.queue_redraw()
 		"title":
 			closed = true
+			opening.close_intro()
 			host.startup.exit_to_title()
 		"quit":
 			closed = true
+			opening.close_intro()
 			host.shutdown()
 		"travel":
 			back_out()
@@ -201,6 +203,7 @@ func _menu(id: String) -> void:
 			pause.hide()
 			camp.process_mode = Node.PROCESS_MODE_INHERIT
 			voice.park(false)
+			opening.park_intro(false)
 			if not busy():
 				back_out()
 
@@ -234,6 +237,7 @@ func restored() -> void:
 	if portrait.speaker:
 		portrait.close()
 	chat.person = ""
+	opening.close_intro()
 	opening.phase = ""
 	voice.stop()
 	overlay.fault = ""

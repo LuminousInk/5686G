@@ -2,6 +2,7 @@ extends RefCounted
 
 # First watch. Medical cues are clocked. The first report has two answers,
 # a physical handoff and a power switch. Registration owns a draft until sign.
+const ConvoyIntro = preload("res://first_watch/play/convoy_intro.gd")
 const Treatment = preload("res://first_watch/stage/treatment.gd")
 const Commission = preload("res://first_watch/play/commission.gd")
 const Prefs = preload("res://first_watch/ui/preferences.gd")
@@ -12,6 +13,8 @@ var w
 var phase := ""
 var time := .0
 var ward: Treatment
+var intro: ConvoyIntro
+var intro_failed := false
 var line := ""
 var queue := []
 var remain := .0
@@ -25,8 +28,51 @@ func setup(director) -> void:
 	w.creator.leave.connect(back_to_switch)
 
 
-func begin() -> void:
+func begin() -> bool:
 	w.freeze()
+	if ConvoyIntro.requested():
+		intro = ConvoyIntro.new()
+		phase = "convoy_movie"
+		if not intro.open(w.layer,w.sub,_intro_finished):
+			intro_failed = true
+			close_intro()
+			return false
+		w.sub.speak("","","Skip cinematic")
+	else:
+		_begin_treatment()
+	return true
+
+
+func _intro_finished() -> void:
+	_intro_action("finished")
+
+
+func _intro_action(action: String) -> void:
+	var next := ConvoyIntro.next_phase(phase,action)
+	if next==phase:
+		return
+	phase = next
+	if phase=="convoy_card":
+		intro.card()
+		w.sub.speak("","","Continue")
+	elif phase=="treatment":
+		close_intro()
+		w.sub.hide()
+		_begin_treatment()
+
+
+func park_intro(paused: bool) -> void:
+	if intro:
+		intro.park(paused)
+
+
+func close_intro() -> void:
+	if intro:
+		intro.close()
+		intro = null
+
+
+func _begin_treatment() -> void:
 	phase = "treatment"
 	ward = Treatment.new()
 	ward.admit(w.camp)
@@ -184,6 +230,7 @@ func _end() -> void:
 
 func advance(id: String) -> void:
 	match phase:
+		"convoy_movie","convoy_card": _intro_action(id)
 		"treatment":
 			if line=="wait":
 				breathed = true
