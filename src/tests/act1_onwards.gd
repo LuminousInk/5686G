@@ -187,7 +187,9 @@ func journey(game) -> bool:
 
 
 func next_raid_and_lead(game) -> bool:
-	if not await super(game):
+	if not step(await completion_input(game,0),"the 6:40 is won"):
+		return false
+	if not step(await talk(game,"dealer",["I took this off a dead raider.","I'll go and ask at the depot."]),"show the Dealer the waybill"):
 		return false
 	print("PLAY_START after the Dealer's lead")
 	var chapters := [temple,second_bell,tour,north,last_call]
@@ -436,8 +438,8 @@ func shut(game) -> void:
 # ---- saves
 
 func kept(game, where: String) -> bool:
-	# Notices and trailing stages can settle for a moment after a step.
-	await ticks(30)
+	# The yard notes what has been built every second and a half.
+	await ticks(100)
 	var p: Vector3 = game.player.global_position
 	var stock: Dictionary = game.bag.stock.duplicate(true)
 	var story: Dictionary = game.story.snapshot()
