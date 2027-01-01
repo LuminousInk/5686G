@@ -1,0 +1,136 @@
+name: PR160 public geography provider source and lifecycle qualification
+on:
+  push:
+    branches: [review/pr160-geography-public-native-r001]
+    paths: [.github/workflows/pr160-geography-public-native-r001.yml]
+permissions:
+  contents: read
+jobs:
+  public-geography:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 50d2f8fadd3b5c07ff48029077c9f3bd9a73ed3c
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact three geography source parents and one shared hook
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 50d2f8fadd3b5c07ff48029077c9f3bd9a73ed3c
+          test "$(git rev-parse HEAD^{tree})" = fb7027605a37f2b79f2cb9524dc071f11dce8dbf
+          test "$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p' | paste -sd' ' -)" = 'b4d84331fd632d3e1bb0a0d69a0a3b351a45cc75 4d7dd21d59319120e959af240c5fb3767b00dafb 4fe8b5dbbad3df6caba6c02e5172055b7bee976b 721995307ae4a2c4e62aa0fc85624db6b4662183'
+          test "$(git rev-parse HEAD:src/world/corridor.gd)" = a8036da5a2bca4b8c88f9ccf04cc11533ca57388
+          test "$(git rev-parse HEAD:src/world/taylor/company_town.gd)" = 01bc6dccb38b28f10519b387a124d83e1c2ed1dd
+          test "$(git rev-parse HEAD:src/world/taylor/plat.gd)" = 0ff768540a1c6c5201e8f2403992857d35a6bccf
+          test "$(git rev-parse HEAD:src/world/taylor/stock.gd)" = 8a520f638ca505a6b1dbd88d8d4a97d0f7067e60
+          test "$(git rev-parse HEAD:src/world/taylor/store.gd)" = 2f93c3c57d76bc3f0500d52534efe575814a1657
+          test "$(git rev-parse HEAD:src/world/taylor/streets.gd)" = 26c5e574ce73a796a3a28234fa18ea8c83265dce
+          test "$(git rev-parse HEAD:tools/asset-pipeline/taylor/README.md)" = 8cc2c517eb1e2ea45e0abf9e5a8833013aa34a33
+          test "$(git rev-parse HEAD:tools/asset-pipeline/taylor/check.gd)" = 3db65a43849f3c289e37e6a51d8f062b030c02bb
+          test "$(git rev-parse HEAD:tools/asset-pipeline/taylor/controls.gd)" = 3d692880a4ea3cdc85d8fb8adf6a6c65997296de
+          test "$(git rev-parse HEAD:tools/asset-pipeline/taylor/drive.gd)" = 844595c31f0e774c1a475db27d631bb733b4cd06
+          test "$(git rev-parse HEAD:tools/asset-pipeline/taylor/frontage.gd)" = d1f0a844a85acdda8ec39174d247b048f888c3f8
+          test "$(git rev-parse HEAD:tools/asset-pipeline/taylor/play.gd)" = a5140cc72b1106eac67ec5fbec5906e552e72567
+          test "$(git rev-parse HEAD:tools/asset-pipeline/taylor/review.gd)" = cfcca416d1586167d269e99d8af550f89e497add
+          test "$(git rev-parse HEAD:src/tests/north_suburbs_native.gd)" = efc407d019fd1474475c53a803a33b71d1f23eea
+          test "$(git rev-parse HEAD:src/tests/north_suburbs_visit.gd)" = f4f66ebf20499980398e5487a36d38260279f908
+          test "$(git rev-parse HEAD:src/world/north/suburbs/houses.gd)" = d19df1aaa6fdaae1dca016a60eb58067fed7a5f0
+          test "$(git rev-parse HEAD:src/world/north/suburbs/lanes.gd)" = 1f60536488e22edf95ea4026e3be3eb6232a42d3
+          test "$(git rev-parse HEAD:src/world/north/suburbs/plan.gd)" = 3a7afc08cbd05c9cd98d525b14d97ea79102a95c
+          test "$(git rev-parse HEAD:src/world/north/suburbs/provider.gd)" = 2029b40aaaa464d095551b6721c34269716b7683
+          test "$(git rev-parse HEAD:src/tests/south_suburbs.gd)" = d12dde2ea26f1d74f4ee4829e7a50f5a510853f4
+          test "$(git rev-parse HEAD:src/tests/south_suburbs_houses.gd)" = 8b0e19f83110ac1dad3ca9c5b86ff880b8ce1004
+          test "$(git rev-parse HEAD:src/world/south/suburbs/blocks.gd)" = 50ef1a60f3f8021c14338c33a7820bfadd810e7d
+          test "$(git rev-parse HEAD:src/world/south/suburbs/houses.gd)" = 022022e216e2d823e7e0afe2d0e06cd6750dbe4b
+          test "$(git rev-parse HEAD:src/world/south/suburbs/native.gd)" = ef956419a2ac222cd53100d06b44fd70ec0256bc
+          test "$(git rev-parse HEAD:src/world/south/suburbs/provider.gd)" = 0b9112bd816991ca32591431bfbd4c600d8d0046
+          test -z "$(git status --porcelain)"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Original content schema
+        run: |
+          python -m pip install jsonschema==4.26.0
+          python tools/validate.py
+      - name: Official exact Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | grep '^4.6.3.stable.official.7d41c59c4'
+      - name: Clean exact public import
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"; mkdir -p "$p"/{home,data,config,cache}
+          HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/geography-import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/geography-import.log"; then exit 1; fi
+      - name: Original normal corridor hook and actual missing-source refusal
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"; mkdir -p "$p"/{home,data,config,cache}
+          export HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache"
+          cat > "$RUNNER_TEMP/geography-hooks.gd" <<'GD'
+          extends SceneTree
+          const Town = preload("res://world/taylor/company_town.gd")
+          const North = preload("res://world/north/suburbs/provider.gd")
+          const South = preload("res://world/south/suburbs/provider.gd")
+          func _initialize() -> void:
+              run.call_deferred()
+          func run() -> void:
+              var zone = load("res://main.tscn").instantiate()
+              root.add_child(zone)
+              for i in 15:
+                  await physics_frame
+              var world = zone.get_node("Game").corridor
+              var stream = world.sectors
+              var callback := Town.begin.bind(stream)
+              var bound: bool = stream.sector_started.is_connected(callback)
+              var before: int = stream.sector_started.get_connections().size()
+              Town.bind_site(world)
+              var unique: bool = stream.sector_started.get_connections().size()==before
+              var sequence: int = world.resolver.sequence
+              var north: bool = not world.has_node(NodePath(North.ROOT)) and not North.install(world)
+              var south: bool = not stream.has_meta(South.BOUND) and not South.install(world)
+              var ok: bool = bound and unique and north and south and world.resolver.sequence==sequence
+              print("GEOGRAPHY_PUBLIC_HOOK Taylor=",bound," unique=",unique," north_held=",north," south_held=",south," resolver_unchanged=",world.resolver.sequence==sequence," pass=",ok)
+              zone.queue_free()
+              await process_frame
+              quit(0 if ok else 1)
+          GD
+          godot --headless --fixed-fps 60 --path src --script "$RUNNER_TEMP/geography-hooks.gd" 2>&1 | tee "$RUNNER_TEMP/geography-hooks.log"
+          grep -Fxq 'GEOGRAPHY_PUBLIC_HOOK Taylor=true unique=true north_held=true south_held=true resolver_unchanged=true pass=true' "$RUNNER_TEMP/geography-hooks.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/geography-hooks.log"; then exit 1; fi
+      - name: Taylor frontage and truck source survey, North and South stream lifecycle
+        run: |
+          set -euo pipefail
+          failed=0
+          run_case() {
+            local name="$1" script="$2" marker="$3" arg="$4"; shift 4
+            local p log
+            local -a args=()
+            if [[ -n "$arg" ]]; then args=(-- "$arg"); fi
+            p="$(mktemp -d)"; mkdir -p "$p"/{home,data,config,cache}
+            log="$RUNNER_TEMP/geo-$name.log"
+            if env HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" "$@" timeout 900s godot --headless --fixed-fps 60 --path src --script "$script" "${args[@]}" 2>&1 | tee "$log"; then
+              if grep -Eq "$marker" "$log" && ! grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:|^FAIL ' "$log"; then echo "GEO_PUBLIC_PASS $name"; else failed=1; fi
+            else failed=1; fi
+          }
+          run_case taylor-walk "$PWD/tools/asset-pipeline/taylor/check.gd" '^TAYLOR homes=10 .* live=false errors=0$' ''
+          run_case taylor-drive "$PWD/tools/asset-pipeline/taylor/check.gd" '^TAYLOR homes=10 .* live=false errors=0$' drive
+          run_case north-layout res://tests/north_suburbs_native.gd '^NORTH_SUBURBS_NATIVE failures=0 qualified roles=0$' ''
+          run_case north-visit res://tests/north_suburbs_visit.gd '^NORTH_SUBURBS_VISIT PASS mounted=false distinct homes=0 ' --probe-streets
+          run_case south-visit res://tests/south_suburbs.gd '^PASS South suburbs \| owner=false tested=60 issues=0$' ''
+          git diff HEAD --exit-code -- src content tools assets artifacts
+          test "$failed" = 0
+          echo GEOGRAPHY_PUBLIC_SOURCE_NATIVE_COMPLETE
