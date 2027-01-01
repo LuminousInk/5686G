@@ -23,6 +23,8 @@ var strike := Vector3.ZERO
 var cheap := false
 var detail := -1
 var bounced := 1.0
+var bounce_base := -1.0
+var bounce_skins: Array = []
 var lamps_up := false
 var blown := 0.0
 
@@ -202,14 +204,19 @@ func shade(deep: float, fade: float, night: float, sun_now: Color) -> void:
 	lamps(deep)
 
 
-# The baked light of the yard falls with the sun. Set only when it has moved enough to see.
+# The baked light of the yard falls with the sun. The same storm depth
+# still needs refreshing after Hours writes a new base or the cache changes.
 func bounce(level: float) -> void:
-	if absf(level-bounced)<.012 and not (level==1 and bounced!=1):
+	var hour_base: float = storm.game.director.hours.filled
+	var skins: Array = light.hybrid.cache.values()
+	if absf(level-bounced)<.012 and not (level==1 and bounced!=1) and is_equal_approx(hour_base,bounce_base) and skins==bounce_skins:
 		return
 	bounced = level
-	for skin in light.hybrid.cache.values():
+	bounce_base = hour_base
+	bounce_skins = skins
+	for skin in skins:
 		if skin is ShaderMaterial:
-			skin.set_shader_parameter("bounce_gain",Hours.BOUNCE*storm.game.director.hours.filled*level)
+			skin.set_shader_parameter("bounce_gain",Hours.BOUNCE*hour_base*level)
 
 
 # Somebody lights the crew's lamps as it closes in. They burn down again with the last of the dust.

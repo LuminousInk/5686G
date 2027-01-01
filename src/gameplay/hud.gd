@@ -259,9 +259,17 @@ func status(game) -> String:
 
 
 func bearing(game):
+	var from: Vector3 = game.car.global_position if game.car.driving else game.player.global_position
+	# The on-foot expedition marker is hidden while driving. Keep the same
+	# selected destination on the existing compass, without changing either tracker.
+	if game.car.driving and game.watch!=null and not game.yard.defense.active and not game.director.fighting and WristPad.Prefs.options.guidance:
+		var convoy: ConvoyState = game.convoy
+		if convoy.active() and convoy.day>1 and not convoy.visited and convoy.route in ConvoyState.CREW and (convoy.tracked.is_empty() or convoy.tracked==convoy.route):
+			var destination: Vector3 = game.watch.destination()
+			if destination.is_finite():
+				return atan2(destination.x-from.x,-(destination.z-from.z))
 	var spots: Array = game.story.goals()
 	if spots.is_empty():
 		return null
-	var from: Vector3 = game.car.global_position if game.car.driving else game.player.global_position
 	spots.sort_custom(func(a,b): return a.distance_squared_to(from)<b.distance_squared_to(from))
 	return atan2(spots[0].x-from.x,-(spots[0].z-from.z))

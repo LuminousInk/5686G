@@ -158,7 +158,21 @@ static func visual_available() -> bool:
 	return bool(load(path).available())
 
 
+# Match Garden's actual FSR 2 availability without changing either saved
+# preference or renderer configuration. A held preference is not active FSR.
+static func fsr_availability(renderer: String, display: String) -> String:
+	if renderer!="forward_plus":
+		return "Forward+ only"
+	if display=="headless":
+		return "N/A"
+	return ""
+
+
 static func text(id: String) -> String:
+	if id in ["fsr","fsr_scale"]:
+		var unavailable := fsr_availability(RenderingServer.get_current_rendering_method(),DisplayServer.get_name())
+		if not unavailable.is_empty():
+			return unavailable
 	for row in ROWS:
 		if row[0]==id:
 			if row[6]:
