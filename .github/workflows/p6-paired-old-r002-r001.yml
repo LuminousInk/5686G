@@ -1,0 +1,79 @@
+name: Public synthetic P6 paired old R002 foliage branch controls
+on:
+  push:
+    branches: [review/p6-paired-old-r002-r001]
+    paths: [.github/workflows/p6-paired-old-r002-r001.yml]
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      CANONICAL: 15fe11978380fe3e3e83e28994497b833b0bf70b
+      CANONICAL_TREE: b106d60012a81e5a1e08b0a6f22e45ebe7839caa
+      P6_PAIRED_QA_ROOT_GRANTED: '1'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      LP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 15fe11978380fe3e3e83e28994497b833b0bf70b
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact historical canonical and detached public QA-only pins
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANONICAL"
+          test "$(git rev-parse HEAD^{tree})" = "$CANONICAL_TREE"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          test "$(git cat-file -p "$GITHUB_SHA" | sed -n '1,/^$/s/^parent //p' | paste -sd' ' -)" = "$CANONICAL"
+          test "$(git diff --name-status "$CANONICAL" "$GITHUB_SHA" | cut -f1 | sort -u)" = 'A'
+          test "$(git diff --name-only "$CANONICAL" "$GITHUB_SHA" | sort | paste -sd' ' -)" = '.github/workflows/p6-paired-old-r002-r001.yml tools/qa/p6-paired-old-r002-r001/paired_comparator.py tools/qa/p6-paired-old-r002-r001/paired_fixture.gd tools/qa/p6-paired-old-r002-r001/paired_runner.sh tools/qa/p6-paired-old-r002-r001/yard_scrub_candidate.gdshader'
+          bundle="$RUNNER_TEMP/p6-public-bundle"
+          mkdir "$bundle"
+          test "$(git rev-parse "$CANONICAL:src/world/yard_scrub.gdshader")" = '433874c323bd98f8b6e8bd20aec1d6688d627ab8'
+          git show "$CANONICAL:src/world/yard_scrub.gdshader" > "$bundle/yard_scrub_original.gdshader"
+          printf '%s  %s\n' 'a32bff9d6016e009a8574d3cfe150c106025f26bd18b402f1bfc8b1a5a779e19' "$bundle/yard_scrub_original.gdshader" | sha256sum -c -
+          for file in paired_fixture.gd paired_comparator.py paired_runner.sh yard_scrub_candidate.gdshader; do
+            git show "$GITHUB_SHA:tools/qa/p6-paired-old-r002-r001/$file" > "$bundle/$file"
+          done
+          printf '%s  %s\n' '1e76dc01fbce4309dfdd49a4808020c0f59d71790bdd91f04afdbae5f0008bd0' "$bundle/paired_fixture.gd" 'f45ce16a8236363e119eae8663eb91fd44fde0bc79dde287fd73fa9e135829c4' "$bundle/paired_comparator.py" '0d0babd2f6a3e0a284dab8182bfdae446cc5c42178ccdf9077995a1d8c154f0b' "$bundle/paired_runner.sh" 'fe1f4feebef6bd4a7a885be460779d3cfcc7624df6e6b8a5a9248e4812a5c350' "$bundle/yard_scrub_candidate.gdshader" | sha256sum -c -
+          test "$(find "$bundle" -maxdepth 1 -type f | wc -l)" -eq 5
+          git diff HEAD --exit-code
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing standard software Vulkan and comparator dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers vulkan-tools libvulkan1 libgl1-mesa-dri fonts-dejavu-core
+          python3 -m pip install Pillow==13.0.0 numpy==2.3.5
+      - name: Install official Godot 4.6.3 and verify executable
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo 'f64d4ed19fc9df9440321653fcc80df8c6e365ba7b6de0a29e2cfa9fa71bfeb3  godot' | sha256sum -c -
+          ./godot --version
+      - name: One actual Forward Plus same-frame synthetic paired foliage test
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          bundle="$RUNNER_TEMP/p6-public-bundle"
+          if ! bash "$bundle/paired_runner.sh" "$RUNNER_TEMP/godot" "$bundle/yard_scrub_original.gdshader" "$bundle/yard_scrub_candidate.gdshader" "$bundle/paired_fixture.gd" "$bundle/paired_comparator.py"; then
+            echo 'P6_PAIRED_SYNTHETIC_HOLD_NO_RETRY'
+            find "$RUNNER_TEMP" -maxdepth 2 -type f \( -name parser.log -o -name native.log -o -name comparator.log -o -name vulkan.log \) -path '*/p6-paired-old-r002.*/*' -print -exec cat {} \;
+            exit 1
+          fi
+          git diff HEAD --exit-code
+          echo 'P6_PAIRED_SYNTHETIC_COMPLETE_NO_WORLD_DEVICE_QUALITY_GEOMETRY_CLAIM'
