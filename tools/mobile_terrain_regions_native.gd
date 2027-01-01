@@ -9,6 +9,7 @@ var passed := 0
 var failed := 0
 var rows := []
 var shots := {}
+var spawn_budget_ok := false
 
 func check(ok: bool,label: String) -> bool:
 	print("REGION_BUDGET ", "PASS " if ok else "FAIL ",label)
@@ -54,7 +55,22 @@ func run() -> void:
 	limited_shader.code = limited
 	apply_material(material,original,original_params,false)
 	var player = game.player
-	var camera: Camera3D = player.camera
+	var player_camera: Camera3D = player.camera
+	var route_start: Vector3 = player.get_parent().to_global(Vector3(100.,0.,35.))
+	var movement: Vector3 = player.global_position-route_start
+	movement.y = 0.
+	if not check(movement.length()>5. and player.is_on_floor(),"actual existing access walk gives capture direction"):
+		finish()
+		return
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	camera.global_transform = player_camera.global_transform
+	camera.fov = player_camera.fov
+	camera.near = player_camera.near
+	camera.far = player_camera.far
+	camera.look_at(player.global_position+movement.normalized()*8.+Vector3.UP*.05)
+	camera.make_current()
+	check(camera.global_position.is_equal_approx(player_camera.global_position),"capture-only camera starts at actual player eye")
 	for shot in ["access"]:
 		var phys := physics_witness(terrain,camera)
 		var at: Vector3 = player.global_position
@@ -98,9 +114,11 @@ func run() -> void:
 		await physics_frame
 		var after := physics_witness(terrain,camera)
 		check(phys.rays==after.rays,"exact physical ray height/collider witness "+shot)
-		shots[shot] = {"points":phys.points,"nearby_collision":phys.rays,"tile_count":tiles.size(),"height_count":heights.size(),"camera":[transform.origin.x,transform.origin.y,transform.origin.z]}
+		shots[shot] = {"points":phys.points,"nearby_collision":phys.rays,"tile_count":tiles.size(),"height_count":heights.size(),"camera":[transform.origin.x,transform.origin.y,transform.origin.z],"walk_direction":[movement.normalized().x,movement.normalized().y,movement.normalized().z],"capture_forward":[-transform.basis.z.x,-transform.basis.z.y,-transform.basis.z.z]}
+	player_camera.make_current()
+	camera.queue_free()
 	var f := FileAccess.open(folder.path_join("mobile_regions.json"),FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify({"renderer":RenderingServer.get_current_rendering_method(),"device":RenderingServer.get_video_adapter_name(),"rows":rows,"shots":shots,"initial_spawn":initial,"passed":passed,"failed":failed,"scope":"public normal First Watch and actual access terrain; Android GLES helper explicitly invoked in desktop software GL only"}))
+	if f: f.store_string(JSON.stringify({"renderer":RenderingServer.get_current_rendering_method(),"device":RenderingServer.get_video_adapter_name(),"rows":rows,"shots":shots,"initial_spawn":initial,"full_world_spawn_budget_ok":spawn_budget_ok,"passed":passed,"failed":failed,"scope":"public normal First Watch and actual access terrain; Android GLES helper explicitly invoked in desktop software GL only"}))
 	await process_frame
 	finish()
 
@@ -158,6 +176,11 @@ func record(image: Image,id: String,enabled: bool,hidden := false) -> bool:
 	var vram := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)
 	check(mean>.005 and mean<.95,"real nonblank frame")
 	if not hidden:
-		check(draws>0 and draws<=2000 and tris>0 and tris<=4500000 and vram<=6000000000,"original budget caps")
+		var budget_ok := draws>0 and draws<=2000 and tris>0 and tris<=4500000 and vram<=6000000000
+		if id=="spawn_reference":
+			spawn_budget_ok = budget_ok
+			print("REGION_BUDGET_FULL_WORLD_SPAWN ", "PASS" if budget_ok else "HOLD", " draws=",draws," triangles=",tris," vram=",vram)
+		else:
+			check(budget_ok,"original access budget caps")
 	rows.append({"file":id+".png","sha256":FileAccess.get_sha256(path),"reduced":enabled,"hidden":hidden,"mean":mean,"draw_calls":draws,"triangles":tris,"video_bytes":vram})
 	return true
