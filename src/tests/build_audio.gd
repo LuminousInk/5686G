@@ -41,7 +41,19 @@ func clear_meters() -> void:
 
 
 func heard() -> Vector2:
-	await create_timer(.28).timeout
+	# Measure captured mixer frames, not scene time; the first startup frame
+	# can carry a long scene delta before the audio mixer has caught up.
+	var start_effects := effects.get_pushed_frames()
+	var start_master := master.get_pushed_frames()
+	var wanted := ceili(AudioServer.get_mix_rate()*.28)
+	var began := Time.get_ticks_msec()
+	var deadline := began+2000
+	while Time.get_ticks_msec()-began<280 or effects.get_pushed_frames()-start_effects<wanted or master.get_pushed_frames()-start_master<wanted:
+		if Time.get_ticks_msec()>=deadline:
+			print("BUILD_AUDIO_HOLD mixer capture did not advance")
+			quit(2)
+			return Vector2.ZERO
+		await process_frame
 	return Vector2(peak(effects),peak(master))
 
 
@@ -71,7 +83,15 @@ func run() -> void:
 	GameSettings.change(null,"sfx",100)
 	master = tap(0)
 	effects = tap(sfx_bus)
-	await process_frame
+	# Both real taps must have actually received mixer frames before the
+	# first cue. Silence is sufficient for initialization, never for a pass.
+	var deadline := Time.get_ticks_msec()+2000
+	while effects.get_pushed_frames()==0 or master.get_pushed_frames()==0:
+		if Time.get_ticks_msec()>=deadline:
+			print("BUILD_AUDIO_HOLD mixer taps did not initialize")
+			quit(2)
+			return
+		await process_frame
 	check(sound.bus=="SFX" and is_equal_approx(sound.volume_db,-9.) and sound.get_parent()==owner.ghost,"one existing centered speaker is dry on Effects with unchanged gain")
 	clear_meters()
 	feel.tick()
