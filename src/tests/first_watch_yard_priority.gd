@@ -24,11 +24,25 @@ func track_supplies(game) -> bool:
 		await process_frame
 		if not current_card(game).is_empty():
 			break
-	var baseline := current_card(game)
+	var automatic := current_card(game)
 	var original: String = game.story.objective("act1_timetable")
 	if not check(state.day==2 and state.route=="vance" and not state.tracked and game.director.due()=="raid_prologue"
-			and not game.yard.defense.active and baseline.get("heading")=="OBJECTIVE" and baseline.text==original,
-			"ordinary wake objective remains before deliberate expedition tracking"):
+			and not game.yard.defense.active and watch.overlay.pin==state.route and watch.overlay.position_3d==watch.destination()
+			and automatic.get("heading")=="YARD WATCH PENDING" and "when ready" in automatic.get("text",""),
+			"automatic Day 2 bearing keeps the yard watch voluntary without tracking"):
+		return false
+	# A player who disables wayfinding retains the original unpinned objective.
+	var guidance: int = WristPad.Prefs.options.guidance
+	WristPad.Prefs.options.guidance = 0
+	await process_frame
+	await process_frame
+	var baseline := current_card(game)
+	var marker_hidden: bool = not watch.overlay.position_3d.is_finite()
+	WristPad.Prefs.options.guidance = guidance
+	await process_frame
+	await process_frame
+	if not check(marker_hidden and not state.tracked and baseline.get("heading")=="OBJECTIVE" and baseline.get("text","")==original,
+			"disabled guidance retains the ordinary unpinned wake objective"):
 		return false
 	await key(KEY_L)
 	if not check(watch.logbook.visible and watch.logbook.selected=="vance","L offers the signed destination"):

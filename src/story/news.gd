@@ -240,10 +240,11 @@ func objective_card(size: Vector2, unit: float) -> Dictionary:
 			return {}
 		detail = String(active.get("objective",""))
 		title = "OBJECTIVE"
-		# The expedition is pinned separately. A prologue due at the bell has not started.
+		# The expedition is shown separately. A prologue due at the bell has not started.
 		if active.stage=="wake" and game.watch!=null and game.director.due()=="raid_prologue":
 			var convoy: ConvoyState = game.convoy
-			if convoy.route in ConvoyState.CREW and convoy.tracked==convoy.route:
+			var automatic_route: bool = convoy.active() and convoy.day>1 and not convoy.visited and not convoy.tracked and WristPad.Prefs.options.guidance
+			if convoy.route in ConvoyState.CREW and (convoy.tracked==convoy.route or automatic_route):
 				title = "YARD WATCH PENDING"
 				detail = "Ring the yard bell when ready to defend the gate."
 	if detail.is_empty():
