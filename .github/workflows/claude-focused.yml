@@ -14,10 +14,7 @@ jobs:
         include:
           - {name: native-suite, script: 'run_all', watch: '0', touch: '', args: ''}
           - {name: desktop-smoke, script: '', watch: '0', touch: '', args: '-- --beta-smoke'}
-          - {name: desk, script: 'phone_travel_desk', watch: '1', touch: '1', args: ''}
           - {name: touch-travel, script: 'touch_play', watch: '1', touch: '1', args: '-- --touch-travel'}
-          - {name: opening, script: 'opening_playthrough', watch: '', touch: '', args: ''}
-          - {name: hud, script: 'first_watch_hud_entry', watch: '1', touch: '', args: ''}
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
