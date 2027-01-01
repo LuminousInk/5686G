@@ -1,0 +1,261 @@
+name: Five exact original freight mobile texture pairs native A/B
+on:
+  push:
+    branches: [review/mobile-freight-pairs-native-r001]
+    paths: [.github/workflows/mobile-freight-pairs-native-r001.yml]
+permissions:
+  contents: read
+jobs:
+  actual-native-batch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      LP_NUM_THREADS: '2'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      SOURCE: 8872c5896fc21515a48ad7be7c80dce98c016c6c
+      BASE: ee4d33e24e51ed6ae1e3861b2d5a837612a88076
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8872c5896fc21515a48ad7be7c80dce98c016c6c
+          path: game
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Exact source-only fixture and manifest
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(git rev-parse "$BASE^{tree}")" = f119973b108ce7d8440a348662357126d698a006
+          printf '%s\n' tools/mobile_freight_pair_inputs.json tools/mobile_freight_pair_native.gd > "$RUNNER_TEMP/wanted"
+          git diff --name-only "$BASE" HEAD | diff - "$RUNNER_TEMP/wanted"
+          test "$(git rev-parse HEAD:tools/mobile_freight_pair_native.gd)" = 4af119508886c999e1c748111a6c5e1d0b1bba91
+          test "$(git rev-parse HEAD:tools/mobile_freight_pair_inputs.json)" = 8ead38887a1b2b313ea4f8ea5045d77ff07b695f
+          echo '0a49223b8f9ede464ceb7d41f721abcf58dc608b502b30db4b4411efa039b27b  tools/mobile_freight_pair_native.gd' | sha256sum -c -
+          echo '67b6f883228eb88facc55bf1806c68f57116b8a4514ae45cd117254cbeb09c85  tools/mobile_freight_pair_inputs.json' | sha256sum -c -
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/freight-evidence"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing software renderer dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install Pillow==13.0.0 numpy==2.3.5
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 libgl1-mesa-dri fonts-dejavu-core
+      - name: Exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | tee freight-evidence/godot-version.txt
+          grep -q '^4.6.3.stable.official.7d41c59c4' freight-evidence/godot-version.txt
+      - name: Prepare five separately pinned minimal source A/B projects
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import json,hashlib,os
+          source=Path('src/archive/freight')
+          work=Path(os.environ['RUNNER_TEMP'])/'freight-minimal';work.mkdir()
+          ev=Path(os.environ['RUNNER_TEMP'])/'freight-evidence'
+          m=json.loads(Path('tools/mobile_freight_pair_inputs.json').read_text())
+          assert m['base']==os.environ['BASE'] and m['order']==['boxcar_gate','tankcar_soot','tanker_bone','tanker_soot','flatcar_load']
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          project='''config_version=5
+          [application]
+          config/name="Lone Star isolated original freight texture witness"
+          config/features=PackedStringArray("4.6", "GL Compatibility")
+          [display]
+          window/size/viewport_width=960
+          window/size/viewport_height=540
+          [rendering]
+          renderer/rendering_method="gl_compatibility"
+          textures/vram_compression/import_s3tc_bptc=true
+          textures/vram_compression/import_etc2_astc=true
+          '''
+          receipt={}
+          for asset in m['order']:
+              g=m['assets'][asset]
+              assert len(g['raw'])==5 and len(g['sidecars'])==len(g['sidepins'])==4
+              for label in ('A-2048','B-1024'):
+                  stage=work/asset/label;sub=stage/'archive/freight';sub.mkdir(parents=True)
+                  (stage/'project.godot').write_text(project)
+                  (ev/asset/label).mkdir(parents=True)
+                  for n,p in g['raw'].items():
+                      raw=(source/n).read_bytes();assert len(raw)==p['bytes'] and sha(raw)==p['sha256'],n
+                      (sub/n).write_bytes(raw);receipt[asset+'/'+label+'/'+n]=sha(raw)
+                  for n,p in g['sidepins'].items():
+                      raw=g['sidecars'][n].encode();assert len(raw)==p['bytes'] and sha(raw)==p['sha256'],n
+                      if label=='B-1024' and n in (asset+'_normal.png.import',asset+'_orm.png.import'):
+                          assert raw.count(b'process/size_limit=0')==1
+                          raw=raw.replace(b'process/size_limit=0',b'process/size_limit=1024')
+                      (sub/n).write_bytes(raw);receipt[asset+'/'+label+'/'+n]=sha(raw)
+                  for n in ('home','data','config','cache'):
+                      (work/asset/(label+'-profile')/n).mkdir(parents=True)
+          assert len(receipt)==90
+          (ev/'source-receipt.json').write_text(json.dumps(receipt,indent=2))
+          print('EXACT_SOURCE_IMPORT_PINS',len(receipt))
+          PY
+      - name: Actual isolated per-asset imports and matched native Compatibility views
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/freight-minimal"; ev="$RUNNER_TEMP/freight-evidence"; fixture="$PWD/tools/mobile_freight_pair_native.gd"
+          for asset in boxcar_gate tankcar_soot tanker_bone tanker_soot flatcar_load; do
+            for label in A-2048 B-1024; do
+              profile="$work/$asset/$label-profile"
+              export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache"
+              export FREIGHT_QA_ID="$asset" FLATCAR_QA_LIMIT="${label#*-}" FLATCAR_QA_DIR="$ev/$asset/$label"
+              set +e
+              timeout --kill-after=10s 150s nice -n 10 godot --headless --path "$work/$asset/$label" --import 2>&1 | tee "$ev/$asset/$label-import.log"
+              code=${PIPESTATUS[0]}
+              set -e
+              echo "$code" > "$ev/$asset/$label-import.exit"
+              if ((code!=0)) || grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$ev/$asset/$label-import.log"; then echo "FREIGHT_IMPORT_HOLD $asset $label";continue;fi
+              set +e
+              timeout --kill-after=10s 120s xvfb-run -a -s '-screen 0 960x540x24' nice -n 10 godot --path "$work/$asset/$label" --resolution 960x540 --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 30 --script "$fixture" 2>&1 | tee "$ev/$asset/$label-render.log"
+              code=${PIPESTATUS[0]}
+              set -e
+              echo "$code" > "$ev/$asset/$label-render.exit"
+              if ((code!=0)) || grep -Eq 'SCRIPT ERROR|ERROR:|Parse Error:' "$ev/$asset/$label-render.log" || ! grep -Eq '^FREIGHT_PAIR_RESULT passed=[1-9][0-9]* failed=0 frames=6$' "$ev/$asset/$label-render.log"; then echo "FREIGHT_RENDER_HOLD $asset $label";fi
+            done
+          done
+          git diff HEAD --exit-code -- src content tools assets
+      - name: Independently apply unchanged per-asset visual and source gates
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib,json,os,re,struct
+          from PIL import Image
+          import numpy as np
+          work=Path(os.environ['RUNNER_TEMP'])/'freight-minimal'
+          ev=Path(os.environ['RUNNER_TEMP'])/'freight-evidence'
+          manifest=json.loads(Path('tools/mobile_freight_pair_inputs.json').read_text())
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          labels=('A-2048','B-1024')
+          def check_logs(asset):
+              for label in labels:
+                  root=ev/asset
+                  for kind in ('import','render'):
+                      assert (root/(label+'-'+kind+'.exit')).read_text().strip()=='0'
+                      assert not re.search(r'SCRIPT ERROR|ERROR:|Parse Error:',(root/(label+'-'+kind+'.log')).read_text())
+                  assert re.search(r'^FREIGHT_PAIR_RESULT passed=[1-9][0-9]* failed=0 frames=6$',(root/(label+'-render.log')).read_text(),re.M)
+          def measure_imports(asset,g):
+              imports={}
+              for label,limit in zip(labels,(2048,1024)):
+                  sub=work/asset/label/'archive/freight'
+                  for n,p in g['raw'].items():assert sha(sub/n)==p['sha256'],n
+                  row={}
+                  for n in ('color','normal','orm'):
+                      p=sub/f'{asset}_{n}.png.import';t=p.read_text()
+                      assert f'process/size_limit={0 if limit==2048 or n=="color" else limit}' in t
+                      path=re.search(r'^path\.etc2="res://([^"]+)"',t,re.M).group(1)
+                      f=work/asset/label/path
+                      with f.open('rb') as reader:header=struct.unpack('<4I',reader.read(16))
+                      edge=2048 if n=='color' else limit
+                      assert header==(0x32545347,1,edge,edge)
+                      row[n]={'size':[edge,edge],'bytes':f.stat().st_size,'sha256':sha(f)}
+                  imports[label]=row
+              assert imports[labels[0]]['color']==imports[labels[1]]['color']
+              for n in g['sidepins']:
+                  x=(work/asset/labels[0]/'archive/freight'/n).read_text()
+                  y=(work/asset/labels[1]/'archive/freight'/n).read_text()
+                  assert x==y.replace('process/size_limit=1024','process/size_limit=0'),n
+              savings=sum(imports[labels[0]][n]['bytes']-imports[labels[1]][n]['bytes'] for n in ('normal','orm'))
+              return imports,savings
+          def read(asset,r,label,name):
+              row=next(x for x in r['frames'] if x['id']==name)
+              f=ev/asset/label/(name+'.png')
+              assert sha(f)==row['sha256']
+              im=np.asarray(Image.open(f).convert("RGB"),dtype=np.int16)
+              assert im.shape==(540,960,3)
+              return im,row
+          def erode(mask):
+              pad=np.pad(mask,2,constant_values=False)
+              return np.logical_and.reduce([pad[y:y+540,x:x+960] for y in range(5) for x in range(5)])
+          def metric(x,y,m):
+              d=np.abs(x[m]-y[m])
+              return {'mae':float(d.mean()),'p95':float(np.percentile(d.mean(axis=1),95)),'tail_gt12':float((d.max(axis=1)>12).mean())}
+          def evaluate(asset,g):
+              result={'asset':asset,'screen':'HOLD_TECHNICAL','reasons':[]}
+              try:
+                  imports,saving=measure_imports(asset,g)
+                  result.update(etc2_imported=imports,pair_payload_savings=saving)
+                  check_logs(asset)
+                  a,b=[json.loads((ev/asset/x/'receipt.json').read_text()) for x in labels]
+                  assert [a['limit'],b['limit']]==[2048,1024] and all(r['asset']==asset and r['failed']==0 and len(r['frames'])==6 and r['renderer']=='gl_compatibility' for r in (a,b))
+                  assert a['device']==b['device'] and 'llvmpipe' in a['device'].lower()
+                  for key in ('geometry_sha256','transform_sha256','aabb','vertices','triangles'):
+                      assert a[key]==b[key],key
+                  assert [a['vertices'],a['triangles']]==[g['vertices'],g['indices']//3]
+                  lo,hi=np.array(g['bounds'])
+                  assert np.allclose(a['aabb'][0],lo,rtol=0,atol=.00001) and np.allclose(a['aabb'][1],hi-lo,rtol=0,atol=.00001)
+                  for k in a['bindings']:
+                      if k not in ('normal','orm'):assert a['bindings'][k]==b['bindings'][k],k
+                  for k in ('normal','orm'):
+                      x,y=a['bindings'][k],b['bindings'][k]
+                      assert x['size']==[2048,2048] and y['size']==[1024,1024]
+                      assert {k:v for k,v in x.items() if k!='size'}=={k:v for k,v in y.items() if k!='size'},k
+                  assert all(r['bindings']['albedo']['size']==[2048,2048] and r['bindings']['normal_enabled'] and r['bindings']['material_class']=='StandardMaterial3D' and r['bindings']['channels']=={'ao':0,'roughness':1,'metallic':2} for r in (a,b))
+                  result.update(renderer=a['renderer'],device=a['device'],native_geometry_sha256=a['geometry_sha256'],native_selected_texture_formats={k:a['bindings'][k]['format'] for k in ('albedo','normal','orm')})
+                  reasons=[];pairs={}
+                  for shot,mae,p95,tail in [('wide',3.,12.,.05),('close',5.,18.,.10)]:
+                      av=[];bv=[]
+                      pose=g['cameras'][shot];expected_eye=np.asarray(pose['eye']);aim=np.asarray(pose['aim']);forward=aim-expected_eye;forward/=np.linalg.norm(forward)
+                      for state in ('first','repeat','mask'):
+                          x,ax=read(asset,a,labels[0],shot+'_'+state);y,by=read(asset,b,labels[1],shot+'_'+state)
+                          for key in ('eye','forward','fov'):assert ax[key]==by[key],key
+                          assert np.allclose(ax['eye'],expected_eye,atol=.0001,rtol=0) and np.allclose(ax['forward'],forward,atol=.0001,rtol=0) and ax['fov']==45.
+                          av.append(x);bv.append(y)
+                          if state!='mask':
+                              assert ax['draws']==by['draws'] and ax['triangles']==by['triangles'] and ax['draws']>0 and ax['triangles']>0
+                              if by['video_bytes']>ax['video_bytes']:reasons.append(shot+' native video memory regression')
+                      am=np.all(av[2]>=192,axis=2);bm=np.all(bv[2]>=192,axis=2)
+                      union=np.count_nonzero(am|bm);iou=np.count_nonzero(am&bm)/max(1,union);mask=erode(am&bm);n=int(mask.sum())
+                      out={'valid_pixels':n,'silhouette_iou':iou}
+                      if shot=='wide' and union:
+                          ys,xs=np.nonzero(am|bm);box=[int(xs.min()),int(ys.min()),int(xs.max()),int(ys.max())];margin=min(box[0],box[1],959-box[2],539-box[3])
+                          out.update(actual_silhouette_bounds=box,actual_min_margin_px=margin)
+                          if margin<8:reasons.append('wide actual geometry clipping HOLD')
+                          right=np.cross(forward,[0.,1.,0.]);right/=np.linalg.norm(right);up=np.cross(right,forward);projected=[]
+                          for xx in (0.,1.):
+                              for yy in (0.,1.):
+                                  for zz in (0.,1.):
+                                      q=lo+(hi-lo)*np.array([xx,yy,zz])-expected_eye;depth=float(q@forward);assert depth>0.
+                                      tan=np.tan(np.deg2rad(45./2.))
+                                      projected.append([float(q@right)/(depth*tan*16/9),float(q@up)/(depth*tan)])
+                          out['native_aabb_projected_ndc']=projected
+                          assert np.max(np.abs(projected))<1.
+                      if n<25000 or iou<.999:reasons.append(shot+' silhouette/sample HOLD')
+                      if n:
+                          aa=metric(av[0],av[1],mask);bb=metric(bv[0],bv[1],mask);ab=metric(av[0],bv[0],mask);out.update(A_A=aa,B_B=bb,A_B=ab)
+                          if aa['mae']>.2 or bb['mae']>.2:reasons.append(shot+' temporal stability HOLD')
+                          if ab['mae']>mae or ab['p95']>p95 or ab['tail_gt12']>tail:reasons.append(shot+' visual difference HOLD')
+                      pairs[shot]=out
+                  result.update(pairs=pairs,screen='REVIEW_NATIVE_FREIGHT_PAIR' if not reasons else 'HOLD_VISUAL_ADMISSION',reasons=reasons)
+              except Exception as exc:
+                  result['reasons'].append(type(exc).__name__+': '+str(exc))
+              return result
+          results=[evaluate(asset,manifest['assets'][asset]) for asset in manifest['order']]
+          ok=[r for r in results if r['screen']=='REVIEW_NATIVE_FREIGHT_PAIR']
+          summary={'source':os.environ['SOURCE'],'hardware_tested':False,'scope':'five separately qualified actual original freight source desktop Compatibility previews; no Android hardware or release admission','results':results,'accepted_desktop_candidates':[r['asset'] for r in ok],'measured_etc2_imported_payload_savings_accepted_candidates':sum(r['pair_payload_savings'] for r in ok)}
+          (ev/'independent-freight-pairs.json').write_text(json.dumps(summary,indent=2))
+          print('ACTUAL_FREIGHT_BATCH',json.dumps(summary))
+          PY
+      - name: Preserve actual public original artifact evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-freight-pairs-native-r001
+          path: ${{ runner.temp }}/freight-evidence
+          retention-days: 3
