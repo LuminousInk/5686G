@@ -111,6 +111,19 @@ func tick(t) -> void:
 		first_shot = maxi(0,first_shot-1)
 
 
+# A yard door's label is shared by every matching placed door.
+# This query is limited to the existing 3 m yard interaction route.
+func yard_door_owner(t) -> int:
+	if t.walk_focus not in ["Open door","Close door"]:
+		return 0
+	var body = t.game.aim(3)
+	if not body is StaticBody3D or body.get_meta("piece","")!="gate_door":
+		return 0
+	if t.game.yard.placed.get(body.position)!=body:
+		return 0
+	return body.get_instance_id()
+
+
 func press(t, finger: int, at: Vector2) -> void:
 	if finger==t.stick or finger==t.gaze or t.held.has(finger) or not at.is_finite():
 		return
@@ -146,6 +159,9 @@ func press(t, finger: int, at: Vector2) -> void:
 					taps[finger] = item.duplicate()
 					if item.id=="E" and t.mode=="walk":
 						taps[finger].focus = t.walk_focus
+						var door_owner := yard_door_owner(t)
+						if door_owner!=0:
+							taps[finger].yard_door_owner = door_owner
 				else:
 					t.key(OS.find_keycode_from_string(item.id))
 		return
@@ -196,6 +212,8 @@ func lift(t, finger: int, at: Vector2, canceled: bool) -> void:
 	# USE can disappear or change while the other thumb steers.
 	t.lay()
 	if item.has("focus") and item.focus!=t.walk_focus:
+		return
+	if item.has("yard_door_owner") and item.yard_door_owner!=yard_door_owner(t):
 		return
 	for live in t.pads:
 		if live.id==id and live.at==item.at and live.r==item.r:
