@@ -151,22 +151,27 @@ static func finish_material(kind: int) -> Material:
 
 
 func finish_body() -> StaticBody3D:
-	var body := StaticBody3D.new()
-	body.name = "LocalStreets"
-	body.position = Vector3(centre.x,0,centre.y)
 	var mesh := ArrayMesh.new()
 	for i in surfaces.size():
 		surfaces[i].set_material(finish_material(i))
 		surfaces[i].index()
 		surfaces[i].commit(mesh)
+	var shell := ConcavePolygonShape3D.new()
+	shell.backface_collision = true
+	shell.set_faces(faces)
+	var body := body_for(mesh,shell)
+	body.position = Vector3(centre.x,0,centre.y)
+	return body
+
+
+static func body_for(mesh: ArrayMesh, shell: ConcavePolygonShape3D) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = "LocalStreets"
 	var view := MeshInstance3D.new()
 	view.mesh = mesh
 	view.visibility_range_end = 390.
 	view.visibility_range_end_margin = 35.
 	body.add_child(view)
-	var shell := ConcavePolygonShape3D.new()
-	shell.backface_collision = true
-	shell.set_faces(faces)
 	var contact := CollisionShape3D.new()
 	contact.shape = shell
 	body.add_child(contact)

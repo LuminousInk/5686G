@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Provider = preload("res://world/north/suburbs/provider.gd")
+const Houses = preload("res://world/north/suburbs/houses.gd")
 const Lanes = preload("res://world/north/suburbs/lanes.gd")
 const Plan = preload("res://world/north/suburbs/plan.gd")
 const Relief = preload("res://world/relief.gd")
@@ -56,10 +58,24 @@ func run() -> void:
 	var refs: Dictionary = resolver.references
 	check(Plan.bound(refs),"archive house identity and scale")
 	check(not Plan.bound({}),"missing binding")
-	var paths := Plan.source_paths(resolver)
-	print("Exact archive references present=",paths.size(),"/",Plan.SOURCES.size())
-	for code in paths:
-		check(paths[code]==resolver.reference_paths[code],"unrelated slot fallback")
+	var altered := refs.duplicate(true)
+	altered[Plan.RUIN].provider_id = refs[Plan.CABIN].provider_id
+	check(not Plan.bound(altered),"swapped source")
+	var installed := 0
+	for code: String in Plan.SOURCES:
+		var spec := Houses.spec(code)
+		var role: Dictionary = Houses.MODELS[code]
+		check(spec.ls_tag==code and spec.mesh_path==role.path,"prepared house path")
+		check(role.sha256.length()==64 and role.sha256.is_valid_hex_number(false),"digest")
+		if FileAccess.file_exists(role.path):
+			installed += 1
+		else:
+			check(Houses.bake(code).is_empty(),"no alternate geometry")
+	if installed<2:
+		check(Houses.stock(resolver).is_empty(),"no partial palette")
+	print("Prepared house files=",installed,"/",Plan.SOURCES.size())
+	var provider := Provider.new()
+	check(provider.prepare(self) and provider.districts.size()==3,"district preparation")
 	var landscape := preload("res://world/landmarks.gd").new(self)
 	var occupied := []
 	var ids := {}
@@ -104,7 +120,10 @@ func run() -> void:
 			for route: Dictionary in district.paths:
 				var pad_area := Rect2(p-Plan.HALF_LOT,2.*Plan.HALF_LOT).grow(.1)
 				check(not pad_area.intersects(Lanes.rect(route)),lot.instance_id+" "+route.kind)
-		await check_lanes(district)
+		var cell := floori((position.z-Plan.BLOCKS[id].centre.y)/plan.chunk)
+		var packet: Dictionary = provider.districts[cell]
+		check(packet.id==id and packet.homes[Plan.RUIN].size()==ruined,id+" chunk ownership")
+		await check_lanes(district,packet)
 		check(closest>24.,id+" existing parcels")
 		check(scatter_clear(landscape,bounds.grow(4.)),id+" rock/trunk collision")
 		print("NORTH_SUBURBS ",id," nearest_parcel=",closest," lots=",district.lots.size()," ruins=",ruined,
@@ -112,6 +131,7 @@ func run() -> void:
 		check(worst<.25 and steepest<.13,id+" terrain")
 		check(ruined*10==district.lots.size()*7,id+" ruin count")
 	check(ids.size()==100,"expected residential census")
+	provider.free()
 	for road in roads:
 		road.free()
 	print("NORTH_SUBURBS_NATIVE failures=",failures," prepared art unmounted")
@@ -144,9 +164,10 @@ func scatter_clear(landscape, bounds: Rect2) -> bool:
 	return clear
 
 
-func check_lanes(district: Dictionary) -> void:
-	var lanes := Lanes.new()
-	var street := lanes.build(relief,district)
+func check_lanes(district: Dictionary, packet: Dictionary) -> void:
+	var cache := {}
+	var street := Lanes.body_for(packet.mesh,packet.shape)
+	street.position = packet.origin
 	root.add_child(street)
 	await physics_frame
 	await physics_frame
@@ -159,12 +180,12 @@ func check_lanes(district: Dictionary) -> void:
 		var steps := ceili(path.start.distance_to(path.end))
 		for i in steps:
 			var p: Vector2 = path.start.lerp(path.end,(i+.5)/steps)
-			var h := Plan.heights(relief,p,lanes.cache)
+			var h := Plan.heights(relief,p,cache)
 			var top := Vector3(p.x,maxf(h.x,h.y)+Lanes.LIFT,p.y)
 			var ray := PhysicsRayQueryParameters3D.create(top+Vector3.UP,top-Vector3.UP)
 			var hit := space.intersect_ray(ray)
 			check(hit.get("collider")==street and absf(hit.position.y-top.y)<.003,
 				"%s %s deck at %s"%[district.id,path.kind,p])
 			count += 1
-	print("Jolt ",district.id," ground rays=",count," deck triangles=",lanes.faces.size()/3)
+	print("Jolt ",district.id," ground rays=",count," deck triangles=",shape.get_faces().size()/3)
 	street.free()

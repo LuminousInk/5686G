@@ -32,11 +32,12 @@ const BLOCKS := {
 
 static func bound(references: Dictionary) -> bool:
 	for code: String in SOURCES:
-		var record: Dictionary = references.get(code,{})
+		var record = references.get(code)
+		if not record is Dictionary:
+			return false
 		if record.get("provider_id")!=SOURCES[code] or record.get("kind")!="building":
 			return false
-		var dimensions: Array = record.get("size",[])
-		if dimensions.size()!=3 or Vector3(dimensions[0],dimensions[1],dimensions[2])!=Vector3(8,4.5,10):
+		if record.get("size")!=[8.,4.5,10.]:
 			return false
 	return true
 
@@ -129,17 +130,3 @@ static func support(profile, lot: Dictionary, cache: Dictionary) -> Dictionary:
 			high = maxf(high,maxf(h.x,h.y)-plane)
 	var foot := Vector3(p.x,mean+low-.005,p.y)
 	return {"pose":Transform3D(basis,foot),"slope":rise.length(),"burial":high-low+.005}
-
-
-# Audit the real archive resolver. An archive GLB can contain unrelated
-# vehicles or characters. Never instantiate a whole reference as a house.
-static func source_paths(resolver) -> Dictionary:
-	if not bound(resolver.references):
-		return {}
-	var paths := {}
-	for code: String in SOURCES:
-		var path := "res://assets/archive/"+code+".glb"
-		var item := {"mesh_path":path,"ls_tag":code,"asset_tag":"","archive_key":""}
-		if resolver.lookup(item)==path and ResourceLoader.exists(path,"PackedScene"):
-			paths[code] = path
-	return paths
