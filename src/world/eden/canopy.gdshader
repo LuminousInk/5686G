@@ -5,6 +5,8 @@ render_mode cull_disabled;
 // The root stays put, even when viewed from the dam or the road below.
 uniform sampler2D foliage : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D direction : filter_linear_mipmap, repeat_disable;
+// Sun through the crown from behind, strongest at its ragged edge.
+uniform float leaf_light : hint_range(0.0, 1.0) = 1.0;
 
 void vertex() {
 	vec3 centre = vec3(0.,.5,0.);
@@ -43,4 +45,5 @@ void fragment() {
 	NORMAL = normalize(mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX) * local);
 	ALBEDO = texel.rgb;
 	ROUGHNESS = .94;
+	BACKLIGHT = ALBEDO * vec3(1.18,1.10,.56) * mix(.46,.15,smoothstep(.33,.95,texel.a)) * leaf_light;
 }

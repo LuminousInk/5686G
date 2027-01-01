@@ -2,6 +2,8 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D foliage : filter_linear_mipmap, repeat_disable;
 uniform float blade_reach = 0.0;
+// Sun through a leaf from behind. Tips and sparse clumps are thin, bark never is.
+uniform float leaf_light : hint_range(0.0, 1.0) = 1.0;
 varying vec3 pos;
 varying flat float tuft_seed;
 void vertex(){
@@ -32,11 +34,14 @@ void vertex(){
 float hash(float n){return fract(sin(n)*43758.5453);}
 void fragment(){
 	vec3 pigment=pow(COLOR.rgb,vec3(2.2));
+	float thin=0.;
 	if(UV.y>1.5){
 		vec2 local=UV-vec2(0.,2.);
 		vec4 leaf=texture(foliage,local);
 		if(leaf.a<.32)discard;
 		pigment*=mix(.65,2.4,leaf.r)*mix(.48,1.3,local.y);
+		// The mask fades where a clump runs out, which is where it is thinnest.
+		thin=mix(.50,.16,smoothstep(.32,.95,leaf.a))*mix(.55,1.,local.y);
 		NORMAL=normalize(mat3(VIEW_MATRIX)*vec3(local.x-.5,1.,.23));
 	}else if(blade_reach>0.){
 		// Fan the stalks from a narrow base. Limit each stalk's height
@@ -53,6 +58,7 @@ void fragment(){
 		float bend=(tone-.5)*(.12+.48*rise*rise);
 		if(abs(fract(x)-.5+bend)>.43-.36*rise)discard;
 		pigment*=mix(.36,1.28,rise)*mix(.72,1.17,tone);
+		thin=.12+.40*rise*rise;
 		NORMAL=normalize(mat3(VIEW_MATRIX)*vec3(.1,1.,.12));
 	}else if(UV.y>=0.){
 		// Fan individual blades apart, leaving a dark, dense basal rosette.
@@ -61,6 +67,7 @@ void fragment(){
 		float height=.38+.62*hash(blade+3.1);
 		if(UV.y>height || abs(fract(x)-.5)>.55-.36*UV.y)discard;
 		pigment*=mix(.29,1.34,UV.y)*(.69+.55*hash(blade+2.7));
+		thin=.10+.38*UV.y*UV.y;
 		NORMAL=normalize(mat3(VIEW_MATRIX)*vec3(.1,1.,.12));
 	}else{
 		float fleck=hash(dot(floor(pos*7.),vec3(3.7,6.1,1.81)));
@@ -68,4 +75,6 @@ void fragment(){
 	}
 	ALBEDO=pigment;
 	ROUGHNESS=.96;
+	// What comes through is yellower than what bounces off.
+	BACKLIGHT=pigment*vec3(1.22,1.10,.52)*thin*leaf_light;
 }
