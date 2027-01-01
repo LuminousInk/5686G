@@ -67,6 +67,25 @@ func tap_panel(panel, id: String) -> bool:
 func has_resume(watch) -> bool:
 	return watch.pause.visible and watch.pause.list.has("resume") and watch.pause.targets.has("resume")
 
+# The ordinary HUD also owns a pause-mode Resume pad. Read its actual
+# drawn label, visible physical hit circle and action before tapping.
+func resume_pad(t: Thumbs) -> Rect2:
+	if not t.is_visible_in_tree() or t.current()!="pause":
+		return Rect2()
+	t.lay()
+	for pad in t.pads:
+		if pad.id!="Escape" or pad.text!="RESUME":
+			continue
+		var radius: float = pad.r
+		var bounds: Rect2 = t.get_global_transform_with_canvas()*Rect2(pad.at-Vector2.ONE*radius,Vector2.ONE*radius*2.)
+		var viewport := root.get_visible_rect()
+		var pixels := bounds.size*Vector2(root.size)/viewport.size
+		if viewport.encloses(bounds) and minf(pixels.x,pixels.y)>=44.:
+			print("LIFECYCLE ACTUAL generic_resume label=",pad.text," bounds=",bounds," target_px=",pixels)
+			return bounds
+	print("LIFECYCLE ACTUAL generic_resume missing or too small")
+	return Rect2()
+
 func run() -> void:
 	var scratch := OS.get_environment("XDG_DATA_HOME").trim_suffix("/")
 	if not phone or scratch.is_empty() or not ProjectSettings.globalize_path("user://").begins_with(scratch+"/") or FileAccess.file_exists(ConvoyState.SLOT):
@@ -129,6 +148,7 @@ func run() -> void:
 	var prompt := has_resume(watch)
 	var mode: String = t.current()
 	print("LIFECYCLE ACTUAL foreground paused=",paused," pause_visible=",watch.pause.visible," resume=",prompt," touch_mode=",mode)
+	var generic := resume_pad(t)
 	var foreground_ready := prompt
 	if not paused and not watch.busy():
 		# Only a fresh contact is allowed to move; old release cannot act.
@@ -142,12 +162,20 @@ func run() -> void:
 	else:
 		touch(last,false)
 		await ticks(6)
-	verdict(foreground_ready,"foreground has visible Resume or working fresh touch")
-	# Baseline fallback is ordinary MENU -> Resume, never setting paused directly.
+	# A generic visible Resume pad must actually resume or expose an ordinary
+	# visible Watch Resume, never silently change state or require hidden input.
 	if paused and not watch.pause.visible:
-		if not await tap_pad(t,"Escape"):
-			hold("normal MENU button unavailable")
+		if not generic.has_area():
+			verdict(false,"foreground has visible usable Resume or working fresh touch")
+			hold("no actual visible Resume")
 			return
+		if not await tap_pad(t,"Escape"):
+			hold("normal Resume button unavailable")
+			return
+		await ticks(4)
+		foreground_ready = not paused or has_resume(watch)
+		print("LIFECYCLE ACTUAL generic_resume_response paused=",paused," watch_resume=",has_resume(watch))
+	verdict(foreground_ready,"foreground has visible usable Resume or working fresh touch")
 	if watch.pause.visible:
 		if not await tap_panel(watch.pause,"resume"):
 			hold("normal Resume target unavailable")
