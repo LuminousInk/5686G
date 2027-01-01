@@ -1,0 +1,73 @@
+name: Native on-foot and at-wheel checkpoint retry qualification
+on:
+  push:
+    branches: [review/checkpoint-on-foot-retry-r001]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'e47ad416c645fb81d26a142df4658265e33d4c26'
+      - name: Pin exact public source and focused fixtures
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 'e47ad416c645fb81d26a142df4658265e33d4c26'
+          test "$(git rev-parse HEAD^{tree})" = 'e0ea0f263e004c0d870ecc421bf327e12111d09b'
+          test "$(git rev-parse HEAD:src/gameplay/persistence.gd)" = '334226a2734bd85f5625146517391b1328ca3f9a'
+          test "$(git rev-parse HEAD:src/gameplay/front.gd)" = '59627ee2820d7e5f9d8c416fc1e7293632854db6'
+          test "$(git rev-parse HEAD:src/tests/checkpoint_on_foot_native.gd)" = '2878054e5afa324b0df9de465bd7f2cdea456186'
+          test "$(git rev-parse HEAD:src/tests/campaign_upgrade_limits.gd)" = '83dfa707eb5241b0b10e662d2626046ade406320'
+          test "$(git rev-parse HEAD:src/tests/legacy_83362f4.json)" = 'b82d66209671c5a3d9c36a8bf2cad029b0468944'
+          test "$(git rev-parse HEAD:src/rendering/materials)" = '907d6084c5ea1eb28a2e31d94dd4f6d54cccd20a'
+          test -d src/rendering/materials
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Content schema
+        run: |
+          python -m pip install jsonschema
+          python tools/validate.py
+      - name: Exact official Godot 4.6.3
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Import complete public project
+        run: |
+          set -euo pipefail
+          godot --version | grep '^4.6.3.stable'
+          timeout 900s godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/checkpoint-fix-import.log"
+          ! grep -Eq 'SCRIPT ERROR|Parse Error:|^ERROR:' "$RUNNER_TEMP/checkpoint-fix-import.log"
+      - name: Actual on-foot I/O failure and bounded recovery
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache,slots}
+          env HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" ROUNDHOUSE_TEST_SAVE="$p/slots/on-foot.json" timeout 240s godot --headless --fixed-fps 60 --path src --script res://tests/checkpoint_on_foot_native.gd 2>&1 | tee "$RUNNER_TEMP/checkpoint-fix.log"
+          ! grep -Eq 'SCRIPT ERROR|Parse Error:|^ERROR:|ONFOOT HOLD|ONFOOT FAIL' "$RUNNER_TEMP/checkpoint-fix.log"
+          grep -Fq 'ONFOOT ACTUAL temporary blocked bytes_equal=true owed=true' "$RUNNER_TEMP/checkpoint-fix.log"
+          grep -Fq 'ONFOOT ACTUAL temporary after retry bytes_changed=true owed=false notice=Progress saved' "$RUNNER_TEMP/checkpoint-fix.log"
+          grep -Fq 'ONFOOT ACTUAL persistent after retry bytes_changed=false owed=false notice=Could not save' "$RUNNER_TEMP/checkpoint-fix.log"
+          grep -Fq 'ONFOOT ACTUAL load after retry bytes_changed=false owed=false' "$RUNNER_TEMP/checkpoint-fix.log"
+          grep -Fq 'ONFOOT FIX RESULT passed=47 failed=0' "$RUNNER_TEMP/checkpoint-fix.log"
+      - name: Unchanged campaign upgrades and original at-wheel retry regression
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache,slots}
+          env HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" ROUNDHOUSE_TEST_SAVE="$p/slots/at-wheel.json" timeout 240s godot --headless --fixed-fps 60 --path src --script res://tests/campaign_upgrade_limits.gd 2>&1 | tee "$RUNNER_TEMP/checkpoint-at-wheel.log"
+          ! grep -Eq 'SCRIPT ERROR|Parse Error:|^ERROR:|UPGRADES (FAIL|REFUSED)' "$RUNNER_TEMP/checkpoint-at-wheel.log"
+          grep -Fq 'UPGRADES PASS wave supply payout at the wheel in the temporary case' "$RUNNER_TEMP/checkpoint-at-wheel.log"
+          grep -Fq 'UPGRADES PASS wave supply payout at the wheel in the persistent case' "$RUNNER_TEMP/checkpoint-at-wheel.log"
+          grep -Fq 'UPGRADES PASS wave supply payout at the wheel in the load case' "$RUNNER_TEMP/checkpoint-at-wheel.log"
+          grep -Fq 'UPGRADES RESULT failed=0' "$RUNNER_TEMP/checkpoint-at-wheel.log"
