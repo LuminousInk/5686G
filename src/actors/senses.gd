@@ -8,6 +8,7 @@ var game
 var serial := 0
 var prey: Node3D
 var sees := false
+var sampled := false
 var last_seen := Vector3.INF
 # Ticks the target has been in view, and since it was last.
 var since := 0
@@ -49,7 +50,8 @@ func eye() -> Vector3:
 
 
 func tick() -> void:
-	if brain.clock==1 or (brain.clock+serial)%EVERY==0 or (sees and not tracks(prey)):
+	sampled = brain.clock==1 or (brain.clock+serial)%EVERY==0 or (sees and not tracks(prey))
+	if sampled:
 		look()
 	if sees:
 		since += 1

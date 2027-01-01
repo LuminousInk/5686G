@@ -10,6 +10,7 @@ static func run(game, check: Callable) -> void:
 	await interrupted(game,"dragoon",16.0,check)
 	await no_landing(game,check)
 	await blocked_draw(game,check)
+	await heavy_throw(game,check)
 	game.player.position = TARGET
 
 
@@ -100,4 +101,55 @@ static func blocked_draw(game, check: Callable) -> void:
 	check.call(raised and Slugs.of(game).next==next and not warning(brain) and not squad.holders.guns.has(brain),
 		"a Dragoon loses its turn if a wall closes on the last draw tick")
 	screen.free()
+	clear_squad(game,squad)
+
+
+static func heavy_throw(game, check: Callable) -> void:
+	var squad := Squad.new(game.yard.defense,game)
+	game.player.position = TARGET+Vector3.UP*4
+	game.player.velocity = Vector3.ZERO
+	await game.get_tree().physics_frame
+	var brain = enlist(game,squad,"gandy",POST)
+	brain.ploy.supply = 0
+	await tick(brain,2)
+	check.call(brain.eyes.sees and not brain.ploy.mark.is_finite() and squad.holders.guns.is_empty(),
+		"a Gandy cannot reserve a turn to throw without a landing")
+	game.player.position = TARGET
+	game.player.velocity = Vector3.ZERO
+	await tick(brain,14)
+	var mark: Vector3 = brain.ploy.mark
+	var primed: bool = mark.is_finite() and brain.ploy.step==brain.ploy.HEAVE and warning(brain)
+	var screen := block(game,SCREEN,Vector3(12,3,.5))
+	game.player.position = TARGET+Vector3.RIGHT*5
+	await game.get_tree().physics_frame
+	await tick(brain,12)
+	var held: bool = not brain.eyes.sees and brain.ploy.mark.is_equal_approx(mark)
+	screen.free()
+	await tick(brain,45)
+	var barrel: Keg
+	for node in game.get_children():
+		if node is Keg and node.brain==brain:
+			barrel = node
+			break
+	check.call(primed and held and brain.eyes.sees and barrel and barrel.to.is_equal_approx(mark)
+		and not squad.holders.guns.has(brain) and not warning(brain),
+		"a lifted barrel goes to the last visible landing even when the player reappears elsewhere")
+	if barrel:
+		barrel.free()
+	brain.ploy.supply = 0
+	await tick(brain,6)
+	var raised: bool = brain.ploy.step==brain.ploy.HEAVE and is_instance_valid(brain.ploy.barrel)
+	brain.reel(8)
+	await tick(brain,22)
+	check.call(raised and brain.ploy.step<0 and not is_instance_valid(brain.ploy.barrel) and squad.holders.guns.is_empty(),
+		"a Gandy drops the reservation and waits after an interrupted lift")
+	brain.ploy.rest = 0
+	game.player.position = POST+Vector3.BACK*3.5
+	await game.get_tree().physics_frame
+	await tick(brain,10)
+	var lifting: bool = brain.ploy.step==brain.ploy.RAISE and squad.holders.claws.has(brain)
+	brain.reel(8)
+	await tick(brain,22)
+	check.call(lifting and brain.ploy.step<0 and not is_instance_valid(brain.ploy.ring) and squad.holders.claws.is_empty(),
+		"a Gandy cannot restart its ground slam immediately after a stagger")
 	clear_squad(game,squad)
