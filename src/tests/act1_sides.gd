@@ -79,7 +79,9 @@ func pilar(game) -> bool:
 		return false
 	var poles := Sites.POLES.map(func(p): return Vector3(p[0],0,p[1]))
 	# Out of the yard by the front first, as she says.
-	var round_trip: bool = await drive(game,[Vector3(0,0,24),Vector3(0,0,36),Vector3(2,0,52)]+poles,5.5,9.0,60*120)
+	var round_trip: bool = await drive(game,[Vector3(18.5,0,21),Vector3(12.5,0,25),Vector3(4.5,0,25),Vector3(.2,0,30),Vector3(-.2,0,37),Vector3(-.2,0,44)],2.2,4.0,60*60)
+	print("PLAY_NOTE2 truck out of the front at ",game.car.position," ",round_trip)
+	round_trip = round_trip and await drive(game,poles,6.0,11.0,60*120)
 	await ticks(20)
 	step(round_trip and game.story.at("side_sunday_driver","report"),"drive round her poles: stage %s, truck at %s, '%s'" % [game.story.quests["side_sunday_driver"].stage,game.car.position,game.message])
 	if game.car.driving:
@@ -143,6 +145,7 @@ func radio(game) -> bool:
 		game.player.position = Vector3(0,1.2,16)
 		print("PLAY_ASSIST back to the yard")
 		await ticks(20)
+	await go(game,Vector3(-5.5,0,13.8),.8,"the mast's side of the yard")
 	if not step(await use(game,game.fixtures.here.get("radio_mast"),"the radio mast",1.8),"fit the crystal in the yard"):
 		return false
 	await shut(game)
