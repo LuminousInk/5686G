@@ -103,9 +103,8 @@ func install(wait: bool) -> void:
 				continue
 			if rows.size()>1:
 				if i==0:
-					var batch := repeat(child,poses)
+					var batch := repeat(child,poses,reach)
 					Library.bind_visual(batch,member,key,ids)
-					finish(batch,reach)
 					add_child(batch)
 				child.free()
 			else:
@@ -124,7 +123,7 @@ func pose(item: Array) -> Transform3D:
 	return Transform3D(tilt*Basis(Vector3.UP,deg_to_rad(item[4])),foot-position)
 
 
-func repeat(part: MeshInstance3D, poses: Array[Transform3D]) -> MultiMeshInstance3D:
+func repeat(part: MeshInstance3D, poses: Array[Transform3D], reach: float) -> MultiMeshInstance3D:
 	var group := MultiMesh.new()
 	group.transform_format = MultiMesh.TRANSFORM_3D
 	group.mesh = part.mesh
@@ -133,12 +132,30 @@ func repeat(part: MeshInstance3D, poses: Array[Transform3D]) -> MultiMeshInstanc
 		group.set_instance_transform(i,poses[i]*part.transform)
 	var visible := MultiMeshInstance3D.new()
 	visible.multimesh = group
+	finish(visible,reach,batch_padding(part,poses))
 	return visible
 
 
-func finish(node: GeometryInstance3D, reach: float) -> void:
+# Visibility range is measured from the batch AABB center, not each member.
+# Keep every member's original reach while the site is streamed. Include its
+# actual transformed mesh bounds, not just the placement origins.
+static func batch_padding(part: MeshInstance3D, poses: Array[Transform3D]) -> float:
+	var bounds := part.mesh.get_aabb()
+	var merged := AABB()
+	var centers := PackedVector3Array()
+	for pose: Transform3D in poses:
+		var member := (pose*part.transform)*bounds
+		merged = member if centers.is_empty() else merged.merge(member)
+		centers.append(member.get_center())
+	var padding := 0.
+	for center: Vector3 in centers:
+		padding = maxf(padding,merged.get_center().distance_to(center))
+	return padding
+
+
+func finish(node: GeometryInstance3D, reach: float, padding := 0.) -> void:
 	node.layers |= Visuals.BOUNCED
-	node.visibility_range_end = reach
+	node.visibility_range_end = reach+padding
 	node.visibility_range_end_margin = reach*.07
 
 
