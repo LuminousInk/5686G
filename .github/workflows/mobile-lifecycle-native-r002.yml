@@ -1,0 +1,76 @@
+name: Native signed touch application lifecycle corrected observation
+on:
+  push:
+    branches: [review/mobile-lifecycle-native-r002]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '22f3bf1f5a3cec16f46da511b258d6ce74427a27'
+      - name: Pin exact public source and test-only fixture
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '22f3bf1f5a3cec16f46da511b258d6ce74427a27'
+          test "$(git rev-parse HEAD^{tree})" = 'ce8762cc652c7ead5eb0992333b4e6ac6f802ff9'
+          test "$(git rev-parse HEAD:src/gameplay/front.gd)" = '59627ee2820d7e5f9d8c416fc1e7293632854db6'
+          test "$(git rev-parse HEAD:src/gameplay/fps_controller.gd)" = 'ce25d5b77c5acd527dbddd521fa9a7cbf6980356'
+          test "$(git rev-parse HEAD:src/gameplay/thumbs.gd)" = 'c63ebdd03f8738f9b72ac96c78e483db94429c8b'
+          test "$(git rev-parse HEAD:src/first_watch/play/watch.gd)" = '5abd7576b9bb7008be22834571088bfb18b51e35'
+          test "$(git rev-parse HEAD:src/first_watch/play/controls.gd)" = '7ee8b0624a541158f7a8a2faac63135fd5e54421'
+          test "$(git rev-parse HEAD:src/tests/first_watch_hud_entry.gd)" = '8bbec9ae3a6bdecc08d5503c2131984674868dd2'
+          test "$(git rev-parse HEAD:src/gameplay/thumbs_portrait_layout.gd)" = 'eec0f4ef268919b16da3f02797a3ea68a2becb3b'
+          test "$(git rev-parse HEAD:src/tests/mobile_lifecycle_native.gd)" = '06ae334e0e52546da150fe41e758af3d2cdd0691'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Content schema
+        run: |
+          python -m pip install jsonschema
+          python tools/validate.py
+      - name: Exact official Godot 4.6.3
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+      - name: Import complete public project
+        run: |
+          set -euo pipefail
+          godot --version | grep '^4.6.3.stable'
+          timeout 900s godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/lifecycle-import.log"
+          ! grep -Eq 'SCRIPT ERROR|Parse Error:|^ERROR:' "$RUNNER_TEMP/lifecycle-import.log"
+      - name: Real signed touch and synthetic application notifications
+        run: |
+          set -euo pipefail
+          p="$(mktemp -d)"
+          mkdir -p "$p"/{home,data,config,cache}
+          set +e
+          env HOME="$p/home" XDG_DATA_HOME="$p/data" XDG_CONFIG_HOME="$p/config" XDG_CACHE_HOME="$p/cache" LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=1 timeout 600s godot --headless --fixed-fps 60 --audio-driver Dummy --path src --script res://tests/mobile_lifecycle_native.gd 2>&1 | tee "$RUNNER_TEMP/lifecycle.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          echo "NATIVE_LIFECYCLE_EXIT=$rc"
+          ! grep -Eq 'SCRIPT ERROR|Parse Error:|^ERROR:|LIFECYCLE HOLD|FIRST_WATCH_HUD_FAIL' "$RUNNER_TEMP/lifecycle.log"
+          grep -Fq 'LIFECYCLE PASS actual signed walk uses held touch' "$RUNNER_TEMP/lifecycle.log"
+          grep -Fq 'LIFECYCLE PASS background stops physical movement' "$RUNNER_TEMP/lifecycle.log"
+          grep -Fq 'LIFECYCLE PASS background cancels old contact and aim' "$RUNNER_TEMP/lifecycle.log"
+          grep -Fq 'LIFECYCLE PASS recovery via ordinary visible controls' "$RUNNER_TEMP/lifecycle.log"
+          grep -Fq 'LIFECYCLE PASS fresh touch moves again after ordinary recovery' "$RUNNER_TEMP/lifecycle.log"
+          grep -Fq 'LIFECYCLE PASS explicit manual pause preserved by background and foreground' "$RUNNER_TEMP/lifecycle.log"
+          grep -Fq 'LIFECYCLE PASS pre-existing TX77 modal and tab preserved' "$RUNNER_TEMP/lifecycle.log"
+          grep -Fq 'LIFECYCLE PASS checkpoint bytes, signed identity, story, stock and route unchanged' "$RUNNER_TEMP/lifecycle.log"
+          test "$rc" = 0
+          grep -Fq 'LIFECYCLE PASS foreground has visible usable Resume or working fresh touch' "$RUNNER_TEMP/lifecycle.log"
+          grep -Fq 'LIFECYCLE ACTUAL generic_resume label=RESUME' "$RUNNER_TEMP/lifecycle.log"
+          grep -Fq 'LIFECYCLE ACTUAL generic_resume_response' "$RUNNER_TEMP/lifecycle.log"
+          grep -Fq 'LIFECYCLE RESULT passed=10 failed=0' "$RUNNER_TEMP/lifecycle.log"
+          echo "LIFECYCLE_OBSERVATION_PASS (synthetic notification only, not Android device)"
