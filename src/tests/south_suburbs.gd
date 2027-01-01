@@ -4,7 +4,7 @@ extends SceneTree
 # --owner requires an installed, qualified palette. The player is repositioned
 # at each frontage for local physics checks, not driven across the corridor.
 const Provider = preload("res://world/south/suburbs/provider.gd")
-const Houses = Provider.Houses
+const Audit = preload("res://tests/south_suburbs_houses.gd")
 const Blocks = Provider.Blocks
 const Driver = preload("res://beta/check.gd")
 const Trip = preload("res://tests/desktop_trip.gd")
@@ -59,30 +59,6 @@ func start_trip() -> bool:
 	return not paused and is_instance_valid(host.game) and host.current==river
 
 
-func sources(world) -> void:
-	var refs: Dictionary = world.resolver.references
-	check(Houses.matches_catalog(refs),"original standalone reference identities")
-	var changed := refs.duplicate(true)
-	changed[Blocks.EMPTY] = refs["LS-DEB49093C9"]
-	check(not Houses.matches_catalog(changed),"whole Sanctuary package accepted")
-	changed[Blocks.EMPTY] = refs["LS-FAE6C4C2BA"]
-	check(not Houses.matches_catalog(changed),"unqualified destroyed collection accepted")
-	changed[Blocks.EMPTY] = refs[Blocks.EMPTY]
-	changed[Blocks.CABIN] = refs["LS-5F2A12410E"]
-	check(not Houses.matches_catalog(changed),"unqualified shop accepted")
-	for tag in Houses.REFERENCES:
-		check(Houses.prepare(tag,refs[tag]).is_empty(),"catalog alone counted as imported "+tag)
-	var reject := func(): return false
-	var read_forbidden := func(_tag):
-		check(false,"unreviewed assembly read")
-		return {}
-	check(Houses.qualify(refs,reject,read_forbidden).is_empty(),"unreviewed architecture accepted")
-	if owner:
-		check(world.sectors.has_meta(Provider.BOUND),"HOLD owner-selected native structural meshes unavailable")
-	else:
-		check(not Provider.install(world) and not world.sectors.has_meta(Provider.BOUND),"source-only activation")
-
-
 func street_distance(world,id: String,p: Vector2) -> float:
 	var best := INF
 	if id=="river_walk":
@@ -113,37 +89,6 @@ func clear_parcels(world,p: Vector2) -> bool:
 	return true
 
 
-func live_shapes(group: Marker3D,plots: Array) -> Array[RID]:
-	var skip: Array[RID] = []
-	if not group:
-		check(false,"HOLD missing original house group")
-		return skip
-	check(group.get_child_count()==Houses.REFERENCES.size(),"one body per selected variant")
-	var cover := {}
-	for tag: String in Houses.REFERENCES:
-		var body := group.get_node_or_null(tag) as StaticBody3D
-		if not body or body.get_meta("provider_id","")!=Houses.REFERENCES[tag]:
-			check(false,"wrong original "+tag)
-			continue
-		skip.append(body.get_rid())
-		cover[tag] = body.get_meta("upper_cover",-1.)
-		var count := 0
-		for plot in plots:
-			if plot.tag!=tag:
-				continue
-			var hit := body.get_child(count) as CollisionShape3D if count<body.get_child_count() else null
-			check(hit and hit.shape is ConcavePolygonShape3D and not hit.disabled and
-				hit.shape.get_faces().size()==3*Houses.FITS[tag][1] and
-				hit.global_transform.is_equal_approx(plot.pose),"actual structural collision "+tag)
-			count += 1
-		var views := body.find_children("*","MultiMeshInstance3D",false,false)
-		check(body.get_shape_owners().size()==count and not views.is_empty(),"missing original batches "+tag)
-		for view in views:
-			check(view.visible and view.multimesh.mesh is ArrayMesh and view.multimesh.instance_count%count==0,"mesh batch "+tag)
-	check(cover.get(Blocks.EMPTY,-1.)>=0. and cover.get(Blocks.EMPTY,1.)<cover.get(Blocks.CABIN,0.),"upper surface loss")
-	return skip
-
-
 func inspect_lot(game,pose: Transform3D,skip: Array[RID]) -> void:
 	# Move the collision target into range even on a headless terrain server.
 	game.player.position = pose.origin+pose.basis.z*8.+Vector3.UP*.62
@@ -160,8 +105,15 @@ func inspect_lot(game,pose: Transform3D,skip: Array[RID]) -> void:
 	q.exclude = skip
 	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
 	check(space.intersect_shape(q,1).is_empty(),"obstructed address "+str(pose.origin))
-	for x in [-4.4,0.,4.4]:
-		for z in [-5.5,0.,5.5]:
+	if owner:
+		q.exclude = []
+		var actual := space.intersect_shape(q,4)
+		check(actual.size()==1 and actual[0].rid in skip,"missing live Jolt house "+str(pose.origin))
+	# Dense probes include the near-interior low spot on the SH 130 bend.
+	for i in 21:
+		var x := lerpf(-4.4,4.4,i/20.)
+		for j in 25:
+			var z := lerpf(-5.5,5.5,j/24.)
 			var foot := pose*Vector3(x,0,z)
 			var hit: Dictionary = game.ray(foot+Vector3.UP*.9,foot-Vector3.UP,skip)
 			if not hit or not hit.collider is Terrain3D:
@@ -170,7 +122,7 @@ func inspect_lot(game,pose: Transform3D,skip: Array[RID]) -> void:
 			var delta: float = hit.position.y-foot.y
 			low = minf(low,delta)
 			high = maxf(high,delta)
-			check(delta>=-.01 and delta<.25,"unsupported footprint "+str(foot))
+			check(delta>=0. and delta<.25,"unsupported footprint "+str(foot))
 			rays += 1
 
 
@@ -187,7 +139,7 @@ func block(id: String) -> void:
 	var group := stream.loaded[id].get_node_or_null(Provider.ROOT) as Marker3D
 	var skip: Array[RID] = []
 	if owner:
-		skip = live_shapes(group,plots)
+		skip = Audit.live_shapes(group,plots,check)
 	else:
 		check(not group,"unexpected source-only geometry "+id)
 	var seen := []
@@ -252,7 +204,7 @@ func reload_river() -> void:
 		print("South | F5/F9 River Walk sector rebuilt")
 		var group := stream.loaded.river_walk.get_node_or_null(Provider.ROOT) as Marker3D
 		if owner:
-			live_shapes(group,Blocks.survey(game.corridor.relief,"river_walk"))
+			Audit.live_shapes(group,Blocks.survey(game.corridor.relief,"river_walk"),check)
 		else:
 			check(not group,"unexpected activation on reload")
 
@@ -263,7 +215,7 @@ func run() -> void:
 	await process_frame
 	check(await start_trip(),"First Watch → Travel desk → River Walk")
 	if not failed:
-		sources(host.game.corridor)
+		Audit.sources(host.game.corridor,owner,check)
 	if not failed:
 		await block("river_walk")
 		var previous := "river_walk"
@@ -277,7 +229,7 @@ func run() -> void:
 				break
 			await block(id)
 			previous = id
-		check(tested==60 and rays==540,"incomplete address or support census")
+		check(tested==60 and rays==31500,"incomplete address or support census")
 	if not failed:
 		check(await Trip.visit(self,host,host.IDS.find("river_walk")),"F1 return to River Walk")
 		if not failed:

@@ -49,14 +49,14 @@ const LOTS := {
 		[CABIN,597.86,3320.17,623.81,3321.67],
 		[EMPTY,604.51,3308.72,624.48,3309.81],
 		[EMPTY,603.21,3295.51,625.18,3296.64],
-		[EMPTY,602.86,3282.36,625.84,3283.47],
+		[EMPTY,604.36,3282.43,625.84,3283.47],
 		[CABIN,602.53,3267.91,626.51,3268.98],
 		[EMPTY,595.16,3253.18,627.13,3254.49],
 		[CABIN,640.14,3365.07,621.18,3363.80],
 		[EMPTY,642.01,3351.92,622.05,3350.63],
 		[EMPTY,641.84,3338.63,622.88,3337.47],
 		# A single rear lot set back across the service gap.
-		[EMPTY,590.69,3339.43,622.63,3341.42]
+		[EMPTY,590.69,3339.43,622.79,3338.78]
 	],
 	# Temple north approach, beyond the Main Street lots. Opposite rows
 	# keep the I-35 traffic lanes and the east gate sightline open.
@@ -88,6 +88,58 @@ const LOTS := {
 
 static func grade(profile,p: Vector2,cache: Dictionary) -> float:
 	return profile.grade(p.x+profile.depot.x,p.y+profile.depot.z,cache)-profile.depot.y
+
+
+# Each triangle minus the tilted floor is linear. Its extremes occur at
+# corners, cuts through the projected perimeter or enclosed grid vertices.
+static func support_points(centre: Vector2,basis: Basis,step: float) -> Array[Vector2]:
+	var side := Vector2(basis.x.x,basis.x.z)*4.4
+	var front := Vector2(basis.z.x,basis.z.z)*5.5
+	var corners: Array[Vector2] = [centre-side-front,centre-side+front,centre+side+front,centre+side-front]
+	var points: Array[Vector2] = []
+	for i in corners.size():
+		var a := corners[i]
+		var b := corners[i-1]
+		points.append(a)
+		for axis: Vector2 in [Vector2.RIGHT,Vector2.DOWN,Vector2.ONE,Vector2(1,-1)]:
+			var u := a.dot(axis)
+			var v := b.dot(axis)
+			for k in range(floori(minf(u,v)/step)+1,ceili(maxf(u,v)/step)):
+				points.append(a.lerp(b,(k*step-u)/(v-u)))
+	var extent := side.abs()+front.abs()
+	var lo := (centre-extent)/step
+	var hi := (centre+extent)/step
+	var inverse := Transform2D(side,front,Vector2.ZERO).affine_inverse()
+	for x in range(ceili(lo.x),floori(hi.x)+1):
+		for z in range(ceili(lo.y),floori(hi.y)+1):
+			var p := Vector2(x,z)*step
+			var local := (inverse*(p-centre)).abs()
+			if maxf(local.x,local.y)<=1.:
+				points.append(p)
+	return points
+
+
+# Relief.grade and Terrain3D's Jolt surface split each quad on opposite
+# diagonals. Bound the embed against both using the same immutable heights.
+static func support_range(profile,centre: Vector2,basis: Basis,slope: Vector2,cache: Dictionary) -> Vector2:
+	var step: float = profile.STEP
+	var depot := Vector2(profile.depot.x,profile.depot.z)
+	var origin := centre+depot
+	var low := INF
+	var high := -INF
+	for p in support_points(origin,basis,step):
+		var corner := (p/step).floor()*step
+		var uv := (p-corner)/step
+		var a := grade(profile,corner-depot,cache)
+		var b := grade(profile,corner-depot+Vector2.RIGHT*step,cache)
+		var c := grade(profile,corner-depot+Vector2.DOWN*step,cache)
+		var d := grade(profile,corner-depot+Vector2.ONE*step,cache)
+		var alt := a*(1.-maxf(uv.x,uv.y))+d*minf(uv.x,uv.y)+b*maxf(uv.x-uv.y,0.)+c*maxf(uv.y-uv.x,0.)
+		var h := grade(profile,p-depot,cache)
+		var rise := (p-origin).dot(slope)
+		low = minf(low,minf(h,alt)-rise)
+		high = maxf(high,maxf(h,alt)-rise)
+	return Vector2(low,high)
 
 
 # Fit the full 110% intake envelope to its own patch of the terrain lattice.
@@ -122,7 +174,14 @@ static func foundation(profile,row: Array,cache: Dictionary) -> Dictionary:
 		high = maxf(high,intercept)
 	if not is_finite(low) or high-low>.19:
 		return {}
-	var pose := Transform3D(basis,Vector3(centre.x,low-.063,centre.y))
+	var support := support_range(profile,centre,basis,slope,cache)
+	var span := support.y-support.x
+	if not support.is_finite() or span>.24-.012:
+		return {}
+	# Retain the usual footing where possible. On tighter lots split the
+	# remaining tolerance equally between the .012 and .24 m limits.
+	var embed := minf(.063,(.24+.012-span)*.5)
+	var pose := Transform3D(basis,Vector3(centre.x,support.x-embed,centre.y))
 	return {"pose":pose,"variation":high-low,"setback":centre.distance_to(road)}
 
 

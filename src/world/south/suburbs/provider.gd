@@ -1,12 +1,11 @@
 extends RefCounted
 
-# Install once after corridor setup with the integration owner's reviewed
-# ready() and read(ls_tag) callbacks. Missing source leaves the region alone.
-# read returns ls_tag, provider_id, condition, source_sha256, source_nodes,
-# resolved_path and fitted [ArrayMesh, Transform3D] parts. Materials stay
-# on the original surfaces. Only the two selected structures are requested.
+# Install once after corridor setup. With no callbacks only the two
+# byte-verified derived GLBs can activate. An import-only pack must supply
+# both its own approval gate and authenticated reader as one reviewed pair.
 const Blocks = preload("res://world/south/suburbs/blocks.gd")
 const Houses = preload("res://world/south/suburbs/houses.gd")
+const Native = preload("res://world/south/suburbs/native.gd")
 const ROOT := "SouthResidential"
 const BOUND := &"south_residential_bound"
 
@@ -15,6 +14,10 @@ static func install(world,ready := Callable(),read := Callable()) -> bool:
 	var stream = world.sectors
 	if stream.has_meta(BOUND):
 		return stream.get_meta(BOUND)==true
+	if read.is_null():
+		read = Native.read
+		if ready.is_null():
+			ready = Native.ready
 	var stock := Houses.qualify(world.resolver.references,ready,read)
 	if stock.is_empty():
 		return false
