@@ -16,19 +16,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: dcb686f7c527e742a503be4a30c626af0080253d
+          ref: 7123285bde8213d9e38776d06db4568c01c19340
           path: game
           fetch-depth: 1
           persist-credentials: false
       - name: Exact source and fixture identity
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = dcb686f7c527e742a503be4a30c626af0080253d
-          test "$(git rev-parse HEAD^{tree})" = b8b2b5b085c3d26017b15d34eaeefd5e72a54507
-          test "$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p')" = 2550cb2755e18e607602045b42ad4cbb59208b3a
+          test "$(git rev-parse HEAD)" = 7123285bde8213d9e38776d06db4568c01c19340
+          test "$(git rev-parse HEAD^{tree})" = 0f3009a15d205718ed72e95565c23d68f1cac275
+          test "$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p')" = dcb686f7c527e742a503be4a30c626af0080253d
           test "$(git rev-parse HEAD:src/world/comanche.gd)" = bccd5d32e3f62b9bb607308d7da22dacc286ca80
           test "$(git rev-parse HEAD:src/world/asset_tag_resolver.gd)" = c702568f031c7feae6477149765d8da794b45840
-          test "$(git rev-parse HEAD:src/tests/red_rocket_original_slot.gd)" = debd432664bc0509bb675a8ac1f85e0f1dd82b0e
+          test "$(git rev-parse HEAD:src/tests/red_rocket_original_slot.gd)" = 55e4cd30d43ed48d0752a42b979f367c9089b506
           test -z "$(git status --porcelain)"
       - name: Official exact Godot 4.6.3
         working-directory: ${{ runner.temp }}
