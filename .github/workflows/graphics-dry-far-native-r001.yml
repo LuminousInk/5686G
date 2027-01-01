@@ -1,0 +1,176 @@
+name: Dry rural terrain far contrast diagnostic R001
+on:
+  push:
+    branches: [review/graphics-rural-far-contrast-r001]
+    paths: [.github/workflows/graphics-dry-far-native-r001.yml]
+permissions:
+  contents: read
+jobs:
+  exact-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: game
+    env:
+      LP_NUM_THREADS: '2'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      SOURCE: 824afebd44c3084d4634d147779e17b6b87a3b66
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 824afebd44c3084d4634d147779e17b6b87a3b66
+          path: game
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Exact public source, unchanged terrain geometry and all 37 reviewed V2 pins
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(git diff --name-only ee4d33e24e51ed6ae1e3861b2d5a837612a88076 HEAD)" = tools/graphics_dry_far_native.gd
+          test "$(git rev-parse HEAD:src/world/cities/survey.gd)" = 92d40e2f3aeb1f1c2bfad431451b5db34d0eb830
+          test "$(git rev-parse HEAD:tools/graphics_dry_far_native.gd)" = 7416f72f97cd252895271da37c27298f92d2837a
+          test "$(git rev-parse HEAD:src/world/caliche.gd)" = 3137404e095e9215d17ef5b07c8494951bf8e7ec
+          test "$(git rev-parse HEAD:src/world/travel_tiles.gd)" = 5dee33c46ba5a695375097bca98495014d62ec51
+          test "$(git rev-parse HEAD:src/world/cities/plan.gd)" = 0d5e9036ee387d92ac2d261037e88df12d9826fd
+          test "$(git rev-parse HEAD:src/world/cities/badlands.gd)" = eb0d6079004bb84fc2687d2dec26dada6536317b
+          test "$(git rev-parse HEAD:src/world/south/antone/v2/grade.gd)" = 1840541415e9ac671ab2a0d2aece63756b83d229
+          test "$(git rev-parse HEAD:src/world/south/antone/v2/review_gate.gd)" = 4af9a18e7e1e706862d72a2dbf344c710cea0700
+          test "$(git rev-parse HEAD:src/world/south/antone/dispatch.gd)" = 7efef99ca9031a44dfc4b5b8d3dfba12d45cc44b
+          test "$(git rev-parse HEAD:content/zones/city_atlas.json)" = 22e6ee16c05b0247e44c484d82e7df9ee0eb8fa5
+          test "$(git rev-parse HEAD:tools/capture_load.gd)" = 6b22711c95c53fc3b44127f5df97e5fd1dcb7532
+          test "$(git rev-parse HEAD:tools/south/antone/v2/views.gd)" = 6e51fa02df5e14c3ff819851d477334ce3ecaa9f
+          test "$(git rev-parse HEAD:src/rendering/hyperrealism_preset.gd)" = fd83f15157c74d7eaf19efed110745602d3e6709
+          test "$(git rev-parse HEAD:src/weather/weather.gd)" = e4f243384613a360688c19d5896fb5506ce03645
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/evidence/render" "$RUNNER_TEMP/profile"/{home,data,config,cache}
+          echo "HOME=$RUNNER_TEMP/profile/home" >> "$GITHUB_ENV"
+          echo "XDG_DATA_HOME=$RUNNER_TEMP/profile/data" >> "$GITHUB_ENV"
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/profile/config" >> "$GITHUB_ENV"
+          echo "XDG_CACHE_HOME=$RUNNER_TEMP/profile/cache" >> "$GITHUB_ENV"
+          python3 - <<'PY'
+          import re,pathlib,hashlib
+          s=pathlib.Path("src/world/south/antone/v2/review_gate.gd").read_text()
+          block=s.split("const SOURCE_PINS := {",1)[1].split("}",1)[0]
+          pairs=re.findall(r'"([^"]+)":"([0-9a-f]{64})"',block)
+          assert len(pairs)==37
+          for p,h in pairs:
+              assert hashlib.sha256(pathlib.Path("src",p).read_bytes()).hexdigest()==h,p
+          print("UNCHANGED_EXACT_V2_SOURCE_PINS=37")
+          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact existing Python and Mesa software renderer dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install Pillow==13.0.0 jsonschema==4.26.0 numpy==2.3.5
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 libgl1-mesa-dri fonts-dejavu-core
+      - name: Install exact official Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          ./godot --version | tee evidence/godot-version.txt
+          grep -q '^4.6.3.stable.official.7d41c59c4' evidence/godot-version.txt
+      - name: Exact clean public source import and original content validation
+        run: |
+          set -euo pipefail
+          python tools/validate.py 2>&1 | tee "$RUNNER_TEMP/evidence/schema.log"
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/evidence/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$RUNNER_TEMP/evidence/import.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets
+      - name: Actual Compatibility current camera material-only A B A, no private V2 activation
+        run: |
+          set -euo pipefail
+          for key in $(compgen -e | grep -E '^LONESTAR_' || true); do unset "$key"; done
+          unset R024_OWNER_OVERLAY_PCK BRAZOS_ART LONESTAR_MODELS LONESTAR_ROADS V0_RELAY CITY_PRINT
+          export QA_DIR="$RUNNER_TEMP/evidence/render"
+          timeout --kill-after=15s 900s xvfb-run -a bash -c '
+            godot --fixed-fps 30 --path src --resolution 960x540 --audio-driver Dummy --rendering-method gl_compatibility --script "$PWD/tools/graphics_dry_far_native.gd"
+            status=$?
+            echo "ACTUAL_GODOT_EXIT=$status"
+            exit "$status"
+          ' 2>&1 | tee "$QA_DIR/run.log"
+          grep -Fxq 'ACTUAL_GODOT_EXIT=0' "$QA_DIR/run.log"
+          grep -qi llvmpipe "$QA_DIR/run.log"
+          grep -Eq '^DRY_FAR_RESULT passed=[1-9][0-9]* failed=0 frames=9$' "$QA_DIR/run.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$QA_DIR/run.log"; then exit 1; fi
+          git diff HEAD --exit-code -- src content tools assets
+      - name: Independent predeclared dry far contrast and protected near-city-road screen
+        run: |
+          set -euo pipefail
+          export QA_DIR="$RUNNER_TEMP/evidence/render"
+          python - <<'PY'
+          import os,json,hashlib
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np
+          p=Path(os.environ["QA_DIR"]); n=json.loads((p/"dry_far.json").read_text())
+          assert n["renderer"]=="gl_compatibility" and "llvmpipe" in n["device"].lower() and n["failed"]==0 and len(n["rows"])==9
+          palette={"near":(0,1,0),"mid":(0,1,1),"far":(1,0,0),"city":(1,1,0)}
+          groups={k:[] for k in [*palette,"road"]}
+          pairs={}; reasons=[]
+          for shot in ("relief","highway","city"):
+              rows=[]; imgs=[]
+              for state in ("before","after","repeat"):
+                  file=p/f"{shot}_{state}.png"; row=next(x for x in n["rows"] if x["file"]==file.name)
+                  assert row["enabled"]==(state=="after") and row["sha256"]==hashlib.sha256(file.read_bytes()).hexdigest()
+                  im=np.asarray(Image.open(file).convert("RGB"),dtype=np.float64)
+                  assert im.shape==(540,960,3); rows.append(row); imgs.append(im)
+              assert len({r["draw_calls"] for r in rows})==1 and len({r["primitives"] for r in rows})==1
+              assert max(r["video_bytes"] for r in rows)-min(r["video_bytes"] for r in rows)<=1048576
+              mask=p/f"{shot}_mask.png"; info=n["shots"][shot]
+              assert info["mask_sha256"]==hashlib.sha256(mask.read_bytes()).hexdigest()
+              m=np.asarray(Image.open(mask).convert("RGB")); assert m.shape==(540,960,3)
+              a,b,c=imgs; groups_here={}
+              classes={}
+              for name,bits in palette.items():
+                  good=np.ones(m.shape[:2],dtype=bool)
+                  for ch,bit in enumerate(bits): good &= m[:,:,ch]>=192 if bit else m[:,:,ch]<=48
+                  classes[name]=good
+              for name in groups:
+                  pts=info["points"]["road" if name=="road" else "terrain"]
+                  assert len(pts)==len(set(map(tuple,pts)))
+                  used=[]
+                  for x,y in pts:
+                      assert (x-12)%8==0 and (y-12)%8==0
+                      if x<2 or y<2 or x>=958 or y>=538: continue
+                      if name!="road" and not classes[name][y-2:y+3,x-2:x+3].all(): continue
+                      pa,pb,pc=[q[y-2:y+3,x-2:x+3] for q in (a,b,c)]
+                      def contrast(z):
+                          l=z@np.array([.2126,.7152,.0722])
+                          return (np.abs(np.diff(l,axis=0)).mean()+np.abs(np.diff(l,axis=1)).mean())/2
+                      used.append([np.abs(pb[2,2]-pa[2,2]).mean(),np.abs(pc[2,2]-pa[2,2]).mean(),(pb[2,2]-pa[2,2]).mean(),contrast(pa),contrast(pb),contrast(pc)])
+                  groups[name].extend(used); groups_here[name]=len(used)
+              pairs[shot]={"physical_gpu_valid":groups_here,"draws":rows[0]["draw_calls"],"triangles":rows[0]["primitives"],"vram_estimate":[r["video_bytes"] for r in rows],"camera":{k:info[k] for k in ("eye","aim","fov")}}
+          out={}
+          for name,values in groups.items():
+              if not values: out[name]={"count":0}; continue
+              ab,aa,bias,ca,cb,cc=np.asarray(values).mean(0)
+              out[name]={"count":len(values),"mae_AB":ab,"mae_AA":aa,"net_mae":ab-aa,"mean_signed_rgb8":bias,"local_contrast_A":ca,"local_contrast_B":cb,"local_contrast_repeat":cc,"contrast_gain":cb-ca,"temporal_contrast":abs(cc-ca)}
+          far=out["far"]
+          if far["count"]<32 or far.get("net_mae",0)<.5: reasons.append("insufficient observed far detail change")
+          if far["count"] and (far["contrast_gain"]<max(.05,.03*far["local_contrast_A"],2*far["temporal_contrast"]) or abs(far["mean_signed_rgb8"])>1.5): reasons.append("far detail contrast/mean screen")
+          mid=out["mid"]
+          if mid["count"]<8 or mid.get("net_mae",0)<.1: reasons.append("insufficient mid-distance transition witness")
+          for name in ("near","city","road"):
+              g=out[name]
+              if g["count"]<8 or g.get("net_mae",100)>.8: reasons.append("protected "+name+" insufficient or changed")
+          result={"source":os.environ["SOURCE"],"screen":"HOLD_VISUAL_ADMISSION" if reasons else "REVIEW_NATIVE_DRY_FAR","reasons":reasons,"classes":out,"pairs":pairs,"scope":"actual public Compatibility software A/B/A; no private site or phone FPS claim; no production change"}
+          (p/"independent-dry-far-metrics.json").write_text(json.dumps(result,indent=2))
+          print("DRY_FAR_INDEPENDENT",json.dumps(result))
+          PY
+      - name: Preserve actual public native evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: graphics-dry-far-native-r001
+          path: ${{ runner.temp }}/evidence
+          retention-days: 3
