@@ -3,6 +3,7 @@ extends SceneTree
 # Source run: First Watch → Travel desk → River Walk → Capitol → Boneyard.
 # --owner requires an installed, qualified palette. The player is repositioned
 # at each frontage for local physics checks, not driven across the corridor.
+# --corridor-only samples existing approaches without surveying house lots.
 const Provider = preload("res://world/south/suburbs/provider.gd")
 const Audit = preload("res://tests/south_suburbs_houses.gd")
 const Blocks = Provider.Blocks
@@ -11,6 +12,7 @@ const Trip = preload("res://tests/desktop_trip.gd")
 var host
 var failed := 0
 var owner := false
+var corridor_only := false
 var tested := 0
 var rays := 0
 var low := INF
@@ -21,6 +23,7 @@ func _initialize() -> void:
 	OS.set_environment("LONESTAR_FRONT","1")
 	OS.set_environment("LONESTAR_FIRST_WATCH","1")
 	owner = "--owner" in OS.get_cmdline_user_args()
+	corridor_only = not owner and "--corridor-only" in OS.get_cmdline_user_args()
 	run.call_deferred()
 
 
@@ -89,7 +92,8 @@ func clear_parcels(world,p: Vector2) -> bool:
 	return true
 
 
-func inspect_lot(game,pose: Transform3D,skip: Array[RID]) -> void:
+func inspect_lot(game,plot: Dictionary,road: Vector2,skip: Array[RID]) -> void:
+	var pose: Transform3D = plot.pose
 	# Move the collision target into range even on a headless terrain server.
 	game.player.position = pose.origin+pose.basis.z*8.+Vector3.UP*.62
 	game.player.velocity = Vector3.ZERO
@@ -106,9 +110,7 @@ func inspect_lot(game,pose: Transform3D,skip: Array[RID]) -> void:
 	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
 	check(space.intersect_shape(q,1).is_empty(),"obstructed address "+str(pose.origin))
 	if owner:
-		q.exclude = []
-		var actual := space.intersect_shape(q,4)
-		check(actual.size()==1 and actual[0].rid in skip,"missing live Jolt house "+str(pose.origin))
+		check(Audit.owner_lot(game,plot,road,q,skip),"live collision, support or frontage "+plot.tag+" "+str(pose.origin))
 	# Dense probes include the near-interior low spot on the SH 130 bend.
 	for i in 21:
 		var x := lerpf(-4.4,4.4,i/20.)
@@ -169,6 +171,9 @@ func block(id: String) -> void:
 	if not stream.loaded.has(id) or stream.failed or stream.busy():
 		check(false,"unsettled sector "+id)
 		return
+	if corridor_only:
+		check(await Audit.approach(self,host.game,id),"existing corridor "+id)
+		return
 	var plots := Blocks.survey(world.relief,id)
 	if plots.size()!=20:
 		check(false,"terrain rejected "+id)
@@ -200,7 +205,7 @@ func block(id: String) -> void:
 			damaged += 1
 		else:
 			check(plot.tag==Blocks.CABIN,"unapproved house role")
-		await inspect_lot(host.game,plot.pose,skip)
+		await inspect_lot(host.game,plot,frontage,skip)
 		check(stream.loaded.has(id),"lost sector at "+str(p))
 		tested += 1
 	check(damaged==14,"condition split "+id)
@@ -253,7 +258,7 @@ func run() -> void:
 	root.add_child(host)
 	await process_frame
 	check(await start_trip(),"First Watch → Travel desk → River Walk")
-	if not failed:
+	if not failed and not corridor_only:
 		Audit.sources(host.game.corridor,owner,check)
 	if not failed:
 		await block("river_walk")
@@ -268,8 +273,9 @@ func run() -> void:
 				break
 			await block(id)
 			previous = id
-		check(tested==60 and rays==31500,"incomplete address or support census")
-	if not failed:
+		if not corridor_only:
+			check(tested==60 and rays==31500,"incomplete address or support census")
+	if not failed and not corridor_only:
 		check(await Trip.visit(self,host,host.IDS.find("river_walk")),"F1 return to River Walk")
 		if not failed:
 			await reload_river()
@@ -282,5 +288,5 @@ func run() -> void:
 	await process_frame
 	if rays:
 		print("Jolt ground samples=",rays," terrain above foundation=",low,"..",high)
-	print("PASS" if not failed else "FAIL"," South suburbs | owner=",owner," tested=",tested," issues=",failed)
+	print("PASS" if not failed else "FAIL"," South suburbs | owner=",owner," corridor_only=",corridor_only," tested=",tested," issues=",failed)
 	quit(0 if not failed else 1)

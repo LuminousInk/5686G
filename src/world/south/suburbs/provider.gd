@@ -8,12 +8,15 @@ const Houses = preload("res://world/south/suburbs/houses.gd")
 const Native = preload("res://world/south/suburbs/native.gd")
 const ROOT := "SouthResidential"
 const BOUND := &"south_residential_bound"
+const PREPARE_US := &"south_residential_prepare_us"
+const VISIT_US := &"south_residential_visit_us"
 
 
 static func install(world,ready := Callable(),read := Callable()) -> bool:
 	var stream = world.sectors
 	if stream.has_meta(BOUND):
 		return stream.get_meta(BOUND)==true
+	var started := Time.get_ticks_usec()
 	if read.is_null():
 		read = Native.read
 		if ready.is_null():
@@ -31,6 +34,11 @@ static func install(world,ready := Callable(),read := Callable()) -> bool:
 	# A warm install may encounter sectors already loaded during startup.
 	stream.sector_started.connect(visit.bind(stream,plans,stock))
 	stream.set_meta(BOUND,true)
+	# Measure qualification and planning separately from each sector's
+	# synchronous publication. Missing or partial palettes have no timing.
+	var elapsed := Time.get_ticks_usec()-started
+	stream.set_meta(PREPARE_US,elapsed)
+	print("South suburbs | prepare_us=",elapsed," sectors=",plans.size())
 	for id: String in plans:
 		if stream.loaded.has(id):
 			visit(id,[],stream,plans,stock)
@@ -43,6 +51,7 @@ static func visit(id: String,_entries: Array,stream,plans: Dictionary,stock: Dic
 	var sector: Node3D = stream.loaded[id]
 	if sector.has_node(ROOT):
 		return
+	var started := Time.get_ticks_usec()
 	# The sector owns every node, including collision. Its removal handles
 	# ordinary departures, fast travel, cancellation and save replacement.
 	var group := Marker3D.new()
@@ -55,6 +64,10 @@ static func visit(id: String,_entries: Array,stream,plans: Dictionary,stock: Dic
 	for tag: String in poses:
 		group.add_child(build(tag,stock[tag],poses[tag]))
 	sector.add_child(group)
+	var elapsed := Time.get_ticks_usec()-started
+	group.set_meta(VISIT_US,elapsed)
+	print("South suburbs | sector=",id," lots=",plans[id].size()," visit_us=",elapsed,
+		" travel=",stream.budget.travel," stream_frame_limit_us=",stream.budget.LIMIT_US)
 
 
 static func build(tag: String,home: Dictionary,poses: Array) -> StaticBody3D:

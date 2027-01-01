@@ -7,9 +7,34 @@ const Houses = preload("res://world/south/suburbs/houses.gd")
 
 static func ready() -> bool:
 	for path: String in Houses.PATHS.values():
-		if not FileAccess.file_exists(path) or not ResourceLoader.exists(path,"PackedScene"):
+		if not current_import(path):
 			return false
 	return true
+
+
+# Match the North provider's import check locally. Godot's MD5 pair
+# detects stale cache files. The fitted GLB still needs its pinned SHA-256.
+static func current_import(path: String) -> bool:
+	if not FileAccess.file_exists(path) or not FileAccess.file_exists(path+".import"):
+		return false
+	var side := ConfigFile.new()
+	if side.load(path+".import")!=OK or not ResourceLoader.exists(path,"PackedScene"):
+		return false
+	if side.get_value("remap","type","")!="PackedScene" or side.get_value("remap","importer","")!="scene":
+		return false
+	var dest: String = side.get_value("remap","path","")
+	if dest.get_base_dir()!="res://.godot/imported" or not dest.ends_with(".scn"):
+		return false
+	if side.get_value("deps","source_file","")!=path or side.get_value("deps","dest_files",[])!=[dest]:
+		return false
+	var record := dest.get_basename()+".md5"
+	if not FileAccess.file_exists(dest) or not FileAccess.file_exists(record):
+		return false
+	var receipt := FileAccess.get_file_as_string(record).replace("\r","").split("\n",false)
+	var source_md5 := FileAccess.get_md5(path)
+	var dest_md5 := FileAccess.get_md5(dest)
+	return receipt.size()==2 and source_md5.length()==32 and dest_md5.length()==32 and \
+		'source_md5="%s"'%source_md5 in receipt and 'dest_md5="%s"'%dest_md5 in receipt
 
 
 static func authentic(tag: String,path: String,bytes: PackedByteArray) -> bool:
@@ -25,14 +50,22 @@ static func read(tag: String) -> Dictionary:
 	if not Houses.PATHS.has(tag):
 		return {}
 	var path: String = Houses.PATHS[tag]
-	if not FileAccess.file_exists(path) or not ResourceLoader.exists(path,"PackedScene"):
+	if not current_import(path):
 		return {}
 	var bytes := FileAccess.get_file_as_bytes(path)
 	if not authentic(tag,path,bytes):
 		return {}
-	var packed := ResourceLoader.load(path,"PackedScene") as PackedScene
-	if not packed:
+	# A previously cached PackedScene may predate the verified disk receipt.
+	var packed := ResourceLoader.load(path,"PackedScene",ResourceLoader.CACHE_MODE_IGNORE_DEEP) as PackedScene
+	if not packed or not packed.can_instantiate():
 		return {}
+	var state := packed.get_state()
+	for i in state.get_node_count():
+		if state.get_node_type(i) not in [&"Node3D",&"MeshInstance3D"]:
+			return {}
+		for j in state.get_node_property_count(i):
+			if state.get_node_property_name(i,j)==&"script":
+				return {}
 	var scene := packed.instantiate()
 	if not scene:
 		return {}
