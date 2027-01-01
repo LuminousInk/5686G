@@ -12,8 +12,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: probe-stock, kind: probe}
-          - {name: probe-stock-touch, kind: probe, touch: '1'}
+          - {name: s25, kind: phone, size: 2340x1080, dpi: '450'}
+          - {name: s25-portrait, kind: phone, size: 1080x2340, dpi: '450'}
+          - {name: s25-big-text, kind: phone, size: 2340x1080, dpi: '480', text: '2'}
+          - {name: small-big-text, kind: phone, size: 1280x720, dpi: '320', text: '2'}
+          - {name: small-portrait-big-text, kind: phone, size: 720x1280, dpi: '320', text: '2'}
     name: ${{ matrix.name }}
     env:
       LP_NUM_THREADS: '4'
@@ -47,7 +50,7 @@ jobs:
               export LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_FIRST_WATCH=1 LONESTAR_NATIVE_DESK_LOGICAL_WINDOW=1
               timeout 600s godot --headless --path src --fixed-fps 60 -s res://tests/phone_density.gd 2>&1 | tee "$out/run.log" ;;
             phone)
-              export LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_FIRST_WATCH=1 PHONE_OUT="$out" PHONE_SIZE=${{ matrix.size }} PHONE_DPI=416
+              export LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_FIRST_WATCH=1 PHONE_OUT="$out" PHONE_SIZE=${{ matrix.size }} PHONE_DPI=${{ matrix.dpi }} PHONE_TEXT=${{ matrix.text }}
               LONESTAR_NATIVE_DESK_LOGICAL_WINDOW=1 timeout 40m godot --headless --path src --fixed-fps 60 -s "$PWD/tools/first_watch/phone_fifteen.gd" 2>&1 | tee "$out/run.log" ;;
             watch)
               timeout 90m xvfb-run -a -s "-screen 0 1280x720x24" bash tools/first_watch/playtest.sh --stills 2>&1 | tee "$out/run.log" || true

@@ -103,7 +103,7 @@ func hud(id: String) -> void:
 		for j in i:
 			if discs[i][1].distance_to(discs[j][1])<(discs[i][2]+discs[j][2])*.98:
 				note_once("pads %s and %s overlap in %s" % [discs[i][0],discs[j][0],t.mode])
-	if not game.hud.is_visible_in_tree():
+	if not game.hud.visible:
 		return
 	for key in game.hud.labels:
 		var label: Label = game.hud.labels[key]
@@ -209,6 +209,12 @@ func walk(id: String, seconds := 60.0) -> bool:
 	contact(2,stick,false)
 	contact(3,eye,false)
 	await create_timer(.4).timeout
+	if reached and watch.overlay.action!=prompt:
+		# The thumb came off and something else is under the reticle now.
+		note_once("prompt for %s changed to '%s' on letting go" % [id,watch.overlay.action])
+		if seconds>10.:
+			return await walk(id,seconds*.5)
+		reached = false
 	if not reached:
 		problem("could not walk to %s; marker %v prompt '%s'" % [id,watch.overlay.position_3d,watch.overlay.action])
 	return reached
@@ -242,6 +248,8 @@ func run() -> void:
 	density = OS.get_environment("PHONE_DPI").to_float()/160.
 	if ResourceLoader.exists("res://gameplay/handset.gd"):
 		load("res://gameplay/handset.gd").set("pretend_dpi",OS.get_environment("PHONE_DPI").to_int())
+	if OS.get_environment("PHONE_TEXT"):
+		load("res://first_watch/ui/preferences.gd").options.text = OS.get_environment("PHONE_TEXT").to_int()
 	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
 	await scene_changed
 	host = current_scene
@@ -322,6 +330,8 @@ func play() -> void:
 			continue
 		await shot("prompt_"+id)
 		await use("E")
+		if id in Posts.JOBS or id=="fire":
+			await until(func(): return watch.note.visible,5,id+" page")
 		await frames(4)
 		if id in Posts.JOBS:
 			await shot("job_"+id)
