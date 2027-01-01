@@ -1,0 +1,5 @@
+# Soft gameplay / engine and presentation
+
+Owns startup/export, engine integration, rendering, shaders, terrain material budgets, weather/lighting, sound, frame pacing, HUD, layout/touch presentation and profiling. Start at `src/project.godot`, the exact `src/rendering/`, `src/weather/`, `src/beta/` or HUD/input component, and its focused native/visual fixture. Imported source assets are referenced by exact path/UID, not copied into model context. Vendor add-on internals are opt-in only for a specific proven bug.
+
+Boundary: keep gameplay verbs, state and source geometry/colliders intact; **hard** owns actions/game rules, **world** owns terrain geometry/placement, **story** owns authored content. Preserve desktop and mobile profiles, existing shaders and presets; scope platform fixes explicitly. Use exact official Godot 4.6.3, actual same-camera A/B/A captures and original numeric caps. An exported package or passing headless test is not Android graphical validation. Do not alter verification hashes to manufacture a pass.
