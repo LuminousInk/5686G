@@ -10,7 +10,7 @@ const LANDINGS := [[-3,.08,11],[-53,0,-52],[54.5,0,-16],[-43,0,28],[-5,0,43],[90
 const IDS := ["","capitol","mission","river_walk","stockyards","dealey"]
 var menu := preload("res://beta/desk.gd").new()
 var game
-var mail := preload("res://beta/dispatch.gd").new()
+var stops := preload("res://beta/stops.gd").new()
 var guide := preload("res://beta/compass.gd").new()
 var wind
 var engine
@@ -90,10 +90,7 @@ func _ready():
 	layer.add_child(class_picker)
 	class_picker.setup()
 	class_picker.chosen.connect(choose_class)
-	add_child(mail)
-	mail.add_child(mail.chime)
-	layer.add_child(mail.ledger)
-	mail.ledger.mail=mail
+	add_child(stops)
 	menu.picked.connect(request_destination)
 	menu.back.connect(resume)
 	menu.resumed.connect(func():
@@ -233,22 +230,7 @@ func _input(event):
 		if game.news.take(event):
 			get_viewport().set_input_as_handled()
 		return
-	if mail.mail_open:
-		get_viewport().set_input_as_handled()
-		if key in [KEY_LEFT,KEY_RIGHT]:
-			mail.ledger.show_file(mail.ledger.page+(-1 if key==KEY_LEFT else 1))
-			tick.play()
-		elif key in [KEY_ESCAPE,KEY_E,KEY_ENTER,KEY_F3]:
-			mail.close_mail()
-		return
 	if not game or (game.shell and game.shell.opened()) or (game.front and not game.front.state.is_empty()) or game.modal or game.overview.visible or game.corridor.atlas.visible or game.car.bay.screen or game.pad.tab>=0 or game.armory.active or LimboConsole.is_open():
-		return
-	if key==KEY_F3 and not game.car.driving and game.hp>0:
-		get_viewport().set_input_as_handled()
-		mail.ledger.show_file(mail.ledger.page)
-		return
-	if key==KEY_E and mail.read_mail():
-		get_viewport().set_input_as_handled()
 		return
 	if not beta_demo_mode and key in [KEY_F1,KEY_ESCAPE]:
 		return
@@ -377,9 +359,7 @@ func launch(index):
 		scene.lighting.exposure.auto_exposure_scale=.87
 		game=session
 		guide.game=game
-		guide.mail=mail
-		mail.setup(game)
-		menu.mail=mail
+		stops.setup(game)
 		Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	if not menu.running:
 		game.get_parent().set_meta("campaign_opening",opening or (continuing and not first_watch_pending))
