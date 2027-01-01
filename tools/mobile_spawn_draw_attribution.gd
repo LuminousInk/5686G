@@ -116,7 +116,7 @@ func run() -> void:
 	finish()
 
 func eligible(node: Node) -> bool:
-	if not node is MeshInstance3D or not node.mesh or not node.visible or not node.is_visible_in_tree() or node.skin!=null or node.get_blend_shape_count()>0:
+	if not node is MeshInstance3D or node.get_child_count()!=0 or not node.mesh or not node.visible or not node.is_visible_in_tree() or node.skin!=null or node.get_blend_shape_count()>0:
 		return false
 	var parent := node.get_parent()
 	while parent:
@@ -168,7 +168,7 @@ func snapshot(cam: Camera3D) -> Dictionary:
 	var sun: DirectionalLight3D = zone.lighting.sun
 	var lights := []
 	for light in zone.find_children("*","Light3D",true,false):
-		lights.append([light.get_instance_id(),light.global_transform,light.visible,light.light_energy,light.light_color,light.shadow_enabled])
+		lights.append([light.get_instance_id(),light.global_transform,light.visible,light.is_visible_in_tree(),light.light_energy,light.light_color,light.shadow_enabled])
 	var collisions := []
 	for body in zone.find_children("*","CollisionObject3D",true,false):
 		collisions.append([body.get_instance_id(),body.global_transform,body.collision_layer,body.collision_mask])
