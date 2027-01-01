@@ -1,0 +1,73 @@
+name: Claude playtest
+on:
+  push:
+    branches: ['review/claude-playtest-**']
+permissions:
+  contents: read
+jobs:
+  play:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: density-main, kind: test, base: true}
+          - {name: density-fix, kind: test}
+          - {name: phone-main, kind: phone, base: true, size: 2340x1080}
+          - {name: phone-fix, kind: phone, size: 2340x1080}
+          - {name: portrait-fix, kind: phone, size: 1080x2340}
+          - {name: desktop-watch, kind: watch}
+          - {name: desktop-stock, kind: stock}
+          - {name: native-suite, kind: suite}
+    name: ${{ matrix.name }}
+    env:
+      LP_NUM_THREADS: '4'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, filter: 'blob:none'}
+      - name: Runtime from current main
+        if: matrix.base
+        run: git checkout origin/main -- src/beta src/first_watch && sed -i 's/Handset.pretend_dpi = .*/pass/; s/Handset.density(root)/maxf(1.,row[1]\/160.)/' src/tests/phone_density.gd && git rm -q --cached src/gameplay/handset.gd && rm src/gameplay/handset.gd
+      - name: Official Godot 4.6.3
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Software Vulkan
+        if: contains(fromJSON('["phone","watch","stock"]'), matrix.kind)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core >/dev/null
+      - run: timeout 900s godot --headless --path src --import 2>&1 | tail -3
+      - name: Play
+        run: |
+          set -o pipefail
+          out="$RUNNER_TEMP/out"; mkdir -p "$out"
+          export XDG_DATA_HOME="$(mktemp -d)" TMPDIR="$RUNNER_TEMP"
+          export VK_DRIVER_FILES="$(ls /usr/share/vulkan/icd.d/lvp*.json 2>/dev/null | head -1)"
+          case "${{ matrix.kind }}" in
+            test)
+              export LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_FIRST_WATCH=1 LONESTAR_NATIVE_DESK_LOGICAL_WINDOW=1
+              timeout 600s godot --headless --path src --fixed-fps 60 -s res://tests/phone_density.gd 2>&1 | tee "$out/run.log" ;;
+            phone)
+              export LONESTAR_FRONT=1 LONESTAR_TOUCH=1 LONESTAR_FIRST_WATCH=1 PHONE_OUT="$out" PHONE_SIZE=${{ matrix.size }} PHONE_DPI=416
+              timeout 80m xvfb-run -a -s "-screen 0 ${PHONE_SIZE}x24" godot --path src --resolution "$PHONE_SIZE" --audio-driver Dummy --rendering-method mobile --rendering-driver vulkan -s "$PWD/tools/first_watch/phone_fifteen.gd" 2>&1 | tee "$out/run.log" ;;
+            watch)
+              timeout 90m xvfb-run -a -s "-screen 0 1280x720x24" bash tools/first_watch/playtest.sh --stills 2>&1 | tee "$out/run.log" || true
+              cp "$RUNNER_TEMP"/first-watch.*/*.png "$RUNNER_TEMP"/first-watch.*/trace.txt "$out/" ;;
+            stock)
+              export LONESTAR_FRONT=1 PLAY_SHOTS="$out"
+              timeout 80m xvfb-run -a -s "-screen 0 1280x720x24" godot --path src --resolution 1280x720 --audio-driver Dummy -s res://tests/opening_playthrough.gd 2>&1 | tee "$out/run.log" ;;
+            suite)
+              export ROUNDHOUSE_TEST_SAVE="$(mktemp)"
+              timeout 2400s godot --headless --path src --script res://tests/run_all.gd 2>&1 | tee "$out/run.log" ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ runner.temp }}/out
+          retention-days: 3
