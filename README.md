@@ -7,7 +7,7 @@ Godot 4.6.3 desktop game. Start with [AGENTS.md](AGENTS.md) for build commands a
 - [Desktop packaging](tools/beta/README.md) and [controls](tools/beta/START-HERE.txt)
 - [World bible](docs/WORLD_BIBLE.md) and [route atlas](docs/MOTOR_GUIDE.md)
 - [Terrain playbook](docs/TERRAIN_PLAYBOOK.md)
-- [Historical milestone reports](docs/history/)
+- [Historical milestones (archive index)](docs/HISTORY_ARCHIVE.md)
 
 Run from the repository root with Godot 4.6.3 on PATH.
 

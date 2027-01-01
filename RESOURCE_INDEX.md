@@ -2,11 +2,11 @@
 
 [Godot resource status](docs/GODOT_RESOURCE_STATUS.md) · [Private beta build and smoke checks](tools/beta/README.md) · [Player controls](tools/beta/START-HERE.txt)
 
-World map gates use [the archive handoff](docs/assets/reference_archive/HANDOFF.md) and follow [the world bible](docs/WORLD_BIBLE.md), [location plan](docs/WORLD_LOCATIONS_AND_MAP_MASTERPLAN.md) and [progress](docs/history/WORLD_BUILD_PROGRESS.md). Run `python tools/sync_world_archive.py` to refresh optional archive slots.
+World map gates use [the archive handoff](docs/assets/reference_archive/HANDOFF.md) and follow [the world bible](docs/WORLD_BIBLE.md), [location plan](docs/WORLD_LOCATIONS_AND_MAP_MASTERPLAN.md) and [historical progress](docs/HISTORY_ARCHIVE.md#historical-milestones). Run `python tools/sync_world_archive.py` to refresh optional archive slots.
 
 [Garden settings and persistence](docs/GARDEN.md) · [Interior shells](docs/GARDEN_ROOMS.md) · [World asset staging](docs/WORLD_ASSET_INTAKE.md) · [Terrain survey](docs/TEXAS.md)
 
-Gameplay gates follow [the masterplan](docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md) and [gate ledger](docs/history/GATE_PROGRESS.md). Optional local imports use content/assets/archive_manifest.json and src/archive/.
+Gameplay gates follow [the masterplan](docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md) and [historical gate ledger](docs/HISTORY_ARCHIVE.md#historical-milestones). Optional local imports use content/assets/archive_manifest.json and src/archive/.
 | Task | Read first |
 | --- | --- |
 | Integration provenance and alternative implementations | `docs/agents/INTEGRATION.md`, `tools/source_ref.py` |
@@ -41,7 +41,7 @@ Gameplay gates follow [the masterplan](docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md) an
 | Texture authoring | `tools/baker/materials.py`, `assets/materials/roundhouse/` |
 | Indirect bake and grid | `tools/baker/build.sh`, `tools/baker/cycles.py`, `tools/baker/finish.py` |
 | Runtime GI receivers | `src/rendering/hybrid.gd`, `src/rendering/shaders/roundhouse_hybrid_gi.gdshader`, `src/rendering/proxy.gd` |
-| Phase 2B review | `artifacts/phase2b/gi_comparison_sheet.png`, `tools/baker/report.py`, `tools/check_budget.py` |
+| Phase 2B review | [historical Phase 2B review](docs/HISTORY_ARCHIVE.md#historical-render-captures), `tools/baker/report.py`, `tools/check_budget.py` |
 | Engine bays and track fan | `assets/props/depot_fan.py`, `assets/props/yard.py`, `content/zones/roundhouse_greybox.json` |
 | Desert ground, rocks and scrub | `assets/props/wastes.py`, `src/rendering/shaders/roundhouse_hybrid_gi.gdshader` |
 | Layout and eye-level views | `artifacts/yard/yard_overview.png`, `artifacts/yard/gi_comparison_sheet.png` |

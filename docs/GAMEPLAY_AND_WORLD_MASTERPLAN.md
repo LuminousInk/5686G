@@ -64,7 +64,7 @@
 - Sync latest `main` / merged PR #9 (Phase 3 core loop).
 - Inspect `https://github.com/LuminousInk/Lone-Star-Asset-Archive` (clone/fetch manifest or submodule/cache script per repo policy; do NOT bloat Git with raw multi-GB binaries if archive is external—create `content/assets/archive_manifest.json` mapping available `.glb` weapons, props, vehicles, and `.wav`/`.ogg` SFX into existing `mesh_path` / `local_path` JSON slots).
 - Enforce lean testing policy in `AGENTS.md` (1 integration test per gate, zero test bloat).
-- **Gate Exit Check:** `bash tools/verify.sh` exits `0`, `GATE_PROGRESS.md` created, committed, and pushed.
+- **Gate Exit Check:** `bash tools/verify.sh` exits `0`; record current verification in the active integration ledger. The original Gate 0 ledger is preserved in the [historical archive](HISTORY_ARCHIVE.md#historical-milestones).
 
 ### Gate 1 — The 6-Resource Economy, Scrapping & Unified Inventory/HUD
 - Refactor/standardize `content/items/` and `src/core/inventory_state.gd` around the **6 canonical resources**: `metal_scrap`, `wood_scrap`, `food`, `water`, `circuitry`, `rubber` (plus Bottle Caps and Ammo).
