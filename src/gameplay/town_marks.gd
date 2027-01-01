@@ -122,7 +122,7 @@ func hang(kind: String, pose: Transform3D, at: Vector3, out: Vector3, size: Vect
 func project(near: bool) -> void:
 	for row in rows:
 		var mark := Decal.new()
-		var wall := not row[0] in GROUND
+		var wall: bool = not row[0] in GROUND
 		# Deep enough for trim and uneven tar, too shallow to climb a boot or a wheel.
 		mark.size = Vector3(row[2].x,.7 if wall else .26,row[2].y)
 		mark.transform = row[1]
