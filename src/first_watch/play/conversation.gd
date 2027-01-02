@@ -46,6 +46,11 @@ func _next() -> void:
 		return
 	if line!="answer":
 		answers.ask = w.book.leads[person].ask
+	# One follow-up after the existing authored answer: keep the original
+	# voiced lines and all other choices intact. This one is caption-only
+	# through Voice.say's existing missing-clip reading/performance timing.
+	if line=="answer" and w.book.leads[person].has("motive_ask") and w.book.leads[person].has("motive"):
+		answers.reason = w.book.leads[person].motive_ask
 	if line=="echo":
 		answers.again = "Tell me about the "+Cast.CLAIMS[person][3].to_lower().trim_prefix("a ")+"."
 	answers.plan = plan_label(person,w.game.convoy.route)
@@ -78,6 +83,7 @@ func advance(id: String) -> void:
 	match id:
 		"again": queue = ["pitch"]
 		"ask": queue = ["answer"]
+		"reason": queue = ["motive"]
 		"plan":
 			if w.game.convoy.route==person:
 				close()

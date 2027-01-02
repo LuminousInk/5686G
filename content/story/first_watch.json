@@ -160,6 +160,8 @@
       "pitch": "We’re freight in this book. Half-Life Syndicate stamp. Fort Worth Stockyards, northwest: rubber, metal and fuel for our rigs.",
       "ask": "What’s beside my name?",
       "answer": "A price that’d buy us a bridge. Everybody else is in ink. You’re in pencil.",
+      "motive_ask": "Why risk the Stockyards?",
+      "motive": "That price is a trail. We need the Syndicate’s supplies, but I want to know who wrote our names into its ledger.",
       "route": "Fort Worth. I’ll send a copy and ask for spares. I want whoever priced us to know we can read.",
       "echo": "I keep putting my thumb over your name. It’s starting to smudge.",
       "arrival": "Behind the auction bell you find a freight tag stitched to a torn sleeve. Someone has scratched out your price."
@@ -170,6 +172,8 @@
       "pitch": "Order of the Ashen Rose on the wax. A list tied round it. Mission San José has water, food and caps while I ask who wrote the list.",
       "ask": "Why does that list worry you?",
       "answer": "Blood types. I’ve stitched up five people on that list. Who else knows what’s in their veins?",
+      "motive_ask": "Why ask at Mission San José?",
+      "motive": "They have a clinic and water. If that list came from a clinic, I want to ask who recorded the names of my patients.",
       "route": "Mission San José. I’ll keep the letter sealed till they tell me who wrote the list.",
       "echo": "I can see that list with my eyes shut. Haven’t opened the letter. If we bring wounded home, ask the Sororitas at San Saba for care. Road unconfirmed.",
       "arrival": "Five clean vials sit outside the mission clinic. The labels match the list on the sealed letter, spelling mistake and all."
@@ -180,6 +184,8 @@
       "pitch": "The Asphalt Comanches threw us a tow chain. Nuk-ee’s in Hillsboro has fuel, tire rubber and metal to get our rigs moving.",
       "ask": "You recognize that chain?",
       "answer": "That’s my weld. Last I saw, this chain was wrapped around the truck we buried my brother in.",
+      "motive_ask": "Why ask the Comanches?",
+      "motive": "I don’t trust anyone with our wheels yet. Hillsboro has the parts we need. That chain means they have something to explain, too.",
       "route": "Hillsboro. Fuel, tires and metal first. They can have the shirt off my back, Captain. They can’t have this chain.",
       "echo": "Clean break on that chain. Somebody cut us loose before the bridge came down.",
       "arrival": "A tow hook hangs from the pump island. The number on its shank matches the chain. Beside it, a fresh chalk arrow points to the chop shop."
@@ -190,6 +196,8 @@
       "pitch": "That patrol was already missing. Texas Rangers at New Austin Capitol have rounds for the watch, wood and metal for repairs.",
       "ask": "What was wrong at the roadblock?",
       "answer": "Man wore his gun backward. We’d hit the bridge before I wondered who put him in uniform.",
+      "motive_ask": "Why go to the Capitol?",
+      "motive": "The watch needs supplies, and I want to know whose badge waved us through. The real Rangers deserve to hear what happened.",
       "route": "Capitol. I’ll ask for gate supplies, give them the badge number and tell them I let that man wave us through.",
       "echo": "Got the badge number off the man at the roadblock. Wrote it on my cuff. Washed the blood out around it.",
       "arrival": "A casualty board stands just inside the railings. The badge number from the bridge belongs to a Ranger dead since last spring."
@@ -200,6 +208,8 @@
       "pitch": "Wattz Electronics answered No. 6. Taylor fab, southeast: circuitry for power, metal and rubber for repairs.",
       "ask": "What did Wattz say?",
       "answer": "Lyle. Three times. Had my thumb on the talk switch before I remembered I’d never given them my name.",
+      "motive_ask": "Why answer Wattz?",
+      "motive": "No. 6 needs circuitry. Wattz already knows my name. I want the parts, and I want to know why that signal knows me.",
       "route": "Taylor, then. We need the repair parts. You mind sitting with me next time that radio lights up?",
       "echo": "Pulled the fuse out of the radio. Got halfway back to the fire before it called me again.",
       "arrival": "A maintenance printer starts up as you approach the fab. It spits out a punch card for Lyle. His shift began eighty years ago."
@@ -210,6 +220,8 @@
       "pitch": "Basil from Eden. Canyon Dam, southwest: food and water for seven mouths, wood for the fire.",
       "ask": "Who brought the tin?",
       "answer": "A girl with a scar across her palm. Kept pointing to the bottom. One word scratched in there. Help.",
+      "motive_ask": "Why ask at Canyon Dam?",
+      "motive": "We need food and water for seven. That girl asked for help. If Eden has enough to spare, I’d like to carry some back to her.",
       "route": "Canyon Dam. Food and water first. I’ll take the tin. If I find the girl who brought it, she’s getting it back full.",
       "echo": "The girl who brought this tin made me promise I’d wash it myself. Feel those scratches underneath?",
       "arrival": "Under the spillway, a handprint in red clay marks a buried tin. There’s a packet of basil seed inside and a map of the intake pipes."

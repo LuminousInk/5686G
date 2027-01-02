@@ -352,6 +352,10 @@
     },
     "lead": {
       "type": "object",
+      "dependentRequired": {
+        "motive_ask": ["motive"],
+        "motive": ["motive_ask"]
+      },
       "required": [
         "deputy",
         "memory",
@@ -376,6 +380,12 @@
           "$ref": "#/$defs/speech"
         },
         "answer": {
+          "$ref": "#/$defs/speech"
+        },
+        "motive_ask": {
+          "$ref": "#/$defs/speech"
+        },
+        "motive": {
           "$ref": "#/$defs/speech"
         },
         "route": {
