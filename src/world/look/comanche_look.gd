@@ -26,6 +26,7 @@ func _init() -> void:
 	lane = Vector2(-8,3.5)
 	road = true
 	sow = Rect2(-75,-60,150,105)
+	afar = 620.
 	works_kit = "res://world/look/maps/reactor.glb"
 
 
@@ -38,6 +39,17 @@ func hold() -> Node3D:
 	works.build(relief,maps,kit)
 	mounted.add_child(works)
 	works.global_transform = Transform3D(Basis.IDENTITY,works.origin)
+	raise(works,true)
+	return works
+
+
+func outline() -> Node3D:
+	var works := bare_works(preload("res://world/look/comanche_works.gd"))
+	raise(works,false)
+	return works
+
+
+func raise(works: Node3D, whole: bool) -> void:
 	for slot: Node in mounted.get_children():
 		var west: bool = slot is Node3D and slot.global_position.x<-3173.
 		match slot.get_meta("asset_tag",""):
@@ -46,8 +58,9 @@ func hold() -> Node3D:
 				works.breathe(slot)
 			"landmark.containment_dome":
 				works.stand_for("dome_a" if west else "dome_b",kit,slot,460.)
-				works.crack(slot)
+				if whole:
+					works.crack(slot)
 			"landmark.cooling_lake":
-				works.stand_for("rim",kit,slot,420.)
-				works.fill(slot)
-	return works
+				if whole:
+					works.stand_for("rim",kit,slot,420.)
+					works.fill(slot)
