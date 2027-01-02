@@ -6,6 +6,7 @@ signal instantiated(id: String, part: Node3D)
 signal sector_started(id: String, entries: Array)
 
 const Civic = preload("res://world/civic.gd")
+const OriginalMission = preload("res://world/owner_mission/kit.gd")
 const ContentPath = preload("res://content_path.gd")
 const Budget = preload("res://world/publish_budget.gd")
 const Resolver = preload("res://world/asset_tag_resolver.gd")
@@ -113,7 +114,7 @@ func read_zone(id: String, output: Dictionary, prepare: Callable) -> void:
 		var tag: String = entry.asset_tag.get_slice(".",1)
 		if path.is_empty() and Civic.supports(tag):
 			var dims: Array = entry.fallback_greybox.size
-			var kit := Civic.new()
+			var kit: Civic = OriginalMission.new() if resolver.original_mission_ready and OriginalMission.original_slot(str(entry.get("instance_id",entry.id)),tag) else Civic.new()
 			kit.prepare(entry.id,tag,Vector3(dims[0],dims[1],dims[2]),entry.fallback_greybox.label)
 			entry.prepared_civic = kit
 		if rooms.has(tag):

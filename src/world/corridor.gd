@@ -43,6 +43,7 @@ func _ready() -> void:
 	sectors.instantiated.connect(preload("res://world/garden.gd").interior)
 	sectors.instantiated.connect(game.saves.apply_delta)
 	sectors.sector_started.connect(game.saves.restore_drops)
+	preload("res://world/owner_mission/install.gd").bind_site(self)
 	preload("res://world/paluxy.gd").bind_site(self)
 	preload("res://world/eden/hollow.gd").bind_site(self)
 	preload("res://world/taylor/company_town.gd").bind_site(self)

@@ -1,6 +1,10 @@
 extends RefCounted
 
 const Civic = preload("res://world/civic.gd")
+const OriginalMission = preload("res://world/owner_mission/kit.gd")
+const ContentPath = preload("res://content_path.gd")
+# Frozen once after authoritative asset resolution; workers only read this.
+var original_mission_ready := false
 
 var slots: Dictionary
 var references: Dictionary
@@ -31,6 +35,43 @@ func _init(manifest: Dictionary) -> void:
 		var path := "res://assets/archive/"+code+".glb"
 		if mounted.has(path):
 			reference_paths[code] = path
+	original_mission_ready = admit_original_mission()
+
+
+func admit_original_mission() -> bool:
+	if not OriginalMission.selected():
+		return false
+	var zone: Variant = JSON.parse_string(FileAccess.get_file_as_string(ContentPath.file("zones/mission.json")))
+	if not zone is Dictionary or zone.get("id","")!="mission" or not zone.get("objects",[]) is Array:
+		return false
+	var seen := {}
+	for entry: Variant in zone.objects:
+		if not entry is Dictionary:
+			return false
+		var id: String = str(entry.get("instance_id",""))
+		if not OriginalMission.ORIGINAL_SLOTS.has(id):
+			continue
+		var kind: String = OriginalMission.ORIGINAL_SLOTS[id]
+		if seen.has(id) or id!="mission_"+str(entry.get("id","")) or entry.get("asset_tag","")!="landmark."+kind:
+			return false
+		if not entry.has("mesh_path") or not entry.has("archive_key") or not lookup(entry).is_empty():
+			return false
+		seen[id] = true
+	if seen.size()!=OriginalMission.ORIGINAL_SLOTS.size():
+		return false
+	if not ResourceLoader.exists("res://interiors/infirmary.tscn","PackedScene"):
+		return false
+	for surface: String in ["concrete","brick","iron"]:
+		for suffix: String in ["_color.png","_normal.png"]:
+			if not ResourceLoader.exists("res://rendering/materials/"+surface+suffix,"Texture2D"):
+				return false
+	if not ResourceLoader.exists("res://rendering/materials/soil_color.png","Texture2D"):
+		return false
+	for layer: String in ["rock_face_03","sandstone_cracks","dry_riverbed_rock"]:
+		for suffix: String in ["_height.webp","_normal.webp"]:
+			if not ResourceLoader.exists("res://world/materials/"+layer+suffix,"Texture2D"):
+				return false
+	return true
 
 
 func scan(folder: String) -> void:
@@ -104,6 +145,9 @@ func create(item: Dictionary, steps: Variant = null) -> Node3D:
 		else:
 			path = ""
 	tag(body,item,path)
+	var original_mission: bool = path.is_empty() and original_mission_ready and OriginalMission.original_slot(str(item.get("instance_id",item.id)),item.asset_tag.get_slice(".",1))
+	if original_mission:
+		body.set_meta("owner_original_mission_geometry",true)
 	body.set_meta("label",data.label)
 	if path=="" and item.id.begins_with("capitol_") and preload("res://world/south/congress.gd").seat(item,body,visual,steps):
 		return body
@@ -113,7 +157,7 @@ func create(item: Dictionary, steps: Variant = null) -> Node3D:
 		var kit: Civic = item.get("prepared_civic")
 		var kind: String = item.asset_tag.get_slice(".",1)
 		if not kit:
-			kit = Civic.new()
+			kit = OriginalMission.new() if original_mission else Civic.new()
 			kit.prepare(item.id,kind,size,data.label)
 		kit.publish(visual,kind,size,steps)
 		if item.asset_tag=="landmark.capitol_dome":
@@ -150,7 +194,7 @@ func create(item: Dictionary, steps: Variant = null) -> Node3D:
 		# the chop shops. Preserve the original faction extension and its posts.
 		if item.asset_tag=="landmark.red_rocket" and path=="res://archive/landmark/red_rocket.glb":
 			preload("res://world/comanche.gd").new().dress_station_extension(body)
-	if item.collision!="none":
+	if item.collision!="none" and not (original_mission and item.asset_tag=="landmark.cloister"):
 		var hit := CollisionShape3D.new()
 		if not shapes.has(size):
 			var shape := BoxShape3D.new()
