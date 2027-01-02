@@ -121,6 +121,39 @@ func collision_fields(original, profile, offsets: Dictionary, depot: Vector2) ->
 	return fields
 
 
+func check_surface(profile) -> void:
+	var map := Regional.mask(profile)
+	check(map.get_data_size()<=900000 and not map.has_mipmaps(),"mask budget")
+	var bands := {}
+	var counts := [0,0,0]
+	var area := 0.
+	for row in profile.pastures:
+		var uv: Vector2 = (row[0]-Regional.MINIMUM)/Regional.TEXEL
+		check(map.get_pixelv(Vector2i(uv.round()))[row[5]]>.99,"habitat")
+		counts[row[5]] += 1
+		area += row[1].x*row[1].y*4.
+		var band := floori(-row[0].y/500.)
+		bands[band] = bands.get(band,0)+1
+		check(bands[band]<=4,"section budget")
+	check(bands.size()==28,"longitudinal coverage")
+	# A linear tap influences its four adjoining cells. Require the
+	# entire footprint to be in the surveyed box, not just the texel.
+	var pixels := 0
+	for y in map.get_height():
+		for x in map.get_width():
+			if map.get_pixel(x,y)==Color.BLACK:
+				continue
+			var point := Regional.MINIMUM+Vector2(x,y)*Regional.TEXEL
+			var safe := false
+			for box in regions:
+				if box.encloses(Rect2(point,Vector2.ZERO).grow(Regional.TEXEL)):
+					safe = true
+					break
+			check(safe,"surface escape "+str(point))
+			pixels += 1
+	print("habitats=",counts," bands=",bands.size()," envelope m2=",area," texels=",pixels)
+
+
 func _initialize() -> void:
 	var plan: Dictionary = data("i35_corridor")
 	var stops: Array = JSON.parse_string(FileAccess.get_file_as_string("res://world/waystops.json"))
@@ -140,12 +173,18 @@ func _initialize() -> void:
 	var start := Time.get_ticks_usec()
 	var offsets := Regional.bake(profile,stops,[])
 	print("windows=",Regional.WINDOWS.size()," objects=",objects," nodes=",offsets.size()," bake_us=",Time.get_ticks_usec()-start)
-	check(offsets.size()>300 and offsets.size()<1600*Regional.WINDOWS.size(),"sparse bound")
-	var original := Relief.new(plan)
+	check(offsets.size()>300 and offsets.size()<=60000,"sparse bound")
+	# Reject all windows on the reference profile before the first
+	# foundation height is sampled. Keep the real road curves below.
+	var control := plan.duplicate(true)
+	control.access = [[-2600,-15000],[2600,500]]
+	var original := Relief.new(control)
 	original.prepare_pads(stops)
-	original.regional.clear()
-	original.route_nodes.clear()
+	check(original.pastures.is_empty() and original.regional.is_empty(),"baseline")
 	profile.prepare_pads(stops)
+	check_surface(profile)
+	for model in [original,profile]:
+		preload("res://world/eden/approach.gd").grade_spur({"plan":plan,"relief":model})
 	check(profile.regional==offsets,"determinism")
 	# Every point on a 2 m baked segment lies within 2 m of a sample.
 	# 48 m covers 8 m half deck + 5 m mask + 2 m sample + two full

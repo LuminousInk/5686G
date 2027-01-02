@@ -8,6 +8,9 @@ const HISTORIC := [Vector2(936,-11704),Vector2(1040,-11296),Vector2(912,-10648),
 var peak := 0.
 var foreground := 0
 var rays := 0
+var tufts := 0
+var triangles := 0
+var busiest := 0
 
 
 func probe(p: Vector3, limit: float) -> bool:
@@ -36,13 +39,82 @@ func probe(p: Vector3, limit: float) -> bool:
 
 func visit(q: Vector2) -> Vector3:
 	var local: Vector3 = world.position+Vector3(q.x,world.relief.grade(q.x,q.y),q.y)
+	if world.active:
+		var terrain = world.terrain
+		terrain.prefetch(local)
+		await terrain.wait_for_tiles(func(): return false)
 	await stage(local)
 	return local
 
 
+func vegetation(row: Array, box: Rect2) -> bool:
+	var q: Vector2 = row[0]
+	var section := floori(-q.y/world.plan.chunk)
+	var group: Node3D = world.chunks[section].get_node_or_null("Pasture_%d_%d" % [q.x,q.y])
+	if not group:
+		return fail("missing stand "+str(q))
+	# The headless dummy renderer returns identity for every MultiMesh
+	# transform. Check deterministic pre-upload poses against live counts
+	# there, and read back the submitted transforms on a display.
+	var source := {}
+	if DisplayServer.get_name()=="headless":
+		var woods := preload("res://world/woodland.gd").new()
+		woods.landscape = world.scenery
+		woods.relief = world.relief
+		woods.mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var scratch := Node3D.new()
+		preload("res://world/regional_scrub.gd").scatter(woods,scratch,row)
+		scratch.free()
+		for key in woods.patches:
+			source["Prairie_%d_%d"%[key.x,key.y]] = woods.patches[key].poses
+	var blades := 0
+	var resident := 0
+	for chunk in world.chunks.values():
+		for item in chunk.get_children():
+			if item.name.begins_with("Pasture_"):
+				resident += 1
+	busiest = maxi(busiest,resident)
+	if resident>20 or world.chunks.size()>5:
+		return fail("section budget")
+	for node in group.get_children():
+		if node is MultiMeshInstance3D and node.name.begins_with("Prairie_"):
+			if node.visibility_range_end!=185.:
+				return fail("unbounded grass")
+			var batch: MultiMesh = node.multimesh
+			blades += batch.instance_count
+			var poses: Array = source.get(String(node.name),[])
+			if DisplayServer.get_name()=="headless" and poses.size()!=batch.instance_count:
+				return fail("live grass count")
+			source.erase(String(node.name))
+			for i in batch.instance_count:
+				var pose: Transform3D = poses[i] if poses else batch.get_instance_transform(i)
+				var foot := pose.origin
+				if not pose.is_finite() or not box.has_point(Vector2(foot.x,foot.z)):
+					return fail("grass outside window "+str(foot))
+				var ground := floors(foot+world.position)
+				if not ground.is_finite() or absf(foot.y+.06-minf(ground.x,ground.y))>.001:
+					return fail("detached grass "+str(foot))
+		if node is StaticBody3D:
+			var shape: ConcavePolygonShape3D = node.get_child(0).shape
+			var faces := shape.get_faces()
+			triangles += faces.size()/3
+			for v in faces:
+				if not v.is_finite() or not box.has_point(Vector2(v.x,v.z)):
+					return fail("tree collision outside window")
+	# 56 groups of up to 5 plus a 20 by 24 jittered grass sweep.
+	if not source.is_empty() or blades<=0 or blades>(56*5+20*24)*6*2:
+		return fail("grass count "+str(blades))
+	tufts += blades/2
+	return true
+
+
 func verify() -> bool:
+	# New waits for a real draw on desktop. Finish the title and
+	# treatment first, then inspect submitted meshes without frame cost.
 	if not await launch():
 		return false
+	if DisplayServer.get_name()!="headless":
+		RenderingServer.render_loop_enabled = false
 	for q in HISTORIC:
 		var local := await visit(q)
 		for i in range(-3,4):
@@ -59,6 +131,8 @@ func verify() -> bool:
 		await visit(q)
 		var cells := {}
 		var box := Rect2(q-row[1],row[1]*2)
+		if not vegetation(row,box):
+			return false
 		for node: Vector2i in world.relief.regional:
 			if box.has_point(Vector2(node)):
 				for offset in [Vector2i.ZERO,Vector2i.RIGHT,Vector2i.DOWN,Vector2i.ONE]:
@@ -71,6 +145,11 @@ func verify() -> bool:
 				if not probe(p+offset,.010):
 					return false
 		print("REGIONAL_JOLT ",q," cells=",cells.size()," resident=",world.terrain.tiles.size())
+	var terrain = world.terrain
+	print("PREFETCH hits=",terrain.hits," misses=",terrain.misses," cache=",terrain.cache.size())
+	if not terrain.tasks.is_empty() or terrain.misses<=12 or terrain.cache.size()!=12 or terrain.hits==0:
+		return fail("prefetch eviction and reuse")
+	print("VEGETATION tufts=",tufts," trunk triangles=",triangles," peak stands=",busiest)
 	print("EDITED hits=",rays," peak=",peak," foreground=",foreground)
 	return true
 
@@ -80,4 +159,4 @@ func run() -> void:
 		quit(1)
 		return
 	print("REGIONAL_STREAM_PASS")
-	quit()
+	await current_scene.shutdown()

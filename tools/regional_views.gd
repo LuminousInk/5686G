@@ -30,10 +30,23 @@ func capture() -> void:
 	var world = game.corridor
 	game.hud.hide()
 	world.set_physics_process(false)
-	for site in [Vector3(304,0,-5264),Vector3(936,0,-11704)]:
-		var road: Vector3 = world.roads[0].at_north(-site.z)
+	# Atlas X, Z and road index. Negative indices use the two original
+	# camera stations on I-35. Other shots stand on the closest baked lane.
+	var sites := [[304,-5264,-1],[936,-11704,-1],[-1344,-10752,6],
+		[1984,-5440,1],[2240,-2176,7],[64,-11776,5],[448,-2440,8],[1023,-7325,2]]
+	for row in sites:
+		var site := Vector3(row[0],0,row[1])
+		var lane = world.roads[maxi(row[2],0)]
+		var road: Vector3 = lane.at_north(-site.z) if row[2]<0 else lane.drape(lane.curve.get_closest_point(site))
 		var target: Vector3 = site+Vector3.UP*(world.relief.grade(site.x,site.z)+4)
-		for view in [["aerial",site+Vector3(95,180,140)],["foot",site+Vector3(110,1.7,16)],["eye",site+Vector3(-5,1.7,91)],["road",road+Vector3.UP*1.8]]:
+		var views := [["aerial",site+Vector3(95,180,140)],["foot",site+Vector3(110,1.7,16)],["eye",site+Vector3(-5,1.7,91)],["road",road+Vector3.UP*1.8]]
+		if row[2]==2:
+			target = world.relief.depot+Vector3(12,2,35)
+		for view in views:
+			if row[2] in [2,5,8] and view[0]!="road":
+				continue
+			if OS.get_environment("QA_SITE") not in ["",str(row[1])]:
+				continue
 			var p: Vector3 = view[1]
 			if view[0]!="road":
 				p.y += world.relief.grade(p.x,p.z)
