@@ -49,6 +49,7 @@ func run() -> void:
 	if game.watch:
 		# The convoy is signed on and its truck runs, as after the first evening's work.
 		game.convoy.profile = ConvoyState.DEFAULT.duplicate()
+		game.watch.bind_stock()
 		game.convoy.fixed.append("truck")
 		game.watch.camp.sync(game.convoy)
 		await ticks(10)
