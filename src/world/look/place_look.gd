@@ -79,10 +79,10 @@ var shown := []	# its sun or its moon as it is this moment: colour, strength, wh
 # air and the glow along the horizon (blaze: on the sun's side) are multiplied by or given, for phones and for desktop.
 const HOURS := {
 	"dusk":{"disc":Vector3(.085,.036,.012),"sun":[Color(1.,.70,.46),Color(1.,.80,.62)],"power":[.74,.72],"air":[Vector3(.27,.26,.33),Vector3(.33,.32,.41)],"glow":[Vector3(.020,.008,.004),Vector3(.030,.012,.006)],"under":.7,"blaze":[Vector3(.62,.27,.07),Vector3(.55,.25,.08)]},
-	"moon":{"air":[Vector3(.040,.053,.086),Vector3(.092,.122,.190)],"glow":[Vector3.ZERO,Vector3.ZERO],"under":.35},
+	"moon":{"air":[Vector3(.058,.077,.120),Vector3(.092,.122,.190)],"glow":[Vector3.ZERO,Vector3.ZERO],"under":.35},
 	"dawn":{"sun":[Color(1.,.96,.90),Color(1.,.94,.86)],"power":[.95,.95],"air":[],"glow":[Vector3(.040,.020,.008),Vector3(.050,.025,.010)],"under":1.}}
 const MOONLIGHT := Color(.66,.77,1.)
-const MOON := [.20,.30]	# how strong it is, on phones and on desktop
+const MOON := [.30,.32]	# how strong it is, on phones and on desktop
 var turn := 1.	# how far the sky has come round from the one before; see from_before()
 var was := {}
 var air: ShaderMaterial
