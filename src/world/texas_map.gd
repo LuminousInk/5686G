@@ -48,7 +48,8 @@ func toggle() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		world.game.player.move(Vector2.ZERO)
 		world.game.armory.aiming = false
-		pointer = get_local_mouse_position()
+		# Nothing is picked until a finger picks it.
+		pointer = Vector2(-9999,-9999) if Front.touch else get_local_mouse_position()
 		drag = false
 	else:
 		Input.mouse_mode = previous_mouse
@@ -79,28 +80,25 @@ func handle(event: InputEvent) -> void:
 		elif event.physical_keycode==KEY_HOME:
 			zoom = 1
 			center = VIEW.get_center()
+		elif event.physical_keycode==KEY_EQUAL:
+			magnify(1.5,size*.5)
+		elif event.physical_keycode==KEY_MINUS:
+			magnify(1/1.5,size*.5)
+		elif event.physical_keycode==KEY_T and Front.touch and ready_to_go():
+			go(nearest_beacon(pointer))
+			return
 	elif event is InputEventMouse:
 		pointer = event.position
 		if event is InputEventMouseButton:
 			if event.pressed and event.button_index==MOUSE_BUTTON_RIGHT:
 				var id := nearest_beacon(pointer)
 				if not id.is_empty():
-					var reason: String = world.travel_block_reason(id)
-					if not reason.is_empty():
-						selected = [world.sectors.catalog[id].title,reason]
-						queue_redraw()
-						return
-					toggle()
-					if not world.travel(id):
-						world.game.notify("Travel unavailable")
+					go(id)
 					return
 			if event.button_index==MOUSE_BUTTON_LEFT:
 				drag = event.pressed
 			if event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
-				var delta := pointer-size*.5
-				var anchor := center+delta/ratio()
-				zoom = clampf(zoom*(1.5 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1/1.5),1,96)
-				center = anchor-delta/ratio()
+				magnify(1.5 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1/1.5,pointer)
 		elif drag and event is InputEventMouseMotion:
 			if (event.button_mask & MOUSE_BUTTON_MASK_LEFT)!=0:
 				center -= event.relative/ratio()
@@ -108,6 +106,46 @@ func handle(event: InputEvent) -> void:
 				drag = false
 		center = center.clamp(VIEW.position,VIEW.end)
 	queue_redraw()
+
+
+func go(id: String) -> void:
+	var reason: String = world.travel_block_reason(id)
+	if not reason.is_empty():
+		selected = [world.sectors.catalog[id].title,reason]
+		queue_redraw()
+		return
+	toggle()
+	if not world.travel(id):
+		world.game.notify("Travel unavailable")
+
+
+# Keep whatever is under this point where it is.
+func magnify(by: float, at: Vector2) -> void:
+	var chosen := center+(pointer-size*.5)/ratio()
+	var anchor := center+(at-size*.5)/ratio()
+	zoom = clampf(zoom*by,1,96)
+	center = (anchor-(at-size*.5)/ratio()).clamp(VIEW.position,VIEW.end)
+	if Front.touch:
+		pointer = project(chosen)
+	queue_redraw()
+
+
+# Fingers: a touch names what is under it, and dragging takes the map along.
+func point(at: Vector2) -> void:
+	pointer = at
+	queue_redraw()
+
+
+func pan(by: Vector2) -> void:
+	var chosen := center+(pointer-size*.5)/ratio()
+	center = (center-by/ratio()).clamp(VIEW.position,VIEW.end)
+	pointer = project(chosen)
+	queue_redraw()
+
+
+func ready_to_go() -> bool:
+	var id := nearest_beacon(pointer)
+	return not id.is_empty() and world.travel_block_reason(id).is_empty()
 
 
 func label(point: Vector2, text: String, tint := CREAM, height := 16, outline := 5) -> void:
@@ -170,7 +208,7 @@ func _draw() -> void:
 	var beacon := nearest_beacon(pointer)
 	if beacon!="":
 		var reason: String = world.travel_block_reason(beacon)
-		selected = [world.sectors.catalog[beacon].title,"Right click to travel" if reason.is_empty() else reason]
+		selected = [world.sectors.catalog[beacon].title,("Press TRAVEL to go" if Front.touch else "Right click to travel") if reason.is_empty() else reason]
 	var player: Vector3 = world.game.player.position-world.position
 	var here := project(Vector2(player.x,player.z))
 	draw_circle(here,10,INK)
@@ -183,6 +221,20 @@ func _draw() -> void:
 
 # Compact copy keeps the same controls and map keys inside the actual viewport.
 func legend_layout() -> Array:
+	var rows := mouse_legend()
+	if not Front.touch:
+		return rows
+	var touch := {"Gold rings   /   Right click to travel":"Gold rings   /   Tap one, then TRAVEL","P   Switch map style":"",
+		"Scroll to zoom   /   Drag to pan   /   Hover for names":"Pinch to zoom   /   Drag to pan   /   Tap for names",
+		"Home   Reset       N   Close       •       True north points upper left":"True north points upper left",
+		"Gold rings · Right click travel":"Gold rings · Tap, then TRAVEL","Scroll: zoom · Drag: pan":"Pinch: zoom · Drag: pan",
+		"P: style · Home: reset":"","N / Esc: close · True north ↖":"True north ↖"}
+	for row in rows:
+		row[0] = touch.get(row[0],row[0])
+	return rows.filter(func(row): return row[0]!="")
+
+
+func mouse_legend() -> Array:
 	if size.x>760:
 		return [
 			["LONE STAR   /   ROAD GUIDE" if printed else "TEXAS   /   RELIEF",Vector2(24,40),GOLD,23],
@@ -293,7 +345,8 @@ func marker(id: String) -> Vector2:
 
 
 func nearest_beacon(pt: Vector2) -> String:
-	var best := 13.0
+	# A fingertip is wider than a mouse pointer.
+	var best := 13.0 if not Front.touch else maxf(26.0,size.y*.045)
 	var choice := ""
 	for id in world.game.progress.beacons:
 		var gap := pt.distance_to(marker(id))

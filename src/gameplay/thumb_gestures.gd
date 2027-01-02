@@ -14,6 +14,7 @@ var page_index := -1
 var page_dragged := false
 var title_owner := -1
 var title_action := ""
+var map_fingers := {}
 
 
 func reset() -> void:
@@ -24,6 +25,7 @@ func reset() -> void:
 	page_down = null
 	page_dragged = false
 	title_owner = -1
+	map_fingers.clear()
 
 
 # A reading page retains one touch owner. A drag is not a page turn,
@@ -175,12 +177,19 @@ func press(t, finger: int, at: Vector2) -> void:
 						var door_owner := yard_door_owner(t)
 						if door_owner!=0:
 							taps[finger].yard_door_owner = door_owner
+				elif item.id=="N":
+					# The yard map gives way to the whole state.
+					t.game.overview.toggle()
+					t.key(KEY_N)
 				else:
 					t.key(OS.find_keycode_from_string(item.id))
 		return
 	if bar:
 		if t.game.yard.bar.press(at):
 			t.held[finger] = "bar"
+	elif t.mode=="atlas":
+		map_fingers[finger] = at
+		t.game.corridor.atlas.point(at)
 	elif t.mode not in ["walk","build","drive"]:
 		t.click(at)
 	elif at.x<t.size.x*.42:
@@ -194,6 +203,7 @@ func press(t, finger: int, at: Vector2) -> void:
 func lift(t, finger: int, at: Vector2, canceled: bool) -> void:
 	var id: String = t.held.get(finger,"")
 	t.held.erase(finger)
+	map_fingers.erase(finger)
 	if drive_presses.has(id) and not canceled:
 		# DriveInput reads actions by value. Key this one-poll pulse by
 		# action instead of retaining a released (and reusable) finger.
@@ -242,7 +252,16 @@ func lift(t, finger: int, at: Vector2, canceled: bool) -> void:
 func drag(t, finger: int, at: Vector2, by: Vector2) -> void:
 	if not at.is_finite() or not by.is_finite() or t.size.y<=0:
 		return
-	if taps.has(finger):
+	if map_fingers.has(finger):
+		var others := map_fingers.keys().filter(func(f): return f!=finger)
+		if others.is_empty():
+			t.game.corridor.atlas.pan(by)
+		else:
+			# Two fingers spread the map about the one that holds still.
+			var held: Vector2 = map_fingers[others[0]]
+			t.game.corridor.atlas.magnify(maxf(1,held.distance_to(at))/maxf(1,held.distance_to(map_fingers[finger])),held)
+		map_fingers[finger] = at
+	elif taps.has(finger):
 		var item: Dictionary = taps[finger]
 		if at.distance_to(item.at)>item.r*1.18:
 			taps.erase(finger)
