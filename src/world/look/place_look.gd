@@ -6,6 +6,7 @@ extends Node
 const DIR := "res://world/look/maps/"
 const IRON_SHEET := preload("res://rendering/materials/iron_color.png")
 # What each paint in the kit is on. See surface.gdshader: 1 iron, 2 glass, 3 cloth, 4 enamel sign, 5 copper, 6 gilt, 8 masonry.
+const GONE := 250.	# how far past load_at a place is when its maps and models go again
 const THINGS := "res://world/look/maps/props.glb"	# tools/look/things.py
 const IRON := ["49362d","993c24","242325","b87b43","c44a35","282b2b","c2a686"]
 const CLOTH := ["75ffc9","7ae6ff","ff7751","ba4334","daac62","417e76"]
@@ -150,6 +151,8 @@ func update(at: Vector3, nearest := true) -> void:
 		ResourceLoader.load_threaded_request(THINGS,"PackedScene")
 		if not also_kit.is_empty():
 			ResourceLoader.load_threaded_request(also_kit,"PackedScene")
+	if far>load_at+GONE and not inside and kit!=null and not world.sectors.loaded.has(sector) and not world.sectors.building.has(sector):
+		release()
 	if not asked or not ready_maps():
 		return
 	if world.sectors.loaded.has(sector):
@@ -177,6 +180,25 @@ func update(at: Vector3, nearest := true) -> void:
 			unbox()
 		elif dressed==null and seen.has("all"):
 			dress()
+
+
+# Far off, with nothing of the place left standing, its models and maps go too. The way back reads them in again.
+func release() -> void:
+	asked = false
+	kit = null
+	also = null
+	mounted = null
+	dressed = null
+	held = null
+	shapes = null
+	air = null
+	maps.clear()
+	skins.clear()
+	things.clear()
+	seen.clear()
+	lamps.clear()
+	cards.clear()
+	stones.clear()
 
 
 func path(id: String) -> String:

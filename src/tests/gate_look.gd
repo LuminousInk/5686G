@@ -297,6 +297,28 @@ func run() -> void:
 
 	await tick(world,at,3)
 	check(look.inside,"coming back brings it back")
+	# A long way off all it has read is let go. The way back reads it in again, whole.
+	var whole := [look.held.get_child_count(),look.things.size(),look.cards.size(),look.maps.size()]
+	var off := at
+	for other in world.look.places.values():
+		var there := Vector3(other.middle.x,-9.7,other.middle.y)
+		if there.distance_to(at)>off.distance_to(at):
+			off = there
+	game.player.position = off
+	world.refresh(off)
+	settle(world)
+	for i in 400:
+		await tick(world,off)
+		if look.kit==null:
+			break
+	check(not look.inside and look.kit==null and look.also==null and look.maps.is_empty() and look.things.is_empty() and look.skins.is_empty(),"a long way off its models and maps are let go")
+	game.player.position = at
+	world.refresh(at)
+	settle(world)
+	until = Time.get_ticks_msec()+40000
+	while Time.get_ticks_msec()<until and look.dressed==null:
+		await tick(world,at)
+	check(look.inside and is_instance_valid(look.held) and [look.held.get_child_count(),look.things.size(),look.cards.size(),look.maps.size()]==whole,"and the way back brings all of it again %s" % [whole])
 	world.sky_outside(false)
 	check(not look.inside and world.daylight==null,"going home from inside it is safe")
 	print("LOOK ",look.sector," ",passed," passed, ",failed," failed")
