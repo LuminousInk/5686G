@@ -87,7 +87,11 @@ func dispatch(event: InputEvent) -> bool:
 				w.open_record(2)
 				return true
 			KEY_V:
-				w.notice("The watch changes at the fire.")
+				# Same existing Bell action from touch release or keyboard.
+				if game.director.ready_to_ring():
+					game.director.ring()
+				else:
+					w.notice("The watch changes at the fire.")
 				return true
 			KEY_G,KEY_F3,KEY_F2:
 				w.open_record(0)

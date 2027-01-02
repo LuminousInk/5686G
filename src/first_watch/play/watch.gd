@@ -131,10 +131,10 @@ func arm_opening_defense() -> void:
 		return
 	game.director.opening_armed = true
 	cue("discover")
-	notice("Deacon: Something followed us. Defend the front gate.")
+	notice("Deacon: Something followed us. Ring the bell here or approach the front gate.")
 
 
-func opening_defense_ready() -> bool:
+func opening_defense_ready(require_gate := true) -> bool:
 	if not opening_defense_armed() or closed or busy() or legacy() or not opening.phase.is_empty() or not chat.person.is_empty() or get_tree().paused or host.menu.opened or host.mail.mail_open:
 		return false
 	if game.hp<=0 or game.car.driving or game.yard.defense.active or game.director.fighting or not game.player.is_on_floor() or not Thumbs.in_yard(game):
@@ -144,6 +144,9 @@ func opening_defense_ready() -> bool:
 	var marker = game.story.locate("gate")
 	if not marker is Vector3 or not marker.is_finite():
 		return false
+	# Voluntary Bell shares every original guard other than gate proximity.
+	if not require_gate:
+		return not LimboConsole.is_open()
 	var here: Vector3 = game.player.global_position
 	return Vector2(here.x-marker.x,here.z-marker.z).length()<=10.0
 
@@ -152,11 +155,11 @@ func opening_defense_active() -> bool:
 	return opening_defense_requested() and game.convoy.day==1 and game.yard.defense.active and game.director.label=="raid_prologue"
 
 
-# The actual on-foot gate approach is a normal checkpoint before combat,
+# The actual on-foot gate approach or explicit Bell is a normal checkpoint before combat,
 # retaining any earned first-watch choices or salvage. The temporary receipt
 # never enters a save, and active raids still refuse further checkpoints.
-func prepare_early_prologue() -> bool:
-	if not opening_defense_ready() or not is_instance_valid(game.front) or not game.front.has_method("finish_early_prologue_retry") or game.saves.slot!=ConvoyState.SLOT or not checkpoint():
+func prepare_early_prologue(require_gate := true) -> bool:
+	if not opening_defense_ready(require_gate) or not is_instance_valid(game.front) or not game.front.has_method("finish_early_prologue_retry") or game.saves.slot!=ConvoyState.SLOT or not checkpoint():
 		return false
 	var text := FileAccess.get_file_as_string(ConvoyState.SLOT)
 	var digest := FileAccess.get_sha256(ConvoyState.SLOT)

@@ -106,6 +106,8 @@ func ring() -> bool:
 	if game.yard.defense.active or game.hp<=0:
 		return false
 	if game.watch!=null and game.convoy.day==1:
+		if game.watch.opening_defense_ready(false):
+			return start_first_watch_prologue(false)
 		game.notify("Choose a route and keep watch at the fire until dawn.")
 		return false
 	if not Thumbs.in_yard(game):
@@ -143,7 +145,7 @@ func heard(event: String) -> void:
 
 func ready_to_ring() -> bool:
 	if game.watch!=null and game.convoy.day==1:
-		return false
+		return game.watch.opening_defense_ready(false)
 	return Thumbs.in_yard(game) and (not due().is_empty() or game.story.has("act1_complete"))
 
 
@@ -260,19 +262,25 @@ func moved(quest: String, stage: String) -> void:
 		speak("Loudspeaker","at_"+stage)
 
 
+# Shared explicit Bell / ordinary approach transaction. No forced early raid.
+func start_first_watch_prologue(require_gate := true) -> bool:
+	if game.watch==null or not game.watch.opening_defense_ready(require_gate):
+		return false
+	# The real on-foot pre-wave receipt remains mandatory for either entry.
+	var prepared: bool = game.watch.prepare_early_prologue(require_gate)
+	opening_armed = false
+	if not prepared or not raid("raid_prologue"):
+		game.watch.abandon_early_prologue()
+		game.watch.notice("Gate defense unavailable. Ring the bell after dawn.")
+		return false
+	return true
+
+
 func _physics_process(delta: float) -> void:
 	clock += delta
 	if opening_ready():
 		if game.watch!=null:
-			# A real on-foot pre-wave checkpoint is mandatory; the death retry
-			# restores this receipt instead of retaining partial raid XP/stock.
-			var prepared: bool = game.watch.prepare_early_prologue()
-			opening_armed = false
-			# One actual attempt. If storage or native lanes are unavailable,
-			# never trap the opening: the unchanged Day2 bell still owes it.
-			if not prepared or not raid("raid_prologue"):
-				game.watch.abandon_early_prologue()
-				game.watch.notice("Gate defense unavailable. Ring the bell after dawn.")
+			start_first_watch_prologue()
 		else:
 			opening_armed = false
 			insist("raid_prologue")
