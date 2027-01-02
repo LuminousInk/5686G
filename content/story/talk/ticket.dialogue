@@ -177,8 +177,8 @@ Quartermaster: One spare load. Light the clinic and Vance patches you up free. R
 - Clinic first. People, then boxes. => clinic
 - Freight. Boxes are what people eat out of. => freight
 - They take turns. => share
-- [6 Circuitry] Split the feed off the third bus. Run both. [if story.carry("circuitry") >= 6 and not story.perk("junkyard_mechanic")] => rewire_dear
-- [Junkyard Mechanic, 3 Circuitry] That's not a load problem, that's a wiring problem. [if story.perk("junkyard_mechanic") and story.carry("circuitry") >= 3] => rewire
+- [6 Circuitry] Split the feed off the third bus. Run both. [if story.can_pay_pilot_rewire(6)] => rewire_dear
+- [Junkyard Mechanic, 3 Circuitry] That's not a load problem, that's a wiring problem. [if story.can_pay_pilot_rewire(3)] => rewire
 - Give me a minute. => END
 
 ~ clinic
@@ -199,14 +199,21 @@ Quartermaster: Thirty caps. Fifteen from each, so nobody's grateful.
 => next
 
 ~ rewire_dear
-do story.give("circuitry",-3)
-=> rewire
+do story.commit_pilot_rewire(6)
+=> rewire_result
 
 ~ rewire
-do story.apply("pilot_rewire")
-Quartermaster: Huh.
-Quartermaster: Clinic and dock both get power. Six years of arguing over a jumper cable. Don't tell them.
-=> next
+do story.commit_pilot_rewire(3)
+=> rewire_result
+
+~ rewire_result
+if story.pilot_rewire_succeeded()
+	Quartermaster: Huh.
+	Quartermaster: Clinic and dock both get power. Six years of arguing over a jumper cable. Don't tell them.
+	=> next
+else
+	Quartermaster: No rewire. Check your circuitry and room for thirty caps.
+	=> END
 
 ~ next
 if story.has("randy_online")

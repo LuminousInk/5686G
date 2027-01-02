@@ -89,6 +89,11 @@ func open(kind: String) -> void:
 
 
 func input_key(key: int) -> void:
+	if key==KEY_H and screen in ["mounts","trunk"]:
+		# A real persisted receiver preference, separate from volume.
+		# With no installed broadcast recording, it stays honestly silent.
+		GameSettings.nudge(game,"radio_receiver",1)
+		return
 	if key==KEY_ESCAPE:
 		owner_offer={}
 		screen = ""

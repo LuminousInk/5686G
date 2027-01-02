@@ -17,6 +17,7 @@ const ROWS := [
 	["sfx","Effects volume","Sound",0,100,5,[]],
 	["music","Music volume","Sound",0,100,5,[]],
 	["radio","Radio volume","Sound",0,100,5,[]],
+	["radio_receiver","Radio receiver","Sound",0,1,1,SWITCH],
 	["window","Display","Picture",0,2,1,WINDOWS],
 	["vsync","VSync","Picture",0,1,1,SWITCH],
 	["quality","Quality","Picture",0,2,1,LEVELS],
@@ -31,7 +32,7 @@ static var fov := 78.0
 static var full := {}
 static var visual_pending := false
 static var visual_unavailable := false
-static var book := {"sensitivity":1.0,"fov":78.0,"motion":2.0,"master":100.0,"sfx":100.0,"music":80.0,"radio":80.0,"window":0.0,"vsync":1.0,"quality":2.0,"fsr":1.0,"fsr_scale":.7,"visual_preset":0.0}
+static var book := {"sensitivity":1.0,"fov":78.0,"motion":2.0,"master":100.0,"sfx":100.0,"music":80.0,"radio":80.0,"radio_receiver":1.0,"window":0.0,"vsync":1.0,"quality":2.0,"fsr":1.0,"fsr_scale":.7,"visual_preset":0.0}
 
 
 static func value(id: String) -> float:
@@ -86,12 +87,14 @@ static func apply(game, id: String) -> void:
 	match id:
 		"sensitivity": sensitivity = book.sensitivity
 		"fov": fov = book.fov
+		"radio_receiver":
+			apply(game,"radio")
 		"master","sfx","music","radio":
 			var bus := AudioServer.get_bus_index(BUSES[id])
 			if bus>=0:
 				AudioServer.set_bus_volume_db(bus,SoundBank.full() if id=="music" else linear_to_db(maxf(.0001,book[id]*.01)))
 				if id!="master":
-					AudioServer.set_bus_mute(bus,book[id]<=0)
+					AudioServer.set_bus_mute(bus,book[id]<=0 or (id=="radio" and value("radio_receiver")<=0.0))
 		"window":
 			if DisplayServer.get_name()!="headless":
 				var mode: int = [DisplayServer.WINDOW_MODE_WINDOWED,DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN,DisplayServer.WINDOW_MODE_FULLSCREEN][int(book.window)]

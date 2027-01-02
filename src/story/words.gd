@@ -18,6 +18,12 @@ var tracked := ""
 var places := {}
 # Papers and labels a person has read. Not quest state, but remembered.
 var read := {}
+# Ephemeral Mabel response result; never persisted or used as a quest flag.
+var _mabel_purchase_ok := false
+var _mabel_water_ok := false
+var _lottie_recovery := 0
+var _cass_spares_ok := false
+var _blackland_provisions_ok := false
 
 
 # Dialogue vocabulary. Short names, because writers type them.
@@ -89,6 +95,117 @@ func give(id: String, amount: int) -> bool:
 		return false
 	game.notify("%s%d %s" % ["+" if amount>0 else "",amount,PadPages.label(id)])
 	return true
+
+
+# Mabel's posted 4-cap meal is one inventory transaction, including the
+# existing food stack limit. The read-only offer and final commit both check.
+func can_buy_mabel_food() -> bool:
+	return game.bag.accepts({"caps":-4,"food":1})
+
+
+func buy_mabel_food() -> void:
+	_mabel_purchase_ok = game.bag.exchange({"caps":-4,"food":1})
+	if _mabel_purchase_ok:
+		game.notify("-4 Caps   ·   +1 Food")
+	else:
+		game.notify("No sale · Check caps or room for food")
+
+
+func mabel_purchase_succeeded() -> bool:
+	return _mabel_purchase_ok
+
+
+# Mabel's promised cup is one small, real, once-per-campaign act of
+# hospitality. The read-only offer and the commit both respect bag capacity.
+func can_claim_mabel_water() -> bool:
+	return marks.size()<400 and not has("mabel_water_once") and game.bag.accepts({"water":1})
+
+
+func claim_mabel_water() -> void:
+	_mabel_water_ok = can_claim_mabel_water() and game.bag.exchange({"water":1})
+	if _mabel_water_ok:
+		mark("mabel_water_once")
+		game.notify("+1 Water")
+	else:
+		game.notify("No water taken")
+
+
+func mabel_water_succeeded() -> bool:
+	return _mabel_water_ok
+
+
+# A short paid recuperation at the actual Railhead Hotel. It never moves
+# the player, changes the day, or substitutes for the doctor's treatment.
+func can_buy_lottie_recovery() -> bool:
+	return game.hp>0 and game.hp<game.progress.max_hp() and not game.yard.defense.active and not game.car.driving and game.bag.accepts({"caps":-3})
+
+
+func buy_lottie_recovery() -> void:
+	_lottie_recovery = 0
+	if not can_buy_lottie_recovery() or not game.bag.exchange({"caps":-3}):
+		game.notify("No sale")
+		return
+	_lottie_recovery = mini(20,game.progress.max_hp()-game.hp)
+	game.hp += _lottie_recovery
+	game.notify("-3 Caps   ·   +%d HP" % _lottie_recovery)
+
+
+func lottie_recovery_succeeded() -> bool:
+	return _lottie_recovery>0
+
+
+# Cass deals in a single genuine small lot of repair supplies. Keep the
+# whole price and both resources atomic; no free inventory on a full pack.
+const CASS_SPARES := {"caps":-8,"rubber":2,"metal_scrap":2}
+
+
+func can_buy_cass_spares() -> bool:
+	return game.convoy.active() and marks.size()<400 and not has("cass_spares_bought") and game.bag.accepts(CASS_SPARES)
+
+
+func buy_cass_spares() -> void:
+	_cass_spares_ok = can_buy_cass_spares() and game.bag.exchange(CASS_SPARES)
+	if _cass_spares_ok:
+		mark("cass_spares_bought")
+		game.notify("-8 Caps   ·   +2 Rubber   +2 Metal")
+	else:
+		game.notify("No sale")
+
+
+func cass_spares_succeeded() -> bool:
+	return _cass_spares_ok
+
+
+# The actual drugstore skirmish completion earns one Temple friendship
+# acknowledgement from the local law. Collecting the case alone is not it.
+func can_report_rusk_alley() -> bool:
+	return has("alley_quiet") and not has("rusk_alley_thanks") and marks.size()<400 and (regard.has("temple") or regard.size()<20)
+
+
+func report_rusk_alley() -> void:
+	if can_report_rusk_alley() and mark("rusk_alley_thanks"):
+		like("temple",1)
+
+
+# When the actual House Special partnership is resolved, Blackland's
+# working cold room gives Mabel a real local bulk-food price.
+const BLACKLAND_PROVISIONS := {"caps":-8,"food":3}
+
+
+func can_buy_blackland_provisions() -> bool:
+	return has("abernathy_partner") and game.bag.accepts(BLACKLAND_PROVISIONS)
+
+
+func buy_blackland_provisions() -> void:
+	_blackland_provisions_ok = can_buy_blackland_provisions() and game.bag.exchange(BLACKLAND_PROVISIONS)
+	if _blackland_provisions_ok:
+		game.notify("-8 Caps   ·   +3 Food")
+	else:
+		game.notify("No sale")
+
+
+func blackland_provisions_succeeded() -> bool:
+	return _blackland_provisions_ok
 
 
 # Dialogue and notices refer to the same controls that are actually visible.

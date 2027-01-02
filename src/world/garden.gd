@@ -43,8 +43,11 @@ func apply_quality(enabled: bool, persist := false) -> void:
 
 
 static func exterior(sky: Sky3D, preset := 0) -> void:
+	# Set the renderer capability before enabling effects: the exterior is
+	# created before the active quality budget is applied.
+	var advanced := not Picture.simple()
 	var eye := CameraAttributesPractical.new()
-	eye.auto_exposure_enabled = true
+	eye.auto_exposure_enabled = advanced
 	eye.auto_exposure_min_sensitivity = 132
 	eye.auto_exposure_max_sensitivity = 183
 	eye.auto_exposure_speed = .85
@@ -52,16 +55,16 @@ static func exterior(sky: Sky3D, preset := 0) -> void:
 	sky.camera_attributes = eye
 	sky.sun.shadow_enabled = true
 	sky.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sky.environment.volumetric_fog_enabled = not Picture.simple()
+	sky.environment.volumetric_fog_enabled = advanced
 	sky.environment.volumetric_fog_density = .00034
 	sky.environment.volumetric_fog_length = 122
 	# Capture the shared exterior values before Claude's shaft overrides.
 	sky.set_meta("visual_preset_common",[sky.environment.volumetric_fog_anisotropy,sky.environment.volumetric_fog_ambient_inject,sky.environment.volumetric_fog_temporal_reprojection_amount,sky.sun.light_volumetric_fog_energy])
 	visual_preset(sky,preset)
-	sky.environment.ssao_enabled = true
-	sky.environment.ssil_enabled = true
+	sky.environment.ssao_enabled = advanced
+	sky.environment.ssil_enabled = advanced
 	sky.environment.ssil_intensity = .28
-	sky.environment.ssr_enabled = true
+	sky.environment.ssr_enabled = advanced
 
 
 # Only lens parameters: streamer, biome, weather and quality remain their own systems.
