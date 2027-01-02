@@ -19,7 +19,7 @@ func _init() -> void:
 	burn = Vector3(1.02,.99,.90)
 	if phone:
 		haze = [Color(.62,.66,.56),.0010]
-		phone_sun = [Color(1.,.94,.78),.74]
+		phone_sun = [Color(1.,.94,.80),.64]
 	way = ["asphalt",9.,.3]
 	wash = .9
 	spread = Vector2(150,210)
