@@ -15,6 +15,7 @@ uniform sampler2D atlas : source_color, filter_linear;
 uniform bool wreck;
 uniform float rust = 1.;
 uniform float streaks = 0.;
+uniform float upkeep = 0.;	// how well the people here look after their paint
 uniform float ruddy = 1.;	// how bright fresh rust is here
 uniform float floor_y = -12.;
 varying vec3 world;
@@ -81,7 +82,7 @@ void fragment() {
 		vec3 red = mix(vec3(.085,.038,.022),vec3(.265,.098,.036)*ruddy,smoothstep(.25,.75,drift.r*.6+m.a*.5));
 		red = mix(red,m.rgb,(1.-mn.a)*.7)*(.75+.5*drift.g);
 		if (kind==2) {
-			float hold = wreck ? mix(1.,smoothstep(.34,.56,drift.r*.5+broad.g*.35+mn.a*.18),rust) : mn.a*smoothstep(.24,.50,drift.b+mn.a*.22);
+			float hold = wreck ? mix(1.,smoothstep(.34,.56,drift.r*.5+broad.g*.35+mn.a*.18),rust) : mix(mn.a*smoothstep(.24,.50,drift.b+mn.a*.22),1.,upkeep*smoothstep(.10,.30,drift.b+mn.a*.10));
 			vec3 coat = m.rgb/.56*mix(paint,vec3(dot(paint,vec3(.33)))*vec3(1.1,1.,.88),wreck ? .55 : .22)*(wreck ? .62 : 1.);
 			colour = mix(red,coat,hold);
 			rough = mix(.92,mn.b,hold);

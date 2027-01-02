@@ -47,8 +47,10 @@ var works_kit := "res://world/look/maps/scrap.glb"
 var also_kit := ""	# a second kit, for a place whose people have built elsewhere too
 # Ground: map for the way through, half its width, and whether cars use it.
 var way := ["asphalt",9.,1.]
+var spread := Vector2(110,170)	# how far the place's own ground goes, and where it has faded out
 var lane := Vector2(0,5)	# the way that must stay open: metres east of the middle, and half its width
 var sow := Rect2(-36,-42,72,72)
+var road := false	# the highway runs through the place: its ribbon and the stops beside it are drawn to match
 # ----
 
 var on := true
@@ -127,6 +129,8 @@ func update(at: Vector3) -> void:
 		leave()
 	if inside:
 		ground()
+		if road and seen.has("all"):
+			wayside()
 		if seen.has("all") and not seen.has("held"):
 			seen["held"] = true
 			held = hold()
@@ -284,6 +288,57 @@ func mount(root: Node3D) -> void:
 				dim(lamp,true)
 	if last:
 		seen["all"] = true
+
+
+# ---- the road and what stands beside it. Both come in with the road, mile by mile, not with the place.
+
+var ribbons := {}
+var stops := {}
+
+func wayside() -> void:
+	for mile: Node3D in world.chunks.values():
+		for strip: MeshInstance3D in pavement_of(mile):
+			if strip.material_override is ShaderMaterial and strip.material_override.shader==preload("res://world/pavement.gdshader") and not ribbons.has(strip):
+				ribbons[strip] = strip.material_override
+				strip.material_override = tar(strip.material_override)
+	for anchor: Node3D in world.wayside.active.values():
+		if stops.has(anchor.get_instance_id()) or Vector2(anchor.global_position.x,anchor.global_position.z).distance_to(middle)>LOAD:
+			continue
+		stops[anchor.get_instance_id()] = true
+		const Civic = preload("res://world/civic.gd")
+		for part: GeometryInstance3D in anchor.find_children("*","GeometryInstance3D",true,false):
+			if part is Label3D:
+				part.shaded = true
+				part.modulate *= Color(.60,.52,.40)
+				continue
+			var style = Civic.materials.find_key(part.material_override) if part is MultiMeshInstance3D else null
+			if style!=null:
+				repaint(part,style)
+			elif part is MeshInstance3D or part is MultiMeshInstance3D and part.material_override is StandardMaterial3D:
+				weather(part)
+
+
+func pavement_of(mile: Node3D) -> Array:
+	var out := []
+	for body in mile.get_children():
+		if body.name.contains("Pavement"):
+			out.append_array(body.find_children("*","MeshInstance3D",true,false))
+	return out
+
+
+func tar(from: ShaderMaterial) -> ShaderMaterial:
+	var wide: float = from.get_shader_parameter("road_radius")
+	var key := "road %.2f" % wide
+	if not skins.has(key):
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://world/look/road.gdshader")
+		for pair in [["road","asphalt_a"],["road_n","asphalt_n"],["soil","earth_a"],["soil_n","earth_n"]]:
+			mat.set_shader_parameter(pair[0],maps[pair[1]])
+		mat.set_shader_parameter("grime",preload("res://world/look/maps/grime.png"))
+		mat.set_shader_parameter("road_radius",wide)
+		mat.set_shader_parameter("burn",burn)
+		skins[key] = mat
+	return skins[key]
 
 
 # Where the game still shows a plain block for a small thing, show the thing. Pieces go by the block's size in centimetres.
@@ -522,6 +577,10 @@ func leave() -> void:
 	if not inside:
 		return
 	inside = false
+	for strip in ribbons:
+		if is_instance_valid(strip):
+			strip.material_override = ribbons[strip]
+	ribbons.clear()
 	world.director.motes.mesh = before.motes
 	var day: Sky3D = world.daylight
 	GameSettings.full.erase(day.environment)
@@ -619,7 +678,7 @@ func ground() -> void:
 	soil.shader_override = made
 	for pair in [["gate_road",way[0]+"_a"],["gate_road_n",way[0]+"_n"],["gate_soil","earth_a"],["gate_soil_n","earth_n"]]:
 		soil.set_shader_param(pair[0],maps[pair[1]])
-	soil.set_shader_param("gate_area",Vector4(middle.x,middle.y,110,170))
+	soil.set_shader_param("gate_area",Vector4(middle.x,middle.y,spread.x,spread.y))
 	soil.set_shader_param("gate_half",way[1])
 	soil.set_shader_param("gate_wash",wash)
 	soil.set_shader_param("gate_burn",burn)
