@@ -325,14 +325,14 @@ func mount(root: Node3D) -> void:
 
 # ---- the road and what stands beside it. Both come in with the road, mile by mile, not with the place.
 
-var ribbons := {}
+var ribbons := {}	# by instance id: [strip, its own material]. Strips go with their mile, and a freed node makes a bad key.
 var stops := {}
 
 func wayside() -> void:
 	for mile: Node3D in world.chunks.values():
 		for strip: MeshInstance3D in pavement_of(mile):
-			if strip.material_override is ShaderMaterial and strip.material_override.shader==preload("res://world/pavement.gdshader") and not ribbons.has(strip):
-				ribbons[strip] = strip.material_override
+			if strip.material_override is ShaderMaterial and strip.material_override.shader==preload("res://world/pavement.gdshader") and not ribbons.has(strip.get_instance_id()):
+				ribbons[strip.get_instance_id()] = [strip,strip.material_override]
 				strip.material_override = tar(strip.material_override)
 	for anchor: Node3D in world.wayside.active.values():
 		if stops.has(anchor.get_instance_id()) or Vector2(anchor.global_position.x,anchor.global_position.z).distance_to(middle)>load_at:
@@ -660,9 +660,9 @@ func leave() -> void:
 		return
 	inside = false
 	world.look.last = remember()
-	for strip in ribbons:
-		if is_instance_valid(strip):
-			strip.material_override = ribbons[strip]
+	for id: int in ribbons:
+		if is_instance_valid(ribbons[id][0]):
+			ribbons[id][0].material_override = ribbons[id][1]
 	ribbons.clear()
 	world.director.motes.mesh = before.motes
 	var day: Sky3D = world.daylight
