@@ -11,6 +11,7 @@ A near-photoreal pass, one place at a time: the Fort Worth Stockyards gate, held
 | `scrap.py <fort.glb> fort` | the Rangers' pieces: sandbag walls, watch posts, road barriers, flags, tents, graves, a mast |
 | `scrap.py <convent.glb> convent` | the Order's pieces: fitted stone walls, cots, awnings, banners, candles, and Mother Superia |
 | `scrap.py <horde.glb> horde` | the Horde's pieces: plate walls, furnace mouths, ladles, slag, hoists, totems, the guards and the Overlord |
+| `things.py <props.glb>` | small things that stand about everywhere. Each is named for the size in centimetres of the plain block it is shown instead of; `place_look.gd` `unbox()` shows it up close, and the block keeps its collision and its use |
 | `crude_paint.py <out.png>` | the hand-daubed signs and splashes |
 | `grass.py`, `mk_grime.py <out.png>` | the plant cards and the soft noise that breaks up repeats |
 | `leaves.py <out.png>` | four sprays of live oak leaves for the tree crowns |
