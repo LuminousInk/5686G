@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const CrewClaims = preload("res://first_watch/story/roster.gd")
+
 var labels := {}
 var art := HudArt.new()
 var screen := PadScreen.new()
@@ -14,6 +16,9 @@ var beat := 0
 var target = null
 var action := ""
 var goal = null
+# Cached only alongside the existing six-tick compass search. Avoid a
+# second terrain query for the text label each rendered frame.
+var vehicle_lead := ""
 var near := []
 
 
@@ -140,7 +145,15 @@ func update_info(game, turn := -1) -> void:
 		labels.status.add_theme_color_override("font_color",ink)
 	# Aimed, the weapon covers the lower middle, so the target reads from the top.
 	art.foe_top = 14*unit if game.armory.view.aim>.5 and game.armory.sighted() else y
-	put("status",alert,Vector2(size.x*.5-150*unit,art.foe_top+40*unit if low else ((30.0 if news.is_empty() else 70.0) if compact else 40*unit)),300*unit,points,HORIZONTAL_ALIGNMENT_CENTER)
+	var status_y: float = art.foe_top+40*unit if low else ((30.0 if news.is_empty() else 70.0) if compact else 40*unit)
+	var status_width: float = 300*unit
+	# Only the new real driver lead uses this fit. Combat, damage, ordinary
+	# distance status, gear/speed and all original touch controls stay intact.
+	if driving and art.foe<0. and alert.begins_with("LEAD: "):
+		var fitted: Dictionary = fit_mobile_driver_lead(game,size,status_y,status_width,alert,points)
+		alert = fitted.text
+		status_width = fitted.width
+	put("status",alert,Vector2((size.x-status_width)*.5,status_y),status_width,points,HORIZONTAL_ALIGNMENT_CENTER)
 	if compact:
 		art.foe = -1.0
 	var line: String = game.yard.hint if building else action
@@ -332,6 +345,8 @@ func status(game) -> String:
 	if game.yard.defense.active and not game.director.acting:
 		var count: Array = game.yard.defense.counts()
 		return "WEST %d  SOUTH %d  EAST %d" % [count[1],count[2],count[0]]
+	if not vehicle_lead.is_empty() and vehicle_lead==vehicle_lead_id(game):
+		return "LEAD: "+String(CrewClaims.CLAIMS[vehicle_lead][1])
 	if game.corridor.active and not game.director.acting and not Thumbs.in_yard(game):
 		var at: Vector3 = game.car.position if game.car.driving else game.player.position
 		return "San Antonio  %.1f km" % ((game.corridor.position.z-at.z)/1000.0)
@@ -352,8 +367,74 @@ func has_live_side_goal(game) -> bool:
 	return false
 
 
+# Fit only the existing route-name status line using the same live pad
+# canvas transform as walking notices. A small 480x320 drive layout places
+# MENU partly inside the former fixed 300px status box.
+func fit_mobile_driver_lead(game, size: Vector2, top: float, original: float, text: String, points: int) -> Dictionary:
+	var result := {"text":text,"width":original}
+	if not Front.touch or not game.front or not is_instance_valid(game.front.thumbs):
+		return result
+	var thumbs = game.front.thumbs
+	if not thumbs.is_visible_in_tree() or thumbs.mode!="drive":
+		return result
+	var face: Font = HudArt.font()
+	var center: float = size.x*.5
+	var tall: float = face.get_multiline_string_size(text,HORIZONTAL_ALIGNMENT_CENTER,original,points).y
+	# Test a single text line including the existing 7px outline.
+	tall = minf(tall,face.get_height(points))
+	var strip := Rect2(0.,top-7.,size.x,tall+14.)
+	var safe_half: float = minf(original*.5,center-11.)
+	var to_local: Transform2D = art.get_global_transform_with_canvas().affine_inverse()*thumbs.get_global_transform_with_canvas()
+	var hits: Array[Rect2] = []
+	for pad in thumbs.pads:
+		var radius: float = pad.r*1.18
+		hits.append(to_local*Rect2(pad.at-Vector2.ONE*radius,Vector2.ONE*radius*2.))
+	# Real transient notices keep their existing priority over the new label.
+	if labels.notice.visible:
+		hits.append(Rect2(labels.notice.position,labels.notice.size))
+	for hit: Rect2 in hits:
+		if not strip.intersects(hit):
+			continue
+		if hit.position.x>=center:
+			safe_half = minf(safe_half,hit.position.x-center-11.)
+		elif hit.end.x<=center:
+			safe_half = minf(safe_half,center-hit.end.x-11.)
+		else:
+			return {"text":"","width":original}
+	var width: float = floorf(safe_half*2.)
+	if width<80.:
+		return {"text":"","width":original}
+	if face.get_string_size(text,HORIZONTAL_ALIGNMENT_CENTER,-1,points).x<=width:
+		return {"text":text,"width":width}
+	# No wrapping into a drive pad: keep one measured line or temporarily
+	# hide the name. The actual compass destination is never changed.
+	var short := text
+	while short.length()>7:
+		short = short.substr(0,short.length()-1).strip_edges()
+		if face.get_string_size(short+"…",HORIZONTAL_ALIGNMENT_CENTER,-1,points).x<=width:
+			return {"text":short+"…","width":width}
+	return {"text":"","width":original}
+
+
+# This is the driver's explicit local TX-77 bearing, not a radio message.
+# Never retarget or mark a visit on the signed convoy's supply contract.
+func vehicle_lead_id(game) -> String:
+	if not game.car.driving or game.watch==null or game.yard.defense.active or game.director.fighting or not WristPad.Prefs.options.guidance:
+		return ""
+	var convoy: ConvoyState = game.convoy
+	var id := ConvoyState.other_lead_id(convoy.tracked)
+	return id if convoy.can_follow_other_lead(id) else ""
+
+
 func bearing(game):
+	vehicle_lead = ""
 	var from: Vector3 = game.car.global_position if game.car.driving else game.player.global_position
+	var independent := vehicle_lead_id(game)
+	if not independent.is_empty():
+		var spot: Vector3 = game.watch.other_lead_destination(independent)
+		if spot.is_finite():
+			vehicle_lead = independent
+			return atan2(spot.x-from.x,-(spot.z-from.z))
 	# The on-foot expedition marker is hidden while driving. Keep the same
 	# selected destination on the existing compass, without changing either tracker.
 	if game.car.driving and game.watch!=null and not game.yard.defense.active and not game.director.fighting and WristPad.Prefs.options.guidance:
