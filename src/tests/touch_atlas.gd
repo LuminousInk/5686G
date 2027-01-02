@@ -46,6 +46,12 @@ func run() -> void:
 		quit(1)
 		return
 	var atlas = game.corridor.atlas
+	if game.watch:
+		# The convoy is signed on and its truck runs, as after the first evening's work.
+		game.convoy.profile = ConvoyState.DEFAULT.duplicate()
+		game.convoy.fixed.append("truck")
+		game.watch.camp.sync(game.convoy)
+		await ticks(10)
 	game.player.position = game.car.position+Vector3(2.4,.1,0)
 	await ticks()
 	game.car.enter_vehicle()

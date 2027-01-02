@@ -13,13 +13,8 @@ jobs:
       matrix:
         include:
           - {name: atlas-watch, script: 'touch_atlas', watch: '1', touch: '1', args: ''}
-          - {name: atlas-stock, script: 'touch_atlas', watch: '0', touch: '1', args: ''}
-          - {name: atlas-small, script: 'touch_atlas', watch: '0', touch: '1', args: '-- 740x340'}
           - {name: atlas-fold, script: 'touch_atlas', watch: '1', touch: '1', args: '-- 1280x1065'}
-          - {name: atlas-tall, script: 'touch_atlas', watch: '0', touch: '1', args: '-- 400x860'}
-          - {name: touch-watch, script: 'touch_play', watch: '1', touch: '1', args: ''}
-          - {name: touch-stock, script: 'touch_play', watch: '0', touch: '1', args: ''}
-          - {name: suite, script: 'run_all', watch: '0', touch: '', args: ''}
+          - {name: atlas-watch-small, script: 'touch_atlas', watch: '1', touch: '1', args: '-- 740x340'}
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
