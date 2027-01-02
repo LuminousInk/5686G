@@ -143,6 +143,18 @@ func run() -> void:
 	check(world.look.shared_sky()==sky,"with the same shared sky behind both")
 	check("gate_road" in world.terrain.material.shader_override.code,"the land round it stays as the road had it")
 
+	# The other way round: a place has laid its ground before the road's maps are in.
+	look.on = false
+	look.untend()
+	belton.leave()
+	await tick(world,there,8)
+	check(belton.inside and belton.soil_code!=null and look.laid==null,"a place can be first on the ground")
+	look.on = true
+	await tick(world,there,8)
+	var code: String = world.terrain.material.shader_override.code
+	check(code.count("uniform sampler2D gate_road ")==1 and look.laid==world.terrain.material and world.terrain.material.get("_shader_parameters")["land"]==1.,"and the road's ground goes round it, laid once")
+	check(world.terrain.material.get("_shader_parameters")["gate_area"].z==belton.spread.x,"and leaves it its own")
+
 	# Home again: everything back.
 	at = Vector3(6,0,-610)
 	game.player.position = at
@@ -150,6 +162,7 @@ func run() -> void:
 	settle(world)
 	await tick(world,at,40)
 	check(look.inside and not belton.inside,"leaving it hands back to the road")
+	check(world.terrain.material.get("_shader_parameters")["gate_road"]==look.maps.asphalt_a and world.terrain.material.get("_shader_parameters")["gate_area"].z<0.,"and the streets are asphalt again")
 	world.look.leave()
 	var wrong := 0
 	for part in were:

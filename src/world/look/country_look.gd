@@ -109,11 +109,17 @@ func earth(region: String) -> void:
 	if world.terrain.material!=laid:
 		laid = world.terrain.material
 		plain = laid.shader_override
-		laid.shader_override = earth_shader(plain)
-		for pair in [["gate_road","asphalt_a"],["gate_road_n","asphalt_n"],["gate_soil","earth_a"],["gate_soil_n","earth_n"]]:
-			laid.set_shader_param(pair[0],maps[pair[1]])
-		laid.set_shader_param("gate_grime",preload("res://world/look/maps/grime.png"))
-		laid.set_shader_param("gate_area",Vector4(0,0,-2.,-1.))
+		var under: Node
+		for id: String in world.look.places:
+			if world.look.places[id].soil==laid and world.look.places[id].soil_code!=null:
+				under = world.look.places[id]
+		if under==null:
+			laid.shader_override = earth_shader(plain)
+			streets()
+		else:
+			# A place got here first and laid the same ground for itself. From now on it is the road's to take up again.
+			plain = under.soil_code
+			under.soil_code = null
 		laid.set_shader_param("land",1.)
 		burn = m.burn
 		tint = m.straw
@@ -130,6 +136,17 @@ func earth(region: String) -> void:
 			skins[key].set_shader_parameter("straw",tint)
 var tint := Vector3.ONE
 var painted := false
+
+
+# The streets as the road has them. A place that lays its own paving hands them back through this.
+func streets() -> void:
+	if not is_instance_valid(laid):
+		return
+	for pair in [["gate_road","asphalt_a"],["gate_road_n","asphalt_n"],["gate_soil","earth_a"],["gate_soil_n","earth_n"]]:
+		laid.set_shader_param(pair[0],maps[pair[1]])
+	laid.set_shader_param("gate_grime",preload("res://world/look/maps/grime.png"))
+	laid.set_shader_param("gate_area",Vector4(0,0,-2.,-1.))
+	laid.set_shader_param("gate_wash",1.)
 
 
 # ---- small stops with no look of their own: a wash, a salvage yard, a mast beyond the fence
