@@ -19,6 +19,14 @@ const SERVICE_LINES := {
 	"FREIGHT DEPOT":"FREIGHT RECORDS",
 	"BUS STATION":"NO BUS SERVICE"
 }
+const SERVICE_NOTICES := {
+	"WILDFLOWER DINER":"Mabel Tran serves meals and water. Ask Cass Wheelock about supplies nearby.",
+	"RAILHEAD HOTEL":"Ask Lottie Greer about a short rest or recovery.",
+	"RADIO REPAIR":"Hollis Pike handles radio repairs and convoy radio leads.",
+	"TEMPLE CITY HALL":"Marshal Rusk handles local concerns. Report threats to Temple.",
+	"FREIGHT DEPOT":"Freight orders and records. Ask Cass Wheelock at the Wildflower.",
+	"BUS STATION":"No scheduled service."
+}
 var game
 var plan := {}
 var streets: TownStreets
@@ -205,6 +213,7 @@ func board(body: Node3D, text: String, size: Vector3, index: int, works: bool) -
 		sub.double_sided = false
 		sub.visibility_range_end = 55
 		body.add_child(sub)
+		body.set_meta("temple_service_board",{"title":text,"center":panel.position,"size":panel.mesh.size})
 		service_signs[text] = {"label":sub,"room":room}
 		set_service_lettering(text,service)
 
@@ -227,6 +236,47 @@ func refresh_service_signs() -> void:
 	var story = game.get("story")
 	if is_instance_valid(story):
 		set_service_lettering("WILDFLOWER DINER","BLACKLAND PROVISIONS" if story.has("abernathy_partner") else SERVICE_LINES["WILDFLOWER DINER"])
+
+
+# A real aim hit on this lot is still required by Interact. Only the existing
+# signboard front rectangle, not a whole building wall, offers this reading.
+func service_sign_title(body) -> String:
+	if not is_instance_valid(body) or not body is StaticBody3D or body.get_parent()!=self or not body.has_meta("temple_service_board"):
+		return ""
+	if game.car.driving or game.hp<=0 or game.modal or game.yard.selected>=0 or game.yard.defense.active:
+		return ""
+	var row: Dictionary = body.get_meta("temple_service_board")
+	var title: String = row.title
+	if not SERVICE_NOTICES.has(title):
+		return ""
+	var camera: Camera3D = game.player.camera
+	var eye: Vector3 = body.to_local(camera.global_position)
+	var delta: Vector3 = body.to_local(camera.global_position-camera.global_basis.z*3.5)-eye
+	var center: Vector3 = row.center
+	var size: Vector3 = row.size
+	var plane := center.z+size.z*.5
+	if eye.z<=plane or delta.z>=-.0001:
+		return ""
+	var fraction := (plane-eye.z)/delta.z
+	if fraction<0.0 or fraction>1.0:
+		return ""
+	var point := eye+delta*fraction
+	if absf(point.x-center.x)>size.x*.5 or absf(point.y-center.y)>size.y*.5:
+		return ""
+	return title
+
+
+func read_service_notice(body) -> bool:
+	if game.aim(3.5)!=body:
+		return false
+	var title := service_sign_title(body)
+	if title.is_empty():
+		return false
+	var notice: String = SERVICE_NOTICES[title]
+	if title=="WILDFLOWER DINER" and game.story.has("abernathy_partner"):
+		notice += " Blackland provisions are available here."
+	game.modal = title+"\n"+notice
+	return true
 
 
 # Containers sit on dirt outside the raised road ribbon. Fit both collision
