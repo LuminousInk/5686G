@@ -1,5 +1,9 @@
 # Central Texas terrain review
 
+This record describes the survey accepted for review at `93293c1`.
+See [Regional relief startup](REGIONAL_STARTUP.md) for the subsequent
+lossless table, matched cold and warm timings and parity tests.
+
 Source branch `codex/texas-relief-a147` builds on
 `a1476c2e1aca96c2ff9111c5b7c61531de247491`. The
 [playbook](TERRAIN_PLAYBOOK.md) is blob
