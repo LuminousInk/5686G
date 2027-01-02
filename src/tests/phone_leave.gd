@@ -23,6 +23,9 @@ func wait(frames: int) -> void:
 
 
 func leave_app() -> void:
+	# A phone always brings the game back before it can put it away again.
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 	root.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	root.propagate_notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 
