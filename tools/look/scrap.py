@@ -838,6 +838,11 @@ def concertina(seed, w=4.5):
     return p
 
 
+# The end of a poured wall with a foot: eight corners up one side and down the other, and hollow where the foot meets
+# the wall. A plain fan would stick out of the hollows.
+ENDS = [[0, 1, 6], [0, 6, 7], [1, 2, 5], [1, 5, 6], [2, 3, 4], [2, 4, 5]]
+
+
 def jersey(seed, w=3.):
     """Poured road barrier, with what shrapnel left of its edges and a band of old paint."""
     p = Piece(seed)
@@ -862,7 +867,7 @@ def jersey(seed, w=3.):
         p.add(v[ids], inv.reshape(-1, 3), uv[ids], "9a948a" if k != 3 else "a49c8c", STONE)
     for s in (-1, 1):
         e = np.array([[s * w / 2, y, z] for z, y in prof])
-        p.add(e, [[0, i, i + 1] for i in range(1, 7)], e[:, [2, 1]], "8f897f", STONE)
+        p.add(e, ENDS, e[:, [2, 1]], "8f897f", STONE)
     for s in (-.8, .8):
         p.tube([(s - .12, .78, 0), (s - .12, .90, 0), (s + .12, .90, 0), (s + .12, .78, 0)], .012, "5e4536", IRON, 6)
     for i in range(6):

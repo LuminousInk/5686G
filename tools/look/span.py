@@ -6,7 +6,7 @@ import sys
 import numpy as np
 
 from dome import plain
-from scrap import BONE, CLOTH, IRON, PAINT, RUBBER, SACK, STONE, WIRE, X, Y, Z, aim, bag, blend, carve, ell, limb, links, rot, save, spike, tyre, words
+from scrap import BONE, CLOTH, ENDS, IRON, PAINT, RUBBER, SACK, STONE, WIRE, X, Y, Z, aim, bag, blend, carve, ell, limb, links, rot, save, spike, tyre, words
 from things import Piece, box
 
 OXIDE = ["7c3f28", "6e3a27", "84462c"]		# what is left of red lead on the truss
@@ -150,7 +150,7 @@ def rail(seed, L=10.):
             f += [[a, a + 1, a + 3], [a, a + 3, a + 2]]
         p.add(v, f, uv, POURED[seed % 3], STONE)
     for s in (-1, 1):
-        e = np.array([[x, y, s * L / 2] for x, y in prof]); p.add(e, [[0, i, i + 1] for i in range(1, 7)], e[:, :2], POURED[1], STONE)
+        e = np.array([[x, y, s * L / 2] for x, y in prof]); p.add(e, ENDS, e[:, :2], POURED[1], STONE)
     if seed % 3 == 0:
         for x in (-.07, .07):
             p.tube([(x, .62, gap - .9), (x + .03, .60, gap), (x, .64, gap + .9)], .011, "5e4536", IRON, 5)
@@ -209,7 +209,7 @@ def twall(seed, w=3., h=2.1, d=.65):
                 a = i * 2; f += [[a, a + 1, a + 3], [a, a + 3, a + 2]]
             p.add(v, f, uv, POURED[(seed + part) % 3], STONE)
         for s, e in ((-1, x0), (1, x1)):
-            q = np.array([[e, y, z] for z, y in prof]); p.add(q, [[0, i, i + 1] for i in range(1, 7)], q[:, [2, 1]], POURED[1], STONE)
+            q = np.array([[e, y, z] for z, y in prof]); p.add(q, ENDS, q[:, [2, 1]], POURED[1], STONE)
         m = (x0 + x1) / 2
         for s in (-.35, .35):
             p.tube([(m + s - .08, h - .04, 0), (m + s - .08, h + .09, 0), (m + s + .08, h + .09, 0), (m + s + .08, h - .04, 0)], .013, "5e4536", IRON, 6)
