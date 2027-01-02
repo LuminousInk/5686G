@@ -1,0 +1,12 @@
+{
+  "first_watch/stage/hardware.gd": "a5ae955cea0112d7e6d001e5b6a9679ec685565bd1133dd336df39472a1d3aa7",
+  "first_watch/stage/hardware.gd.uid": "21013e7ba329e8a50b8af5190528e4058203bbfba78320a67ec6cea5089b0a7b",
+  "first_watch/stage/contact.gdshader": "7446c3998371f20e4d91e6c08b07c294cbe963271acf77e8a7e495afd7d5357a",
+  "first_watch/stage/contact.gdshader.uid": "d03a968e72a4ed8c87bad891d52e28dea25f97a70d2ba7743b333b0a15d31ca7",
+  "first_watch/art/barlow-condensed-700.ttf": "5e6376fcf1be8f41ebe7ddf6dac6cad0e5e57c3c16a31d503faf76aeb111396c",
+  "first_watch/art/barlow-condensed-700.ttf.import": "aedde9338aa56ab286fc2c1bee465247b332e15a78aea4a7446207c800602d9c",
+  "rendering/materials/iron_normal.png": "df222229fc06f60637239a8ba6948ba85daaafb7abc9786e57825da8120b6754",
+  "rendering/materials/iron_normal.png.import": "538fb5e2e10dd4da67681f3cbfd4e95e476ebcbf80fd9e0e27f3e23b3773442d",
+  "rendering/materials/iron_orm.png": "87817b9fd8d5ba8cb81616f9302b2d11d000a31ac0f05d92dc41ce4398a23f60",
+  "rendering/materials/iron_orm.png.import": "ecb4831f9640ae393235d2f478c5a22eeda12c92ff3a36ac2da9685e613ae6b0"
+}

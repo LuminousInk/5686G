@@ -1,0 +1,76 @@
+name: Ration source-only graphical proof (held)
+on:
+  push:
+    branches: [review/ration-source-visual-r001]
+    paths: [.github/workflows/ration-source-visual-r001.yml]
+permissions:
+  contents: read
+jobs:
+  ration-visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: qa
+      - uses: actions/checkout@v4
+        with:
+          ref: a1476c2e1aca96c2ff9111c5b7c61531de247491
+          persist-credentials: false
+          path: source
+      - name: Admit exact public inputs and detached source method
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C source rev-parse HEAD)" = a1476c2e1aca96c2ff9111c5b7c61531de247491
+          cd qa/tools/qa/ration-source-visual-r001
+          printf '%s\n' \
+            '0bfd00fdbd4a60052af99f9f2ffa945efec49059941c896c8659e293de269849  compare-public-visual.py' \
+            '635acc87ea9aef78d7b89c42eaebabab4b58f53ef4bb0d6c281f76057ebf1e9b  locker-method-candidate.gd' \
+            '471ded98423d67ce180a6394af83943793fddd6ffa81a5fc276e0f316f37f591  public-inputs.json' \
+            'c82b15dc6e39f79e33c0ab497f104e94c2245aac3cb952582d6faebb37b8656f  ration-public-visual-held-r001.gd' \
+            'd3a9d54908a56cebdab19ced25d3ed853fbcbc75e6ee55763395d48ea88f5864  stage-public-visual.py' | sha256sum -c -
+          python3 stage-public-visual.py "$GITHUB_WORKSPACE/source" "$RUNNER_TEMP/ration-project"
+      - name: Install normal hosted software graphics and exact Godot
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri mesa-utils fonts-dejavu-core
+          python3 -m pip install Pillow==13.0.0
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo 'f64d4ed19fc9df9440321653fcc80df8c6e365ba7b6de0a29e2cfa9fa71bfeb3  godot' | sha256sum -c -
+      - name: Native import parser and genuine software GL framebuffer
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          LP_NUM_THREADS: '2'
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/ration-project"
+          export RATION_RENDER_OUTPUT="$RUNNER_TEMP/ration-proof"
+          mkdir -m 700 "$RATION_RENDER_OUTPUT"
+          export HOME="$RUNNER_TEMP/ration-home" XDG_DATA_HOME="$RUNNER_TEMP/ration-data" XDG_CONFIG_HOME="$RUNNER_TEMP/ration-config" XDG_CACHE_HOME="$RUNNER_TEMP/ration-cache"
+          mkdir -p "$HOME" "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          G="$RUNNER_TEMP/godot"
+          timeout --kill-after=5s 90s "$G" --headless --audio-driver Dummy --rendering-method gl_compatibility --path "$P" --editor --import 2>&1 | tee "$RATION_RENDER_OUTPUT/import.log"
+          timeout --kill-after=5s 45s "$G" --headless --audio-driver Dummy --rendering-method gl_compatibility --path "$P" --check-only --script res://visual.gd 2>&1 | tee "$RATION_RENDER_OUTPUT/parser.log"
+          timeout --kill-after=5s 20s xvfb-run -a glxinfo -B 2>&1 | tee "$RATION_RENDER_OUTPUT/glx.log"
+          grep -qi llvmpipe "$RATION_RENDER_OUTPUT/glx.log"
+          timeout --kill-after=5s 120s xvfb-run -a -s '-screen 0 1280x900x24' "$G" --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 960x720 --path "$P" --script res://visual.gd 2>&1 | tee "$RATION_RENDER_OUTPUT/native.log"
+          grep -qi llvmpipe "$RATION_RENDER_OUTPUT/native.log"
+          ! grep -E 'SCRIPT ERROR|Parse Error|ERROR:|WARNING:|RATION_PBR_HOLD' "$RATION_RENDER_OUTPUT/"{import,parser,native}.log
+          python3 qa/tools/qa/ration-source-visual-r001/compare-public-visual.py "$RATION_RENDER_OUTPUT" "$RATION_RENDER_OUTPUT/native.log"
+          git -C source diff --exit-code HEAD --
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ration-detached-public-source-visual-proof
+          path: |
+            ${{ runner.temp }}/ration-proof/*.png
+            ${{ runner.temp }}/ration-proof/*.log
+            ${{ runner.temp }}/ration-proof/comparison.json
+          retention-days: 7
