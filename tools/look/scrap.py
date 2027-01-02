@@ -148,11 +148,13 @@ class Piece:
         run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(prof, axis=0), axis=1))])
         v, uv = [], []
         ph = self.rng.random(4) * 6.28
+        wide = prof[:, 0].max()
+        wide = .3 if wide < .9 else wide		# big drums are as wide in the picture as they are in the world
         for i, (r, y) in enumerate(prof):
             for k, t in enumerate(a):
                 d = dent * (math.sin(2 * t + ph[0] + y * 3) * math.sin(y * 4 + ph[1]) + .6 * math.sin(3 * t + ph[2]) * math.sin(y * 7 + ph[3]))
                 q = max(r - abs(d) * (r > .1), 0) + (wave(t, i) if wave else 0)
-                v.append([q * math.cos(t), y, q * math.sin(t)]); uv.append([t * .3, run[i]])
+                v.append([q * math.cos(t), y, q * math.sin(t)]); uv.append([t * wide, run[i]])
         f = []
         m = seg + 1
         for i in range(len(prof) - 1):

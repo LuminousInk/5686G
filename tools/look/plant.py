@@ -24,11 +24,6 @@ def ring(p, at, r, w, tone, kind=IRON, seg=20, turn=None):
     p.lathe([(r - w, -w), (r + w, -w), (r + w, w), (r - w, w), (r - w, -w)], tone, kind, seg, at, turn)
 
 
-def upright(p, *a, **k):
-    """A turned wall whose streaks run down it, not round it."""
-    p.lathe(*a, **k); p.t[-1] = p.t[-1][:, ::-1].copy()
-
-
 def ladder(p, x, z, y0, y1, turn, w=.42, cage=True):
     """Rungs and hoops up a wall or a stack. x and z are where its middle stands, before the turn."""
     at = lambda a, b, c: turn @ np.array([a, b, c])
@@ -64,7 +59,7 @@ def chimney(p, base, h, r, lit=False):
         y0, y1 = base + h * i / n, base + h * (i + 1) / n
         tone = RUST[i % 3] if i < n / 2 else (RED if i % 2 else CREAM)
         a, b = [r * (1 - .16 * k / n) for k in (i, i + 1)]
-        upright(p, [(a, y0), (b, y1)], tone, PAINT if i >= n / 2 else IRON, 26)
+        p.lathe([(a, y0), (b, y1)], tone, PAINT if i >= n / 2 else IRON, 26)
         ring(p, (0, y1, 0), b + .01, .035, STEEL[0], IRON, 26)
     top = base + h
     b = r * .84
@@ -168,7 +163,7 @@ def works(seed, h, kind):
         y = h + 12.
         R = 5.
         for i in range(7):
-            upright(p, [(R, y + .2 + i * 8 / 7), (R, y + .2 + (i + 1) * 8 / 7)], ["796c56", "6f634f", "83765e"][i % 3], PAINT, 40); ring(p, (0, y + .2 + i * 8 / 7, 0), R, .05, RUST[0], IRON, 40)
+            p.lathe([(R, y + .2 + i * 8 / 7), (R, y + .2 + (i + 1) * 8 / 7)], ["796c56", "6f634f", "83765e"][i % 3], PAINT, 40); ring(p, (0, y + .2 + i * 8 / 7, 0), R, .05, RUST[0], IRON, 40)
         p.lathe([(R + .3, y + 8.2), (R + .3, y + 8.35), (2.6, y + 9.5), (.5, y + 10.2), (.5, y + 10.7), (0, y + 10.75)], STEEL[0], PAINT, 40)
         p.lathe([(0, y - .9), (1.4, y - .75), (3.6, y - .3), (R, y + .2)], RUST[0], IRON, 40)
         p.lathe([(R, y + 1.35), (6.45, y + 1.35), (6.45, y + 1.5), (R, y + 1.5)], RUST[1], IRON, 40)
@@ -322,7 +317,7 @@ def tank(seed):
     p = Piece(seed)
     R = 2.95
     for i in range(3):
-        upright(p, [(R, -1. + i * 2.13), (R, -1. + (i + 1) * 2.13)], ["938568", "877a5e", "9c8e70"][i], PAINT, 36, dent=.01); ring(p, (0, -1. + i * 2.13, 0), R, .045, RUST[0], IRON, 36)
+        p.lathe([(R, -1. + i * 2.13), (R, -1. + (i + 1) * 2.13)], ["938568", "877a5e", "9c8e70"][i], PAINT, 36, dent=.01); ring(p, (0, -1. + i * 2.13, 0), R, .045, RUST[0], IRON, 36)
     p.lathe([(R + .08, 5.35), (R + .08, 5.45), (1.5, 6.1), (.5, 6.5), (.5, 6.9), (0, 6.95)], RUST[2], PAINT, 36)
     for i in range(12):
         a = i * math.pi / 6; flat(p, (.05, 6.2, .05), RUST[0], (R * math.cos(a), 2.3, R * math.sin(a)), rot(Y, -a), IRON)

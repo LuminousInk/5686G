@@ -83,7 +83,7 @@ var patches := FastNoiseLite.new()
 func setup(corridor) -> void:
 	world = corridor
 	on = ProjectSettings.get_setting("lone_star/look/"+sector,true)
-	for id: String in [masonry[0],way[0]]:
+	for id: String in [masonry[0],way[0]]+(["asphalt"] if road else []):
 		for tail in ["_a","_n"]:
 			if not id+tail in wanted:
 				wanted.append(id+tail)
