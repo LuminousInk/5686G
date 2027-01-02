@@ -63,7 +63,7 @@ func fit_authored() -> void:
 func _fit_authored() -> void:
 	var actual := get_viewport_rect().size
 	var logical := Vector2(1280,720)
-	var physical := Vector2(get_window().size)
+	var physical := Handset.units(get_window())
 	var mobile_profile: bool = OS.has_feature("mobile") or OS.get_environment("LONESTAR_TOUCH")!="" or (OS.has_feature("web") and OS.has_feature("owner_preview") and OS.has_feature("owner_web"))
 	compact_layout = mobile_profile and physical.x>0 and physical.y>0 and (physical.x<960 or physical.y<620 or physical.x<physical.y)
 	if compact_layout:
