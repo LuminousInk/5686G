@@ -4,12 +4,12 @@ extends "res://world/look/place_look.gd"
 
 const Plan = preload("res://world/cities/plan.gd")
 const MOODS := {
-	"iron":{"sky":"sky_front","sun_at":Vector3(-.68,.40,.62),"sun":Vector3(.92,.74,.52),"cast":Vector3(1.,.945,.85),"exposure":1.66,"saturation":.95,"haze":Color(.63,.60,.55),"thick":.00085,"burn":Vector3(1.02,.90,.76),"straw":Vector3(.40,.315,.165)},
-	"blacktop":{"sky":"sky_late","sun":Vector3(.92,.70,.46),"cast":Vector3(1.01,.99,.94),"exposure":1.74,"saturation":.95,"haze":Color(.62,.59,.53),"thick":.00095,"burn":Vector3(.84,.79,.70),"straw":Vector3(.44,.36,.20)},
-	"chalk":{"sky":"sky_late","sun":Vector3(.90,.74,.50),"cast":Vector3(.99,1.,.94),"exposure":1.64,"saturation":.94,"haze":Color(.65,.64,.57),"thick":.0011,"burn":Vector3(1.20,1.14,1.00),"straw":Vector3(.42,.37,.22)},
-	"metro":{"sky":"sky_late","sun":Vector3(.84,.78,.46),"cast":Vector3(.90,1.02,.72),"exposure":1.78,"saturation":.95,"haze":Color(.55,.61,.42),"thick":.0021,"burn":Vector3(.74,.76,.60),"straw":Vector3(.31,.31,.17)},
-	"scorch":{"sky":"sky_late","sun":Vector3(.95,.66,.38),"cast":Vector3(1.06,.95,.82),"exposure":1.80,"saturation":1.,"haze":Color(.61,.49,.37),"thick":.0015,"burn":Vector3(.66,.56,.46),"straw":Vector3(.34,.25,.13)},
-	"hollow":{"sky":"sky_late","sun":Vector3(.92,.66,.42),"cast":Vector3(1.05,.94,.90),"exposure":1.75,"saturation":1.02,"haze":Color(.66,.55,.51),"thick":.0015,"burn":Vector3(.98,.80,.68),"straw":Vector3(.40,.27,.15)}}
+	"iron":{"sky":"sky_front","sun_at":Vector3(-.68,.40,.62),"sun":Vector3(.92,.74,.52),"cast":Vector3(1.,.945,.85),"exposure":1.66,"saturation":.95,"lift":1.3,"haze":Color(.63,.60,.55),"thick":.00085,"burn":Vector3(1.02,.90,.76),"straw":Vector3(.40,.315,.165)},
+	"blacktop":{"sky":"sky_late","sun":Vector3(.92,.70,.46),"cast":Vector3(1.01,.99,.94),"exposure":1.74,"saturation":.95,"lift":1.5,"haze":Color(.62,.59,.53),"thick":.00095,"burn":Vector3(.84,.79,.70),"straw":Vector3(.44,.36,.20)},
+	"chalk":{"sky":"sky_late","sun":Vector3(.90,.74,.50),"cast":Vector3(.99,1.,.94),"exposure":1.64,"saturation":.94,"lift":1.4,"haze":Color(.65,.64,.57),"thick":.0011,"burn":Vector3(1.20,1.14,1.00),"straw":Vector3(.42,.37,.22)},
+	"metro":{"sky":"sky_late","sun":Vector3(.84,.78,.46),"cast":Vector3(.90,1.02,.72),"exposure":1.78,"saturation":.95,"lift":2.0,"haze":Color(.55,.61,.42),"thick":.0021,"burn":Vector3(.74,.76,.60),"straw":Vector3(.31,.31,.17)},
+	"scorch":{"sky":"sky_late","sun":Vector3(.95,.66,.38),"cast":Vector3(1.06,.95,.82),"exposure":1.80,"saturation":1.,"lift":1.4,"haze":Color(.61,.49,.37),"thick":.0015,"burn":Vector3(.66,.56,.46),"straw":Vector3(.34,.25,.13)},
+	"hollow":{"sky":"sky_late","sun":Vector3(.92,.66,.42),"cast":Vector3(1.05,.94,.90),"exposure":1.75,"saturation":1.02,"lift":1.4,"haze":Color(.66,.55,.51),"thick":.0015,"burn":Vector3(.98,.80,.68),"straw":Vector3(.40,.27,.15)}}
 # Eden keeps the sky it has.
 const EDEN := Vector2(-722,5409)
 const CELL := 24.	# grass grows in squares this wide round the player
@@ -85,6 +85,7 @@ func tend(at: Vector3, by_day: bool, open: bool) -> void:
 		wayside()
 		forget()
 	adopt()
+	hew()
 	grow(at)
 	leaf(at)
 
@@ -96,6 +97,7 @@ func wear(id: String) -> void:
 	sun = m.sun
 	cast = m.cast
 	exposure = m.exposure
+	lift = m.lift
 	saturation = m.saturation
 	haze = [m.haze,m.thick*(.80 if phone else 1.25)]
 	through = .45 if phone else .95	# on phones the far towns came out blue against a brown sky
@@ -217,6 +219,7 @@ func see_to(mile: Node3D) -> void:
 				part.visible = false
 		elif part.get_parent().name=="Escarpments":
 			swap(part,rock())
+			rough.append(part)
 		elif not part.get_parent().name.contains("Pavement") and (part is MeshInstance3D or part is Label3D):
 			# Sign gantries, bridge rails and girders.
 			wear_down(part)
@@ -240,21 +243,48 @@ func wear_down(part: GeometryInstance3D) -> void:
 	note(part,[own,each])
 
 
-func rock() -> StandardMaterial3D:
+# One mile's stones at a time, on a worker. On Low they keep their flat sides.
+func hew() -> void:
+	if hewing!=null:
+		if not WorkerThreadPool.is_task_completed(hewing[1].task):
+			return
+		WorkerThreadPool.wait_for_task_completion(hewing[1].task)
+		if is_instance_valid(hewing[0]) and tended.has(hewing[0].get_instance_id()):
+			hewn[hewing[0].get_instance_id()] = [hewing[0],hewing[0].mesh]
+			hewing[0].mesh = hewing[1].mesh()
+			odd += hewing[1].odd
+			furthest = maxf(furthest,hewing[1].furthest)
+		hewing = null
+		return
+	if world.look.fill==0 or rough.is_empty():
+		return
+	var part = rough.pop_front()
+	if not is_instance_valid(part):
+		return
+	if part is MultiMeshInstance3D:
+		if splinter==null:
+			splinter = Hewer.new(part.multimesh.mesh).chip()
+		hewn[part.get_instance_id()] = [part,part.multimesh.mesh]
+		part.multimesh.mesh = splinter
+	elif part is MeshInstance3D:
+		hewing = [part,Hewer.new(part.mesh,[1.,1.9,1.35][world.look.fill])]
+		hewing[1].task = WorkerThreadPool.add_task(hewing[1].work,false,"stones")
+const Hewer := preload("res://world/look/hewer.gd")
+var rough := []
+var hewing = null	# the part, and the worker on it
+var hewn := {}	# the part and its own mesh, by id
+var splinter: ArrayMesh
+var furthest := 0.	# how far a corner was moved
+var odd := 0	# faces that belong to no whole stone
+
+
+func rock() -> ShaderMaterial:
 	if not skins.has("rock"):
-		var mat := StandardMaterial3D.new()
-		mat.albedo_texture = maps.plaster_a
-		mat.normal_enabled = true
-		mat.normal_texture = maps.plaster_n
-		mat.normal_scale = .8
-		mat.uv1_triplanar = true
-		mat.uv1_world_triplanar = true
-		mat.uv1_scale = Vector3.ONE*.31
-		mat.albedo_color = Color(.95,.90,.80)
-		mat.vertex_color_use_as_albedo = true
-		mat.roughness = .95
-		mat.metallic_specular = .3
-		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://world/look/rock.gdshader")
+		mat.set_shader_parameter("stone",maps.plaster_a)
+		mat.set_shader_parameter("stone_n",maps.plaster_n)
+		mat.set_shader_parameter("grime",preload("res://world/look/maps/grime.png"))
 		skins["rock"] = mat
 	return skins["rock"]
 
@@ -271,7 +301,7 @@ func forget() -> void:
 		crowns[key] = crowns[key].filter(func(row: Array) -> bool: return is_instance_valid(row[0]))
 		if crowns[key].is_empty():
 			crowns.erase(key)
-	for list: Dictionary in [tended,ribbons]:
+	for list: Dictionary in [tended,ribbons,hewn]:
 		for id: int in list.keys():
 			if not is_instance_valid(list[id][0]):
 				list.erase(id)
@@ -316,6 +346,14 @@ func untend() -> void:
 		else:
 			part.material_override = wore
 	tended.clear()
+	for id: int in hewn:
+		if is_instance_valid(hewn[id][0]):
+			if hewn[id][0] is MultiMeshInstance3D:
+				hewn[id][0].multimesh.mesh = hewn[id][1]
+			else:
+				hewn[id][0].mesh = hewn[id][1]
+	hewn.clear()
+	rough.clear()
 	for id: int in ribbons:
 		if is_instance_valid(ribbons[id][0]):
 			ribbons[id][0].material_override = ribbons[id][1]
@@ -391,6 +429,8 @@ var sowing_bed: Plot
 
 
 func _exit_tree() -> void:
+	if hewing!=null:
+		WorkerThreadPool.wait_for_task_completion(hewing[1].task)
 	if sowing_bed!=null:
 		WorkerThreadPool.wait_for_task_completion(sowing_bed.task)
 

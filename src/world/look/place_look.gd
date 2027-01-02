@@ -33,6 +33,7 @@ var exposure := 2.05
 var saturation := .90
 var phone_power := 1.75
 var haze := [Color(.62,.64,.66),.0016]
+var lift := 1.	# desktop: how much the sky's light is raised in the shade
 var through := .95	# how much far things take the sky's colour and not the haze's
 var masonry := ["plaster",3.2]
 var soot := 1.
@@ -689,6 +690,7 @@ func picture(from: Environment) -> Environment:
 	air = ShaderMaterial.new()
 	air.shader = preload("res://world/look/air.gdshader")
 	air.set_shader_parameter("open_sky",maps[sky_map])
+	air.set_shader_parameter("lift",1. if phone else lift)
 	air.set_shader_parameter("sun_colour",sun)
 	air.set_shader_parameter("phone_power",phone_power)
 	air.set_shader_parameter("cast",cast)
@@ -715,10 +717,12 @@ func picture(from: Environment) -> Environment:
 	e.fog_enabled = true
 	e.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	e.fog_density = haze[1]
-	e.fog_aerial_perspective = through
+	# Far things take the sky's colour from the light it gives: where that is raised, they take less of it.
+	var clear := through if phone else through/lift
+	e.fog_aerial_perspective = clear
 	e.fog_sky_affect = 0.
 	e.fog_light_color = haze[0]
-	e.fog_light_energy = .35
+	e.fog_light_energy = .35*(1.-through)/(1.-clear)
 	e.fog_sun_scatter = .15
 	e.volumetric_fog_enabled = false
 	if phone:
@@ -863,8 +867,8 @@ func sparse(node: MultiMeshInstance3D) -> void:
 # unless the shadow starts a little further off.
 func shade(light: DirectionalLight3D) -> void:
 	light.directional_shadow_max_distance = [64.,100.,140.][world.look.fill]
-	light.shadow_normal_bias = [2.6,1.5,1.][world.look.fill]
-	light.shadow_bias = [.10,.06,.04][world.look.fill]
+	light.shadow_normal_bias = [2.6,1.8,1.5][world.look.fill]
+	light.shadow_bias = [.10,.07,.06][world.look.fill]
 
 
 # The player picked another level, or the machine turned out slow.

@@ -10,6 +10,7 @@ func _init() -> void:
 	under = Vector3(.085,.040,.008)
 	sun = Vector3(.54,.54,.36)
 	exposure = 1.9
+	lift = 2.4
 	saturation = 1.
 	haze = [Color(.50,.54,.43),.0026]
 	plated = true

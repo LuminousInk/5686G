@@ -9,6 +9,7 @@ uniform vec3 under = vec3(0.);
 uniform float phone_power = 1.75;
 // The sky it is turning from, while the land changes round you: at 1 only the sky above is left.
 uniform sampler2D was_sky : repeat_enable, filter_linear_mipmap;
+uniform float lift = 1.;	// how much more the sky lights the shade than it shows: the eye opens up there
 uniform float below = .82;	// how bright the far haze is under the horizon
 uniform vec3 was_cast = vec3(1.);
 uniform vec3 was_under = vec3(0.);
@@ -33,6 +34,7 @@ vec3 look(vec3 way, float lod) {
 
 void sky() {
 	vec3 c = look(EYEDIR,AT_CUBEMAP_PASS ? 3. : 0.);
+	if (AT_CUBEMAP_PASS) c *= lift;
 	vec3 soil = ground*.5;
 	vec3 far = look(normalize(vec3(EYEDIR.x,.012,EYEDIR.z)),2.);
 	c = mix(c,mix(far*below,soil*.55,smoothstep(0.,-.22,EYEDIR.y)),smoothstep(.004,-.012,EYEDIR.y));

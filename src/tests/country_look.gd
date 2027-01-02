@@ -31,12 +31,18 @@ func tick(world, at: Vector3, n := 1) -> void:
 		world.look.update(at)
 
 
+func shape(part: GeometryInstance3D) -> Mesh:
+	if part is MultiMeshInstance3D:
+		return part.multimesh.mesh
+	return part.mesh if part is MeshInstance3D else null
+
+
 # Every surface on the streamed miles, and whether it shows.
 func surfaces(world) -> Dictionary:
 	var out := {}
 	for mile: Node3D in world.chunks.values():
 		for part: GeometryInstance3D in mile.find_children("*","GeometryInstance3D",true,false):
-			out[part] = [part.material_override,part.visible,part.global_transform]
+			out[part] = [part.material_override,part.visible,part.global_transform,shape(part)]
 	return out
 
 
@@ -88,6 +94,21 @@ func run() -> void:
 	for part in were:
 		moved += int(not is_instance_valid(part) or part.global_transform!=were[part][2])
 	check(moved==0,"nothing along the road moves or goes (%d)" % were.size())
+
+	# Stones: cut finer, near their own shells.
+	until = Time.get_ticks_msec()+40000
+	while (look.hewing!=null or not look.rough.is_empty()) and Time.get_ticks_msec()<until:
+		await tick(world,at,1)
+	var bare := 0
+	var rich := 0
+	var closed := true
+	for row in look.hewn.values():
+		if row[0] is MeshInstance3D:
+			bare += row[1].surface_get_array_len(0)/3
+			rich += row[0].mesh.surface_get_array_index_len(0)/3
+			closed = closed and row[0].mesh.get_aabb().grow(.01).size.length()>row[1].get_aabb().size.length()*.99
+	check(look.rough.is_empty() and rich>bare*2 and rich<bare*12 and look.odd==0,"the stones are cut finer, each of them whole (%d faces, were %d)" % [rich,bare])
+	check(closed and look.furthest>.05 and look.furthest<=look.Hewer.STRAY+.001,"and none leaves the shell you bump into (%.2f m)" % look.furthest)
 
 	# Grass: on the ground, never on tar, and nothing to bump into.
 	var blades := 0
@@ -203,7 +224,7 @@ func run() -> void:
 	var wrong := 0
 	for part in were:
 		if is_instance_valid(part):
-			wrong += int(part.material_override!=were[part][0] or part.visible!=were[part][1])
+			wrong += int(part.material_override!=were[part][0] or part.visible!=were[part][1] or shape(part)!=were[part][3])
 	check(wrong==0,"taken off, every surface is as it was (%d wrong)" % wrong)
 	check(day.environment==sky and day.camera_attributes==sun[3] and day.sun.light_color==sun[0] and is_equal_approx(day.sun.light_energy,sun[1]) and day.sun.transform.is_equal_approx(sun[2]),"and so are the sky, the sun and the lens")
 	check(not "gate_road" in world.terrain.material.shader_override.code,"and the ground")
