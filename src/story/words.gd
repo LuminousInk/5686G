@@ -175,6 +175,17 @@ func cass_spares_succeeded() -> bool:
 	return _cass_spares_ok
 
 
+# The actual drugstore skirmish completion earns one Temple friendship
+# acknowledgement from the local law. Collecting the case alone is not it.
+func can_report_rusk_alley() -> bool:
+	return has("alley_quiet") and not has("rusk_alley_thanks") and marks.size()<400 and (regard.has("temple") or regard.size()<20)
+
+
+func report_rusk_alley() -> void:
+	if can_report_rusk_alley() and mark("rusk_alley_thanks"):
+		like("temple",1)
+
+
 # Dialogue and notices refer to the same controls that are actually visible.
 func touch_controls() -> bool:
 	return Front.touch
