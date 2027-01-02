@@ -1,4 +1,5 @@
 shader_type spatial;
+global uniform float look_dark;	// the story's night: see looks.gd
 // Brick, painted plaster, painted iron, glass and cloth for the city kits, in real metres.
 // The kit's own colour stays the paint. Its alpha says what the paint is on (see gate_look.gd).
 uniform sampler2D skin : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -350,6 +351,7 @@ void fragment() {
 	vec3 n = normalize(n0+along*bump.x*1.15+up*bump.y*1.15);
 	NORMAL = normalize((VIEW_MATRIX*vec4(n,0.)).xyz);
 	ALBEDO = shown(clamp(colour,0.,.9));
+	ALBEDO *= look_dark;
 	ROUGHNESS = clamp(rough,.05,1.);
 	SPECULAR = gloss;
 	METALLIC = shine;

@@ -1,3 +1,4 @@
+global uniform float look_dark;	// the story's night: see looks.gd
 uniform sampler2D gate_road : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D gate_road_n : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D gate_soil : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -29,7 +30,7 @@ vec3 shown(vec3 c) { return c; }
 		vec3 before_ = ALBEDO;
 		vec3 dead = real(ALBEDO);
 		dead = mix(dead,vec3(dot(dead,vec3(.3,.5,.2)))*vec3(1.30,1.,.68),.88);
-		ALBEDO = mix(ALBEDO,shown(dead),max(land,1.-smoothstep(700.,1100.,length(from))));
+		ALBEDO = mix(ALBEDO,shown(dead)*look_dark,max(land,1.-smoothstep(700.,1100.,length(from))));
 		// Where the ground glows, it does so through its cracks, not as a lit lawn.
 		float split = abs(texture(gate_grime,v_vertex.xz*.021).g-.5)+.5*abs(texture(gate_grime,v_vertex.xz*.093).r-.5);
 		EMISSION *= mix(.035+2.*smoothstep(.085,.012,split),1.,(1.-land)*smoothstep(700.,1100.,length(from)));
@@ -103,7 +104,7 @@ vec3 shown(vec3 c) { return c; }
 			c *= .88+.24*wide.b;
 			vec2 nm = mix((rn.rg-.5)*(1.-.7*blown),(en.rg-.5)*1.15,soil)*2.;
 			float ro = mix(mix(rn.b-.10*lane,.95,blown),en.b,soil);
-			ALBEDO = mix(ALBEDO,shown(c),max(held,land));
+			ALBEDO = mix(ALBEDO,shown(c)*look_dark,max(held,land));
 			ROUGHNESS = mix(ROUGHNESS,ro,max(held,land));
 			SPECULAR = mix(SPECULAR,.35,max(held,land));
 			normal_rough.xz = mix(normal_rough.xz,vec2(nm.x,nm.y)*1.7,max(held,land));

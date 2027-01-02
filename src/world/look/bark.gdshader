@@ -1,4 +1,5 @@
 shader_type spatial;
+global uniform float look_dark;	// the story's night: see looks.gd
 // Live oak bark: short dark furrows along the limb, grey plates between them, lichen on the upper side.
 uniform sampler2D grime : filter_linear_mipmap_anisotropic, repeat_enable;
 varying vec3 world;
@@ -35,6 +36,7 @@ void fragment() {
 	colour = mix(colour,vec3(.20,.205,.155),lichen*h);
 	// Ground soot and mud on the foot of the trunk is the soil's own shade.
 	ALBEDO = shown(colour);
+	ALBEDO *= look_dark;
 	vec3 along = normalize(cross(vec3(0.,1.,.001),facing));
 	vec3 n = normalize(facing-(along*slope.x*1.6+vec3(0.,1.,0.)*slope.y*.7)*near);
 	NORMAL = normalize((VIEW_MATRIX*vec4(n,0.)).xyz);

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+global uniform float look_dark;	// the story's night: see looks.gd
 // Everything in scrap.glb, and the game's own trucks when they are wrecks. UV is metres, u along the grain.
 // COLOR is the paint, its alpha (times 15) what it is on: 1 bare iron, 2 painted iron, 3 timber, 4 rubber, 5 bone,
 // 6 hung cloth, 7 stone, 8 wire, 9 sacking, 10 slag and poured metal, 11 neon, 12 ground burnt to glass,
@@ -260,6 +261,7 @@ void fragment() {
 	vec3 n = normalize(n0+along*bump.x*.9+up*bump.y*.9);
 	NORMAL = normalize((VIEW_MATRIX*vec4(n,0.)).xyz);
 	ALBEDO = shown(clamp(colour,0.,.9));
+	ALBEDO *= look_dark;
 	ROUGHNESS = clamp(rough,.05,1.);
 	SPECULAR = gloss;
 	METALLIC = shine;

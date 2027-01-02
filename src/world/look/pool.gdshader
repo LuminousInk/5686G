@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+global uniform float look_dark;	// the story's night: see looks.gd
 // Standing water with something alive in its light: clear blue-green over the light below, scum where the wind leaves it.
 uniform sampler2D grime : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 deep = vec3(.004,.075,.070);
@@ -33,6 +34,7 @@ void fragment() {
 	vec3 water = mix(deep,lit,under*.35);
 	vec3 skin = mix(vec3(.17,.15,.085),vec3(.30,.27,.16),b.g);
 	ALBEDO = shown(mix(water,skin,scum));
+	ALBEDO *= look_dark;
 	ROUGHNESS = mix(.06,.85,scum);
 	SPECULAR = .5;
 	vec3 wave = normalize(vec3((a.r-.5)*.10+(b.r-.5)*.07,1.,(a.g-.5)*.10+(b.g-.5)*.07));

@@ -36,6 +36,7 @@ func setup(corridor) -> void:
 		place.name = place.sector.capitalize()
 		add_child(place)
 		places[place.sector] = place
+	RenderingServer.global_shader_parameter_set("look_dark",1.)
 	country = Country.new()
 	country.setup(corridor)
 	country.name = "Country"
@@ -53,6 +54,13 @@ func shared_sky() -> Environment:
 # The story moves the clock for its one night. Then nobody's sky shows but the night's own. Everything else of the look
 # stays: a wall or a wreck is the same thing in the dark.
 var dark := false
+var night := 0.
+const NIGHT := [.52,.32]	# how much of their daylight colour things keep in the dark, on phones and on desktop
+
+
+# None at half past five and all of it by half past seven. Dawn takes it off again.
+static func nightfall(hour: float) -> float:
+	return smoothstep(17.3,19.6,hour) if hour>12. else 1.-smoothstep(5.6,8.6,hour)
 func after_dark() -> bool:
 	return is_instance_valid(world.daylight) and absf(world.daylight.current_time-16.4)>.9
 
@@ -70,6 +78,11 @@ func update(at: Vector3) -> void:
 	for id: String in places:
 		if id!=near and places[id].inside:
 			places[id].leave()
+	var deep := nightfall(world.daylight.current_time if is_instance_valid(world.daylight) else 16.4)
+	if not is_equal_approx(deep,night):
+		night = deep
+		# The story's night is lit for darker ground than the look's own day.
+		RenderingServer.global_shader_parameter_set("look_dark",lerpf(1.,NIGHT[0 if Picture.simple() else 1],night))
 	if dark!=after_dark():
 		dark = not dark
 		for look: Node in places.values()+[country]:

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley;
+global uniform float look_dark;	// the story's night: see looks.gd
 // A live oak's leaves, on cards that stand round in a loose ball. COLOR.r is how deep in the ball a card sits, COLOR.g picks its spray.
 uniform sampler2D sprays : source_color, repeat_disable, filter_linear_mipmap_anisotropic;
 uniform float cut : hint_range(0.,1.) = .48;
@@ -43,6 +44,7 @@ void fragment() {
 	// Dust lies on everything here, and greys the green.
 	vec3 leaf = mix(c.rgb,vec3(dot(c.rgb,vec3(.33)))*vec3(1.12,1.02,.78),.16+.25*dry)*1.08;
 	ALBEDO = shown(leaf*tone*deep);
+	ALBEDO *= look_dark;
 	ALPHA = c.a*(1.+max(0.,lod)*.10);
 	if (reach>0. && smoothstep(reach-16.,reach,length(VERTEX))>fract(52.9829*fract(dot(floor(FRAGCOORD.xy),vec2(.06711,.00584))))) discard;
 	ALPHA_SCISSOR_THRESHOLD = cut;
