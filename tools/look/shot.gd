@@ -58,7 +58,7 @@ const PLACES := {
 		"main":[Vector3(-3160,6.69,-3644),Vector3(-3172,15.9,-3730),75.],
 		"dome":[Vector3(-3172,3.07,-3678),Vector3(-3135,11,-3714),75.],
 		"towers":[Vector3(-3178,1.81,-3722),Vector3(-3135,24,-3765),80.],
-		"lake":[Vector3(-3168,7.1,-3792),Vector3(-3190,6,-3820),70.]}}
+		"lake":[Vector3(-3160,11.,-3798),Vector3(-3196,7.,-3824),70.]}}
 var VIEWS := {}
 var look
 var camera := Camera3D.new()
