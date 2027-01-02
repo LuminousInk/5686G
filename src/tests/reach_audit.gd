@@ -8,8 +8,6 @@ var game
 var grid := AStarGrid2D.new()
 var wide := AStarGrid2D.new()
 var high := {}
-# Known to be out of reach in the public yard, and waiting on a fix of its own.
-const HELD := ["cousin spot 0"]
 var good := 0
 var bad := 0
 
@@ -70,9 +68,6 @@ func run() -> void:
 
 
 func report(ok: bool, what: String, more: String) -> void:
-	if not ok and what in HELD:
-		print("HELD ",what," ",more)
-		return
 	good += int(ok)
 	bad += int(not ok)
 	print("PASS " if ok else "FAIL ",what," ",more)
