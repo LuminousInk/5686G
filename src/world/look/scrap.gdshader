@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode cull_disabled;
 // Everything in scrap.glb, and the game's own trucks when they are wrecks. UV is metres, u along the grain.
 // COLOR is the paint, its alpha (times 15) what it is on: 1 bare iron, 2 painted iron, 3 timber, 4 rubber, 5 bone,
-// 6 hung cloth, 7 stone, 8 wire, 9 sacking.
+// 6 hung cloth, 7 stone, 8 wire, 9 sacking, 10 slag and poured metal.
 uniform sampler2D metal : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D metal_n : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D wood : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -14,6 +14,7 @@ uniform sampler2D grime : repeat_enable, filter_linear_mipmap;
 uniform sampler2D atlas : source_color, filter_linear;
 uniform bool wreck;
 uniform float rust = 1.;
+uniform float ruddy = 1.;	// how bright fresh rust is here
 uniform float floor_y = -12.;
 varying vec3 world;
 varying vec3 axis;
@@ -76,7 +77,7 @@ void fragment() {
 		m.rgb = real(m.rgb);
 		vec4 mn = texture(metal_n,uv*.62);
 		// Rust comes in crusts of dark scale and fresh orange.
-		vec3 red = mix(vec3(.085,.038,.022),vec3(.265,.098,.036),smoothstep(.25,.75,drift.r*.6+m.a*.5));
+		vec3 red = mix(vec3(.085,.038,.022),vec3(.265,.098,.036)*ruddy,smoothstep(.25,.75,drift.r*.6+m.a*.5));
 		red = mix(red,m.rgb,(1.-mn.a)*.7)*(.75+.5*drift.g);
 		if (kind==2) {
 			float hold = wreck ? mix(1.,smoothstep(.34,.56,drift.r*.5+broad.g*.35+mn.a*.18),rust) : mn.a*smoothstep(.24,.50,drift.b+mn.a*.22);
@@ -119,6 +120,27 @@ void fragment() {
 		rough = .97;
 		gloss = .12;
 		if (kind==6) { BACKLIGHT = shown(colour*.5); }
+	} else if (kind==10) {
+		// Slag and poured metal. The paint's green says how hot it is: dull crust with fire in the cracks, up to a bright bath.
+		float heat = paint.g;
+		float plate_a = texture(grime,uv*.33+vec2(TIME*.0011,0.)).r;
+		float plate_b = texture(grime,uv*1.1+.4).g;
+		float crack = 1.-smoothstep(.0,.055+.10*heat,abs(plate_a-.5)*(.6+plate_b));
+		float bath = smoothstep(.30,.60,heat)*smoothstep(.25,.55,plate_a*.5+plate_b*.5);
+		float live = clamp(max(crack*smoothstep(.01,.14,heat),bath),0.,1.);
+		float dying = smoothstep(.25,.62,texture(grime,world.xz*.11).b);
+		live *= mix(.25,1.,max(dying,bath));
+		live *= .88+.12*sin(TIME*1.3+plate_b*17.);
+		colour = mix(vec3(.030,.026,.024),vec3(.085,.066,.055),plate_b)*(1.-.8*live);
+		vec3 fire = mix(vec3(.95,.10,.008),vec3(1.,.50,.10),smoothstep(.45,1.,live))*live;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+		EMISSION = pow(clamp(fire*1.2,0.,1.),vec3(1./2.2));
+#else
+		EMISSION = fire*1.05;
+#endif
+		bump = (texture(grime,uv*1.1+.41).rg-vec2(texture(grime,uv*1.1+.4).r,plate_b))*3.;
+		rough = .82;
+		silt = 0.;
 	} else {
 		vec4 s = texture(stone,uv/stone_metres);
 		vec4 sn = texture(stone_n,uv/stone_metres);
