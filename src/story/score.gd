@@ -315,8 +315,19 @@ func _process(delta: float) -> void:
 func ambience(night: bool) -> void:
 	if convoy_cinematic_audio_active:
 		return
+	# A real storm wind bed (original or exact recorded fallback) owns
+	# the atmosphere until the front clears. No duplicated wind or night
+	# crickets under the actual haboob.
+	var storm_wind := false
+	if is_instance_valid(game.storm) and game.storm.phase not in [Weather.Phase.CALM,Weather.Phase.WASHED]:
+		for part in game.storm.parts:
+			if is_instance_valid(part) and part is StormSound and part.beds.has("wind"):
+				storm_wind = is_instance_valid(part.beds.wind) and part.beds.wind.playing
+				break
 	var id := ""
-	if night and able("ambience.night"):
+	if storm_wind:
+		pass # Fade out the ordinary bed while the actual wind has ownership.
+	elif night and able("ambience.night"):
 		id = "ambience.night"
 	elif able("wind.yard"):
 		id = "wind.yard"
@@ -332,4 +343,4 @@ func ambience(night: bool) -> void:
 		var wind := game.watch.host.get("wind") as AudioStreamPlayer
 		if wind:
 			wind.bus = "Air"
-			wind.stream_paused = not id.is_empty()
+			wind.stream_paused = storm_wind or not id.is_empty()
