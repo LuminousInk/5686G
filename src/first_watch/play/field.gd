@@ -48,7 +48,24 @@ func use() -> bool:
 	return true
 
 
+# Snapshot only an explicit unfinished work order whose actual current
+# ledger quote is not yet ready. A receipt may acknowledge the transition,
+# never complete the order, grant a bonus or create a second cue.
+func tracked_unready_work() -> String:
+	var id: String = game.convoy.tracked
+	if id in ConvoyState.COSTS and id not in game.convoy.fixed and not w.ledger.requirement(id).is_empty():
+		return id
+	return ""
+
+
+func work_ready_receipt(previous: String) -> String:
+	if not previous.is_empty() and previous==game.convoy.tracked and previous not in game.convoy.fixed and w.ledger.requirement(previous).is_empty():
+		return "Randy's parts ready" if previous=="randy" else Posts.label(previous)+" ready"
+	return ""
+
+
 func take(id: String) -> void:
+	var waiting := tracked_unready_work()
 	if not w.ledger.take(id):
 		w.notice("No room for the full load.")
 		return
@@ -58,7 +75,10 @@ func take(id: String) -> void:
 	w.camp.shop.respond(id)
 	w.cue("salvage")
 	var receipt := CampLedger.describe(ConvoyState.FINDS[id],true)
-	if ConvoyState.FINDS[id].has("circuitry") and not w.ledger.requirement("randy"):
+	var ready := work_ready_receipt(waiting)
+	if not ready.is_empty():
+		receipt += "   /   "+ready
+	elif ConvoyState.FINDS[id].has("circuitry") and not w.ledger.requirement("randy"):
 		receipt += "   /   Randy's parts ready"
 	w.notice(receipt)
 	w.checkpoint()
@@ -185,10 +205,11 @@ func _buy(id: String) -> void:
 	if price.is_empty():
 		trade("That supply line isn't available.")
 		return
+	var waiting := tracked_unready_work()
 	if w.ledger.buy(id):
 		w.cue("trade")
 		w.checkpoint()
-		trade(CampLedger.describe(price,true),"buy:"+id)
+		trade(CampLedger.describe(price,true),"buy:"+id,work_ready_receipt(waiting))
 	else:
 		var broke: bool = game.bag.count("caps") < -price.caps
 		trade("Not enough caps." if broke else "No room for that lot.","buy:"+id,trade_shortage(price))
@@ -269,7 +290,8 @@ func show_fire() -> void:
 		options.sleep = "Review the next watch"
 	if state.first_night():
 		if game.director.first_watch_defense_due():
-			copy += "\nDeacon heard ghouls outside the gate. Defend it when ready, or leave the watch until dawn."
+			var barricade: String = "Barricade built" if "defense" in state.fixed else "Barricade materials ready" if w.ledger.requirement("defense").is_empty() else "Barricade incomplete"
+			copy += "\n3 ghouls at the gate. %s; %d loaded. Fight now or defer until dawn." % [barricade,game.rounds]
 			options.defend = "Defend the gate (3 ghouls)"
 		elif game.story.has("raid_prologue"):
 			copy += "\nGate clear. Talk to Deacon, repair equipment or end the watch when you’re ready."
@@ -294,15 +316,30 @@ func night() -> void:
 	var copy := "The supply crew leaves before dawn. Everyone eats and drinks when they get back." if not w.ledger.haul().is_empty() else "The truck needs repair. No supplies will arrive. Everyone eats and drinks at dawn."
 	var title := "Dawn of day %d" % (state.day+1)
 	if state.day==1:
-		copy = "At dawn the route locks and your crew heads to work. You’ve heard %d of 6 leads. The yard is yours to explore until you’re ready." % state.heard.size()
+		copy = "Dawn locks the route (%d/6 leads heard). " % state.heard.size()
+		if game.director.first_watch_defense_due():
+			copy += "Gate: 3 ghouls still due. "
+		elif game.story.has("raid_prologue"):
+			copy += "Gate cleared. "
+		# The existing first dawn forecasts the signed first lot even without
+		# the truck. Later supply runs genuinely require the truck repair.
+		copy += "Truck ready for later runs." if "truck" in state.fixed else "Repair the truck for later supply runs."
 	if state.day==3:
 		copy = "Deacon saw Ironhide scouts at the gate. "+("Your barricade will hold them off." if "defense" in state.fixed else "If you rest without a barricade you’ll face them at dawn.")
 	if need:
 		title = "The convoy won’t survive"
 		copy = "You’ll be short "+CampLedger.describe(need)+" at dawn. Find supplies or change your plans. Going ahead ends this run."
 	var action := "End this run" if need else "Stand watch until dawn"
-	note.open("rest","Campfire    /    "+Cast.CLAIMS[state.route][1],title,copy,summary,
-		{"back":"Review plans" if state.first_night() else "Keep exploring","dawn":action},"back",not need.is_empty())
+	var options := {"back":"Review plans" if state.first_night() else "Keep exploring","dawn":action}
+	# Optional real work-order bearings only. The ordinary explicit dawn
+	# and fatal-shortage actions stay exactly as before; building remains
+	# a separate physical, paid interaction at the actual camp site.
+	if state.first_night() and need.is_empty():
+		if game.director.first_watch_defense_due() and w.camp.usable("defense"):
+			options["track:defense"] = "Mark barricade site (optional)"
+		if w.camp.usable("truck"):
+			options["track:truck"] = "Mark truck repair"
+	note.open("rest","Campfire    /    "+Cast.CLAIMS[state.route][1],title,copy,summary,options,"back",not need.is_empty())
 
 
 func dawn() -> void:

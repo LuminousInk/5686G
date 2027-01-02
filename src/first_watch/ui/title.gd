@@ -3,8 +3,13 @@ extends "res://first_watch/ui/panel.gd"
 signal picked(mode: String)
 const PAINT = preload("res://first_watch/art/roundhouse.webp")
 const SLOT := ConvoyState.SLOT
+const CrewClaims = preload("res://first_watch/story/roster.gd")
+# A title preview is optional; never reject or rewrite a real Continue
+# checkpoint just because its presentation read is unavailable.
+const PREVIEW_MAX_BYTES := 8*1024*1024
 const MENU := {"continue":"Continue","new":"New game","travel":"Travel desk","settings":"Settings","quit":"Quit"}
 var saved := false
+var checkpoint_preview := {}
 var confirm := ""
 var options := preload("res://first_watch/ui/options.gd").new()
 var loading
@@ -23,10 +28,58 @@ func _ready() -> void:
 
 func refresh(message := "") -> void:
 	saved = FileAccess.file_exists(SLOT)
+	checkpoint_preview = review_checkpoint() if saved else {}
 	status = message
 	loading = null
 	confirm = ""
 	reset("continue" if saved else "new")
+
+
+# Read the actual existing local slot once per title refresh. Use the
+# game's own structural decoder, not an invented day or location. The
+# ordinary Continue path still runs its complete restore preflight.
+func review_checkpoint() -> Dictionary:
+	var file := FileAccess.open(SLOT,FileAccess.READ)
+	if not file:
+		return {}
+	if file.get_length()>PREVIEW_MAX_BYTES:
+		file.close()
+		return {}
+	var raw := file.get_as_text()
+	file.close()
+	var doc := SaveManager.decode(raw)
+	if doc.is_empty():
+		return {}
+	var result := {"day":int(doc.day),"company":"","lead":"","visited":false}
+	var convoy: Dictionary = doc.runtime.get("convoy",{})
+	if not convoy.is_empty():
+		result.company = convoy.profile.company
+		if CrewClaims.CLAIMS.has(convoy.route):
+			result.lead = CrewClaims.CLAIMS[convoy.route][1]
+			result.visited = convoy.visited
+	return result
+
+
+func saved_day_title() -> String:
+	return "Saved day %d" % checkpoint_preview.day if not checkpoint_preview.is_empty() else "Last watch"
+
+
+func saved_route_label() -> String:
+	if checkpoint_preview.is_empty():
+		return "Checkpoint found; details unavailable. Continue will check it."
+	if String(checkpoint_preview.company).is_empty():
+		return "Legacy campaign checkpoint."
+	var lead: String = checkpoint_preview.lead
+	return "%s · No lead marked" % checkpoint_preview.company if lead.is_empty() else "%s · Lead: %s (%s)" % [checkpoint_preview.company,lead,"reached" if checkpoint_preview.visited else "marked"]
+
+
+func saved_compact_label() -> String:
+	if checkpoint_preview.is_empty():
+		return "Checkpoint found · Details unavailable"
+	var lead: String = checkpoint_preview.lead
+	if not lead.is_empty():
+		return "%s · Lead: %s (%s)" % [saved_day_title(),lead,"reached" if checkpoint_preview.visited else "marked"]
+	return saved_day_title()+" · "+(String(checkpoint_preview.company) if not String(checkpoint_preview.company).is_empty() else "Legacy campaign")
 
 
 func _command(id: String) -> void:
@@ -166,8 +219,8 @@ func _readout(r: Rect2) -> void:
 			line = "Explore six Texas stops outside the campaign."
 		"continue":
 			label = "FIELD LOG   /   01"
-			heading = "Last watch"
-			line = "Pick up from your last campaign save."
+			heading = saved_day_title()
+			line = saved_route_label()
 		"settings","sound":
 			label = "TX-77   /   SETUP"
 			heading = "Personal controls"
@@ -295,6 +348,8 @@ func _compact_title() -> void:
 			button("cancel_loading",Rect2(area.position.x+12,area.end.y-58,area.size.x-24,48),"Cancel")
 		return
 	var heading := "Brazos Boneyard" if not status else status
+	if status.is_empty() and cursor=="continue" and saved:
+		heading = saved_compact_label()
 	ink(Rect2(margin,line_y,width,28),heading,CRT,21,lime,1)
 	var y := line_y+36.
 	var cell := (width-gap*(columns-1))/columns

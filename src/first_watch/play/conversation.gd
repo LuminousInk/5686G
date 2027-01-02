@@ -32,7 +32,14 @@ func open(director, id: String) -> void:
 func _next() -> void:
 	answers.clear()
 	line = queue.pop_front()
-	text = ration_report() if line=="ration_report" else w.book.leads[person][line]
+	if line=="inez_watch_report":
+		# Original report establishes the missing survivor and northbound
+		# tracks. The existing actual public/private search choice is at dawn.
+		text = "Inez was still calling names from their truck at the bridge. The tracks went north. That's not an address. Find me at dawn: Deacon can ask the drivers, or Vance can check her records in private. Tonight, keep the others alive."
+	elif line=="ration_report":
+		text = ration_report()
+	else:
+		text = w.book.leads[person][line]
 	if line=="deputy":
 		w.game.story.mark("deputy_"+person)
 	if line=="pitch":
@@ -49,10 +56,23 @@ func _next() -> void:
 		if ration_locker_ready():
 			answers.track_rations = "Show me the ration locker"
 		answers.trade = "View the actual supply lots"
+		if inez_watch_due():
+			answers.inez_watch = "What about Inez?"
 		# If the returning Mara hub yielded its repeat-lead button to this
 		# report, keep that existing prompt here as well.
 		if person in w.game.convoy.heard:
 			answers.again = "Tell me about the "+Cast.CLAIMS[person][3].to_lower().trim_prefix("a ")+"."
+		answers.bye = "I’ll be back."
+		w.sub.speak(person,text,"","bye",answers)
+		return
+	if line=="inez_watch_report":
+		if w.camp.usable("fire"):
+			answers.track_inez_fire = "Show me the campfire"
+		if person in w.game.convoy.heard:
+			answers.again = "Tell me about the "+Cast.CLAIMS[person][3].to_lower().trim_prefix("a ")+"."
+		if ration_report_due():
+			answers.rations = "How are our rations?"
+		answers.trade = "What do we have to trade?"
 		answers.bye = "I’ll be back."
 		w.sub.speak(person,text,"","bye",answers)
 		return
@@ -95,8 +115,21 @@ func _next() -> void:
 				answers.erase("again")
 			if answers.size()<4:
 				answers.rations = "How are our rations?"
+		# The report already offers Inez if the actual ration/gate option
+		# is present. Otherwise show her directly without a sixth choice.
+		if inez_watch_due() and not answers.has("rations"):
+			if answers.size()>=4 and answers.has("again"):
+				answers.erase("again")
+			if answers.size()<4:
+				answers.inez_watch = "What about Inez?"
 	answers.bye = "I’ll be back."
 	w.sub.speak(person,text,"","bye",answers)
+
+
+# The first signed night can remember the real missing survivor without
+# starting the actual Day2 Inez search before its authored gate.
+func inez_watch_due() -> bool:
+	return person=="ticket" and w.game.convoy.first_night() and not w.game.yard.defense.active and not w.game.story.has("inez_reported")
 
 
 # Mara is the real quartermaster. The report is a local optional caption,
@@ -158,6 +191,18 @@ func advance(id: String) -> void:
 		"ask": queue = ["answer"]
 		"reason": queue = ["motive"]
 		"gate": queue = ["gate_report"]
+		"inez_watch":
+			if not inez_watch_due():
+				close()
+				return
+			queue = ["inez_watch_report"]
+		"track_inez_fire":
+			var available: bool = inez_watch_due() and w.camp.usable("fire")
+			close()
+			if available:
+				w.game.convoy.tracked = "fire"
+				w.notice("Tracking   /   "+Posts.label("fire"))
+			return
 		"rations":
 			if not ration_report_due():
 				close()
