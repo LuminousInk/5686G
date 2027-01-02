@@ -44,6 +44,7 @@ func _init() -> void:
 	smoke = [[2.,-52.,9.,38.,.35]]
 	tall = ["tail","wing","bomb","post","slab_a","slab_b","drips_a","drips_b","wire"]
 	shady = ["rim_6","rim_8","rim_10","rim_12","ruin","tail","wing","bomb","post","slab_a","slab_b"]
+	crisp = ["post"]
 	flat = ["rubble_b","drips_a","drips_b"]
 
 

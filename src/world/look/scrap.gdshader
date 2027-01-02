@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode cull_disabled;
 // Everything in scrap.glb, and the game's own trucks when they are wrecks. UV is metres, u along the grain.
 // COLOR is the paint, its alpha (times 15) what it is on: 1 bare iron, 2 painted iron, 3 timber, 4 rubber, 5 bone,
-// 6 hung cloth, 7 stone, 8 wire, 9 sacking, 10 slag and poured metal, 11 neon.
+// 6 hung cloth, 7 stone, 8 wire, 9 sacking, 10 slag and poured metal, 11 neon, 12 ground burnt to glass.
 uniform sampler2D metal : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D metal_n : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D wood : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -155,6 +155,21 @@ void fragment() {
 		bump = (texture(grime,uv*1.1+.41).rg-vec2(texture(grime,uv*1.1+.4).r,plate_b))*3.;
 		rough = .82;
 		silt = 0.;
+	} else if (kind==12) {
+		// Ground that ran like wax and set: bottle glass, cloudy in bands, with a sick light far down in a few long cracks.
+		float band = texture(grime,vec2(uv.x*.23,uv.y*.045)).g;
+		float vein = smoothstep(.030,.0,abs(texture(grime,uv*.083+.2).r-.5))*smoothstep(.35,.62,broad.g);
+		colour = mix(paint*.55,paint*1.7+vec3(.012,.026,.012),band*band);
+		colour = mix(colour,vec3(.05,.055,.045),smoothstep(.55,.8,drift.r)*.6);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+		EMISSION = pow(vec3(.16,.62,.10)*vein*.55,vec3(1./2.2));
+#else
+		EMISSION = vec3(.16,.62,.10)*vein*.8;
+#endif
+		bump = vec2(texture(grime,uv*.31+.02).r-texture(grime,uv*.31).r,texture(grime,uv*.31+.05).g-.5)*.5;
+		rough = .14+.34*drift.g;
+		gloss = .7;
+		silt = .55;
 	} else {
 		vec4 s = texture(stone,uv/stone_metres);
 		vec4 sn = texture(stone_n,uv/stone_metres);

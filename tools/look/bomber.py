@@ -8,9 +8,10 @@ import numpy as np
 from cave import boxed, rough
 from dome import plain, truss
 from reactor import trefoil
-from scrap import (BONE, CLOTH, IRON, PAINT, RUBBER, SHEETS, SLAG, STONE, WIRE, WOOD, X, Y, Z, aim, links, man, rock, rot, save, spike, tyre, words)
+from scrap import (BONE, CLOTH, IRON, PAINT, RUBBER, SHEETS, STONE, WIRE, WOOD, X, Y, Z, aim, links, man, rock, rot, save, spike, tyre, words)
 from things import Piece, box
 
+VITRINE = 12		# ground burnt to glass
 EARTH = ["6d5a44", "5c4b39", "7c6850"]
 GLASS = ["1d2a20", "24362a", "2e4434", "151d18"]
 CONCRETE = ["6d685d", "5f5a50", "787266"]
@@ -55,7 +56,7 @@ def rim(seed, h, w=28., d=19.):
     v, f, n = skin(p, field, ((-w / 2 - 1, w / 2 + 1), (-2.8, h + 1.5), (-d / 2 - .6, d / 2 + .6)), .46, seed)
     glass = (v[f][:, :, 2].mean(1) > .9 + .9 * np.sin(v[f][:, :, 0].mean(1) * .8))
     rgb = lambda t: np.array([int(t[i:i + 2], 16) for i in (0, 2, 4)], float)
-    for mask, tone, kind in ((~glass, EARTH[0], STONE), (glass, GLASS[1], SLAG)):
+    for mask, tone, kind in ((~glass, EARTH[0], STONE), (glass, GLASS[1], VITRINE)):
         k = (.5 + .5 * np.sin(v[:, 0] * .9 + v[:, 1] * 1.3 + seed))[:, None]
         boxed(p, v, f[mask], n, rgb(EARTH[1]) * k + rgb(EARTH[2]) * (1 - k) if kind == STONE else rgb(GLASS[0]) * k + rgb(GLASS[2]) * (1 - k), kind)
     for i in range(9):
@@ -85,11 +86,11 @@ def drips(seed, L=6.):
         return y - h
     v, f, n = skin(p, field, ((-L / 2 - .4, L / 2 + .4), (-.25, .6), (-2.2, 2.2)), .15, seed)
     keep = (v[f][:, :, 1].max(1) > -.045)
-    p.add(v, f[keep], v[:, [0, 2]], GLASS[seed % 3], SLAG, n=n)
+    p.add(v, f[keep], v[:, [0, 2]], GLASS[seed % 3], VITRINE, n=n)
     for i in range(7):
         a = r.random() * 6.28; c = np.array([r.uniform(-.4, .4) * L, .05, r.normal() * .7]); k = r.uniform(.3, .9)
         V = [c + [-.16, 0, 0], c + [.16, 0, .05], c + [.02, 0, .18], c + [r.normal() * .2, k, r.normal() * .2]]
-        p.add(V, [[0, 3, 1], [1, 3, 2], [2, 3, 0]], [(0, 0), (.3, 0), (.15, .2), (.15, k)], GLASS[2], SLAG)
+        p.add(V, [[0, 3, 1], [1, 3, 2], [2, 3, 0]], [(0, 0), (.3, 0), (.15, .2), (.15, k)], GLASS[2], VITRINE)
     return p
 
 
@@ -260,7 +261,7 @@ def slab(seed, w=5.5, d=5.5):
     p = Piece(seed)
     r = p.rng
     t = rot(Y, r.normal() * .2) @ rot(X, -.38 - .2 * r.random()) @ rot(Z, r.normal() * .12)
-    c = np.array([0, .75, 0])
+    c = np.array([0, .42, 0])
     p.bar((w, .45, d), CONCRETE[seed % 3], STONE, c, t, .05, rough=.006)
     plain(Piece(1), [(np.zeros(3), (.1, .1, .1), 0)], CREAM, PAINT)
     q = c + t @ np.array([0, .235, 0])
