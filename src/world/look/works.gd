@@ -16,6 +16,8 @@ var wrecks := []	# truck, x, z, turn, height, lean, and whether it burns
 var fires := []	# x, z, height, size, smoke, sparks
 var smoke := []	# far columns: x, z, width, height
 var rust := 1.
+var stone := "plaster"	# the map its stones are cut from
+var stone_metres := 1.11
 # ----
 var phone := Picture.simple()
 var scrap: ShaderMaterial
@@ -58,8 +60,9 @@ func build(relief: Callable, maps: Dictionary, packed: PackedScene) -> void:
 func coat(maps: Dictionary) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://world/look/scrap.gdshader")
-	for pair in [["metal","iron_a"],["metal_n","iron_n"],["wood","timber_a"],["wood_n","timber_n"],["stone","plaster_a"],["stone_n","plaster_n"]]:
+	for pair in [["metal","iron_a"],["metal_n","iron_n"],["wood","timber_a"],["wood_n","timber_n"],["stone",stone+"_a"],["stone_n",stone+"_n"]]:
 		mat.set_shader_parameter(pair[0],maps[pair[1]])
+	mat.set_shader_parameter("stone_metres",stone_metres)
 	mat.set_shader_parameter("grime",preload("res://world/look/maps/grime.png"))
 	return mat
 
@@ -72,11 +75,31 @@ func lay(id: String, rows: Array[Transform3D], mesh: Mesh) -> void:
 		node.mesh = mesh
 		node.material_override = scrap
 		node.transform = at
-		node.lod_bias = 1. if id=="colours" else (.22 if phone else .6)
+		node.lod_bias = 1. if id in ["colours","standard"] else (.22 if phone else .6)
 		node.visibility_range_end = (110. if phone else 150.) if id in tall else (50. if phone else 85.)
 		if id in flat or phone and not id in shady:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node,true)
+
+
+# A better figure in the place of one of the kit's people. The person is still who and where they were: only the picture changes.
+func stand_in(id: String, packed: PackedScene, person: Node3D) -> void:
+	# The kit turns its people round inside the body, so face the way the old figure faced.
+	var facing := person.global_basis
+	for group: MultiMeshInstance3D in person.find_children("*","MultiMeshInstance3D",true,false):
+		group.visible = false
+		facing = group.global_basis
+	var kit: Node = packed.instantiate()
+	var source: MeshInstance3D = kit.find_child(id,true,false)
+	var node := MeshInstance3D.new()
+	node.name = id.capitalize()
+	node.mesh = source.mesh
+	node.material_override = scrap
+	node.lod_bias = 2. if phone else 3.
+	node.visibility_range_end = 70. if phone else 110.
+	add_child(node)
+	node.global_transform = Transform3D(facing.orthonormalized(),person.global_position)
+	kit.free()
 
 
 func block(at: Transform3D, size: Vector3, middle: Vector3) -> void:
@@ -195,11 +218,25 @@ func sparks(at: Vector3) -> void:
 	out.initial_velocity_max = 1.9
 	out.scale_amount_min = .4
 	var dot := QuadMesh.new()
-	dot.size = Vector2(.022,.022)
+	dot.size = Vector2(.030,.030)
 	var hot := StandardMaterial3D.new()
 	hot.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	hot.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	hot.albedo_color = Color(1.,.48,.12) if phone else Color(4.,1.5,.3)
+	hot.albedo_color = Color(1.,.48,.12) if phone else Color(2.4,.85,.18)
+	# A round ember with a soft edge, not a white square.
+	var ember := Gradient.new()
+	ember.colors = [Color(1,1,1,1),Color(1,.6,.3,.55),Color(1,.3,.05,0)]
+	ember.offsets = [0.,.35,1.]
+	var spot := GradientTexture2D.new()
+	spot.gradient = ember
+	spot.fill = GradientTexture2D.FILL_RADIAL
+	spot.fill_from = Vector2(.5,.5)
+	spot.fill_to = Vector2(1.,.5)
+	spot.width = 32
+	spot.height = 32
+	hot.albedo_texture = spot
+	hot.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	hot.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	dot.material = hot
 	out.mesh = dot
 	out.visibility_range_end = 45.

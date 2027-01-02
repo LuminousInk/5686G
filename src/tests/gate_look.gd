@@ -33,7 +33,8 @@ func models(root: Node3D) -> Dictionary:
 		if str(root.get_path_to(node)).get_slice("/",0) in ["GateDressing","Works"]:
 			continue
 		# The Capitol swaps its flat sandbags for real ones in the same place.
-		if "sandbag_wall" in str(root.get_path_to(node)):
+		# The mission draws Mother Superia again, where she stands.
+		if "sandbag_wall" in str(root.get_path_to(node)) or "mother_superia" in str(root.get_path_to(node)) and node is MultiMeshInstance3D:
 			continue
 		out[node.get_instance_id()] = [node.global_transform,node.visible]
 		if node is MultiMeshInstance3D:

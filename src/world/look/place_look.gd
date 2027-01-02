@@ -13,6 +13,10 @@ const CLOTH := ["75ffc9","7ae6ff","ff7751","ba4334","daac62","417e76"]
 const BLOCKY := ["star","round","calotte","roof","drum","bough"]
 
 # ---- what a place fills in
+# Coursed stone: its own colours for sawn trim and fresh breaks, and how much shelling it took.
+const STONE := {
+	"granite":{},
+	"limestone":{"stone_mean":Vector3(.506,.427,.318),"trim_dark":Vector3(.40,.315,.215),"trim_light":Vector3(.62,.53,.40),"stone_wash":Vector3(.98,.94,.88),"fresh":Vector3(.66,.58,.45),"shelled":.13}}
 var sector := ""
 var middle := Vector2.ZERO
 var wanted := ["iron_a","iron_n","earth_a","earth_n","timber_a","timber_n"]
@@ -28,6 +32,10 @@ var haze := [Color(.62,.64,.66),.0016]
 var masonry := ["plaster",3.2]
 var soot := 1.
 var lush := 1.
+var oak := false	# doors and shutters of it, where paint_on says 6
+var open_arch := false	# dark panels are open arches, where paint_on says 2
+var faded := .70	# how far the sun has bleached the kit's cloth
+var wash := 1.	# how bright the way is beside the map it is laid with
 var works_kit := "res://world/look/maps/scrap.glb"
 # Ground: map for the way through, half its width, and whether cars use it.
 var way := ["asphalt",9.,1.]
@@ -167,7 +175,17 @@ func skin(style: String) -> Material:
 		mat.shader = preload("res://world/look/surface.gdshader")
 		mat.set_shader_parameter("brick",fired)
 		mat.set_shader_parameter("metres",2.44 if fired else masonry[1])
-		mat.set_shader_parameter("ashlar",masonry[0]=="granite" and not fired)
+		mat.set_shader_parameter("ashlar",masonry[0] in STONE and not fired)
+		if STONE.has(masonry[0]):
+			for part: String in STONE[masonry[0]]:
+				mat.set_shader_parameter(part,STONE[masonry[0]][part])
+		mat.set_shader_parameter("faded",faded)
+		mat.set_shader_parameter("oak",oak)
+		mat.set_shader_parameter("open_arch",open_arch)
+		if open_arch:
+			mat.set_shader_parameter("inside_floor",world.relief.grade(middle.x-world.position.x,middle.y-world.position.z))
+		mat.set_shader_parameter("wood",maps.timber_a)
+		mat.set_shader_parameter("wood_n",maps.timber_n)
 		mat.set_shader_parameter("soot",soot)
 		mat.set_shader_parameter("boxed",not style in BLOCKY)
 		mat.set_shader_parameter("drum",style=="drum")
@@ -467,6 +485,7 @@ func ground() -> void:
 		soil.set_shader_param(pair[0],maps[pair[1]])
 	soil.set_shader_param("gate_area",Vector4(middle.x,middle.y,110,170))
 	soil.set_shader_param("gate_half",way[1])
+	soil.set_shader_param("gate_wash",wash)
 	soil.set_shader_param("gate_cars",way[2])
 	soil.set_shader_param("gate_grime",preload("res://world/look/maps/grime.png"))
 
