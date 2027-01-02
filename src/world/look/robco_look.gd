@@ -6,13 +6,13 @@ func _init() -> void:
 	sector = "robco"
 	middle = Vector2(-1802,-6142)
 	sky_map = "sky"
-	cast = Vector3(.80,.84,.68)
+	cast = Vector3(.56,.88,.60)	# the emerald storm over the Metroplex, as a sky can really go before hail
 	under = Vector3(.075,.038,.009)
-	sun = Vector3(.66,.58,.36)
+	sun = Vector3(.60,.62,.36)
 	exposure = 2.2
 	wash = 1.5
-	saturation = .98
-	haze = [Color(.52,.54,.44),.0022]
+	saturation = 1.06
+	haze = [Color(.36,.53,.38),.0026]
 	plated = true
 	bare = true
 	burn = Vector3(.52,.48,.45)
