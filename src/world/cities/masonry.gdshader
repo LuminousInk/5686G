@@ -55,6 +55,10 @@ void fragment() {
 		tint = mix(tint,pane_tint+grain*.039,glass);
 		lit = glass*step(.966,state)*(.6+drip);
 	}
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// The phone renderer lights in display space, which drives warm walls to orange in full sun.
+	tint = mix(tint,vec3(dot(tint,vec3(.33)))*vec3(1.12,1.,.88),.55*daylight);
+#endif
 	ALBEDO = tint*mix(mix(vec3(.69),vec3(.34,.48,.27),hot),mix(vec3(.52),vec3(.40,.44,.34),hot),daylight);
 	EMISSION = hot*vec3(.006,.022,.002)*(.4+grain.g+soot);
 	EMISSION += mix(vec3(.85,.33,.076),vec3(.19,.93,.063),hot)*lit;

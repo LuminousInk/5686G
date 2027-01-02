@@ -326,7 +326,7 @@ func ground() -> void:
 		return
 	soil = world.terrain.material
 	soil_code = soil.shader_override
-	var piece := FileAccess.get_file_as_string("res://world/look/ground.gdshaderinc").split("//---")
+	var piece := (preload("res://world/look/ground.gdshaderinc") as ShaderInclude).code.split("//---")
 	var made := Shader.new()
 	made.code = soil_code.code.replace("void vertex() {",piece[0]+"\nvoid vertex() {").replace("// Repack final normal",piece[1]+"\n// Repack final normal")
 	soil.shader_override = made
@@ -378,7 +378,7 @@ func dress() -> void:
 	dressed.name = "GateDressing"
 	mounted.add_child(dressed)
 	dressed.global_transform = Transform3D.IDENTITY
-	scatter("Grass",cards,QuadMesh.new(),skin("sprig"),110.)
+	scatter("Grass",cards,QuadMesh.new(),skin("sprig"),110.,not phone)
 	var gravel := StandardMaterial3D.new()
 	gravel.albedo_texture = maps.earth_a
 	gravel.albedo_color = Color(1.25,1.2,1.15)
@@ -386,10 +386,11 @@ func dress() -> void:
 	gravel.uv1_world_triplanar = true
 	gravel.uv1_scale = Vector3.ONE*.9
 	gravel.roughness = .95
-	scatter("Stones",stones,pebble(),gravel,60.)
+	# Ambient shade grounds the stones. Their own shadows would cost four passes of triangles.
+	scatter("Stones",stones,pebble(),gravel,60.,false)
 
 
-func scatter(title: String, rows: Array[Transform3D], mesh: Mesh, mat: Material, reach: float) -> void:
+func scatter(title: String, rows: Array[Transform3D], mesh: Mesh, mat: Material, reach: float, shade: bool) -> void:
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.mesh = mesh
@@ -403,7 +404,7 @@ func scatter(title: String, rows: Array[Transform3D], mesh: Mesh, mat: Material,
 	node.material_override = mat
 	node.visibility_range_end = reach
 	node.visibility_range_end_margin = 12.
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if phone else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	dressed.add_child(node)
 	node.transform = middle
 
@@ -412,8 +413,8 @@ func pebble() -> ArrayMesh:
 	var ball := SphereMesh.new()
 	ball.radius = 1.
 	ball.height = 2.
-	ball.radial_segments = 9 if not phone else 6
-	ball.rings = 5 if not phone else 3
+	ball.radial_segments = 7 if not phone else 6
+	ball.rings = 4 if not phone else 3
 	var parts := ball.get_mesh_arrays()
 	var points: PackedVector3Array = parts[Mesh.ARRAY_VERTEX]
 	var lumps := FastNoiseLite.new()
