@@ -11,7 +11,6 @@ var faces := PackedVector3Array()
 var rubble := preload("res://world/static_batch.gd").new()
 var chips := PackedVector3Array()
 var landscape
-const Regional = preload("res://world/regional_relief.gd")
 
 
 # Keep the historic bluff bearings and random stream outside the surveyed
@@ -130,9 +129,7 @@ func stone(p: Vector3, radius: float, rise: float, cliff: bool) -> void:
 	# beneath them. Break those outcrops into small, low limestone blocks
 	# without rerolling any downstream rock or detaching its collision.
 	if cliff:
-		for row in Regional.WINDOWS:
-			if not relief.regional.has(Vector2i(row[0])):
-				continue
+		for row in relief.pastures:
 			var edge: Vector2 = row[1]-(Vector2(p.x,p.z)-row[0]).abs()
 			var blend := smoothstep(0.,32.,minf(edge.x,edge.y))
 			if blend>0.:

@@ -6,11 +6,11 @@ extends RefCounted
 const WINDOWS := [
 	[Vector2(936,-11704),Vector2(128,192),5.2,31],
 	[Vector2(1040,-11296),Vector2(128,184),4.8,47],
-	[Vector2(912,-10648),Vector2(120,112),5.6,51],
+	[Vector2(912,-10648),Vector2(80,112),5.6,51],
 	[Vector2(320,-5744),Vector2(144,208),12.8,67],
 	[Vector2(304,-5264),Vector2(144,192),15.2,73],
-	[Vector2(608,-2744),Vector2(152,160),11.4,89],
-	[Vector2(448,-2440),Vector2(136,112),9.8,97],
+	[Vector2(608,-2744),Vector2(152,120),11.4,89],
+	[Vector2(448,-2440),Vector2(128,112),9.8,97],
 ]
 const ROUTES := ["i35","sh130","access","rail_south","rail_north","nw","chalk","se","sw"]
 
@@ -34,13 +34,16 @@ static func clear_window(box: Rect2, plan: Dictionary, stops: Array) -> bool:
 
 # Bake sparse offsets once, before any streaming workers start. No extra
 # physics surface, no tile-local seeds and no additional resident tiles.
-static func bake(plan: Dictionary, stops: Array, step: int) -> Dictionary:
+static func bake(profile, stops: Array, admitted: Array) -> Dictionary:
 	var offsets := {}
+	admitted.clear()
+	var step: int = profile.STEP
 	for row in WINDOWS:
 		var center: Vector2 = row[0]
 		var extent: Vector2 = row[1]
-		if not clear_window(Rect2(center-extent,extent*2),plan,stops):
+		if not clear_window(Rect2(center-extent,extent*2),profile.routes,stops):
 			continue
+		admitted.append(row)
 		var noise := FastNoiseLite.new()
 		noise.seed = row[3]
 		noise.frequency = .009
@@ -65,6 +68,7 @@ static func bake(plan: Dictionary, stops: Array, step: int) -> Dictionary:
 							continue
 						var old: float = offsets.get(Vector2i(p),0.)
 						offsets[Vector2i(p)] = maxf(old,h)+.22*minf(old,h)
+	preload("res://world/regional_grade.gd").fit(profile,offsets)
 	return offsets
 
 
@@ -88,9 +92,7 @@ static func rise(p: Vector2, origin: Vector2, radii: Vector2, angle: float, high
 # flat ground, never along a contour. Reuse the corridor's texture samples.
 static func surface(profile) -> String:
 	var code := "vec2 pasture = vec2(0.);\n"
-	for row in WINDOWS:
-		if not profile.regional.has(Vector2i(row[0])):
-			continue
+	for row in profile.pastures:
 		var p: Vector2 = row[0]-Vector2(profile.depot.x,profile.depot.z)
 		var channel := "x" if row[2]<=6 else "y"
 		code += """

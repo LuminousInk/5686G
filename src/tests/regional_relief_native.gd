@@ -51,7 +51,7 @@ func _initialize() -> void:
 		changed.access = [[row[0].x-500,row[0].y],[row[0].x+500,row[0].y]]
 		check(not Regional.clear_window(box,changed,stops),"route change")
 	var start := Time.get_ticks_usec()
-	var offsets := Regional.bake(plan,stops,8)
+	var offsets := Regional.bake(profile,stops,[])
 	print("windows=",Regional.WINDOWS.size()," objects=",objects," nodes=",offsets.size()," bake_us=",Time.get_ticks_usec()-start)
 	check(offsets.size()>300 and offsets.size()<1600*Regional.WINDOWS.size(),"sparse bound")
 	var original := Relief.new(plan)
@@ -66,7 +66,7 @@ func _initialize() -> void:
 	# outside the entire support, independent of the diagonal chosen.
 	for row in Regional.WINDOWS:
 		var box := Rect2(row[0]-row[1],row[1]*2)
-		check(offsets.has(Vector2i(row[0])),"inactive window "+str(row[0]))
+		check(row in profile.pastures,"inactive window "+str(row[0]))
 		for river in profile.crossings:
 			check(not box.grow(24).intersects(Rect2(Vector2(river.x-440,river.z-175),Vector2(880,350))),"bridge")
 		for pad in Relief.PADS:

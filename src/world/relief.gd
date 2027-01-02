@@ -11,6 +11,7 @@ var horizon: Image
 var route_nodes := {}
 var foundations := {}
 var regional := {}
+var pastures := []
 var routes: Dictionary
 var terrain_offsets := {}
 var pullouts: Array = []
@@ -145,7 +146,7 @@ func pools(river: Vector3) -> Array[Vector2]:
 # Level only the small construction pads before the terrain lattice is cached.
 # Keep the approach beyond the apron, the pavement and the rail bed untouched.
 func prepare_pads(stops:Array) -> void:
-	regional = preload("res://world/regional_relief.gd").bake(routes,stops,STEP)
+	regional = preload("res://world/regional_relief.gd").bake(self,stops,pastures)
 	for site in stops:
 		if site.kind=="board":
 			continue

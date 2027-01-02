@@ -1,6 +1,5 @@
 extends RefCounted
 
-const Regional = preload("res://world/regional_relief.gd")
 const Landscape = preload("res://private_preview/owner_landscape_resources.gd")
 
 
@@ -12,9 +11,9 @@ static func scatter(woods, parent: Node3D, cell: int, span: float) -> void:
 	var shrubs := []
 	var trees := []
 	var dice := RandomNumberGenerator.new()
-	for row in Regional.WINDOWS:
+	for row in terrain.pastures:
 		var center: Vector2 = row[0]
-		if floori(-center.y/span)!=cell or not terrain.regional.has(Vector2i(center)):
+		if floori(-center.y/span)!=cell:
 			continue
 		dice.seed = row[3]+300
 		woods.rng.seed = row[3]+400
@@ -23,6 +22,8 @@ static func scatter(woods, parent: Node3D, cell: int, span: float) -> void:
 			var group := center+Vector2(dice.randf_range(-76,76),dice.randf_range(-92,92))
 			for j in 4:
 				var q := group+Vector2(dice.randf_range(-8,8),dice.randf_range(-8,8))
+				if not Rect2(center-row[1],row[1]*2).grow(-12).has_point(q):
+					continue
 				var p := Vector3(q.x,0,q.y)
 				if not woods.clear_site(p,6):
 					continue
@@ -62,9 +63,9 @@ static func gradient(profile, p: Vector2) -> Vector2:
 
 static func talus(rocks, cell: int, span: float) -> void:
 	var profile = rocks.landscape.zone.relief
-	for row in Regional.WINDOWS:
+	for row in profile.pastures:
 		var center: Vector2 = row[0]
-		if row[2]<=6 or floori(-center.y/span)!=cell or not profile.regional.has(Vector2i(center)):
+		if row[2]<=6 or floori(-center.y/span)!=cell:
 			continue
 		rocks.rng.seed = row[3]+500
 		for i in 110:
