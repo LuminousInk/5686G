@@ -11,6 +11,7 @@ A near-photoreal pass, one place at a time: the Fort Worth Stockyards gate, held
 | `scrap.py <fort.glb> fort` | the Rangers' pieces: sandbag walls, watch posts, road barriers, flags, tents, graves, a mast |
 | `crude_paint.py <out.png>` | the hand-daubed signs and splashes |
 | `grass.py`, `mk_grime.py <out.png>` | the plant cards and the soft noise that breaks up repeats |
+| `leaves.py <out.png>` | four sprays of live oak leaves for the tree crowns |
 | `shot.gd` | pictures from fixed cameras with a look off, then on (`PLACE=capitol` for the Capitol) |
 
 The game side is in `src/world/look`:

@@ -27,6 +27,8 @@ void vertex() {
 	rise = UV.y<.5 ? 1. : 0.;
 	float gust = .5+storm.y*3.;
 	float sway = sin(TIME*1.7+at.x*.7+at.z*.5)+.5*sin(TIME*3.9+at.x*1.9);
+	// Cards this tall are a tree's crown, and leaves.gdshader draws that.
+	VERTEX *= step(length(MODEL_MATRIX[1].xyz),1.5);
 	VERTEX.x += rise*sway*.018*gust;
 	// Lit like the soft mound it stands for, not like a sheet of paper.
 	upward = normalize(vec3(VERTEX.x*.9,1.1,.25));

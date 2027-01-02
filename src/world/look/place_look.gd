@@ -52,6 +52,7 @@ var dressed: Node3D
 var held: Node3D
 var kit: PackedScene
 var sowing := 0
+var spray_ball: ArrayMesh
 var cards: Array[Transform3D] = []
 var stones: Array[Transform3D] = []
 var rng := RandomNumberGenerator.new()
@@ -143,6 +144,14 @@ func skin(style: String) -> Material:
 		mat = ShaderMaterial.new()
 		mat.shader = preload("res://world/look/grass.gdshader")
 		mat.set_shader_parameter("plants",preload("res://world/look/maps/grass.png"))
+	elif style=="leaves":
+		mat = ShaderMaterial.new()
+		mat.shader = preload("res://world/look/leaves.gdshader")
+		mat.set_shader_parameter("sprays",preload("res://world/look/maps/leaves.png"))
+	elif style=="bough":
+		mat = ShaderMaterial.new()
+		mat.shader = preload("res://world/look/bark.gdshader")
+		mat.set_shader_parameter("grime",preload("res://world/look/maps/grime.png"))
 	elif style in ["lamp","beacon"]:
 		# By day a bulb is glass with a faint thread in it.
 		mat = StandardMaterial3D.new()
@@ -222,7 +231,16 @@ func mount(root: Node3D) -> void:
 func repaint(group: MultiMeshInstance3D, style: String) -> void:
 	var rows := group.multimesh
 	group.material_override = skin(style)
-	if style in ["brick","sprig","lamp","beacon"]:
+	if style=="sprig":
+		leaf_out(group)
+	if style=="bough":
+		var limb := CylinderMesh.new()
+		limb.height = 1.
+		limb.radial_segments = 9 if phone else 14
+		limb.rings = 0
+		limb.top_radius = .31
+		rows.mesh = limb
+	if style in ["brick","sprig","bough","lamp","beacon"]:
 		return
 	# People wear cloth, leather and their own skin.
 	var body := group.get_parent().get_parent()
@@ -238,6 +256,73 @@ func repaint(group: MultiMeshInstance3D, style: String) -> void:
 		round_drum.radial_segments = 32 if phone else 48
 		round_drum.rings = 0
 		rows.mesh = round_drum
+
+
+# The kit draws grass and tree crowns with the same card. Only the crowns are this tall: grass.gdshader folds those
+# cards away, and they get leaves here.
+# Four crossed cards stood for each bunch of leaves, and one loose ball of sprays takes their place.
+func leaf_out(group: MultiMeshInstance3D) -> void:
+	var rows := group.multimesh
+	var bunches: Array[Transform3D] = []
+	var turn := RandomNumberGenerator.new()
+	turn.seed = 71
+	var last_at := Vector3.INF
+	for i in rows.instance_count:
+		var card := rows.get_instance_transform(i)
+		var size := card.basis.get_scale()
+		if size.y<1.5:
+			continue
+		if last_at.distance_to(card.origin)>.02:
+			# One big bunch of leaves and two smaller ones beside it, so no bunch is a round ball.
+			for k in 3:
+				var wide := size.y*(turn.randf_range(.52,.70) if k==0 else turn.randf_range(.30,.46))
+				var aside := Vector3.ZERO if k==0 else Vector3(turn.randfn()*.42,turn.randf_range(-.18,.34),turn.randfn()*.42)*size.y
+				bunches.append(Transform3D(Basis(Vector3.UP,turn.randf()*TAU).scaled_local(Vector3(wide*1.1,wide*.72,wide*1.1)),card.origin+aside))
+			last_at = card.origin
+	if bunches.is_empty():
+		return
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = leaf_ball()
+	batch.instance_count = bunches.size()
+	for i in bunches.size():
+		batch.set_instance_transform(i,bunches[i])
+	var node := MultiMeshInstance3D.new()
+	node.name = "Leaves"
+	node.multimesh = batch
+	node.material_override = skin("leaves")
+	node.visibility_range_end = 430
+	node.visibility_range_end_margin = 35
+	group.get_parent().add_child(node)
+	node.transform = group.transform
+	seen[node] = true
+
+
+func leaf_ball() -> ArrayMesh:
+	if spray_ball!=null:
+		return spray_ball
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var spread := RandomNumberGenerator.new()
+	spread.seed = 19
+	var count := 9 if phone else 15
+	for i in count:
+		# Even over a ball: a golden-angle spiral, pulled in by a different amount each time.
+		var high := 1.-2.*(i+.5)/count
+		var out := Vector3(sqrt(1.-high*high),high,0).rotated(Vector3.UP,i*2.39996)
+		var deep := spread.randf_range(.30,.95)
+		var face := Basis(Quaternion(Vector3.BACK,(out+Vector3(spread.randfn(),spread.randfn(),spread.randfn())*.9).normalized()))*Basis(Vector3.BACK,spread.randf()*TAU)
+		var half := spread.randf_range(.50,.78)*(1.2 if phone else 1.)
+		var which := spread.randf()
+		for corner: Vector2 in [Vector2(0,0),Vector2(1,0),Vector2(1,1),Vector2(0,0),Vector2(1,1),Vector2(0,1)]:
+			var at := out*deep+face*Vector3(corner.x*2.-1.,1.-corner.y*2.,0)*half
+			var lit := (at+Vector3(0,.25,0)+face.z*.35).normalized()
+			tool.set_color(Color(clampf(.22+.38*at.length()+.50*at.y,0,1),which,0))
+			tool.set_uv(corner)
+			tool.set_normal(lit)
+			tool.add_vertex(at)
+	spray_ball = tool.commit()
+	return spray_ball
 
 
 func dim(lamp: Light3D, day: bool) -> void:
