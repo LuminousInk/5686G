@@ -573,10 +573,8 @@ func enter() -> void:
 		light.light_color = phone_sun[0]
 		light.light_energy = phone_sun[1]
 	else:
-		light.directional_shadow_max_distance = [64.,100.,140.][world.look.fill]
 		light.directional_shadow_blend_splits = true
-		light.shadow_normal_bias = 1.
-		light.shadow_bias = .04
+		shade(light)
 	for lamp in lamps:
 		if is_instance_valid(lamp):
 			dim(lamp,true)
@@ -861,6 +859,14 @@ func sparse(node: MultiMeshInstance3D) -> void:
 	node.multimesh.visible_instance_count = roundi(node.multimesh.instance_count*[.35,.65,1.][world.look.fill])
 
 
+# The lower the level, the smaller the map the sun's shadows are drawn on, and its coarse steps show on lit walls
+# unless the shadow starts a little further off.
+func shade(light: DirectionalLight3D) -> void:
+	light.directional_shadow_max_distance = [64.,100.,140.][world.look.fill]
+	light.shadow_normal_bias = [2.6,1.5,1.][world.look.fill]
+	light.shadow_bias = [.10,.06,.04][world.look.fill]
+
+
 # The player picked another level, or the machine turned out slow.
 func thin() -> void:
 	if is_instance_valid(dressed):
@@ -872,7 +878,7 @@ func thin() -> void:
 		var far: float = light.directional_shadow_max_distance
 		if not far in [64.,100.,140.]:
 			before.sun["directional_shadow_max_distance"] = far	# the settings screen just chose this for everywhere else
-		light.directional_shadow_max_distance = [64.,100.,140.][world.look.fill]
+		shade(light)
 		world.daylight.environment.ssao_enabled = world.look.fill==2
 
 
