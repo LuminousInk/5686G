@@ -9,11 +9,33 @@ else
 - You carried a waybill with a star punched in it. [if story.at("act1_brazos_rumors","trail") and not story.has("cass_told")] => waybill
 - I've got a medical case. Sealed. [if story.can("triage_sell")] => case
 - What do you haul? => haul
+- Any spares for our convoy? [if story.has("first_watch")] => spares
 - Leave => END
 
 ~ haul
 Cass: Envelopes. Once a goat. I didn't ask about the goat either.
 Cass: Freight orders go through the depot. If you're keeping a convoy moving, Hollis on Second Street can help you get on the air.
+=> END
+
+~ spares
+if story.has("cass_spares_bought")
+	Cass: Sold the last loose lot to you. The Comanches at Hillsboro know where to find more, if the road is kind.
+	=> END
+else
+	Cass: Two pieces of spare rubber, two bits of good metal. Eight caps for the lot. It's not enough to run a depot, but it'll get a repair started.
+	if story.can_buy_cass_spares()
+		- Eight caps. I'll take the spares. => spares_pay
+		- I'll come back. => END
+	else
+		Cass: Come back with eight caps and room to carry both materials.
+		=> END
+
+~ spares_pay
+do story.buy_cass_spares()
+if story.cass_spares_succeeded()
+	Cass: All yours. Tell the crew good luck with the repairs. Hillsboro's still where I'd look for proper parts.
+else
+	Cass: No sale. I can't split that lot.
 => END
 
 ~ waybill
@@ -42,6 +64,9 @@ Cass: But if you meant it for your doctor at the yard, that's your call. I'm off
 - It belongs to the clinic. => END
 
 ~ sell
-do story.apply("triage_sell")
-Cass: Pleasure. If that doctor asks, I'm not her.
+do story.handoff_triage_case("triage_sell")
+if story.triage_handoff_succeeded()
+	Cass: Pleasure. If that doctor asks, I'm not her.
+else
+	Cass: No sale. I need the case and room in your pockets for ninety caps.
 => END

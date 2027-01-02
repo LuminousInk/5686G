@@ -75,6 +75,9 @@ func focus() -> String:
 			return shed.hint()
 	if body and body.has_meta("climb"):
 		return "Climb up" if body.get_meta("up") else "Climb down"
+	var receiver: String = game.story.inez_dallas_receiver_hint(body)
+	if not receiver.is_empty():
+		return receiver
 	if body and body.has_meta("resource_id"):
 		return "Salvage "+body.get_meta("resource_id")
 	if RandyInteraction.is_randy(body):
@@ -83,6 +86,8 @@ func focus() -> String:
 		return RandyInteraction.hint(game)
 	if is_scarlet(body):
 		return "Talk to Scarlet"
+	if is_cutter(body):
+		return "Talk to Cutter Rawls"
 	if body and body.has_meta("asset_tag") and body.has_meta("label"):
 		if body.get_meta("asset_tag")=="prop.reactor_core":
 			return "Check "+body.get_meta("label")
@@ -108,6 +113,8 @@ func focus() -> String:
 		return "Loot supply locker"
 	if game.player.position.distance_to(game.get_parent().get_node("Breach").position)<2.5 and not game.front:
 		return "Preview I-20 exit"
+	if is_instance_valid(game.town) and not game.town.service_sign_title(body).is_empty():
+		return "Read service sign"
 	return "Call for a tow" if game.car.wreck.offer() else ""
 
 
@@ -174,6 +181,10 @@ func use() -> bool:
 		return talk(body)
 	if body and body.has_meta("fixture"):
 		return game.fixtures.use(body.get_meta("fixture"))
+	if doing=="Read Last Coach dispatch":
+		return game.story.read_inez_dallas_receiver(body)
+	if doing=="Read service sign":
+		return game.town.read_service_notice(body)
 	if doing.begins_with("Call for a tow"):
 		return game.car.wreck.call_tow()
 	if body==game.car:
@@ -201,6 +212,8 @@ func use() -> bool:
 func talk(body: Node3D) -> bool:
 	if is_scarlet(body):
 		return game.conversation.start("scarlet",body)
+	if is_cutter(body):
+		return game.conversation.start("cutter_rawls",body)
 	var page: Array = body.spec.get("talk",[body.spec.id,"start"]) if body is Person else [body.get_meta("person"),"start"]
 	return game.conversation.start(page[0],body,page[1])
 
@@ -213,3 +226,8 @@ static func is_scarlet(body: Node) -> bool:
 # "Talk to a woman with a cart", but "Talk to Jo Baca".
 static func casual(name: String) -> String:
 	return name[0].to_lower()+name.substr(1) if name.get_slice(" ",0) in ["A","An","The"] else name
+
+
+# Authored Comanche leader at Nuk-ee's, not Dutch or a regional model substitute.
+static func is_cutter(body: Node) -> bool:
+	return body is StaticBody3D and body.get_meta("asset_tag","")=="npc.cutter_rawls" and body.get_meta("instance_id","")=="nukees_cutter_rawls_130" and body.get_meta("sector_id","")=="nukees"

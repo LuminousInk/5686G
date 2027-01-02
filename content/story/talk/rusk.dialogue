@@ -9,6 +9,7 @@ elif story.has("act1_complete")
 else
 	Rusk: Keep it holstered on Main and we'll stay fond of each other.
 - Anything I should know about the town? => town
+- The drugstore alley is clear now. [if story.can_report_rusk_alley()] => alley_thanks
 - Will Temple send anyone to the wall at 4:10? [if story.at("act1_timetable","last_call") or story.at("act1_timetable","hold")] => stand
 - [Yard friend] Your clerk had help looking the other way. [if story.rep("roundhouse") >= 3 and story.has("met_teel") and not story.has("rusk_pressed")] => press
 - Leave => END
@@ -16,6 +17,15 @@ else
 ~ town
 Rusk: Stay out of the alley by the drugstore. Tip Mabel. If a man on Avenue B offers to sell you the bank, it's not his, it's mine.
 Rusk: Katy Machine Works and the freight depot are west of Main. Hollis fixes radios on Second. If your people need a doctor, you've got Vance back at the yard.
+=> END
+
+~ alley_thanks
+do story.report_rusk_alley()
+if story.has("rusk_alley_thanks")
+	Rusk: Then the folks on Second can use that road again. You didn't have to do that for Temple. We'll remember it.
+	Rusk: You've got friends here. Mabel knows who helps this town; keep treating people right and you'll have more.
+else
+	Rusk: Come talk to me when the whole alley is safe.
 => END
 
 ~ press

@@ -1801,6 +1801,257 @@
      "summary": "Hollis heard a northern station reading counts of iron and people. He has no confirmed word of Inez."
     }
    ]
+  },
+  {
+   "id": "side_inez_relay",
+   "title": "Inez Rios — Keep Listening",
+   "giver": "hollis",
+   "initial_stage": "locked",
+   "terminal_stages": [
+    "comanche_contact"
+   ],
+   "stages": [
+    {
+     "id": "locked",
+     "objective": "Log Hollis's first northern radio lead.",
+     "at": []
+    },
+    {
+     "id": "relay",
+     "objective": "Finish Hollis's Dead Air radio mast task, then return to him in Temple.",
+     "at": [
+      "hollis"
+     ]
+    },
+    {
+     "id": "hillsboro_lead",
+     "objective": "Ask Pilar about the road to the Asphalt Comanches in Hillsboro. Inez is still missing.",
+     "at": [
+      "pilar"
+     ]
+    },
+    {
+     "id": "north_road",
+     "objective": "Find Cutter Rawls at Nuk-ee’s in Hillsboro. Use Pilar’s existing northern potential convoy route if you choose it. Ask about traffic, not a confirmed location.",
+     "at": [
+      "cutter_rawls"
+     ]
+    },
+    {
+     "id": "comanche_contact",
+     "objective": "The Comanches have been asked to look for Inez. Nothing confirms her whereabouts yet.",
+     "at": []
+    }
+   ],
+   "transitions": [
+    {
+     "id": "inez_relay_offer",
+     "from": "locked",
+     "to": "relay",
+     "requires": [],
+     "needs": [
+      "first_watch",
+      "inez_radio_lead"
+     ],
+     "set_flags": [
+      "inez_relay_assigned"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Hollis needs the existing yard mast live to keep listening. The Dead Air repair is not charged twice."
+    },
+    {
+     "id": "inez_relay_record",
+     "from": "relay",
+     "to": "hillsboro_lead",
+     "requires": [
+      "inez_relay_assigned"
+     ],
+     "needs": [
+      "inez_radio_lead",
+      "mast_live"
+     ],
+     "set_flags": [
+      "inez_hillsboro_lead"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Hollis suggested asking the Comanches at Nuk-ee’s in Hillsboro about northern convoy traffic. No rescue or confirmed address."
+    },
+    {
+     "id": "inez_pilar_road",
+     "from": "hillsboro_lead",
+     "to": "north_road",
+     "requires": [
+      "inez_hillsboro_lead"
+     ],
+     "needs": [
+      "first_watch",
+      "met_pilar"
+     ],
+     "set_flags": [
+      "inez_north_road"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Pilar explained the existing northern road lead. The player’s selected crew order is unchanged."
+    },
+    {
+     "id": "inez_comanche_contact",
+     "from": "north_road",
+     "to": "comanche_contact",
+     "requires": [
+      "inez_north_road"
+     ],
+     "needs": [
+      "met_cutter_rawls"
+     ],
+     "set_flags": [
+      "inez_comanche_contacted"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Asked Cutter’s riders to listen for Inez. No rescue, location or survival was confirmed."
+    }
+   ]
+  },
+  {
+   "id": "side_inez_prisoner_records",
+   "title": "Inez Rios — Names on the Register",
+   "giver": "cutter_rawls",
+   "initial_stage": "locked",
+   "terminal_stages": [
+    "dallas_lead"
+   ],
+   "stages": [
+    {
+     "id": "locked",
+     "objective": "Ask Cutter Rawls to look for convoy traffic.",
+     "at": []
+    },
+    {
+     "id": "witness",
+     "objective": "Follow Jo Baca's existing prisoner trail at Milepost 9. Speak to Ruth Teel once the freed gang is home.",
+     "at": []
+    },
+    {
+     "id": "dallas_lead",
+     "objective": "Ruth heard prisoners were being transported to Dallas. Inez's whereabouts remain unconfirmed.",
+     "at": []
+    }
+   ],
+   "transitions": [
+    {
+     "id": "inez_prisoner_offer",
+     "from": "locked",
+     "to": "witness",
+     "requires": [],
+     "needs": [
+      "inez_comanche_contacted"
+     ],
+     "set_flags": [
+      "inez_prisoner_assigned"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Cutter suggested asking Palo Pinto scout Jo Baca about the northern convoy traffic and prisoner records."
+    },
+    {
+     "id": "inez_prisoner_record",
+     "from": "witness",
+     "to": "dallas_lead",
+     "requires": [
+      "inez_prisoner_assigned"
+     ],
+     "needs": [
+      "gang_freed",
+      "convoy_home"
+     ],
+     "set_flags": [
+      "inez_dallas_lead"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "After the actual Milepost 9 prisoners reached home, Ruth reported the already-established Dallas transfer of stronger prisoners. She did not identify Inez among the freed people."
+    }
+   ]
+  },
+  {
+   "id": "side_inez_dallas_receiver",
+   "title": "Inez Rios — The Last Coach",
+   "giver": "ruth",
+   "initial_stage": "locked",
+   "terminal_stages": [
+    "record"
+   ],
+   "stages": [
+    {
+     "id": "locked",
+     "objective": "Ask Ruth after the actual Milepost 9 prisoner transfer lead.",
+     "at": []
+    },
+    {
+     "id": "receiver",
+     "objective": "Find the Last Coach dispatch receiver in Dallas, at Dealey, and read the retained paper strip. It may give another lead, not an address for Inez.",
+     "at": []
+    },
+    {
+     "id": "record",
+     "objective": "The Last Coach strip counts people but names none. Nothing confirms Inez was in the shipment.",
+     "at": []
+    }
+   ],
+   "transitions": [
+    {
+     "id": "inez_dallas_receiver_offer",
+     "from": "locked",
+     "to": "receiver",
+     "requires": [],
+     "needs": [
+      "first_watch",
+      "inez_dallas_lead"
+     ],
+     "set_flags": [
+      "inez_dallas_receiver_assigned"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Ruth’s Dallas transfer lead made the old Last Coach dispatch receiver a real place to look for additional records."
+    },
+    {
+     "id": "inez_dallas_receiver_read",
+     "from": "receiver",
+     "to": "record",
+     "requires": [
+      "inez_dallas_receiver_assigned"
+     ],
+     "needs": [
+      "inez_dallas_lead"
+     ],
+     "set_flags": [
+      "inez_dallas_receiver_read"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Read the retained Last Coach dispatch strip in Dealey. It counts iron and people but the name column is cut away. Inez remains missing."
+    }
+   ]
   }
  ]
 }

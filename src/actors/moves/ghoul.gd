@@ -19,7 +19,9 @@ func act(distance: float) -> bool:
 		return false
 	if distance<6 and distance>2.6 and rest==0 and absf(brain.eyes.spot().y-body.position.y)<1.2 and turn("claws",120):
 		brain.enter("attack")
-		phase(COIL,20)
+		# Give new players a readable wind-up in the real gate prologue only.
+		var gate_watch: bool = game.director.label=="raid_prologue" and game.yard.defense.attackers.has(body)
+		phase(COIL,30 if gate_watch else 20)
 		sound("dirt",.6)
 		return true
 	if distance<5 and brain.squad and not turn("claws",60):
