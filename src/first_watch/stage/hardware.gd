@@ -172,7 +172,7 @@ func weld(root: Node3D, loose := []) -> MeshInstance3D:
 		for i in cut[Mesh.ARRAY_INDEX]:
 			order.append(first+i)
 		var coat: StandardMaterial3D = part.material_override
-		var tint := coat.albedo_color.srgb_to_linear()
+		var tint := coat.albedo_color
 		var rg := PackedVector2Array()
 		rg.resize(points.size()-first)
 		rg.fill(Vector2(tint.r,tint.g))

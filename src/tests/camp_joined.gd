@@ -52,7 +52,7 @@ func paintwork(camp: Node3D) -> Dictionary:
 			if joined:
 				var a: Vector2 = cut[Mesh.ARRAY_TEX_UV][i]
 				var b: Vector2 = cut[Mesh.ARRAY_TEX_UV2][i]
-				tint = Color(a.x,a.y,b.x).linear_to_srgb()
+				tint = Color(a.x,a.y,b.x)
 				metal = b.y
 			else:
 				tint = coat.albedo_color
@@ -82,6 +82,15 @@ func same(a: Dictionary, b: Dictionary) -> String:
 
 func meshes(camp: Node3D) -> int:
 	return camp.find_children("*","MeshInstance3D",true,false).filter(func(m): return m.is_visible_in_tree()).size()
+
+
+func reach(camp: Node3D, part: MeshInstance3D) -> int:
+	var box := part.global_transform*part.get_aabb()
+	var near := 0
+	for lamp: OmniLight3D in camp.find_children("*","OmniLight3D",true,false):
+		var at := lamp.global_position
+		near += int(at.distance_to(at.clamp(box.position,box.end))<lamp.omni_range)
+	return near
 
 
 func run() -> void:
@@ -116,22 +125,22 @@ func run() -> void:
 	for id in now.pool.tires:
 		check(is_instance_valid(now.pool.tires[id]) and now.pool.tires[id].is_inside_tree(),id+": its wheel is still its own")
 
+	var before := 0
+	for part: MeshInstance3D in old.find_children("*","MeshInstance3D",true,false):
+		if old.k.surfaces.values().has(part.material_override):
+			before = maxi(before,reach(old,part))
 	# Joining must not put one mesh in reach of more lamps than a phone will use on it.
-	old.queue_free()
-	await process_frame
 	record.fixed = ConvoyState.COSTS.keys()
+	old.sync(record)
 	now.sync(record)
 	var worst := 0
 	var crowded := ""
 	for part: MeshInstance3D in now.find_children("Joined*","MeshInstance3D",true,false):
-		var box := part.global_transform*part.get_aabb()
-		var near := 0
-		for lamp: OmniLight3D in now.find_children("*","OmniLight3D",true,false):
-			var at := lamp.global_position
-			near += int(at.distance_to(at.clamp(box.position,box.end))<lamp.omni_range)
+		var near := reach(now,part)
+		print("LAMPS %d %s %s" % [near,now.get_path_to(part),part.get_aabb().size])
 		if near>worst:
 			worst = near
 			crowded = str(now.get_path_to(part))
-	check(worst<=LAMPS,"at most %d lamps on one joined piece: %d on %s" % [LAMPS,worst,crowded])
+	check(worst<=LAMPS,"at most %d lamps on one joined piece: %d on %s, and %d on one piece before" % [LAMPS,worst,crowded,before])
 	print("CAMP JOINED %d passed, %d failed" % [passed,failed])
 	quit(int(failed>0))
