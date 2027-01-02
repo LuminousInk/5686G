@@ -214,6 +214,12 @@ func run() -> void:
 		quit(1)
 		return
 	print("LOOK grass=%d stones=%d groups=%d longest_tick_ms=%.1f" % [look.cards.size(),look.stones.size(),look.seen.size()-1,longest/1000.])
+	# What was put off for a few frames has all been done by the time the grass is down.
+	var late := 0
+	for works: Node in place.find_children("*","Node3D",true,false):
+		if "jobs" in works and "coming" in works:
+			late += works.jobs.size()+works.coming.size()
+	check(late==0,"and nothing of it is still to come (%d)" % late)
 	check(world.daylight.environment!=sky[0],"with a sky of its own")
 	check(world.look.shared_sky()==sky[0],"while the shared sky is kept for everywhere else")
 	check(world.terrain.material.get("_shader_parameters").gate_area.z==look.spread.x and "gate_road" in world.terrain.material.shader_override.code and "// An old road" in world.terrain.material.shader_override.code,"and ground of its own")

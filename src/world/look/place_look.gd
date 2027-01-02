@@ -376,6 +376,8 @@ func mount(root: Node3D) -> void:
 	if bare:
 		for part: GeometryInstance3D in root.find_children("*","MeshInstance3D",true,false):
 			if not seen.has(part):
+				if Time.get_ticks_usec()>until:
+					return
 				seen[part] = true
 				weather(part)
 		for sign: Label3D in root.find_children("*","Label3D",true,false):

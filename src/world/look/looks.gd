@@ -18,8 +18,18 @@ var watch := {"time":0.,"frames":0,"slow":0,"was":0.,"done":false}
 const SLOW := 38.	# frames a second
 
 
+# Reading a shader for the first time takes as long as a frame or two. All of them are read while the game loads.
+const SHADERS := [preload("res://world/look/air.gdshader"),preload("res://world/look/bark.gdshader"),preload("res://world/look/daub.gdshader"),preload("res://world/look/facade.gdshader"),preload("res://world/look/fire.gdshader"),preload("res://world/look/grass.gdshader"),preload("res://world/look/leaves.gdshader"),preload("res://world/look/murk.gdshader"),preload("res://world/look/pool.gdshader"),preload("res://world/look/road.gdshader"),preload("res://world/look/rock.gdshader"),preload("res://world/look/scrap.gdshader"),preload("res://world/look/smoke.gdshader"),preload("res://world/look/surface.gdshader")]
+var ready_made: Array[ShaderMaterial] = []
+
+
 func setup(corridor) -> void:
 	world = corridor
+	for shader: Shader in SHADERS:
+		var mat := ShaderMaterial.new()
+		mat.shader = shader
+		shader.get_shader_uniform_list()
+		ready_made.append(mat)
 	for script: GDScript in PLACES:
 		var place = script.new()
 		place.setup(corridor)
