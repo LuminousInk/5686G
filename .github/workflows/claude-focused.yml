@@ -19,6 +19,7 @@ jobs:
           - {name: dealey-look, script: 'gate_look', watch: '0', touch: '', args: '', place: 'dealey'}
           - {name: nukees-look, script: 'gate_look', watch: '0', touch: '', args: '', place: 'nukees'}
           - {name: robco-look, script: 'gate_look', watch: '0', touch: '', args: '', place: 'robco'}
+          - {name: waco-look, script: 'gate_look', watch: '0', touch: '', args: '', place: 'waco_bridge'}
           - {name: touch-watch, script: 'touch_play', watch: '1', touch: '1', args: ''}
     name: ${{ matrix.name }}
     steps:
