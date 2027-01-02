@@ -16,18 +16,24 @@ else
 
 ~ good
 if story.carry("caps") >= 4
-	Mabel: Chili. Four caps. Don't ask what kind, because I'll tell you.
-	- Four caps. => eat
-	- Tell me what kind. => kind
-	- No thanks. => END
+	if story.can_buy_mabel_food()
+		Mabel: Chili. Four caps. Don't ask what kind, because I'll tell you.
+		- Four caps. => eat
+		- Tell me what kind. => kind
+		- No thanks. => END
+	else
+		Mabel: Your pack's full. Make some room first.
+		=> END
 else
 	Mabel: Water. It's free if you don't look at it.
 	=> END
 
 ~ eat
-do story.give("caps",-4)
-do story.give("food",1)
-Mabel: There. That's the best thing that'll happen to you on this street.
+do story.buy_mabel_food()
+if story.mabel_purchase_succeeded()
+	Mabel: There. That's the best thing that'll happen to you on this street.
+else
+	Mabel: No sale. Make some room or come back with four caps.
 => END
 
 ~ kind
