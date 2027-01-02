@@ -1,0 +1,141 @@
+name: PR241 exact current source native and genuine Phase3 evidence
+on:
+  push:
+    branches: [evidence/pr241-current-source-phase3-r001]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exact two-parent current source union and evidence-only files
+        run: |
+          set -Eeuo pipefail
+          parent=$(git cat-file -p HEAD | sed -n 's/^parent //p')
+          [[ "$parent" =~ ^[0-9a-f]{40}$ ]]
+          git cat-file -e "${parent}^{commit}" || git fetch --no-tags --depth=1 origin "$parent"
+          test "$(git rev-parse "${parent}^{tree}")" = '825a41d6f9683d678a85e8b8f773f8b566214906'
+          test "$(git cat-file -p "$parent" | sed -n 's/^parent //p' | paste -sd, -)" = 'a02449a55a15734836332a826f3e1be25c7723af,a81e35c8b98fa3b729844e7fa0c70cdb72348086'
+          expected=$(printf '%s\n' .github/pr241-evidence/exact-four-test-source-pins.json .github/pr241-evidence/sidecar_guard.py .github/pr241-evidence/source-parent-audit.json .github/workflows/pr241-next-source-current-renderer-evidence.yml)
+          test "$(git diff --name-only "$parent" HEAD)" = "$expected"
+          test -z "$(git status --porcelain)"
+          echo 'bdc8ff2891d9fcd8bb1e32355ce6a6cb579f0e7baa992b75baf00e2d93b79174  artifacts/phase3_budget.json' | sha256sum -c -
+          echo '8ab001888abc8f06e58543baac6df1ceed2096b75d99d4ba2328e49157d4e686  .github/pr241-evidence/sidecar_guard.py' | sha256sum -c -
+          echo 'c81d86fd551a0c169414c2af0ea09b9a7c198f7ef5c1259a479f8acc4d8d963b  .github/pr241-evidence/source-parent-audit.json' | sha256sum -c -
+          echo '6bfa34439bedb35dbcaf2406ddf917f33da0cb286b340ee852dd179bc38f8f59  .github/pr241-evidence/exact-four-test-source-pins.json' | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/pr241-evidence"
+          { git rev-parse HEAD; git rev-parse HEAD^{tree}; git rev-parse "$parent"; git rev-parse "${parent}^{tree}"; git diff --name-only "$parent" HEAD; } > "$RUNNER_TEMP/pr241-evidence/source-identity.txt"
+          python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())' > "$RUNNER_TEMP/pr241-evidence/render-inputs-before.txt"
+          ! grep -Fx 'f32cbbf335c4c644530295c6daad5a5d1590a08884e6eb61160f30bdcbda3579' "$RUNNER_TEMP/pr241-evidence/render-inputs-before.txt"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Renderer dependencies and immutable historical yard
+        run: |
+          set -Eeuo pipefail
+          python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+          historical=78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          git cat-file -e "${historical}^{commit}" || git fetch --no-tags --depth=1 origin "$historical"
+          test "$(git rev-parse "${historical}^{tree}")" = '2c19d1d01327ae1c38f602318e203b4c07284b0a'
+      - name: Install exact Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -Eeuo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          sha256sum godot > "$RUNNER_TEMP/pr241-evidence/godot-sha256.txt"
+      - name: Strict real import and exact generated metadata baseline
+        run: |
+          set -Eeuo pipefail
+          out="$RUNNER_TEMP/pr241-evidence"
+          godot --headless --path src --import 2>&1 | tee "$out/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "$out/import.log"; then exit 1; fi
+          python .github/pr241-evidence/sidecar_guard.py capture "$out/actual-sidecar-baseline.json" --audit .github/pr241-evidence/source-parent-audit.json --initial-two .github/pr241-evidence/exact-four-test-source-pins.json --expected-dirty none --stage after-import
+          python - "$out/actual-sidecar-baseline.json" <<'PYGUARD'
+          import json,sys
+          audit=json.load(open('.github/pr241-evidence/source-parent-audit.json'))
+          assert audit['status']=='ACTUAL_OFFICIAL_FAILED_EXTRA_GUARD_SOURCE_PARENT_AUDIT' and audit['run_id']==53252688866 and audit['job_id']==164913377068 and audit['verified_union_tree']=='112990713ecc9c22c3ec712484b487547638b01c' and audit['all_source_parents_verified'] is True
+          required={r['sidecar'] for r in audit['rows']}; assert len(required)==len(audit['rows'])==213
+          new={r['sidecar'] for r in json.load(open('.github/pr241-evidence/exact-four-test-source-pins.json'))};assert len(new)==4 and not required&new
+          base=json.load(open(sys.argv[1]));actual=set(base['rows']);assert actual==required|new,(sorted(required|new-actual),sorted(actual-required-new))
+          print('Exact current generated parent closure',len(actual))
+          PYGUARD
+      - name: Exact compact-font and real renderer capability fixtures
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          LP_NUM_THREADS: '4'
+        run: |
+          set -Eeuo pipefail
+          out="$RUNNER_TEMP/pr241-evidence"
+          echo '1ef21acd973a663bd7ba7d1b204f57938127843fcbeb03635c22a15e43268383  src/tests/subtitle_compact_choice_native.gd' | sha256sum -c -
+          echo '4370a722c04f1faa2c329299578c6058018b8c1fba813eacca86f62fd88c9a62  src/tests/garden_exterior_renderer_native.gd' | sha256sum -c -
+          icds=(/usr/share/vulkan/icd.d/lvp*.json);test -f "${icds[0]}";export VK_DRIVER_FILES="${icds[0]}"
+          for test in subtitle garden-gl_compatibility garden-mobile garden-forward_plus; do
+            for kind in parser native; do
+              prof=$(mktemp -d "$RUNNER_TEMP/pr241-${test}-${kind}.XXXXXXXX")
+              mkdir -p "$prof"/{home,data,config,cache,runtime};chmod 700 "$prof/runtime"
+              shellenv=(env HOME="$prof/home" XDG_DATA_HOME="$prof/data" XDG_CONFIG_HOME="$prof/config" XDG_CACHE_HOME="$prof/cache" XDG_RUNTIME_DIR="$prof/runtime")
+              args=();if [[ "$kind" == parser ]];then args=(--check-only);fi
+              if [[ "$test" == subtitle ]];then
+                "${shellenv[@]}" timeout 240s godot --headless --audio-driver Dummy --rendering-method gl_compatibility --path src --fixed-fps 60 "${args[@]}" --script res://tests/subtitle_compact_choice_native.gd 2>&1 | tee "$out/$test-$kind.log"
+              else
+                method=${test#garden-};driver=vulkan;if [[ "$method" == gl_compatibility ]];then driver=opengl3;fi
+                # Real Xvfb and software GPU renderer for each capability fixture, not dummy headless rendering.
+                "${shellenv[@]}" LONESTAR_GARDEN_EXPECT_RENDERER="$method" timeout 300s xvfb-run -a godot --audio-driver Dummy --rendering-method "$method" --rendering-driver "$driver" --path src --resolution 1280x720 --fixed-fps 60 "${args[@]}" --script res://tests/garden_exterior_renderer_native.gd 2>&1 | tee "$out/$test-$kind.log"
+              fi
+              python - "$out/$test-$kind.log" <<'PYLOG'
+          import sys
+          lines=open(sys.argv[1]).read().splitlines();allow='WARNING: TAA is only available when using the Forward+ renderer.'
+          assert lines.count(allow)<=1
+          for line in lines:
+              if any(t in line for t in ('ERROR:','SCRIPT ERROR','Parse Error','FAIL ','GARDEN_FAIL','HOLD','WARNING:')): assert line==allow,line
+          PYLOG
+            done
+            if [[ "$test" == subtitle ]];then marker='SUBTITLE_COMPACT_NATIVE_RESULT checks=20 failures=0 scope=actual_font_geometry_not_pixels';else marker="GARDEN_RENDERER_RESULT renderer=${test#garden-} passes=46 failures=0";fi
+            test "$(grep -Fxc "$marker" "$out/$test-native.log")" = 1
+          done
+      - name: Actual current full Phase3 captures and unchanged original renderer gate
+        env:
+          SKIP_WORLD_CAPTURE: '1'
+          QA_TIMEOUT: '3600s'
+          LP_NUM_THREADS: '4'
+        run: |
+          set -Eeuo pipefail
+          out="$RUNNER_TEMP/pr241-evidence"
+          bash tools/render_qa.sh 2>&1 | tee "$out/phase3.log"
+          python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())' > "$out/render-inputs-after.txt"
+          cmp "$out/render-inputs-before.txt" "$out/render-inputs-after.txt"
+          cmp artifacts/phase3/budget_report.json artifacts/phase3_budget.json
+          ! echo 'bdc8ff2891d9fcd8bb1e32355ce6a6cb579f0e7baa992b75baf00e2d93b79174  artifacts/phase3_budget.json' | sha256sum -c --status -
+          python .github/pr241-evidence/sidecar_guard.py verify "$out/actual-sidecar-baseline.json" --audit .github/pr241-evidence/source-parent-audit.json --initial-two .github/pr241-evidence/exact-four-test-source-pins.json --expected-dirty phase3-report --stage after-render 2>&1 | tee "$out/sidecar-after-render.log"
+          python tools/check_gameplay_report.py 2>&1 | tee "$out/report-gate.log"
+          sha256sum artifacts/phase3_budget.json > "$out/report-sha256.txt"
+      - name: Original full verifier and exact metadata closure
+        run: |
+          set -Eeuo pipefail
+          out="$RUNNER_TEMP/pr241-evidence"
+          bash tools/verify.sh 2>&1 | tee "$out/verify.log"
+          python .github/pr241-evidence/sidecar_guard.py verify "$out/actual-sidecar-baseline.json" --audit .github/pr241-evidence/source-parent-audit.json --initial-two .github/pr241-evidence/exact-four-test-source-pins.json --expected-dirty phase3-report --stage after-verifier 2>&1 | tee "$out/sidecar-after-verifier.log"
+          sha256sum -c "$out/report-sha256.txt"
+          python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())' > "$out/render-inputs-after-verifier.txt"
+          cmp "$out/render-inputs-before.txt" "$out/render-inputs-after-verifier.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr241-current-source-phase3-actual-proof
+          path: |
+            artifacts/phase3/
+            artifacts/phase3_budget.json
+            ${{ runner.temp }}/pr241-evidence/
+          if-no-files-found: error
+          retention-days: 2
