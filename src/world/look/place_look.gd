@@ -78,7 +78,7 @@ var shown := []	# its sun or its moon as it is this moment: colour, strength, wh
 # The story's other hours. Each is the place's own sky with the light come round: what the sun's colour and strength, the
 # air and the glow along the horizon (blaze: on the sun's side) are multiplied by or given, for phones and for desktop.
 const HOURS := {
-	"dusk":{"disc":Vector3(.085,.036,.012),"sun":[Color(1.,.70,.46),Color(1.,.62,.36)],"power":[.74,.72],"air":[Vector3(.27,.26,.33),Vector3(.33,.32,.41)],"glow":[Vector3(.020,.008,.004),Vector3(.030,.012,.006)],"under":.7,"blaze":[Vector3(.62,.27,.07),Vector3(.80,.34,.08)]},
+	"dusk":{"disc":Vector3(.085,.036,.012),"sun":[Color(1.,.70,.46),Color(1.,.80,.62)],"power":[.74,.72],"air":[Vector3(.27,.26,.33),Vector3(.33,.32,.41)],"glow":[Vector3(.020,.008,.004),Vector3(.030,.012,.006)],"under":.7,"blaze":[Vector3(.62,.27,.07),Vector3(.55,.25,.08)]},
 	"moon":{"air":[Vector3(.040,.053,.086),Vector3(.092,.122,.190)],"glow":[Vector3.ZERO,Vector3.ZERO],"under":.35},
 	"dawn":{"sun":[Color(1.,.96,.90),Color(1.,.94,.86)],"power":[.95,.95],"air":[],"glow":[Vector3(.040,.020,.008),Vector3(.050,.025,.010)],"under":1.}}
 const MOONLIGHT := Color(.66,.77,1.)

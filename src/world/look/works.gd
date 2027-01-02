@@ -30,6 +30,9 @@ var scrap: ShaderMaterial
 var wreck: ShaderMaterial
 var meshes := {}
 var flames: Array[OmniLight3D] = []
+# A fire carries further once the sun is off it. looks.gd sets it with the hour.
+static var dark := 0.
+var was_dark := 0.
 var clock := 0.
 
 
@@ -363,6 +366,10 @@ func go_on() -> void:
 
 func _process(delta: float) -> void:
 	clock += delta
+	if was_dark!=dark:
+		for lamp in flames:
+			lamp.omni_range *= (1.+.5*dark)/(1.+.5*was_dark)
+		was_dark = dark
 	for i in flames.size():
 		var t := clock*9.+i*13.7
-		flames[i].light_energy = flames[i].get_meta("bright")*(.82+.13*sin(t)+.09*sin(t*2.63+1.)+.05*sin(t*5.1))
+		flames[i].light_energy = flames[i].get_meta("bright")*(1.+1.3*dark)*(.82+.13*sin(t)+.09*sin(t*2.63+1.)+.05*sin(t*5.1))
