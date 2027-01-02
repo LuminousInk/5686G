@@ -10,6 +10,8 @@ var slot := RELIEF_SLOT
 var owed := false
 var retry_at := 0
 var write_failed := false
+# True once this session has written or read the slot. Until then it may hold somebody's older game.
+var mine := false
 
 
 func _init(session) -> void:
@@ -91,7 +93,15 @@ func save_game() -> bool:
 	ok = ok and DirAccess.rename_absolute(ProjectSettings.globalize_path(temp),ProjectSettings.globalize_path(slot))==OK
 	write_failed = not ok
 	owed = owed and not ok
+	mine = mine or ok
 	return ok
+
+
+# The phone is putting the game away and may never bring it back. Keep what was done since the last checkpoint,
+# but never over an older game, and never in the middle of a fight.
+func put_away() -> void:
+	if mine and game.hud.threats(game).is_empty():
+		save_game()
 
 
 # A wave won at the wheel cannot be saved there; wait until the driver
@@ -203,6 +213,7 @@ func restore(text: String, legacy := false, temple := false) -> bool:
 	game.director.resume()
 	if game.watch:
 		game.watch.restored()
+	mine = true
 	return true
 
 
