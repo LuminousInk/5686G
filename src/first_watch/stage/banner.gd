@@ -18,6 +18,7 @@ func build(k: Kit) -> void:
 	k.tube(self,Vector3(.044,.31,0),Vector3(.044,3.797,0),.006,k.ROPE)
 	k.tube(self,Vector3(-.082,.64,0),Vector3(.082,.64,0),.016,k.TRIM,.63)
 	k.tube(self,Vector3.ZERO,Vector3.UP*.367,.092,k.IRON,.52,.64)
+	k.weld(self)
 	k.solid(self,Vector3(0,.9,0),Vector3(.116,1.8,.116))
 	paint.size = Vector2i(576,352)
 	paint.transparent_bg = false

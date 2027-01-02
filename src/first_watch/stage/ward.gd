@@ -24,6 +24,7 @@ func pitch(kit: Kit) -> void:
 	_spars()
 	_mattress()
 	_supplies()
+	k.weld(self)
 	amber = k.lamp(self,Vector3(-1.02,1.49,.12),"ffb467",4.5,4.9)
 	k.lamp(self,Vector3(.93,1.62,-.78),"ffe2af",1.28,2.6)
 	k.lamp(self,Vector3(-.35,1.98,1.81),"95c9ff",1.03,3.3)
@@ -123,12 +124,14 @@ func _mattress() -> void:
 		k.block(cot,Vector3(0,.534,z),Vector3(.857,.203,.012 if z<.6 else .036),"b39968")
 	k.solid(cot,Vector3(0,.264,0),Vector3(.858,.53,2.1))
 	k.shadow(cot,Vector3.ZERO,1.6,3.05)
+	k.weld(cot)
 	tray = k.pivot(self,"Tray",Vector3(.259,.823,-.254),.17)
 	k.block(tray,Vector3(0,-.165,0),Vector3(.312,.311,.257),k.OAK,0,.023)
 	k.block(tray,Vector3.ZERO,Vector3(.31,.027,.201),"9facab",.87,.012)
 	for side in [-1.,1.]:
 		k.block(tray,Vector3(.147*side,.023,0),Vector3(.013,.036,.193),k.STEEL,.7,.006)
 		k.block(tray,Vector3(0,.023,.093*side),Vector3(.291,.036,.013),k.STEEL,.7,.006)
+	k.weld(tray)
 
 
 func _supplies() -> void:
@@ -149,6 +152,7 @@ func _supplies() -> void:
 		var pad := k.block(table,Vector3(0,.838+i*.045,.488),Vector3(.316,.066,.234),k.IVORY,0,.031)
 		pad.rotation.y = sin(i*.21)*.2
 	k.prop(table,"case",Vector3(0,.007,0),PI/2)
+	k.weld(table)
 	k.prop(self,"case",Vector3(1.28,0,1.25),.083)
 	k.prop(self,"case",Vector3(1.33,.406,1.26),-.082)
 	k.lantern(self,Vector3(1.35,.814,1.17))
