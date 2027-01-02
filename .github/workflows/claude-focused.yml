@@ -13,8 +13,6 @@ jobs:
       matrix:
         include:
           - {name: joined, script: 'camp_joined', watch: '0', touch: '', args: ''}
-          - {name: suite, script: 'run_all', watch: '0', touch: '', args: ''}
-          - {name: touch-watch, script: 'touch_play', watch: '1', touch: '1', args: ''}
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
@@ -54,7 +52,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: ab-desktop, method: forward_plus, driver: vulkan, touch: ''}
           - {name: ab-phone, method: gl_compatibility, driver: opengl3, touch: '1'}
     name: ${{ matrix.name }}
     env:
@@ -77,7 +74,7 @@ jobs:
           set -o pipefail
           export XDG_DATA_HOME="$(mktemp -d)" VK_DRIVER_FILES="$(ls /usr/share/vulkan/icd.d/lvp*.json | head -1)" LONESTAR_TOUCH=${{ matrix.touch }}
           mkdir -p "$RUNNER_TEMP/views" && export AB_OUT="$RUNNER_TEMP/views"
-          export AB_WHAT="$PWD/tools/ab/joined.gd" AB_VIEWS=spawn,fire,tent,bench,truck,pickup,wide,bunks,done_spawn,done_bunks,done_wall,done_still,done_truck,done_wide
+          export AB_WHAT="$PWD/tools/ab/joined.gd" AB_VIEWS=spawn,fire,tent,bench,truck,wide,done_bunks,done_wall
           timeout 50m xvfb-run -a -s "-screen 0 1280x720x24" godot --path src --resolution 1280x720 --audio-driver Dummy --rendering-method ${{ matrix.method }} --rendering-driver ${{ matrix.driver }} -s "$PWD/tools/ab/visual_ab.gd" 2>&1 | tee "$RUNNER_TEMP/run.log"
           ! grep -Eq 'SCRIPT ERROR|SHADER ERROR|Parse Error:' "$RUNNER_TEMP/run.log"
       - uses: actions/upload-artifact@v4

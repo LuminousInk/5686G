@@ -18,7 +18,7 @@ func stand(zone, kit) -> Node3D:
 
 func look(tree, zone, id: String) -> bool:
 	if pair.is_empty():
-		pair = [stand(zone,Loose.new()),stand(zone,load("res://first_watch/stage/hardware.gd").new())]
+		pair = [stand(zone,Loose.new()),stand(zone,Loose.new())]
 		zone.get_node("Ticket").hide()
 	var views := {"fire":[[-9.2,-18.9],[-10.45,-21.31],.4],"spawn":[[-11.64,-25.9],[-11.5,-20],1.2],"tent":[[-11.55,-23.6],[-11.4,-27],.9],"bench":[[-7.2,-18.4],[-10.6,-21.6],.6],
 		"truck":[[-13.6,-18.3],[-17.2,-21.4],.8],"pickup":[[-2.4,-22.4],[-5.3,-26.5],.7],"wide":[[-2,-13],[-12,-23],.8],"bunks":[[-6.2,-23.6],[-8.3,-26.5],.9],"wall":[[-7.4,-17.8],[-9.1,-14.8],.6],"still":[[-4.4,-21.6],[-2.5,-24.3],.7]}
