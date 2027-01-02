@@ -91,14 +91,17 @@ func stand_in(id: String, packed: PackedScene, person: Node3D) -> void:
 		facing = group.global_basis
 	var kit: Node = packed.instantiate()
 	var source: MeshInstance3D = kit.find_child(id,true,false)
-	var node := MeshInstance3D.new()
-	node.name = id.capitalize()
-	node.mesh = source.mesh
-	node.material_override = scrap
-	node.lod_bias = 2. if phone else 3.
-	node.visibility_range_end = 70. if phone else 110.
-	add_child(node)
-	node.global_transform = Transform3D(facing.orthonormalized(),person.global_position)
+	# Close up, the figure is drawn whole: a coarser one loses the face first.
+	for far in [false,true]:
+		var node := MeshInstance3D.new()
+		node.name = id.capitalize()+("Far" if far else "")
+		node.mesh = source.mesh
+		node.material_override = scrap
+		node.lod_bias = 2. if far else 100.
+		node.visibility_range_begin = 24. if far else 0.
+		node.visibility_range_end = (70. if phone else 110.) if far else 24.
+		add_child(node)
+		node.global_transform = Transform3D(facing.orthonormalized(),person.global_position)
 	kit.free()
 
 
