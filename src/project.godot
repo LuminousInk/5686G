@@ -32,10 +32,6 @@ storm={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
-look_dark={
-"type": "float",
-"value": 1.0
-}
 
 [autoload]
 DialogueManager="*res://addons/dialogue_manager/dialogue_manager.gd"

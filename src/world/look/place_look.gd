@@ -74,10 +74,15 @@ var seen := {}
 var lamps: Array[Light3D] = []
 var inside := false
 var bright := false	# its own sky is up
-var shine := []	# its sun or its moon: colour, strength, where it stands
+var shown := []	# its sun or its moon as it is this moment: colour, strength, where it stands
+# The story's other hours. Each is the place's own sky with the light come round: what the sun's colour and strength, the
+# air and the glow along the horizon (blaze: on the sun's side) are multiplied by or given, for phones and for desktop.
+const HOURS := {
+	"dusk":{"disc":Vector3(.085,.036,.012),"sun":[Color(1.,.70,.46),Color(1.,.62,.36)],"power":[.74,.72],"air":[Vector3(.27,.26,.33),Vector3(.33,.32,.41)],"glow":[Vector3(.020,.008,.004),Vector3(.030,.012,.006)],"under":.7,"blaze":[Vector3(.62,.27,.07),Vector3(.80,.34,.08)]},
+	"moon":{"air":[Vector3(.040,.053,.086),Vector3(.092,.122,.190)],"glow":[Vector3.ZERO,Vector3.ZERO],"under":.35},
+	"dawn":{"sun":[Color(1.,.96,.90),Color(1.,.94,.86)],"power":[.95,.95],"air":[],"glow":[Vector3(.040,.020,.008),Vector3(.050,.025,.010)],"under":1.}}
 const MOONLIGHT := Color(.66,.77,1.)
 const MOON := [.20,.30]	# how strong it is, on phones and on desktop
-const NIGHT_AIR := [Vector3(.040,.053,.086),Vector3(.092,.122,.190)]
 var turn := 1.	# how far the sky has come round from the one before; see from_before()
 var was := {}
 var air: ShaderMaterial
@@ -636,8 +641,7 @@ func dim(lamp: Light3D, day: bool) -> void:
 
 func enter() -> void:
 	inside = true
-	if world.look.by!="story":
-		light_up()
+	light_up()
 
 
 # The look's own sky, sun and lens, in place of the game's. Deep in the story's night the same clouds hang under a moon.
@@ -657,38 +661,52 @@ func light_up() -> void:
 	day.tod.set_process(false)
 	day.environment = picture(shared)
 	day.camera_attributes = null
-	var moon: bool = world.look.by=="moon"
-	light.light_color = Color(1.,sun.y/sun.x,sun.z/sun.x).linear_to_srgb() if not moon else MOONLIGHT
-	light.light_energy = sun.x*1.75 if not moon else MOON[1]
-	light.global_basis = Basis.looking_at(-sun_at.normalized())
+	var by: String = world.look.by
+	var now: Dictionary = HOURS.get(by,{})
+	var set_by := 0 if phone else 1
+	light.light_color = phone_sun[0] if phone else Color(1.,sun.y/sun.x,sun.z/sun.x).linear_to_srgb()
+	light.light_energy = phone_sun[1] if phone else sun.x*1.75
+	if by=="moon":
+		light.light_color = MOONLIGHT
+		light.light_energy = MOON[set_by]
+	elif now:
+		light.light_color *= now.sun[set_by]
+		light.light_energy *= now.power[set_by]
+	light.global_basis = Basis.looking_at(-stands().normalized())
 	# A sun with a width would be truer, but the soft search takes in the whole mile the light looks through: lit walls
 	# came out speckled and the ground lost its shadows.
 	light.light_angular_distance = 0.
-	if phone:
-		light.light_color = phone_sun[0] if not moon else MOONLIGHT
-		light.light_energy = phone_sun[1] if not moon else MOON[0]
-	else:
+	if not phone:
 		light.directional_shadow_blend_splits = true
 		shade(light)
-	if not moon:
+	if by in ["sun","dawn"]:
 		for lamp in lamps:
 			if is_instance_valid(lamp):
 				dim(lamp,true)
-	skyline(0. if moon else 1.)
+	skyline(0. if by=="moon" else 1.)
 	GameSettings.grade_exterior(world.game)
-	shine = [light.light_color,light.light_energy,light.global_basis]
+	shown = [light.light_color,light.light_energy,light.global_basis]
 	from_before()
 
 
-# The story turns its clock a little at a time, and each turn puts the game's own sun back.
+# Low in the same quarter at dusk, and across from it in the morning. The moon has the afternoon sun's place.
+func stands() -> Vector3:
+	match world.look.by:
+		"dusk": return Vector3(sun_at.x,.13,sun_at.z)
+		"dawn": return Vector3(-sun_at.x,sun_at.y*.9,-sun_at.z)
+	return sun_at
+
+
+# The story turns its clock a little in every frame, and each turn puts the game's own sun back. This answers it, last
+# thing before the frame is drawn.
 func keep_sun() -> void:
 	var day: Sky3D = world.daylight
 	day.environment.ambient_light_energy = 1.
-	if turn<1. or is_equal_approx(day.sun.light_energy,shine[1]) and day.sun.global_basis.is_equal_approx(shine[2]):
+	if is_equal_approx(day.sun.light_energy,shown[1]) and day.sun.global_basis.is_equal_approx(shown[2]) and day.sun.light_color.is_equal_approx(shown[0]):
 		return
-	day.sun.light_color = shine[0]
-	day.sun.light_energy = shine[1]
-	day.sun.global_basis = shine[2]
+	day.sun.light_color = shown[0]
+	day.sun.light_energy = shown[1]
+	day.sun.global_basis = shown[2]
 
 
 # Driving from one sky into the next, the light comes round in a few seconds instead of in one frame.
@@ -706,6 +724,8 @@ func from_before() -> void:
 	air.set_shader_parameter("was_sky",was.sky)
 	air.set_shader_parameter("was_cast",was.cast)
 	air.set_shader_parameter("was_under",was.under)
+	air.set_shader_parameter("was_spin",was.spin)
+	air.set_shader_parameter("was_blaze",was.blaze)
 	ease_in()
 
 
@@ -723,7 +743,13 @@ func ease_in() -> void:
 	var light: DirectionalLight3D = world.daylight.sun
 	light.light_color = was.sun[0].lerp(was.to_sun[0],t)
 	light.light_energy = lerpf(was.sun[1],was.to_sun[1],t)
-	light.global_basis = Basis(was.sun[2].slerp(was.to_sun[2],t))
+	if was.spin==air.get_shader_parameter("spin"):
+		light.global_basis = Basis(was.sun[2].slerp(was.to_sun[2],t))
+	else:
+		# From one side of the sky to the other: the one goes out before the other comes up.
+		light.light_energy *= absf(2.*t-1.)
+		light.global_basis = Basis(was.sun[2] if t<.5 else was.to_sun[2])
+	shown = [light.light_color,light.light_energy,light.global_basis]
 	# Each new sky is filtered for its light again, so it moves in steps.
 	if turn>=1. or floori(turn*(20. if not phone else 6.))!=before_now or turn<=step*1.5:
 		air.set_shader_parameter("turn",t)
@@ -733,7 +759,7 @@ func ease_in() -> void:
 func remember() -> Dictionary:
 	var e: Environment = world.daylight.environment
 	var light: DirectionalLight3D = world.daylight.sun
-	return {"time":Time.get_ticks_msec(),"sky":maps[sky_map],"cast":air.get_shader_parameter("cast"),"under":air.get_shader_parameter("under"),"sun":[light.light_color,light.light_energy,light.global_basis.get_rotation_quaternion()],
+	return {"time":Time.get_ticks_msec(),"sky":maps[sky_map],"cast":air.get_shader_parameter("cast"),"under":air.get_shader_parameter("under"),"spin":air.get_shader_parameter("spin"),"blaze":air.get_shader_parameter("blaze"),"sun":[light.light_color,light.light_energy,light.global_basis.get_rotation_quaternion()],
 		"air":{"fog_light_color":e.fog_light_color,"fog_density":e.fog_density,"fog_light_energy":e.fog_light_energy,"tonemap_exposure":e.tonemap_exposure,"adjustment_saturation":e.adjustment_saturation}}
 
 
@@ -811,12 +837,17 @@ func picture(from: Environment) -> Environment:
 	air.shader = preload("res://world/look/air.gdshader")
 	air.set_shader_parameter("open_sky",maps[sky_map])
 	air.set_shader_parameter("lift",1. if phone else lift)
-	var moon: bool = world.look.by=="moon"
-	air.set_shader_parameter("sun_colour",sun if not moon else Vector3(.018,.020,.022))
-	air.set_shader_parameter("stars",1. if moon else 0.)
+	var by: String = world.look.by
+	var now: Dictionary = HOURS.get(by,{})
+	var set_by := 0 if phone else 1
+	var tint: Vector3 = now.air[set_by] if now and now.air else Vector3.ONE
+	air.set_shader_parameter("sun_colour",sun*now.get("disc",Vector3.ONE) if by!="moon" else Vector3(.018,.020,.022))
+	air.set_shader_parameter("stars",1. if by=="moon" else 0.)
 	air.set_shader_parameter("phone_power",phone_power)
-	air.set_shader_parameter("cast",cast if not moon else NIGHT_AIR[0 if phone else 1])
-	air.set_shader_parameter("under",under if not moon else under*.35)
+	air.set_shader_parameter("cast",cast*tint)
+	air.set_shader_parameter("under",under*now.under+now.glow[set_by] if now else under)
+	air.set_shader_parameter("blaze",now.blaze[set_by] if now.has("blaze") else Vector3.ZERO)
+	air.set_shader_parameter("spin",.5 if by=="dawn" else 0.)
 	var dome := Sky.new()
 	dome.sky_material = air
 	dome.radiance_size = Sky.RADIANCE_SIZE_128 if phone else Sky.RADIANCE_SIZE_256
@@ -854,9 +885,9 @@ func picture(from: Environment) -> Environment:
 		e.adjustment_contrast = 1.06
 		e.adjustment_saturation = 1.
 		e.fog_light_energy = .62
-	if moon:
-		var far: Vector3 = NIGHT_AIR[0 if phone else 1]
-		e.fog_light_color = Color(far.x,far.y,far.z).linear_to_srgb() if phone else Color(haze[0].r*far.x,haze[0].g*far.y,haze[0].b*far.z)
+	if tint!=Vector3.ONE:
+		var far := Color(tint.x,tint.y,tint.z)
+		e.fog_light_color = haze[0]*far.linear_to_srgb() if phone else haze[0]*far
 	e.ssr_enabled = false
 	e.ssao_enabled = not phone and world.look.fill==2
 	e.ssao_radius = 1.6

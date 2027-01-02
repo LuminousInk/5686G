@@ -317,17 +317,17 @@ func run() -> void:
 	# At night the place is the same place, under a moon.
 	var hour: float = world.daylight.current_time
 	var pieces: int = look.held.get_child_count() if is_instance_valid(look.held) else 0
-	var noon: float = look.shine[1]
+	var noon: float = look.shown[1]
 	world.daylight.current_time = 18.1
-	await tick(world,at,3)
-	check(look.inside and not look.bright and world.daylight.environment==look.shared and not world.look.country.bright,"at dusk its sky steps aside for the story's")
+	await tick(world,at,160)
+	check(look.inside and look.bright and world.look.by=="dusk" and world.daylight.sun.global_basis.z.y<.3 and not world.look.country.bright,"at dusk its sun stands low")
 	world.daylight.current_time = 20.
 	await tick(world,at,160)
 	check(look.bright and world.daylight.sun.light_energy<noon*.5 and world.daylight.environment!=look.shared,"at night there is a moon over it")
 	check(world.terrain.material==look.soil and (not is_instance_valid(look.held) or look.held.visible and look.held.get_child_count()>=pieces),"and the ground and all that stands on it stay")
 	check(nights.keys().all(func(lamp): return not is_instance_valid(lamp) or is_equal_approx(lamp.light_energy,nights[lamp])),"with the lamps up")
 	world.daylight.current_time = hour
-	await tick(world,at,160)
+	await tick(world,at,200)
 	check(look.inside and look.bright and is_equal_approx(world.daylight.sun.light_energy,noon),"and the day brings its sun back")
 	# A long way off all it has read is let go. The way back reads it in again, whole.
 	var whole := [look.held.get_child_count(),look.things.size(),look.cards.size(),look.maps.size()]

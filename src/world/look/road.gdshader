@@ -1,6 +1,5 @@
 shader_type spatial;
 render_mode cull_disabled;
-global uniform float look_dark;	// the story's night: see looks.gd
 // The highway's own ribbon, in the same old asphalt as the ground maps. UV.x is metres from the middle of the road, UV.y metres along it.
 // COLOR is the tint the ribbon was laid with: line paint is the only thing on it brighter than tar.
 uniform sampler2D road : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -82,7 +81,6 @@ void fragment() {
 	dirt = mix(dirt,vec3(.17,.16,.145)*(.6+.7*mid.r),steep);
 	c = mix(c,dirt,off)*(.88+.24*wide.b);
 	ALBEDO = shown(c);
-	ALBEDO *= look_dark;
 	vec2 n = mix((rn.rg-.5)*(1.-.7*blown),(en.rg-.5)*1.1,off)*2.;
 	n *= 1.-.6*patch_;
 	ROUGHNESS = mix(mix(rn.b-.10*wheel-.12*oil,.95,blown),en.b,off);

@@ -173,30 +173,39 @@ func run() -> void:
 	var again: Array = look.verges.find_children("*","MeshInstance3D",true,false).map(func(thing): return [thing.name,thing.global_position.snapped(Vector3.ONE*.01)])
 	check(first==again,"and it lies the same way next time")
 
-	# The story turns the clock. Its dusk has its own light; deep in the night the look hangs up a moon. Everything that
-	# is a thing stays what it was.
+	# The story turns the clock: an evening, a night under a moon, and a morning that stays. Everything that is a thing
+	# stays what it was.
 	var clock: float = day.current_time
 	var dressed: int = look.tended.size()
-	var noon: float = look.shine[1]
+	var noon: float = look.shown[1]
+	var high: float = look.shown[2].z.y
 	day.current_time = 18.1
-	await tick(world,at,2)
-	check(not look.bright and day.environment==sky and day.camera_attributes==sun[3],"at dusk the sky, the sun and the lens are the story's own")
-	check(day.sun.light_energy<noon*.5 and day.sun.global_basis.z.y<.1,"and the afternoon's sun doesn't stay up in it (%.2f)" % day.sun.light_energy)
-	check(world.look.shared_sky()==sky and world.look.dimmed<1.,"the weather goes on in that sky, and things are darker")
-	day.current_time = 20.
 	await tick(world,at,160)	# the light comes round in two seconds
-	check(look.bright and world.look.by=="moon" and day.sun.light_energy<noon*.5 and day.sun.global_basis.z.y>0. and world.look.dimmed==1.,"at night there is a moon, and it is no second sun (%.2f, %.2f by day)" % [day.sun.light_energy,noon])
+	check(look.bright and world.look.by=="dusk" and day.environment!=sky and day.environment.sky.sky_material.shader==preload("res://world/look/air.gdshader"),"at dusk it is the same sky")
+	check(day.sun.light_energy<noon*.8 and day.sun.global_basis.z.y>0. and day.sun.global_basis.z.y<high*.6,"with a low sun (%.2f of %.2f, %.2f up)" % [day.sun.light_energy,noon,day.sun.global_basis.z.y])
+	day.current_time = 20.
+	await tick(world,at,160)
+	check(look.bright and world.look.by=="moon" and day.sun.light_energy<noon*.5 and day.sun.global_basis.z.y>0.,"at night there is a moon, and it is no second sun (%.2f, %.2f by day)" % [day.sun.light_energy,noon])
 	check(walls.shader==preload("res://world/cities/masonry.gdshader") and walls.get_shader_parameter("daylight")==0.,"with the lit windows of the cities")
 	# hours.gd sets the clock and the shade again and again while the story runs.
 	day.current_time = 20.1
 	day.ambient_energy = .5
-	await tick(world,at,1)
-	check(is_equal_approx(day.sun.light_energy,look.shine[1]) and day.environment.ambient_light_energy==1.,"and it stays when the clock moves on")
+	world.look._process(.016)
+	check(is_equal_approx(day.sun.light_energy,look.shown[1]) and day.environment.ambient_light_energy==1.,"and it stays when the clock moves on")
 	check(look.inside and not look.ribbons.is_empty() and world.terrain.material.get("_shader_parameters").land==1. and look.tended.size()>=dressed,"the road, the ground and the rocks stay")
 	check(look.verges.stood==things.size(),"and so do the cars beside it")
+	# On its way to the morning the clock runs back through the afternoon.
+	for hour: float in [17.,16.6,16.2,15.8]:
+		day.current_time = hour
+		await tick(world,at,1)
+	check(world.look.by!="sun","the night doesn't turn to afternoon on the way to morning")
+	day.current_time = 7.6
+	await tick(world,at,160)
+	var east: Vector3 = day.sun.global_basis.z
+	check(look.bright and world.look.by=="dawn" and day.sun.light_energy>noon*.8 and east.y>.2 and east.x>0. and walls.get_shader_parameter("daylight")==1.,"the morning after Act One has its full light, from the east")
 	day.current_time = clock
 	day.ambient_energy = .83
-	await tick(world,at,160)
+	await tick(world,at,200)
 	check(look.inside and look.bright and world.look.by=="sun" and is_equal_approx(day.sun.light_energy,noon),"and by day its sun comes back")
 
 	# The stops by the road: one of each kind, and the one with a shop in it.
