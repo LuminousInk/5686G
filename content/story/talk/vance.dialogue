@@ -73,8 +73,11 @@ Vance: Is it sealed? It is. You carried it past Cass Wheelock without selling it
 - Not yet. Something's come up. => END
 
 ~ give
-do story.apply("triage_give")
-Vance: Forty sulfa. Morphine. The lollipops, even. I'm going to need a minute, and I'm going to call it inventory.
+do story.handoff_triage_case("triage_give")
+if story.triage_handoff_succeeded()
+	Vance: Forty sulfa. Morphine. The lollipops, even. I'm going to need a minute, and I'm going to call it inventory.
+else
+	Vance: No handoff. I need the case here and room for fifteen caps.
 => END
 
 ~ sew

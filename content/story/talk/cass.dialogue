@@ -64,6 +64,9 @@ Cass: But if you meant it for your doctor at the yard, that's your call. I'm off
 - It belongs to the clinic. => END
 
 ~ sell
-do story.apply("triage_sell")
-Cass: Pleasure. If that doctor asks, I'm not her.
+do story.handoff_triage_case("triage_sell")
+if story.triage_handoff_succeeded()
+	Cass: Pleasure. If that doctor asks, I'm not her.
+else
+	Cass: No sale. I need the case and room in your pockets for ninety caps.
 => END
