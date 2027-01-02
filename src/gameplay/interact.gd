@@ -83,6 +83,8 @@ func focus() -> String:
 		return RandyInteraction.hint(game)
 	if is_scarlet(body):
 		return "Talk to Scarlet"
+	if is_cutter(body):
+		return "Talk to Cutter Rawls"
 	if body and body.has_meta("asset_tag") and body.has_meta("label"):
 		if body.get_meta("asset_tag")=="prop.reactor_core":
 			return "Check "+body.get_meta("label")
@@ -201,6 +203,8 @@ func use() -> bool:
 func talk(body: Node3D) -> bool:
 	if is_scarlet(body):
 		return game.conversation.start("scarlet",body)
+	if is_cutter(body):
+		return game.conversation.start("cutter_rawls",body)
 	var page: Array = body.spec.get("talk",[body.spec.id,"start"]) if body is Person else [body.get_meta("person"),"start"]
 	return game.conversation.start(page[0],body,page[1])
 
@@ -213,3 +217,8 @@ static func is_scarlet(body: Node) -> bool:
 # "Talk to a woman with a cart", but "Talk to Jo Baca".
 static func casual(name: String) -> String:
 	return name[0].to_lower()+name.substr(1) if name.get_slice(" ",0) in ["A","An","The"] else name
+
+
+# Authored Comanche leader at Nuk-ee's, not Dutch or a regional model substitute.
+static func is_cutter(body: Node) -> bool:
+	return body is StaticBody3D and body.get_meta("asset_tag","")=="npc.cutter_rawls" and body.get_meta("instance_id","")=="nukees_cutter_rawls_130" and body.get_meta("sector_id","")=="nukees"

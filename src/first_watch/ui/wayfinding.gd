@@ -83,6 +83,11 @@ func update(delta: float) -> void:
 	elif record.day>1 and not record.visited and not record.tracked and record.route in ConvoyState.CREW and Prefs.options.guidance and not game.hud.has_live_side_goal(game):
 		# Existing world marker only: do not add a second Day2 HUD label or mutate the saved route.
 		pin = record.route
+	# Keep the one existing campfire marker and all selected lead/work pins.
+	# Only the optional live Day 1 gate defence changes the fire's wording.
+	if pin=="fire" and Prefs.options.guidance and game.director.first_watch_defense_due():
+		var unheard: int = ConvoyState.CREW.size()-record.heard.size()
+		guidance_hint = ("%d lead%s left / Fire: defend or rest" % [unheard,"" if unheard==1 else "s"]) if unheard>0 else "Fire: defend the gate or rest"
 	if position_3d.is_finite():
 		position_3d = Vector3.INF
 	if pin and Prefs.options.guidance and not game.car.driving:

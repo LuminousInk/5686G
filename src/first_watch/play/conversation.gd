@@ -46,9 +46,18 @@ func _next() -> void:
 		return
 	if line!="answer":
 		answers.ask = w.book.leads[person].ask
+	# One follow-up after the existing authored answer: keep the original
+	# voiced lines and all other choices intact. This one is caption-only
+	# through Voice.say's existing missing-clip reading/performance timing.
+	if line=="answer" and w.book.leads[person].has("motive_ask") and w.book.leads[person].has("motive"):
+		answers.reason = w.book.leads[person].motive_ask
 	if line=="echo":
 		answers.again = "Tell me about the "+Cast.CLAIMS[person][3].to_lower().trim_prefix("a ")+"."
 	answers.plan = plan_label(person,w.game.convoy.route)
+	# Deacon reacts to the actual cleared gate, not a preview or a failed
+	# attempt. This remains optional and respects the existing route choice.
+	if person=="deacon" and line!="gate_report" and w.game.convoy.first_night() and w.game.story.has("raid_prologue") and w.book.leads[person].has("gate_report"):
+		answers.gate = w.book.leads[person].gate_report_ask
 	if person=="ticket":
 		answers.trade = "What do we have to trade?"
 	answers.bye = "I’ll be back."
@@ -78,6 +87,8 @@ func advance(id: String) -> void:
 	match id:
 		"again": queue = ["pitch"]
 		"ask": queue = ["answer"]
+		"reason": queue = ["motive"]
+		"gate": queue = ["gate_report"]
 		"plan":
 			if w.game.convoy.route==person:
 				close()
