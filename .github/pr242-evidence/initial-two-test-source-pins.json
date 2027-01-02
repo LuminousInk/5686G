@@ -1,0 +1,12 @@
+[
+  {
+    "sidecar": "src/tests/mabel_atomic_chili_native.gd.uid",
+    "source": "src/tests/mabel_atomic_chili_native.gd",
+    "sha": "4859dfd5c85315c7a81eee76655160bd2376d859"
+  },
+  {
+    "sidecar": "src/tests/pilot_rewire_atomic_native.gd.uid",
+    "source": "src/tests/pilot_rewire_atomic_native.gd",
+    "sha": "5f766cc626507b4e3125c8a68520818deba6b53e"
+  }
+]
