@@ -26,6 +26,7 @@ varying vec3 axis;
 varying vec3 local;
 varying float self_id;
 varying flat float foot;
+varying vec3 facing;
 
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 vec3 real(vec3 c) { return pow(max(c,0.),vec3(2.2)); }
@@ -37,6 +38,7 @@ vec3 shown(vec3 c) { return c; }
 
 void vertex() {
 	local = VERTEX;
+	facing = NORMAL;
 	self_id = fract(sin(dot(MODEL_MATRIX[3].xz,vec2(12.9898,78.233)))*437.58);
 	if (!wreck && int(round(COLOR.a*15.))==6) {
 		// Cloth stirs more the further it hangs.
@@ -58,6 +60,11 @@ void fragment() {
 	if (wreck) {
 		paint = real(texture(atlas,UV).rgb);
 		vec3 a = abs(normalize(cross(dFdx(local),dFdy(local))));
+		uv = a.y>max(a.x,a.z) ? local.xz : (a.x>a.z ? vec2(local.z,-local.y) : vec2(local.x,-local.y));
+		uv += self_id*7.;
+	} else if (loose && kind<=2) {
+		// Seen from every distance, a thinned shell would smear a map that was laid on the whole one.
+		vec3 a = abs(facing);
 		uv = a.y>max(a.x,a.z) ? local.xz : (a.x>a.z ? vec2(local.z,-local.y) : vec2(local.x,-local.y));
 		uv += self_id*7.;
 	}

@@ -202,7 +202,7 @@ func stand(root: Node3D, id: String, how: Dictionary) -> void:
 	node.mesh = meshes[id]
 	node.material_override = coat
 	node.transform = place
-	node.lod_bias = 4. if id.get_slice("_",0) in ["shred","sign","rail","pole"] else .65 if phone else .9	# the slight ones fall to pieces when they are thinned
+	node.lod_bias = 4. if id.get_slice("_",0) in ["shred","sign","rail","pole"] else .9 if phone else 2.	# the slight ones fall to pieces when they are thinned
 	var far: Array = FAR.get(id.get_slice("_",0),[170.,260.])
 	node.visibility_range_end = far[0 if phone else 1]
 	if phone and not id in CARS and id!="trailer" or id in ["shred","litter_a","litter_b"]:
