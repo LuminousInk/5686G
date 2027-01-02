@@ -26,6 +26,7 @@ var beds := {}	# grass, by square
 var groves := {}	# leaves, by square
 var crowns := {}	# every crown the road has laid, by square
 var built := {}	# id: what has been modelled of a stop by the road
+var kept := {}	# stops that stand in the owner's own models
 var models := {}	# the pieces those are put together from, by name
 var verges: Node3D	# what lies beside the road
 var laid: Object	# the terrain material that has the ground on it
@@ -122,7 +123,10 @@ func model_stops() -> void:
 			built.erase(id)
 	for number: int in world.wayside.active:
 		var anchor: Node3D = world.wayside.active[number]
-		if not built.has(anchor.get_instance_id()):
+		if not built.has(anchor.get_instance_id()) and not kept.has(anchor.get_instance_id()):
+			if anchor.find_children("*","GeometryInstance3D",true,false).any(Originals.theirs):
+				kept[anchor.get_instance_id()] = true
+				continue
 			var stop := Stop.new()
 			stop.stand(anchor,world.stops[number],number,maps,models)
 			built[anchor.get_instance_id()] = stop
@@ -143,7 +147,7 @@ func line_road(at: Vector3) -> void:
 		var smith := Stop.new()
 		var mat: ShaderMaterial = smith.coat(maps)
 		smith.free()
-		verges.setup(world,mat,leavings,func(p: Vector3) -> bool: return in_town(Vector2(p.x+world.position.x,p.z+world.position.z)))
+		verges.setup(world,mat,leavings,func(p: Vector3) -> bool: return Originals.north_road(-p.z) or in_town(Vector2(p.x+world.position.x,p.z+world.position.z)))
 var leavings := {}	# the pieces it is laid from
 
 

@@ -61,6 +61,7 @@ var walk := Vector2(-33,-79)	# the corner of the ground its test walks over, fro
 var road := false	# the highway runs through the place: its ribbon and the stops beside it are drawn to match
 # ----
 
+const Originals = preload("res://world/look/originals.gd")
 var on := true
 var world
 var phone := Picture.simple()
@@ -106,7 +107,7 @@ var patches := FastNoiseLite.new()
 
 func setup(corridor) -> void:
 	world = corridor
-	on = ProjectSettings.get_setting("lone_star/look/"+sector,true)
+	on = ProjectSettings.get_setting("lone_star/look/"+sector,true) and not Originals.owns(world,sector)
 	for id: String in [masonry[0],way[0]]+(["asphalt"] if road else []):
 		for tail in ["_a","_n"]:
 			if not id+tail in wanted:
@@ -420,6 +421,8 @@ func wayside() -> void:
 	for mile: Node3D in world.chunks.values():
 		for strip: MeshInstance3D in pavement_of(mile):
 			if strip.material_override is ShaderMaterial and strip.material_override.shader==preload("res://world/pavement.gdshader") and not ribbons.has(strip.get_instance_id()):
+				if Originals.North.country!=null and strip.material_override.get_shader_parameter("road_deck")==Originals.North.country:
+					continue
 				ribbons[strip.get_instance_id()] = [strip,strip.material_override]
 				strip.material_override = tar(strip.material_override)
 	for anchor: Node3D in world.wayside.active.values():
@@ -500,6 +503,8 @@ func unbox() -> void:
 
 # A model that stands outside the shared kit: flat paint becomes worn iron, or masonry where it is as big as a wall.
 func weather(part: GeometryInstance3D) -> void:
+	if Originals.theirs(part):
+		return
 	var many := part is MultiMeshInstance3D
 	var mesh: Mesh = part.multimesh.mesh if many else part.mesh
 	if mesh==null:
