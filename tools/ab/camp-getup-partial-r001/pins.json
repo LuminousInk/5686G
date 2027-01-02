@@ -1,0 +1,95 @@
+{
+  "B_only_test": {
+    "src/tests/camp_joined.gd": {
+      "bytes": 5372,
+      "git_blob": "e205f9fb3a81bb243bfefde2765ca80fef13a0d1",
+      "sha256": "764c2a429b65aa72633cb55fc62e3ed476cf20489a6aa7f29ea266be5f509788"
+    }
+  },
+  "base_commit": "43d75bca213275440b71f43c266a94c548c3f789",
+  "base_official_15_git_blobs": {
+    "src/actors/brain.gd": "f54390e389089a76ca16467fb23848d06965d78b",
+    "src/actors/humanoid.gd": "bbee73f84c7d05f2e0c9ab2cfc71584e39e2bb9a",
+    "src/actors/moves/ghoul.gd": "8714895c011cf626c47dc9dc47287989025bbafd",
+    "src/first_watch/play/controls.gd": "f8d1067aea5876f9f06360bfceee05c29f9dc464",
+    "src/first_watch/play/opening.gd": "6a7093131e1e2f2601e77505fc8b90405d69f31b",
+    "src/first_watch/play/watch.gd": "2d18b6b9151a0ad47c50500c18dff1f64d0898c3",
+    "src/first_watch/stage/workshop.gd": "88e3ba7b87e177763d874601362303494928423b",
+    "src/first_watch/ui/pause.gd": "900f8b7be947cfa92b0401cdd4150430d81faedc",
+    "src/first_watch/ui/wayfinding.gd": "750b099737eaafce3335dafaee7b5fcfe61a4adf",
+    "src/gameplay/front.gd": "2dfb14d09e165c599cd4d840ccd1709e9139079d",
+    "src/gameplay/hud.gd": "45dc0e7dd2f70063579821e47b1b198678e97c3d",
+    "src/gameplay/persistence.gd": "02c90159280102e78488733bf3dced5fd29db91a",
+    "src/gameplay/player_input.gd": "cd9468b6351ee17a700e8af9e5bf7d86d1205e0a",
+    "src/gameplay/thumbs.gd": "eb1183e92fc9fd57ff78afa155ac1746aaeacbd3",
+    "src/story/director.gd": "bcba2afc47c224d252afe49341ac4147a1b5ae87"
+  },
+  "base_tree": "62a6f7d85498492f49a6138528c614fb7c4c5cbe",
+  "fixtures": {
+    "src/tests/first_watch_intro_handoff_continue_native.gd": {
+      "bytes": 9010,
+      "git_blob": "0692243603632d4acb7c87049694fbc36f1fe46f",
+      "sha256": "563afbaa0c0773015dc1d2f4dd6e0432f750f679a98d2bea7f8d77122fbcd909"
+    },
+    "src/tests/ordinary_camp_getup_cost_partial.gd": {
+      "bytes": 6295,
+      "git_blob": "e3fee06e633e22155fb3bf9c500a16a4f0c11ec0",
+      "sha256": "eeecc489842b06c57313e0851194a7e0e61486d40eb51e9c6eddcf8e71977199"
+    }
+  },
+  "overlay": {
+    "A": {},
+    "B": {
+      "src/first_watch/stage/banner.gd": {
+        "bytes": 2320,
+        "git_blob": "7183815f263683aaef4b645ca21b674c65d99107",
+        "sha256": "c755ce0f5048d94ef9e95161ec0f4c31c013532cf4f15e9ed2de6a21df45c3d3"
+      },
+      "src/first_watch/stage/hardware.gd": {
+        "bytes": 9910,
+        "git_blob": "02843e5bd17a232493595e17f57dc68bce26fd99",
+        "sha256": "2dd097948f9eada733369aa30f56b1148fe83ee13a0878b7314e4082409b13df"
+      },
+      "src/first_watch/stage/hearth.gd": {
+        "bytes": 3876,
+        "git_blob": "7ea2f9ea61b948e6d785249dac6fdddd15e41407",
+        "sha256": "e40f4650817fef42499419510f541ce6486ea3dc094c060b9b800165717f9bb4"
+      },
+      "src/first_watch/stage/joined.gdshader": {
+        "bytes": 645,
+        "git_blob": "c1cba2c1d2eb3840ea3d9bf47e2e01ae3ac7a4ae",
+        "sha256": "6134524334862441c37739b3c4193d98396bc7343709b7e61bb5626ea0ec6a10"
+      },
+      "src/first_watch/stage/joined.gdshader.uid": {
+        "bytes": 19,
+        "git_blob": "7af73ba13fb8119371e36862f7b5be4ed7802cfd",
+        "sha256": "2c3fec561facef4d8c6e4045327f4ec8b5608ea3169f2c6d730934e9b5d50152"
+      },
+      "src/first_watch/stage/motor_pool.gd": {
+        "bytes": 3888,
+        "git_blob": "cbed8b88267a8f50400003b74585673f2e6a0f52",
+        "sha256": "56652627eb616a0ad701fbf158f927ad985f6f8b8735230b3258df9f603d283b"
+      },
+      "src/first_watch/stage/outfit.gd": {
+        "bytes": 3446,
+        "git_blob": "0533f340b01f9fb4884d2bffc6e05e276d2a86aa",
+        "sha256": "1f0e6565993ff900d617ae4ff7a9fd3884515ba400616a1e1971f7f0e8b7dd50"
+      },
+      "src/first_watch/stage/ward.gd": {
+        "bytes": 6406,
+        "git_blob": "0e261a90d98d66d926264d9dc761cf5fc004d02e",
+        "sha256": "c06392d4db3f659e3e2cdc74c4b68f7a9d2f3f60e6c1e9229384b61265975179"
+      },
+      "src/first_watch/stage/workshop.gd": {
+        "bytes": 18418,
+        "git_blob": "1fdbb5a61e3514347909cabc98e585209c43960a",
+        "sha256": "0167333034660e637e7efa03a27ce878c4621ac9a08b5ae993ea617dd1326687"
+      }
+    }
+  },
+  "scope": "Exact official selected Bell source A; B same nine #232. Partial ordinary New/Doc/Get up only, early feature off, no private raw, no gate, no registered story or combat claims.",
+  "source_trees": {
+    "A": "62a6f7d85498492f49a6138528c614fb7c4c5cbe",
+    "B": "cd3a488ad6ecf190ee2f22ea0f875c4a09718e11"
+  }
+}

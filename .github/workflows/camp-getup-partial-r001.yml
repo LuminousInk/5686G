@@ -1,0 +1,143 @@
+name: Camp Get-up partial current source software draw cost
+on:
+  push:
+    branches: ['review/camp-getup-partial-r001']
+    paths: ['.github/workflows/camp-getup-partial-r001.yml']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [A, B]
+    env:
+      LP_NUM_THREADS: '4'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      SIDE: ${{ matrix.side }}
+      LONESTAR_FRONT: '1'
+      LONESTAR_FIRST_WATCH: '1'
+      LONESTAR_TOUCH: '1'
+      LONESTAR_CONVOY_INTRO: '0'
+      LONESTAR_PRIVATE_RECORDED_AUDIO: '0'
+      LONESTAR_FIRST_WATCH_DEFENSE: '0'
+      LONESTAR_GHOUL_CITY_CC0_R001: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: qa
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 43d75bca213275440b71f43c266a94c548c3f789
+          path: game
+          persist-credentials: false
+      - name: Exact source overlays and immutable tree admission
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/camp"
+          python3 - <<'PY'
+          import os,json,hashlib,subprocess
+          from pathlib import Path
+          q=Path('qa/tools/ab/camp-getup-partial-r001');g=Path('game');side=os.environ['SIDE']
+          m=(q/'pins.json').read_bytes()
+          assert hashlib.sha256(m).hexdigest()=='289082c9d65de9d82cd45e6cd41eb7cab20cf9dd048a2e8380035b59a86b0575'
+          j=json.loads(m)
+          git=lambda *a:subprocess.check_output(['git','-C',str(g),*a],text=True).strip()
+          assert git('rev-parse','HEAD')==j['base_commit'] and git('write-tree')==j['base_tree'] and git('status','--porcelain')==''
+          def install(group,base,only_new=False):
+           for dest,pin in group.items():
+            raw=(q/base/dest).read_bytes()
+            assert len(raw)==pin['bytes'] and hashlib.sha256(raw).hexdigest()==pin['sha256'] and hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==pin['git_blob']
+            d=g/dest
+            assert not d.is_symlink() and (not only_new or not d.exists())
+            d.parent.mkdir(parents=True,exist_ok=True);d.write_bytes(raw)
+          install(j['overlay']['A'],'overlay/A')
+          if side=='B':install(j['overlay']['B'],'overlay/B')
+          git('add','-A')
+          assert git('write-tree')==j['source_trees'][side]
+          print('CAMP_EXACT_SOURCE_TREE',side,git('write-tree'))
+          install(j['fixtures'],'fixtures',True)
+          if side=='B':install(j['B_only_test'],'fixtures-B',True)
+          # Stage test-only files now so post-import tracked drift is visible.
+          git('add','-A')
+          (Path(os.environ['RUNNER_TEMP'])/'camp'/'test-tree.txt').write_text(git('write-tree')+'\n')
+          PY
+      - name: Official Godot 4.6.3 and software renderer
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri fonts-dejavu-core
+      - name: Actual import, native structural and ordinary physical render
+        shell: bash
+        run: |
+          set -uo pipefail
+          cd game
+          OUT="$RUNNER_TEMP/camp"
+          mkdir -p "$OUT"
+          export CAMP_RENDER_CAPTURE_DIR="$OUT"
+          export XDG_DATA_HOME="$(mktemp -d)" XDG_CONFIG_HOME="$(mktemp -d)" XDG_CACHE_HOME="$(mktemp -d)"
+          timeout 900s godot --headless --path src --rendering-method gl_compatibility --editor --import > "$OUT/import.log" 2>&1
+          ec=$?
+          echo "$ec" > "$OUT/import.exit"
+          if [[ "$ec" == 0 && "$SIDE" == B ]]; then
+            timeout 180s godot --headless --path src --rendering-method gl_compatibility -s res://tests/camp_joined.gd > "$OUT/structural.log" 2>&1
+            echo "$?" > "$OUT/structural.exit"
+          fi
+          # Partial Get-up only; no gate or whole performance qualification.
+          if [[ "$ec" == 0 ]]; then
+            export XDG_DATA_HOME="$(mktemp -d)" XDG_CONFIG_HOME="$(mktemp -d)" XDG_CACHE_HOME="$(mktemp -d)"
+            timeout 1000s xvfb-run -a -s "-screen 0 1280x720x24" godot --path src --resolution 1280x720 --fixed-fps 60 --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 -s res://tests/ordinary_camp_getup_cost_partial.gd > "$OUT/native.log" 2>&1
+            echo "$?" > "$OUT/native.exit"
+          fi
+          # Tracked source/test files must stay exactly unchanged; generated
+          # untracked UID/cache entries not part of production tree.
+          if git diff --quiet && [[ "$(git write-tree)" == "$(cat "$OUT/test-tree.txt")" ]]; then
+            echo 0 > "$OUT/post.exit"
+          else
+            git diff --stat > "$OUT/post-drift.txt"
+            echo 1 > "$OUT/post.exit"
+          fi
+          tail -20 "$OUT/native.log" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: camp-getup-partial-${{ matrix.side }}
+          path: ${{ runner.temp }}/camp
+          if-no-files-found: error
+          retention-days: 3
+  compare:
+    if: always()
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: camp-getup-partial-A
+          path: results/A
+      - uses: actions/download-artifact@v4
+        with:
+          name: camp-getup-partial-B
+          path: results/B
+      - name: Strict matched actual frame comparator
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/camp-py"
+          "$RUNNER_TEMP/camp-py/bin/python" -m pip install Pillow==13.0.0
+          "$RUNNER_TEMP/camp-py/bin/python" -c 'import PIL; assert PIL.__version__=="13.0.0"'
+          "$RUNNER_TEMP/camp-py/bin/python" tools/ab/camp-getup-partial-r001/compare.py results
