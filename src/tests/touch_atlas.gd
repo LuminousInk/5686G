@@ -41,6 +41,15 @@ func has(id: String) -> bool:
 	return t.pads.any(func(p): return p.id==id)
 
 
+func apart() -> bool:
+	for spot in t.pads:
+		for other in t.pads:
+			if spot.id<other.id and spot.at.distance_to(other.at)<(spot.r+other.r)*1.18:
+				print(spot.text," and ",other.text," overlap")
+				return false
+	return true
+
+
 func run() -> void:
 	if not await begin():
 		quit(1)
@@ -62,10 +71,7 @@ func run() -> void:
 	await ticks()
 	check(atlas.visible and paused and t.mode=="atlas","MAP opens Texas and stops the clock")
 	check(not has("T"),"nothing is picked yet, so there is nowhere to go")
-	for spot in t.pads:
-		for other in t.pads:
-			if spot.id<other.id and spot.at.distance_to(other.at)<(spot.r+other.r)*1.18:
-				check(false,"%s and %s overlap" % [spot.text,other.text])
+	check(apart(),"its buttons stand apart")
 
 	var middle: Vector2 = t.size*.5
 	var was: Vector2 = atlas.center
@@ -127,6 +133,7 @@ func run() -> void:
 	tap(1,pad("B"))
 	await ticks()
 	check(game.overview.visible and t.mode=="map","BUILD opens the yard map")
+	check(apart(),"the yard map's buttons stand apart")
 	tap(1,pad("N"))
 	await ticks()
 	check(atlas.visible and not game.overview.visible and paused,"TEXAS opens the state in its place")

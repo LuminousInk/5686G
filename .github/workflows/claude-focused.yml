@@ -12,9 +12,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - {name: atlas-stock, script: 'touch_atlas', watch: '0', touch: '1', args: ''}
           - {name: atlas-watch, script: 'touch_atlas', watch: '1', touch: '1', args: ''}
-          - {name: atlas-fold, script: 'touch_atlas', watch: '1', touch: '1', args: '-- 1280x1065'}
-          - {name: atlas-watch-small, script: 'touch_atlas', watch: '1', touch: '1', args: '-- 740x340'}
+          - {name: atlas-small, script: 'touch_atlas', watch: '0', touch: '1', args: '-- 740x340'}
+          - {name: atlas-tall, script: 'touch_atlas', watch: '0', touch: '1', args: '-- 400x860'}
+          - {name: atlas-tablet, script: 'touch_atlas', watch: '0', touch: '1', args: '-- 960x720'}
+          - {name: settle, script: 'touch_settlement', watch: '0', touch: '1', args: ''}
+          - {name: settle-small, script: 'touch_settlement', watch: '0', touch: '1', args: '-- 740x340'}
+          - {name: suite, script: 'run_all', watch: '0', touch: '', args: ''}
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4

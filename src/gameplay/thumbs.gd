@@ -187,7 +187,8 @@ func lay() -> void:
 			if not game.yard.defense.active and game.director.ready_to_ring():
 				pad("V","BELL",290,-62,44)
 			if front.hosted_ui:
-				pad("N","TEXAS",400,-62,44)
+				# Under CLOSE, as the top row is measured to fit the map's own captions.
+				pad("N","TEXAS",70,-172,44)
 		"atlas":
 			var atlas = game.corridor.atlas
 			pad("Escape","CLOSE",70,-62,44)
