@@ -153,7 +153,7 @@ func unheard_crew_available(record: ConvoyState,id: String) -> bool:
 func _draw() -> void:
 	palette()
 	var record: ConvoyState = w.game.convoy
-	var physical := Vector2(get_window().size)
+	var physical := Handset.units(get_window())
 	if size.x<=0. or size.y<=0.:
 		return
 	if physical.x<=0. or physical.y<=0.:
