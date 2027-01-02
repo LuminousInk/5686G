@@ -24,6 +24,7 @@ var stone_metres := 1.11
 var phone := Picture.simple()
 var scrap: ShaderMaterial
 var wreck: ShaderMaterial
+var meshes := {}
 var flames: Array[OmniLight3D] = []
 var clock := 0.
 
@@ -58,7 +59,7 @@ func build(relief: Callable, maps: Dictionary, packed: PackedScene) -> void:
 	for f: Array in fires:
 		burn(Vector3(f[0],ground.call(f[0],f[1])+f[2],f[1]),f[3],f[4],f[5])
 	for g: Array in glows:
-		glow(Vector3(g[0],ground.call(g[0],g[1])+g[2],g[1]),g[3],g[4])
+		glow(Vector3(g[0],ground.call(g[0],g[1])+g[2],g[1]),g[3],g[4],g[5] if g.size()>5 else Color(1.,.55,.25))
 	for spot: Array in smoke:
 		plume(Vector3(spot[0],ground.call(spot[0],spot[1]),spot[1]),Vector2(spot[2],spot[3]),spot[4])
 
@@ -112,6 +113,31 @@ func stand_in(id: String, packed: PackedScene, person: Node3D) -> void:
 		add_child(node)
 		node.global_transform = Transform3D(facing.orthonormalized(),person.global_position)
 	kit.free()
+
+
+# A modelled piece in the place of one of the kit's plain blocks, near to; the block itself still stands for it far off.
+# A slot that holds a real model of its own is left alone.
+func stand_for(id: String, packed: PackedScene, slot: Node3D, near: float, far := 0., turn := 0.) -> void:
+	if not slot.get_meta("placeholder_pending",true):
+		return
+	for part: GeometryInstance3D in slot.find_children("*","GeometryInstance3D",true,false):
+		part.visibility_range_begin = near
+		part.visibility_range_begin_margin = 0.
+	if not meshes.has(id):
+		var kit: Node = packed.instantiate()
+		for source: MeshInstance3D in kit.find_children("*","MeshInstance3D",true,false):
+			meshes[String(source.name)] = source.mesh
+		kit.free()
+	var node := MeshInstance3D.new()
+	node.name = id
+	node.mesh = meshes[id]
+	node.material_override = scrap
+	node.lod_bias = .30 if phone else .8
+	node.visibility_range_end = near if far==0. else far
+	if phone and not id in shady:
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node,true)
+	node.global_transform = slot.global_transform.orthonormalized()*Transform3D(Basis(Vector3.UP,deg_to_rad(turn)),Vector3.ZERO)
 
 
 func block(at: Transform3D, size: Vector3, middle: Vector3) -> void:
@@ -204,10 +230,10 @@ func burn(at: Vector3, size: Vector2, reek: float, sparky: bool) -> void:
 	glow(at+Vector3(0,.55,0),6.,1.1)
 
 
-func glow(at: Vector3, reach: float, strength: float) -> void:
+func glow(at: Vector3, reach: float, strength: float, tone := Color(1.,.55,.25)) -> void:
 	var lamp := OmniLight3D.new()
 	lamp.position = at
-	lamp.light_color = Color(1.,.55,.25)
+	lamp.light_color = tone
 	lamp.omni_range = reach
 	lamp.light_energy = strength*(.5 if phone else 1.)
 	lamp.shadow_enabled = false

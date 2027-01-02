@@ -34,7 +34,7 @@ func models(root: Node3D) -> Dictionary:
 			continue
 		# The Capitol swaps its flat sandbags for real ones in the same place.
 		# Some people are drawn again, where they stand.
-		if "sandbag_wall" in str(root.get_path_to(node)) or node is MultiMeshInstance3D and ["mother_superia","ironhide","hephaestus"].any(func(who): return who in str(root.get_path_to(node))):
+		if "sandbag_wall" in str(root.get_path_to(node)) or node is MultiMeshInstance3D and ["mother_superia","ironhide","hephaestus","cutter_rawls"].any(func(who): return who in str(root.get_path_to(node))):
 			continue
 		out[node.get_instance_id()] = [node.global_transform,node.visible]
 		if node is MultiMeshInstance3D:
@@ -96,9 +96,9 @@ func raiders(look, world, place: Node3D, open: Dictionary) -> void:
 	check(open.size()>8000 and cut==0,"everywhere that could be walked to still can (%d of %d, %d cut off)" % [now.size(),open.size(),cut])
 	var lane := 0
 	for z in range(0,208):
-		for x in range(56,77):
+		for x in range(roundi((33.+look.lane.x-look.lane.y)*2.),roundi((33.+look.lane.x+look.lane.y)*2.)+1):
 			lane += int(open.has(Vector2i(x,z)) and not now.has(Vector2i(x,z)))
-	check(lane==0,"ten metres of lane stay clear, end to end (%d)" % lane)
+	check(lane==0,"the %d metres of lane stay clear, end to end (%d)" % [roundi(look.lane.y*2.),lane])
 	# Every shop, door, person and thing with a use carries its tag on its body.
 	var tags := {}
 	var lost := []

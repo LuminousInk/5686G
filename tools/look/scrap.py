@@ -169,9 +169,9 @@ class Piece:
             n[i * m] = n[i * m + seg] = n[i * m] + n[i * m + seg]
         self.add(v, f, uv, tone, kind, n=n, at=at, turn=turn)
 
-    def sheet(self, w, h, tone, kind, at=(0, 0, 0), turn=None, rib=.019, pitch=.076, bend=.06, torn=.25, fine=6):
+    def sheet(self, w, h, tone, kind, at=(0, 0, 0), turn=None, rib=.019, pitch=.076, bend=.06, torn=.25, fine=6, rise=.10):
         """Corrugated iron: real ribs, a bent body, curled corners and eaten edges."""
-        nx, ny = max(8, int(w / pitch * fine)), max(6, int(h / .10))
+        nx, ny = max(8, int(w / pitch * fine)), max(6, int(h / rise))
         u, t = np.meshgrid(np.linspace(0, w, nx + 1), np.linspace(0, h, ny + 1))
         r = self.rng
         z = rib * .5 * np.sin(u / pitch * 2 * math.pi) if rib else np.zeros_like(u)
@@ -1660,12 +1660,627 @@ HORDE = {
     "fire_drum": lambda: fire_drum(2), "rubble_a": lambda: rubble(7), "rubble_b": lambda: rubble(9, 1.0, 18), "drums": lambda: drums(4), "pike": lambda: pike(3), "bones": lambda: bones(5, 6),
 }
 
+# ---- the road gang's pieces: pumps, the beaver, canopies, rigs
+
+NEON = 11
+ROUTE = ["2f4a3a", "33503f", "2c4638"]
+
+
+def words(p, text, height, deep, tone, kind, at=(0, 0, 0), turn=None, gone=()):
+    """Letters cut from sheet, standing on y = 0 and centred on x. Faces +Z. Letters in gone have fallen off."""
+    from PIL import Image, ImageDraw, ImageFont
+    from scipy import ndimage
+    font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 28)
+    full = font.getlength(text)
+    x = 0.
+    k = height / 20.5
+    for i, c in enumerate(text):
+        wide = font.getlength(c)
+        if c != " " and i not in gone:
+            im = Image.new("L", (int(wide) + 8, 40))
+            ImageDraw.Draw(im).text((4, 3), c, 255, font)
+            a = np.asarray(im, float)[::-1] / 255 > .5
+            d = np.pad(ndimage.distance_transform_edt(~a) - ndimage.distance_transform_edt(a), 1, constant_values=4.)
+            d = ndimage.gaussian_filter(d, .55)
+            vol = np.repeat(d.T[:, :, None], 3, 2)
+            vol[:, :, 0] = vol[:, :, 2] = 1.
+            v, f, n, _ = measure.marching_cubes(vol, 0., spacing=(k, k, deep))
+            v += ((x - full / 2 - 5) * k, -(40 - 3 - 26) * k, -deep)
+            tilt = p.rng.normal() * .02
+            v = (v - (0, 0, 0)) @ rot(Z, tilt).T
+            f = f[:, ::-1]
+            p.add(v, f, v[:, :2], tone, kind, n=-n if _sign(v, f, n) else n, at=at, turn=turn)
+        x += wide
+
+
+def atom(p, at, r, turn, tone, kind, thick=.012):
+    """Three orbits round a ball."""
+    t = np.linspace(0, 2 * math.pi, 41)[:-1]
+    for i in range(3):
+        e = np.column_stack([np.cos(t) * r, np.sin(t) * r * .34, np.full(40, .004 * i)]) @ rot(Z, i * math.pi / 3).T @ turn.T + np.asarray(at, float)
+        p.tube(e, thick, tone, kind, 6, closed=True)
+    p.lathe([(0, -r * .17), (r * .15, -r * .09), (r * .17, 0), (r * .15, r * .09), (0, r * .17)], tone, kind, 12, at, turn)
+
+
+def pump(seed, state=0):
+    """One island: a fat-shouldered pump with two hoses, on a kerb. 1.6 m. state 1 is opened up, state 2 is down to its frame."""
+    p = Piece(seed)
+    r = p.rng
+    body, face = [("7a2f24", "c9b48a"), ("b9a884", "6e2f26"), ("4d6a66", "c0ad86")][seed % 3]
+    p.bar((1.16, .13, .80), "8e887c", STONE, (0, .065, 0), rot(Y, r.normal() * .02), .035)
+    if state < 2:
+        p.solid(lambda g: np.maximum(np.maximum(np.abs(g[..., 0]) - (.40 - .05 * np.clip(g[..., 1] - 1.0, 0, 1)), np.abs(g[..., 2]) - .255), np.abs(g[..., 1] - .70) - .58) * .5 + .5 * (np.linalg.norm(np.maximum(np.stack([np.abs(g[..., 0]) - .34, np.abs(g[..., 1] - .70) - .52, np.abs(g[..., 2]) - .195], -1), 0), axis=-1) - .06) + .004 * np.sin(g[..., 0] * 9 + seed) * np.sin(g[..., 1] * 7), (-.48, .08, -.35), (.48, 1.36, .35), .062, body, PAINT)
+    else:
+        for x in (-.36, .36):
+            for z in (-.2, .2):
+                p.bar((.05, 1.12, .05), "4b3a30", IRON, (x, .69, z), rot(Z, r.normal() * .03))
+        for y in (.3, .75, 1.22):
+            p.bar((.05, .74, .05), "4b3a30", IRON, (0, y, .2), rot(Z, math.pi / 2)); p.bar((.05, .74, .05), "4b3a30", IRON, (0, y, -.2), rot(Z, math.pi / 2))
+        p.lathe([(0, .14), (.15, .14), (.16, .2), (.16, .5), (.10, .56), (.05, .56), (.05, .75), (0, .75)], "5c5046", IRON, 18, (-.12, 0, 0))
+        for i in range(5):
+            t = np.linspace(0, 1, 9)
+            a, b = np.array([r.uniform(-.3, .3), r.uniform(.5, 1.2), r.uniform(-.15, .15)]), np.array([r.uniform(-.4, .4), r.uniform(.15, .5), r.uniform(-.3, .3)])
+            p.tube(a + np.outer(t, b - a) + np.outer(np.sin(t * math.pi), [r.normal() * .12, .05, r.normal() * .1]), .010, ["6a1e18", "2a2622", "51603c"][i % 3], RUBBER, 5)
+    for z in (-1, 1):
+        q = rot(Y, 0 if z > 0 else math.pi)
+        if state < 2:
+            # meter window, its frame, the price flaps and the lower door
+            p.bar((.60, .34, .02), "15130f", RUBBER, q @ (0, 1.06, .262), q)
+            for y in (.885, 1.235):
+                p.bar((.03, .66, .03), "8d8577", PAINT, q @ (0, y, .275), q @ rot(Z, math.pi / 2))
+            for x in (-.315, .315):
+                p.bar((.03, .37, .03), "8d8577", PAINT, q @ (x, 1.06, .275), q)
+            for k in range(7):
+                if r.random() < .8:
+                    p.bar((.060, .085, .012), "d8ceb4", PAINT, q @ (-.225 + .075 * k, 1.125, .277), q @ rot(X, r.normal() * .1))
+            for k in range(5):
+                if r.random() < .8:
+                    p.bar((.060, .085, .012), "d8ceb4", PAINT, q @ (-.15 + .075 * k, 1.005, .277), q @ rot(X, r.normal() * .1))
+            if state == 0 or z > 0:
+                p.bar((.58, .50, .018), face, PAINT, q @ (0, .52, .262), q @ rot(Z, r.normal() * .01))
+                atom(p, q @ (0, .53, .280), .15, q, body, PAINT, .008)
+            else:
+                p.bar((.56, .48, .02), "14110e", RUBBER, q @ (0, .52, .258), q)
+                p.bar((.58, .50, .018), face, PAINT, q @ (.38, .30, .36), q @ rot(Y, .9) @ rot(Z, .25))
+        # hose: holster, loop to the ground, nozzle
+        s = z
+        t = np.linspace(0, 1, 20)
+        hang = r.uniform(.85, 1.0)
+        out = np.column_stack([s * (.42 + .20 * np.sin(t * math.pi)), 1.02 - hang * np.sin(t * math.pi) ** .8 * (1 - .35 * t) - .18 * t, z * (.02 + .16 * np.sin(t * 2.6))])
+        if r.random() < .75:
+            p.tube(out, .019, "1d1b19", RUBBER, 7)
+            p.bar((.05, .20, .07), "5f5a52", PAINT, (s * .445, .88, z * .07), rot(X, .3 * z), .012)
+            p.tube([(s * .445, .80, z * .10), (s * .45, .74, z * .15), (s * .45, .70, z * .24)], .012, "8d8577", IRON, 6)
+    if state == 0:
+        # the crown: a frosted globe with the atom on it
+        p.lathe([(.0, 1.27), (.13, 1.27), (.13, 1.31), (.09, 1.33)], "8d8577", PAINT, 18)
+        p.lathe([(0, -.055), (.10, -.05), (.145, -.02), (.145, .02), (.10, .05), (0, .055)], "d9cfb4", BONE, 22, (0, 1.455, 0), rot(X, math.pi / 2) @ rot(Z, 0))
+        for z in (-1, 1):
+            atom(p, (0, 1.455, z * .060), .095, rot(Y, 0 if z > 0 else math.pi), body, PAINT, .006)
+    else:
+        p.lathe([(.0, 1.27), (.13, 1.27), (.13, 1.31), (.09, 1.33), (.09, 1.30), (0, 1.30)], "6d5a48", IRON, 18)
+    return p
+
+
+def beaver(seed=1):
+    """The sign over Nuk-ee's: a fibreglass beaver in a welder's helmet on a lattice mast, arms wide, a fuel nozzle in one fist.
+    Eighteen metres. Faces +Z. An original figure: no cap, no roundel."""
+    p = Piece(seed)
+    r = p.rng
+    # mast, four legs inside the old sign's footprint
+    for x in (-1.55, 1.55):
+        for z in (-.75, .75):
+            p.bar((.24, 7.1, .24), "5a4338", IRON, (x, 3.5, z), None, .03)
+            p.bar((.62, .10, .62), "857d70", STONE, (x, .05, z), None, .02)
+    for i, y in enumerate((.9, 2.9, 4.9, 6.9)):
+        for z in (-.75, .75):
+            p.bar((.14, 3.1, .10), "5a4338", IRON, (0, y, z), rot(Z, math.pi / 2), .02)
+            if i < 3:
+                L = math.hypot(3.1, 2.)
+                for s in (-1, 1):
+                    p.bar((.08, L, .06), "4b3a30", IRON, (0, y + 1., z + s * .05), rot(Z, s * math.atan2(3.1, 2.)), .01)
+        for x in (-1.55, 1.55):
+            p.bar((.10, 1.5, .14), "5a4338", IRON, (x, y, 0), rot(X, math.pi / 2), .02)
+    # the name board, both faces
+    p.bar((7.2, 2.1, .46), "3a3f3c", PAINT, (0, 5.7, 1.05), None, .10)
+    words(p, "NUK-EE'S", 1.0, .10, "d6c9a6", PAINT, (0, 5.2, 1.38), None, (5,))
+    words(p, "ATOMIC TRAVEL PLAZA", .24, .05, "b7a06a", PAINT, (0, 4.74, 1.34), None, (3, 11))
+    frame = [(-3.5, 4.72), (3.5, 4.72), (3.5, 6.68), (-3.5, 6.68)]
+    for i in range(4):
+        a, b = np.array([*frame[i], 1.32]), np.array([*frame[(i + 1) % 4], 1.32])
+        for j in range(5):
+            if r.random() < .78:
+                p.tube([a + (b - a) * (j + .06) / 5, a + (b - a) * (j + .94) / 5], .032, "7dff8a", NEON, 6)
+    FUR, PALE, DARK = "6d4a2e", "b9a078", "3c2a1e"
+    mir = lambda g: np.stack([np.abs(g[..., 0]), g[..., 1], g[..., 2]], -1)
+    grip, palm = np.array([-3.15, 13.2, .9]), np.array([3.25, 14.1, .7])
+
+    def body(g):
+        m = mir(g)
+        d = ell(m, (0, 9.7, 0), (1.85, 2.55, 1.35))
+        d = blend(d, ell(m, (0, 11.6, .05), (1.50, 1.25, 1.10)), .5)
+        d = blend(d, ell(m, (1.15, 8.05, .55), (.95, 1.00, 1.10)), .35)
+        d = blend(d, limb(g, (-1.15, 11.9, .1), (-2.55, 11.9, .45), .58, .44), .3)
+        d = blend(d, limb(g, (-2.55, 11.9, .45), grip, .44, .36), .2)
+        d = blend(d, ell(g, grip, (.44, .40, .44)), .1)
+        d = blend(d, limb(g, (1.15, 11.9, .1), (2.55, 12.35, .30), .58, .44), .3)
+        d = blend(d, limb(g, (2.55, 12.35, .30), palm, .44, .34), .2)
+        d = blend(d, ell(g, palm, (.42, .46, .26)), .1)
+        for k in range(4):
+            d = blend(d, limb(g, palm + (-.24 + .16 * k, .25, 0), palm + (-.34 + .24 * k, .70, .02), .105, .085), .06)
+        return d + .018 * np.sin(g[..., 1] * 5.5 + np.sin(g[..., 0] * 3) * 1.5) * np.sin(g[..., 0] * 5 + g[..., 2] * 4)
+
+    p.solid(body, (-4., 6.9, -1.6), (4., 15.2, 2.0), .125, FUR, PAINT)
+    p.solid(lambda g: np.maximum(ell(g, (0, 9.75, .22), (1.38, 2.15, 1.24)), -g[..., 2] + .3), (-1.6, 7.4, .2), (1.6, 12.2, 1.7), .11, PALE, PAINT)
+
+    def head(g):
+        m = mir(g)
+        d = ell(m, (0, 13.7, .10), (1.28, 1.15, 1.10))
+        d = blend(d, ell(m, (.52, 13.15, .95), (.58, .46, .50)), .25)
+        d = blend(d, ell(m, (.98, 13.3, .45), (.50, .55, .55)), .25)
+        d = blend(d, ell(m, (1.12, 14.35, -.15), (.30, .36, .20)), .1)
+        d = carve(d, ell(m, (0, 12.66, 1.05), (.74, .24, .62)), .08)
+        d = carve(d, ell(m, (.47, 13.95, 1.00), (.30, .34, .26)), .06)
+        return d
+
+    p.solid(head, (-1.7, 12.2, -1.2), (1.7, 15., 1.8), .095, FUR, PAINT)
+    p.solid(lambda g: ell(mir(g), (0, 13.52, 1.44), (.30, .21, .20)), (-.4, 13.2, 1.1), (.4, 13.8, 1.8), .055, DARK, PAINT)
+    p.solid(lambda g: np.maximum(ell(g, (0, 12.72, .95), (.66, .34, .52)), g[..., 1] - 12.78), (-.8, 12.3, .3), (.8, 13.0, 1.6), .07, "5e2a22", PAINT)
+    for s in (-1, 1):
+        # two great teeth, one of them chipped, and eyes that still light
+        p.bar((.30, .62 if s < 0 else .44, .12), "d8cfae", BONE, (s * .165, 12.66 + (0 if s < 0 else .09), 1.40), rot(X, -.08), .03)
+        p.lathe([(0, .10), (.16, .07), (.24, 0), (.26, -.10)], "d9d2b8", BONE, 20, (s * .47, 13.95, .98), rot(X, math.pi / 2))
+        p.lathe([(0, .13), (.085, .10), (.10, .05)], "8dff74", NEON, 14, (s * .44, 13.97, 1.0), rot(X, math.pi / 2))
+        p.tube([(s * .60, 13.08, 1.35), (s * 1.3, 13.02, 1.55), (s * 1.9, 12.80, 1.50)], .022, DARK, IRON, 5); p.tube([(s * .60, 13.20, 1.35), (s * 1.3, 13.28, 1.58), (s * 1.95, 13.25, 1.55)], .022, DARK, IRON, 5)
+        # feet
+        p.solid(lambda g, s=s: np.maximum(ell(g, (1.05 * s, 7.18, 1.15), (.72, .34, 1.05)) + .03 * np.cos((g[..., 0] - 1.05 * s) * 13) * (g[..., 2] > 1.4), 7.02 - g[..., 1]), (1.05 * s - .9, 6.9, 0), (1.05 * s + .9, 7.7, 2.4), .085, DARK, PAINT)
+    # helmet: a welder's lid pushed up, with lamp and atom
+    p.solid(lambda g: np.maximum(np.abs(ell(g, (0, 14.0, -.02), (1.36, 1.30, 1.22))) - .05, 14.38 - g[..., 1] + .28 * g[..., 2]), (-1.6, 13.8, -1.5), (1.6, 15.5, 1.5), .085, "4d6a66", PAINT)
+    p.lathe([(1.36, 0), (1.52, .02), (1.52, .10), (1.34, .14)], "4d6a66", PAINT, 40, (0, 14.42, -.02), rot(X, -.27) @ np.diag([1., 1., .92]))
+    p.bar((1.5, .85, .10), "37403d", PAINT, (0, 15.35, .86), rot(X, -.95), .05); p.bar((.95, .34, .04), "15130f", RUBBER, (0, 15.42, .93), rot(X, -.95), .02)
+    atom(p, (0, 14.88, 1.14), .30, rot(X, -.38), "d6c9a6", PAINT, .030)
+    # tail: a scored paddle out to the side
+    u, v = np.meshgrid(np.linspace(-1, 1, 25), np.linspace(0, 1, 33))
+    wide = .95 * np.sin(np.clip(v * 1.05 + .12, 0, 1) * math.pi * .86) ** .7
+    q = np.column_stack([(-1.1 - 2.9 * v + .25 * np.sin(v * 3)).ravel(), (8.1 + 1.15 * v ** 1.6 + u * wide * .95).ravel(), (-1.0 - .55 * v + .10 * (np.abs(np.sin((u * wide + v * 2.9) * 5.2)) + np.abs(np.sin((u * wide - v * 2.9) * 5.2)))).ravel()])
+    f = [[j * 25 + i + t for t in tri] for j in range(32) for i in range(24) for tri in ((0, 1, 26), (0, 26, 25))]
+    p.add(q, f, q[:, :2], "4a382a", PAINT); p.add(q - (0, 0, .16), [t[::-1] for t in f], q[:, :2], "4a382a", PAINT)
+    # the nozzle, big as a man, and its hose down the mast
+    p.bar((.42, 1.5, .55), "8a2f22", PAINT, grip + (0, .55, .1), rot(Z, .15), .08)
+    p.tube([grip + (-.05, 1.3, .1), grip + (-.15, 1.7, .25), grip + (-.2, 1.95, .8), grip + (-.2, 1.9, 1.5)], .13, "9a9284", PAINT, 12)
+    p.tube([grip + (.1, .9, -.2), grip + (.35, .5, -.3), grip + (.3, 0, -.35), grip + (.1, -.3, -.1)], .05, "5b5148", IRON, 7)
+    t = np.linspace(0, 1, 22)
+    p.tube(np.column_stack([grip[0] + .15 + 1.5 * t + .5 * np.sin(t * 3.1), grip[1] - .2 - 11.9 * t ** .9, .5 - .2 * t + .3 * np.sin(t * 5)]), .10, "1f1c1a", RUBBER, 9)
+    # panels gone: ribs and mesh show, patched with road signs
+    for x, y, z, yaw, a in ((.85, 9.1, 1.30, .45, .2), (-1.55, 10.9, .78, -.95, -.3), (1.72, 9.9, -.1, 1.5, .1)):
+        p.bar((.95, .70, .035), ROUTE[int(abs(x) * 10) % 3], PAINT, (x, y, z), rot(Y, yaw) @ rot(Z, a), .01)
+    # lamps along the board's top edge
+    for x in np.linspace(-3., 3., 5):
+        p.tube([(x, 6.75, 1.1), (x, 6.98, 1.35), (x, 6.93, 1.75)], .025, "4b3a30", IRON, 5); p.lathe([(.02, .10), (.05, .08), (.14, -.04), (.12, -.04), (0, .02)], "37403d", PAINT, 14, (x, 6.90, 1.78))
+    return p
+
+
+def route(p, w, h, at, turn, seed):
+    """A highway sign: green enamel, white edge, arrow or bars of worn lettering, bullet holes."""
+    r = np.random.default_rng(seed)
+    p.bar((w, h, .03), ROUTE[seed % 3], PAINT, at, turn, .006)
+    at = np.asarray(at, float)
+    for y in (-1, 1):
+        p.bar((.035, w * .95, .006), "b9b5a3", PAINT, at + turn @ (0, y * h * .46, .018), turn @ rot(Z, math.pi / 2), .002)
+    for y in range(max(1, int(h / .42))):
+        x = -w * .40
+        while x < w * .34:
+            L = r.uniform(.10, .30)
+            p.bar((min(L, w * .4 - x), .16, .006), "b9b5a3", PAINT, at + turn @ (x + L / 2, h * .26 - y * .40, .018), turn, .002)
+            x += L + r.choice([.04, .05, .14])
+    for _ in range(4):
+        q = at + turn @ (r.uniform(-.4, .4) * w, r.uniform(-.4, .4) * h, .019)
+        p.lathe([(0, 0), (.018, .001), (.034, .004), (.040, 0)], "1a1512", IRON, 9, q, turn @ rot(X, math.pi / 2))
+
+
+def signwall(seed, w=5.):
+    """A barricade of highway signs on guard rail posts, with a rail across and glass bottles along the top. Faces +Z."""
+    p = Piece(seed)
+    r = p.rng
+    for x in np.linspace(-w / 2 + .2, w / 2 - .2, 4):
+        p.bar((.15, r.uniform(2.3, 3.), .11), "55504a", IRON, (x, 1.3, -.10), rot(Z, r.normal() * .05) @ rot(X, r.normal() * .04), .01)
+        p.bar((.09, 2.5, .09), "4b3a30", IRON, (x, .95, -.95), rot(X, .72), .01)
+    x = -w / 2
+    k = 0
+    while x < w / 2 - .5:
+        u = r.uniform(1.2, 2.2); u = min(u, w / 2 - x + .2)
+        h = r.uniform(1.1, 1.7)
+        route(p, u, h, (x + u / 2, h / 2 + r.uniform(.05, .2), .02 + .05 * (k % 2)), rot(Z, r.normal() * .05), seed * 7 + k)
+        if r.random() < .8:
+            u2 = u * r.uniform(.7, 1.)
+            route(p, u2, .9, (x + u / 2 + r.normal() * .1, h + .55, -.02 + .05 * (k % 2)), rot(Z, r.normal() * .09), seed * 11 + k)
+        x += u * .93; k += 1
+    for y in (.75,):
+        t = np.linspace(0, math.pi * 2, 9)
+        prof = np.array([(-.155, 0), (-.10, .05), (-.05, .045), (0, 0), (.05, .045), (.10, .05), (.155, 0)])
+        V = np.array([[X0, y + a, .16 + b + .02 * math.sin(X0 * 3)] for X0 in np.linspace(-w / 2 - .2, w / 2 + .2, 12) for a, b in prof])
+        p.add(V, [[i * 7 + j + q for q in tri] for i in range(11) for j in range(6) for tri in ((0, 7, 8), (0, 8, 1))], V[:, :2], "8b867a", PAINT)
+    for i in range(7):
+        x = r.uniform(-w / 2, w / 2); spike(p, (x, 2.1, 0), (x + r.normal() * .3, r.uniform(2.7, 3.3), r.uniform(.0, .5)), .016)
+    return p
+
+
+def canopy(seed, w=13., d=15., h=5.3):
+    """A forecourt roof on two columns: fascia, gutters, strip lamps, torn decking patched with signs. Columns at z = +-4.5."""
+    p = Piece(seed)
+    r = p.rng
+    for z in (-4.5, 4.5):
+        p.bar((.42, h, .42), "b3a688", PAINT, (0, h / 2, z), None, .03)
+        p.bar((1.0, .95, 1.0), "8e887c", STONE, (0, .47, z), None, .06)
+        for i in range(4):
+            p.bar((.43, .16, .43), "6e2f26" if i % 2 else "b3a688", PAINT, (0, 1.2 + i * .18, z), None, .01)
+        for s in (-1, 1):
+            p.bar((.12, 2.4, .12), "5a4338", IRON, (s * .85, h - .75, z), rot(Z, s * .78), .01)
+    for x in np.linspace(-w / 2 + .3, w / 2 - .3, 6):
+        p.bar((.12, d - .3, .26), "5a4338", IRON, (x, h + .12, 0), rot(X, math.pi / 2), .015)
+    for z in np.linspace(-d / 2 + .3, d / 2 - .3, 5):
+        p.bar((.24, w - .3, .14), "5a4338", IRON, (0, h + .36, z), rot(Z, math.pi / 2), .015)
+    n = 9
+    for i in range(n):
+        for j in range(2):
+            if r.random() < .17:
+                continue
+            p.sheet(w / n + .06, d / 2 + .05, SHEETS[r.integers(7)] if r.random() < .35 else "8a8474", PAINT, (-w / 2 + (i + .5) * w / n, h + .50, -d / 2 * (1 - j) + .0), rot(X, math.pi / 2), .03, .24, .05, .12, 4, .45)
+    for s in (-1, 1):
+        for turn, run, off in ((rot(Y, 0 if s > 0 else math.pi), w, d / 2), (rot(Y, s * math.pi / 2), d, w / 2)):
+            m = int(run / 2.1)
+            for i in range(m):
+                if r.random() < .12:
+                    continue
+                q = turn @ np.array([-run / 2 + (i + .5) * run / m, 0, off])
+                p.bar((run / m - .03, .78, .07), "a89a7c", PAINT, q + (0, h + .25 - (r.random() < .12) * .22, 0), turn @ rot(Z, r.normal() * .008 if r.random() > .1 else .10), .02)
+                p.bar((run / m - .03, .16, .03), "6e2f26", PAINT, q + turn @ (0, 0, .04) + (0, h + .10, 0), turn, .005)
+    for x in (-w / 4, w / 4):
+        for z in np.linspace(-d / 2 + 2, d / 2 - 2, 4):
+            lit = r.random() < .45
+            p.bar((.16, 1.5, .07), "6f6a5e", PAINT, (x, h - .06, z), rot(X, math.pi / 2), .01)
+            p.tube([(x, h - .12, z - .68), (x, h - .12, z + .68)], .022, "ffd9a0" if lit else "8f8a7c", NEON if lit else PAINT, 6)
+    for i in range(2):
+        route(p, 2.4, 1.2, (r.uniform(-.3, .3) * w, h + .58, r.uniform(-.35, .35) * d), rot(X, -math.pi / 2) @ rot(Z, r.random() * 3), seed * 5 + i)
+    links(p, (w / 2 - 1, h, -2), (w / 2 - 1.1, h - 2.1, -2.1), .06)
+    return p
+
+
+def rib(seed, span=31., rise=7.5, base=9.6):
+    """One hoop of the arena's cage, sprung from wall to wall. Runs along X."""
+    p = Piece(seed)
+    r = p.rng
+    a = np.linspace(0, math.pi, 31)
+    for k, R in ((0, 1.), (.55, 1.)):
+        p.tube(np.column_stack([np.cos(a) * (span / 2 - k * .4), base + np.sin(a) * (rise - k), np.zeros(31)]), .10 if k == 0 else .07, "5d4636", PAINT, 8)
+    for i in range(30):
+        t, u = a[i], a[i + 1]
+        p.tube([(math.cos(t) * (span / 2 - (.22 if i % 2 else 0)), base + math.sin(t) * (rise - (.55 if i % 2 else 0)), 0), (math.cos(u) * (span / 2 - (0 if i % 2 else .22)), base + math.sin(u) * (rise - (0 if i % 2 else .55)), 0)], .035, "4b3a30", IRON, 5)
+    for i in range(5):
+        x = r.uniform(-.36, .36) * span
+        y = base + rise * math.sqrt(1 - (2 * x / span) ** 2) - .5
+        links(p, (x, y, 0), (x + r.normal() * .1, y - r.uniform(1., 3.4), 0), .09)
+    return p
+
+
+def stand(seed, w=7.):
+    """Bleachers of scaffold and plank against the arena's wall, 4 rows, with a mesh of tyres and signs under them. Faces +Z, back on z = 0."""
+    p = Piece(seed)
+    r = p.rng
+    for i in range(4):
+        y, z = 3.6 + i * .95, 2.9 - i * .72
+        for k in range(3):
+            p.bar((.24, w - .05, .05), "6d5b45", WOOD, (r.normal() * .05, y, z + k * .22 - .2), rot(Z, math.pi / 2 + r.normal() * .006), .008, .012, 5)
+    for x in np.linspace(-w / 2 + .2, w / 2 - .2, 4):
+        for z, top in ((3.1, 4.7), (.35, 7.7)):
+            p.tube([(x, 0, z), (x + r.normal() * .04, top, z)], .045, "6b4a35", IRON, 7)
+        p.tube([(x, 3.3, 3.2), (x, 6.5, .5)], .04, "6b4a35", IRON, 7); p.tube([(x, .3, 3.1), (x, 3.2, .4)], .035, "6b4a35", IRON, 6)
+    p.tube([(-w / 2, 4.65, 3.1), (0, 4.62, 3.12), (w / 2, 4.65, 3.1)], .035, "8a5a3a", IRON, 7)
+    x = -w / 2 + .2
+    k = 0
+    while x < w / 2 - .8:
+        u = r.uniform(1.3, 2.3)
+        if r.random() < .55:
+            route(p, u, r.uniform(1.1, 1.8), (x + u / 2, r.uniform(1.0, 1.5), 3.2), rot(Z, r.normal() * .08), seed * 3 + k)
+        else:
+            p.sheet(u, 2.6, SHEETS[r.integers(7)], PAINT, (x + u / 2, .05, 3.2), rot(Z, r.normal() * .03))
+        x += u; k += 1
+    for i in range(6):
+        x = r.uniform(-.46, .46) * w; spike(p, (x, 3.3, 3.2), (x + r.normal() * .2, 4.0 + r.random() * .5, 4.0), .022)
+    return p
+
+
+def tyrewall(seed, w=3.8):
+    """Stacked tyres, wired together, with a plank on top."""
+    p = Piece(seed)
+    r = p.rng
+    n = int(w / .72)
+    for i in range(n):
+        top = r.integers(5, 8)
+        for k in range(top):
+            tyre(p, (-w / 2 + (i + .5) * w / n + r.normal() * .04, .11 + k * .212, r.normal() * .05), rot(X, r.normal() * .035) @ rot(Y, r.random() * 6), .355)
+    for i in range(3):
+        tyre(p, (r.uniform(-.4, .4) * w, .34, .52 + r.random() * .1), rot(X, 1.25 + r.normal() * .1), .35)
+    return p
+
+
+def rig(seed, kind=0):
+    """A war rig on a car's bones, nose to +Z, 5 m: 0 a long-nosed coupe with a blower, 1 a tube buggy, 2 the coupe on blocks with its engine out."""
+    p = Piece(seed)
+    r = p.rng
+    coat = ["6a2a20", "3a3632", "8d7c5c"][seed % 3]
+    wheel, half = .39, .86
+    for s in (-1, 1):
+        for z, R in ((1.52, .36), (-1.45, .42)):
+            if kind == 2 and (s + z > 0):
+                p.bar((.35, .34, .35), "6d5b45", WOOD, (s * .78, .17, z), rot(Y, r.normal() * .2), .01)
+                continue
+            tyre(p, (s * half, R, z), rot(Z, math.pi / 2), R, .30)
+            p.lathe([(0, .02), (.06, .05), (.10, .02), (R * .55, -.02), (R * .62, .05), (R * .62, -.10)], "8d8577", PAINT, 18, (s * (half + .10), R, z), rot(Z, -s * math.pi / 2))
+            for k in range(3 if kind != 2 else 0):
+                a = k * 2.1 + r.random(); spike(p, (s * (half + .1), R + math.cos(a) * .05, z + math.sin(a) * .05), (s * (half + .36), R + math.cos(a) * .09, z + math.sin(a) * .09), .018)
+    if kind != 1:
+        def shell(g):
+            x, y, z = np.abs(g[..., 0]), g[..., 1], g[..., 2]
+            wide = .86 - .10 * np.clip((z - 1.) / 1.5, 0, 1) ** 2 - .08 * np.clip((-z - 1.2) / 1.2, 0, 1) ** 2 - .22 * np.clip(y - .78, 0, 1)
+            deck = np.interp(z, [-2.4, -2.1, -1.3, .9, 2.0, 2.42], [.86, .98, 1.00, .94, .86, .72])
+            low = np.interp(z, [-2.4, -1.9, 1.9, 2.42], [.52, .32, .30, .44])
+            q = np.stack([x - wide + .09, np.maximum(y - deck, low - y) + .09, np.abs(z) - 2.33], -1)
+            d = np.linalg.norm(np.maximum(q, 0), axis=-1) + np.minimum(q.max(-1), 0) - .09
+            # glasshouse
+            t = np.clip((y - .95) / .46, 0, 1)
+            c = np.stack([x - (.74 - .18 * t), y - 1.40, z - np.interp(t, [0, 1], [.66, .10]), np.interp(t, [0, 1], [-1.62, -1.02]) - z, .9 - y], -1).max(-1)
+            d = blend(d, c, .05)
+            for w in (1.52, -1.45):
+                d = carve(d, np.maximum(np.hypot(y - .40, z - w) - .49, .52 - x), .02)
+            if kind == 2 or True:
+                d = carve(d, np.maximum(np.maximum(x - .36, np.abs(z - 1.35) - .46), .62 - y), .02)
+            # open sides and screens: nothing is glazed any more
+            win = np.maximum(np.abs(y - 1.17) - .145, np.maximum(z - (.30 - .5 * (y - 1.17)), -1.02 - z - .2 * (y - 1.17)))
+            d = carve(d, np.maximum(win, .40 - x), .015)
+            d = carve(d, np.maximum(np.maximum(x - .56, np.abs(y - 1.18) - .13), .12 - z), .015)
+            d = carve(d, np.maximum(np.maximum(x - .60, np.abs(z + .42) - .62), np.abs(y - .98) - .34), .01)
+            d = d + .006 * np.sin(z * 4.1 + seed) * np.sin(y * 8 + x * 5)
+            return d
+        p.solid(shell, (-.95, .24, -2.5), (.95, 1.50, 2.5), .042, coat, PAINT)
+        # bolted plate on the doors, bars on the screen, ram on the nose
+        for s in (-1, 1):
+            slab(p, 1.25, .46, .03, (s * .90, .72, -.35), rot(Y, s * math.pi / 2) @ rot(Z, r.normal() * .04), PLATE[r.integers(5)])
+            for k in range(3):
+                p.tube([(s * .73, 1.00, -.75 + k * .36), (s * .62, 1.36, -.72 + k * .32)], .015, "4b3a30", IRON, 5)
+            p.tube([(s * .55, .62, 1.05), (s * .94, .60, .95), (s * 1.0, .46, .5), (s * 1.0, .42, -1.0)], .055, "7d6a55", IRON, 9)
+            for k in range(4):
+                p.tube([(s * .30, .84, 1.08 + k * .17), (s * .52, .98, 1.05 + k * .17), (s * .60, 1.20, .98 + k * .17)], .030, "8a7a66", IRON, 7)
+        for k in range(5):
+            p.tube([(-.44 + k * .22, 1.00, .62), (-.34 + k * .17, 1.36, .20)], .014, "4b3a30", IRON, 5)
+        V = np.array([(-.95, .18, 2.45), (.95, .18, 2.45), (.95, .74, 2.38), (-.95, .74, 2.38), (0, .14, 2.95), (0, .70, 2.72)], float)
+        p.add(V, [[0, 4, 5], [0, 5, 3], [4, 1, 2], [4, 2, 5], [3, 5, 2], [0, 1, 4]], V[:, :2], "4a4039", PAINT)
+        for k in range(7):
+            x = -.84 + k * .28; spike(p, (x, .46, 2.86 - abs(x) * .42), (x * 1.05, .48, 3.22 - abs(x) * .42), .024)
+    else:
+        pipe = lambda *q: p.tube([np.array(a, float) for a in q], .036, coat, PAINT, 8)
+        for s in (-1, 1):
+            pipe((s * .42, .46, 2.2), (s * .62, .42, 1.0), (s * .72, .40, 0), (s * .66, .44, -1.2), (s * .45, .60, -2.1))
+            pipe((s * .36, .78, 2.0), (s * .58, .92, .85), (s * .62, 1.62, .25), (s * .62, 1.68, -.6), (s * .50, 1.05, -1.7), (s * .42, .85, -2.1))
+            pipe((s * .72, .40, .3), (s * .74, .95, .2), (s * .70, .96, -.9), (s * .66, .44, -1.1)); pipe((s * .62, .42, 1.0), (s * .58, .92, .85)); pipe((s * .62, 1.68, -.6), (s * .70, .96, -.9))
+            p.tube([(s * .45, .42, 1.52), (s * .86, .38, 1.52)], .04, "4b3a30", IRON, 7); p.tube([(s * .45, .48, -1.45), (s * .86, .42, -1.45)], .05, "4b3a30", IRON, 7); coil_at = [(s * .52, .85, 1.45), (s * .74, .42, 1.50)]
+            t = np.linspace(0, 1, 60); a, b = map(np.array, coil_at); p.tube(a + np.outer(t, b - a) + np.column_stack([np.cos(t * 40) * .05, t * 0, np.sin(t * 40) * .05]), .011, "a8402c", PAINT, 5)
+            p.lathe([(.0, .10), (.10, .06), (.12, -.03), (.10, -.05), (0, -.02)], "d8ceb4", BONE, 16, (s * .34, 1.80, .32), rot(X, math.pi / 2))
+        for y, z, w in ((1.62, .25, .62), (1.68, -.6, .62), (.92, .85, .58), (.46, 2.2, .42), (.78, 2.0, .36), (.85, -2.1, .42), (.96, -.9, .70)):
+            pipe((-w, y, z), (w, y, z))
+        slab(p, 1.1, 1.5, .02, (0, .38, .1), rot(X, math.pi / 2), PLATE[1]); slab(p, .9, .55, .02, (0, .70, 1.6), rot(X, -1.25), PLATE[3]); slab(p, 1.15, .9, .02, (0, 1.72, -.17), rot(X, math.pi / 2), PLATE[2])
+        for x in (-.28, .28):
+            p.solid(lambda g, x=x: blend(ell(g, (x, .58, -.18), (.24, .10, .26)), ell(g, (x, .92, -.44), (.22, .36, .09)), .05), (x - .3, .42, -.6), (x + .3, 1.34, .14), .03, "4a3626", SACK)
+        p.tube([(-.28 + .15 * math.cos(a), .98 + .13 * math.sin(a), .36 - .07 * math.sin(a)) for a in np.linspace(0, 6.28, 17)[:-1]], .014, "1d1b19", RUBBER, 6, closed=True)
+        for k in range(5):
+            x = -.5 + k * .25; spike(p, (x, .60, 2.25), (x * 1.2, .62, 2.62), .020)
+    # the engine, standing out of the nose (or, in the buggy, behind the seats)
+    at = np.array([0, .80, 1.38]) if kind != 1 else np.array([0, .72, -1.4])
+    if kind != 2:
+        motor(p, at)
+    return p
+
+
+def bike(seed):
+    """A long-forked road bike on its stand, 2.9 m, nose to +X."""
+    p = Piece(seed)
+    for x, R, w in ((1.12, .34, .12), (-.72, .33, .19)):
+        tyre(p, (x, R, 0), rot(X, math.pi / 2), R, w)
+        for k in range(9):
+            a = k * math.pi / 4.5; p.tube([(x, R, 0), (x + math.cos(a) * R * .6, R + math.sin(a) * R * .6, 0)], .005, "8d8577", IRON, 4)
+        p.lathe([(.0, -.06), (.05, -.06), (.05, .06), (0, .06)], "8d8577", PAINT, 12, (x, R, 0), rot(X, math.pi / 2))
+    for s in (-1, 1):
+        p.tube([(1.12, .34, s * .11), (.42, 1.02, s * .09)], .022, "a79c86", PAINT, 8)
+        p.tube([(.42, 1.02, s * .09), (.38, 1.34, s * .20), (.20, 1.40, s * .36), (.08, 1.36, s * .40)], .014, "a79c86", PAINT, 7)
+        p.tube([(.40, .92, s * .03), (.05, .30, s * .13), (-.35, .30, s * .13), (-.72, .33, s * .15)], .020, "2f2b27", PAINT, 7)
+        p.tube([(.40, .95, 0), (-.25, .72, s * .06), (-.72, .33, s * .15)], .018, "2f2b27", PAINT, 7)
+        p.tube([(.10, .52, s * .10), (.18, .38, s * .17), (-.2, .26, s * .19), (-1.05, .34, s * .19)], .030, "8a7a66", IRON, 9)
+        p.bar((.36, .22, .12), "4b3626", SACK, (-.62, .62, s * .22), None, .03)
+    p.solid(lambda g: blend(ell(g, (.10, .84, 0), (.28, .11, .13)), ell(g, (-.05, .80, 0), (.20, .08, .10)), .05), (-.35, .65, -.2), (.45, 1.02, .2), .022, "7a2f24", PAINT)
+    p.solid(lambda g: blend(ell(g, (-.38, .74, 0), (.22, .05, .14)), ell(g, (-.60, .84, 0), (.08, .13, .12)), .06), (-.75, .62, -.2), (-.1, 1.02, .2), .022, "2b1f17", RUBBER)
+    for t in (-.42, .42):
+        p.bar((.13, .30, .15), "6b665c", IRON, np.array([-.02, .50, 0]) + rot(Z, t) @ (0, .05, 0), rot(Z, t), .02)
+        for k in range(5):
+            p.bar((.17, .012, .19), "8d8577", IRON, np.array([-.02, .50, 0]) + rot(Z, t) @ (0, -.03 + k * .04, 0), rot(Z, t), .003)
+    p.solid(lambda g: np.maximum(np.abs(np.hypot(g[..., 0] + .72, g[..., 1] - .33) - .40) - .012, np.maximum(np.abs(g[..., 2]) - .12, .45 - g[..., 1])), (-1.2, .4, -.14), (-.2, .8, .14), .022, "7a2f24", PAINT)
+    p.lathe([(0, .09), (.06, .07), (.085, 0), (.08, -.03)], "a79c86", PAINT, 16, (.50, 1.06, 0), rot(Z, -math.pi / 2))
+    q = cow(seed, True); p.put(q, (.62, 1.18, 0), rot(Y, math.pi / 2), .55)
+    p.tube([(-.1, .28, .1), (-.18, .0, .30)], .014, "4b3a30", IRON, 6)
+    return p
+
+
+def motor(p, at, turn=None):
+    """A V8 with a blower and a scoop: 0.9 m long, nose to +Z."""
+    q = Piece(5)
+    q.bar((.34, .30, .70), "4a4a46", IRON, (0, 0, 0), None, .04)
+    for s in (-1, 1):
+        q.bar((.20, .24, .68), "5a564e", IRON, (s * .20, .14, 0), rot(Z, -s * .75), .03); q.bar((.17, .10, .66), "8a2f22", PAINT, (s * .29, .235, 0), rot(Z, -s * .75), .03)
+    q.bar((.26, .22, .52), "8d8577", PAINT, (0, .36, -.02), None, .04)
+    for k in range(9):
+        q.bar((.28, .015, .012), "6b665c", PAINT, (0, .40, -.22 + k * .05))
+    q.bar((.30, .13, .34), "6a2a20", PAINT, (0, .55, -.02), None, .04); q.bar((.25, .09, .03), "0f0d0c", RUBBER, (0, .56, .16))
+    for y, R in ((-.02, .11), (.36, .085), (.17, .06)):
+        q.lathe([(0, .02), (R * .4, .02), (R, .03), (R * .9, .0), (R, -.03), (0, -.03)], "3b3733", IRON, 18, (.0 if y != .17 else .13, y, .40), rot(X, math.pi / 2))
+    belt = [(-.11, -.02), (-.085, .36), (.085, .36), (.15, .17), (.11, -.02), (0, -.13)]
+    q.tube([(x, y, .41) for x, y in belt], .012, "191715", RUBBER, 5, closed=True)
+    p.put(q, at, turn)
+
+
+def hoist(seed):
+    """An engine hanging from an A-frame, over a bench of parts."""
+    p = Piece(seed)
+    r = p.rng
+    for x in (-1.15, 1.15):
+        for z in (-1, 1):
+            p.tube([(x, 0, z * .75), (x, 2.75, 0)], .05, "8a5a3a", PAINT, 8)
+        p.tube([(x, .5, -.62), (x, .5, .62)], .03, "6b4a35", IRON, 6)
+    p.bar((.12, 2.7, .18), "8a5a3a", PAINT, (0, 2.8, 0), rot(Z, math.pi / 2), .02)
+    links(p, (0, 2.7, 0), (0, 1.75, 0), .07)
+    motor(p, (0, 1.12, 0), rot(Y, .5) @ rot(Z, .08))
+    p.bar((.95, .07, .55), "6d5b45", WOOD, (1.95, .82, .3), rot(Y, .2), .01)
+    for x in (-.4, .4):
+        for z in (-.2, .2):
+            p.bar((.06, .8, .06), "6d5b45", WOOD, np.array([1.95, .4, .3]) + rot(Y, .2) @ (x, 0, z))
+    for i in range(9):
+        q = np.array([1.95, .87, .3]) + rot(Y, .2) @ (r.uniform(-.4, .4), 0, r.uniform(-.2, .2))
+        p.lathe([(0, 0), (r.uniform(.03, .07), 0), (r.uniform(.03, .07), r.uniform(.03, .12)), (0, .1)], "4b4742", IRON, 10, q)
+    p.lathe([(0, .004), (.5, .006), (.75, .002)], "0c0a09", RUBBER, 24, (0, .0, .1), np.diag([1., 1., .7]))
+    return p
+
+
+def facade(seed, w=5.5, h=9.):
+    """One bay of the store's front: pier, a window boarded with signs and sheet, parapet with a neon run. Faces +Z, back on z = 0."""
+    p = Piece(seed)
+    r = p.rng
+    p.bar((.7, h, .35), "a08f72", STONE, (-w / 2, h / 2, .17), None, .05)
+    p.bar((.55, w - .6, .30), "8f7f66", STONE, (0, .30, .15), rot(Z, math.pi / 2), .04)
+    for y in (5.1, 8.6):
+        p.bar((.50, w, .45), "6e2f26" if y < 6 else "a08f72", PAINT if y < 6 else STONE, (0, y, .22), rot(Z, math.pi / 2), .04)
+    p.bar((w - .7, 4.2, .05), "12100e", RUBBER, (0, 2.7, .03))
+    for x in np.linspace(-w / 2 + .9, w / 2 - .9, 4):
+        p.bar((.07, 4.2, .09), "5f5a52", PAINT, (x, 2.7, .09))
+    k = 0
+    for i in range(5):
+        x, y = r.uniform(-w / 2 + .9, w / 2 - .9), r.uniform(1., 4.2)
+        if r.random() < .5:
+            route(p, r.uniform(1.2, 2.), r.uniform(.8, 1.3), (x, y, .16 + .03 * i), rot(Z, r.normal() * .12), seed * 13 + i)
+        else:
+            p.bar((.22, r.uniform(2., 3.4), .03), "6d5b45", WOOD, (x, y, .17 + .03 * i), rot(Z, 1.57 + r.normal() * .2), .004, .01, 4)
+    p.sheet(1.6, 2.6, SHEETS[seed % 7], PAINT, (r.uniform(-1., 1.), .5, .22), rot(Z, r.normal() * .05))
+    for x in np.linspace(-w / 2, w / 2, 4)[:-1]:
+        if r.random() < .7:
+            p.tube([(x + .1, 5.42, .48), (x + w / 3 - .1, 5.42, .48)], .035, "ff5a3c", NEON, 6)
+    for i in range(3):
+        x = r.uniform(-.45, .45) * w; spike(p, (x, 8.8, .3), (x + r.normal() * .3, r.uniform(9.6, 10.6), .5), .028)
+    return p
+
+
+def porch(seed):
+    """The store's way in: an eleven-metre hood with the gang's name cut from plate, on tyre-stacked posts. Faces +Z."""
+    p = Piece(seed)
+    r = p.rng
+    for x in (-4.9, 4.9):
+        p.bar((.34, 5.4, .34), "5a4338", IRON, (x, 2.7, 3.6), None, .03)
+        for k in range(6):
+            tyre(p, (x, .12 + k * .215, 3.6), rot(Y, r.random() * 6), .42, .21)
+    p.bar((11., .22, 4.2), "6f6a5e", PAINT, (0, 5.5, 2.0), rot(X, .05), .03)
+    p.bar((11.2, 1.5, .18), "37322d", PAINT, (0, 6.2, 4.05), rot(X, -.04), .04)
+    words(p, "GAS  BLOOD  CHROME", .62, .07, "b9a46e", PAINT, (0, 5.88, 4.2), None, (12,))
+    for x in (-5.2, 5.2):
+        q = cow(seed); p.put(q, (x, 6.5, 4.3), None, 1.7)
+    for i in range(9):
+        x = -5. + i * 1.25; spike(p, (x, 6.9, 4.05), (x + r.normal() * .2, 7.9 + r.random() * .5, 4.4), .03)
+    for x in (-3., 0, 3.):
+        p.tube([(x - .7, 5.33, 2.6), (x + .7, 5.33, 2.6)], .03, "ffd9a0", NEON, 6)
+    p.bar((3.4, 3.9, .12), "0d0c0b", RUBBER, (0, 2.0, .05))
+    for x in (-1.75, 1.75):
+        p.bar((.16, 4.1, .2), "5f5a52", PAINT, (x, 2.05, .12))
+    return p
+
+
+def rawls(seed=3):
+    """War-Chief Cutter Rawls: a big road captain in a cut-down duster, one plated shoulder, goggles pushed up. Faces -Z, 1.84 m."""
+    p = Piece(seed)
+    mir = lambda g: np.stack([np.abs(g[..., 0]), g[..., 1], g[..., 2]], -1)
+    LEATHER, SHIRT, DENIM, HIDE = "3b2a1f", "6f6250", "3d4247", "9c6a4c"
+    fist, hook = np.array([-.33, .90, -.16]), np.array([.34, .98, -.20])
+    # legs and boots
+    p.solid(lambda g: blend(blend(limb(mir(g), (.095, .97, 0), (.125, .52, -.02), .098, .068), limb(mir(g), (.125, .52, -.02), (.135, .12, .015), .068, .052), .03), ell(g, (0, .97, 0), (.175, .11, .125)), .05) + .004 * np.sin(g[..., 1] * 55) * np.sin(g[..., 0] * 30), (-.26, .08, -.16), (.26, 1.1, .17), .018, DENIM, SACK)
+    for s in (-1, 1):
+        p.solid(lambda g, s=s: np.maximum(blend(limb(g, (.135 * s, .34, .012), (.14 * s, .07, .02), .074, .060), ell(g, (.145 * s, .045, -.07), (.058, .060, .135)), .03), -g[..., 1]), (.14 * s - .1, -.01, -.22), (.14 * s + .1, .42, .12), .014, "241a13", RUBBER)
+        p.bar((.13, .05, .05), "6a6258", IRON, (.145 * s, .30, -.07), None, .01); p.bar((.16, .12, .03), PLATE[1], PAINT, (.13 * s, .50, -.095), rot(X, .1), .02)
+    # shirt, vest, belt
+    p.solid(lambda g: blend(ell(g, (0, 1.20, 0), (.185, .26, .125)), ell(mir(g), (.085, 1.38, -.02), (.135, .10, .115)), .06), (-.28, .92, -.18), (.28, 1.52, .17), .018, SHIRT, SACK)
+    p.solid(lambda g: carve(np.abs(blend(ell(g, (0, 1.19, .005), (.202, .30, .142)), ell(mir(g), (.10, 1.39, -.01), (.145, .105, .128)), .06)) - .010, np.maximum(np.abs(g[..., 0]) - .065 - .05 * (1.4 - g[..., 1]), g[..., 2]), .01), (-.30, .90, -.20), (.30, 1.53, .19), .016, LEATHER, RUBBER)
+    p.lathe([(.188, .985), (.196, .985), (.196, 1.04), (.188, 1.04)], "2a1c13", RUBBER, 40, (0, 0, 0), np.diag([1., 1., .74])); p.lathe([(0, .008), (.045, .006), (.050, 0), (.046, -.006)], "a89668", PAINT, 18, (0, 1.012, -.155), rot(X, -math.pi / 2))
+    # duster, sleeveless, open in front, long behind
+    a = np.linspace(-2.25, 2.25, 49)
+    ys = np.linspace(0, 1, 15)
+    V, T = [], []
+    for y in ys:
+        for t in a:
+            R = .215 + .10 * (1 - y) ** 1.2 + .018 * math.sin(t * 7 + 1) * (1 - y) + .010 * math.sin(t * 13) * (1 - y)
+            V.append([math.sin(t) * R * 1.05, .30 + 1.06 * y, math.cos(t) * R * .82 + .02 + .05 * (1 - y)]); T.append([t * .3, y * 1.06])
+    n = len(a); f = [[j * n + i + q for q in tri] for j in range(14) for i in range(n - 1) for tri in ((0, n + 1, 1), (0, n, n + 1))]
+    p.add(V, f, T, "4f3f2e", CLOTH)
+    # arms, bare to the glove
+    for s, h in ((-1, fist), (1, hook)):
+        sh, el = np.array([s * .235, 1.40, .0]), np.array([s * .335, 1.13, .045])
+        p.solid(lambda g: blend(blend(limb(g, sh, el, .072, .050), limb(g, el, h, .052, .036), .02), ell(g, sh, (.082, .085, .080)), .03), np.minimum(sh, h) - .13, np.maximum(sh, el) + .13, .0135, HIDE, SACK, uvs=.05)
+        d = (h - el) / np.linalg.norm(h - el)
+        p.solid(lambda g: blend(limb(g, el + d * .10, h, .052, .044), ell(g, h + d * .03, (.050, .052, .050)), .02), h - .2, h + .2, .0125, "2b1f17", RUBBER)
+    # one iron shoulder, made of a tyre tread and plate, with a strap
+    for k in range(3):
+        p.solid(lambda g, k=k: np.maximum(ell(g, (-.245 - .03 * k, 1.415 - .055 * k, 0), (.115 - .006 * k, .095, .120 - .005 * k)), (1.385 - .055 * k) - g[..., 1]), (-.44, 1.22, -.15), (-.10, 1.54, .15), .0135, PLATE[k], PAINT)
+    for k in range(3):
+        spike(p, (-.27 - .03 * k, 1.49 - .03 * k, 0), (-.33 - .05 * k, 1.62 - .05 * k, .01), .016)
+    p.tube([(-.22, 1.44, -.10), (-.05, 1.25, -.165), (.12, 1.08, -.155)], .020, "2a1c13", RUBBER, 6)
+
+    def head(g):
+        m = mir(g)
+        d = ell(m, (0, 1.695, .0), (.076, .100, .096))
+        d = blend(d, ell(m, (0, 1.615, -.050), (.056, .042, .046)), .03)
+        d = blend(d, ell(m, (.046, 1.668, -.064), (.026, .018, .024)), .02)
+        d = blend(d, ell(m, (.030, 1.716, -.084), (.034, .011, .016)), .012)
+        d = blend(d, limb(m, (0, 1.708, -.094), (0, 1.665, -.120), .009, .015), .012)
+        d = blend(d, ell(m, (.082, 1.685, .005), (.012, .032, .022)), .008)
+        d = carve(d, ell(m, (.031, 1.694, -.098), (.018, .010, .014)), .006)
+        d = carve(d, ell(m, (0, 1.632, -.108), (.030, .0025, .014)), .004)
+        d = blend(d, limb(g, (0, 1.60, .02), (0, 1.47, .025), .060, .072), .03)
+        return d
+    p.solid(head, (-.11, 1.46, -.15), (.11, 1.82, .12), .0072, HIDE, SACK, uvs=.02)
+    for s in (-1, 1):
+        p.lathe([(0, -.006), (.0085, 0), (0, .006)], "1b1714", RUBBER, 8, (s * .031, 1.694, -.094), rot(X, math.pi / 2))
+    # beard, grey in it, hair tied back, scar
+    p.solid(lambda g: carve(blend(ell(g, (0, 1.592, -.066), (.060, .060, .050)), ell(mir(g), (.052, 1.640, -.028), (.026, .060, .045)), .03), ell(g, (0, 1.634, -.125), (.028, .010, .035)), .006) + .0035 * np.sin(g[..., 0] * 260) * np.sin(g[..., 1] * 60), (-.11, 1.49, -.15), (.11, 1.73, .05), .0085, "6a6056", SACK)
+    p.solid(lambda g: carve(blend(ell(g, (0, 1.728, .022), (.084, .088, .094)), limb(g, (0, 1.72, .10), (0, 1.45, .125), .035, .018), .03), ell(g, (0, 1.685, -.075), (.082, .085, .080)), .008) + .003 * np.sin(g[..., 0] * 190 + g[..., 2] * 40), (-.13, 1.40, -.11), (.13, 1.84, .17), .0095, "3a332c", SACK)
+    p.tube([(.040, 1.735, -.082), (.050, 1.690, -.080), (.045, 1.640, -.076)], .0028, "c08a70", RUBBER, 5)
+    # goggles on the brow
+    p.lathe([(.087, -.012), (.093, -.012), (.093, .012), (.087, .012)], "2a1c13", RUBBER, 36, (0, 1.765, .008), rot(X, -.16) @ np.diag([1., 1., 1.08]))
+    for s in (-1, 1):
+        p.lathe([(.027, -.01), (.031, .0), (.031, .020), (.025, .022), (.025, .012), (0, .010)], "7d715c", PAINT, 18, (s * .036, 1.772, -.084), rot(X, -math.pi / 2 + .25))
+    # a wrench as long as his leg in one fist
+    a, b = fist + (0, .30, -.05), fist + (.03, -.62, -.10)
+    p.tube([a, fist, b], .016, "6d675d", IRON, 8); p.bar((.10, .09, .03), "6d675d", IRON, a + (0, .04, 0), rot(Z, .3), .008); p.bar((.030, .10, .03), "6d675d", IRON, a + (-.045, .12, 0), rot(Z, .3), .006); p.bar((.030, .10, .03), "6d675d", IRON, a + (.025, .14, 0), rot(Z, .3), .006)
+    p.lathe([(.016, 0), (.034, .01), (.034, .03), (.016, .04)], "6d675d", IRON, 12, b + (0, -.03, 0), rot(X, .1))
+    return p
+
+
+ROAD = {
+    "pump_a": lambda: pump(3), "pump_b": lambda: pump(4), "pump_c": lambda: pump(5, 1), "pump_d": lambda: pump(6, 2), "beaver": lambda: beaver(1), "canopy_a": lambda: canopy(2), "canopy_b": lambda: canopy(9),
+    "rib": lambda: rib(4), "stand": lambda: stand(6), "tyrewall_a": lambda: tyrewall(2), "tyrewall_b": lambda: tyrewall(5), "signwall_a": lambda: signwall(3), "signwall_b": lambda: signwall(8),
+    "rig_a": lambda: rig(3), "rig_b": lambda: rig(4, 1), "rig_c": lambda: rig(5, 2), "rig_d": lambda: rig(7, 1), "bike": lambda: bike(4), "hoist": lambda: hoist(4), "facade_a": lambda: facade(2), "facade_b": lambda: facade(5), "porch": lambda: porch(3), "rawls": lambda: rawls(3),
+    "fire_drum": lambda: fire_drum(2), "drums": lambda: drums(4), "tyres": lambda: tyres(6), "hedgehog": lambda: hedgehog(5), "rubble_b": lambda: rubble(9, 1.0, 18), "chains": lambda: chains(6), "pike": lambda: pike(3),
+}
+
 if __name__ == "__main__":
     kit = PIECES
     if "fort" in sys.argv[2:]:
         kit, BAGS[:] = FORT, ["a08e68", "93825f", "ab9a74"]
     if "horde" in sys.argv[2:]:
         kit = HORDE
+    if "road" in sys.argv[2:]:
+        kit = ROAD
     if "convent" in sys.argv[2:]:
         kit, BAGS[:] = CONVENT, ["a08e68", "93825f", "ab9a74"]
     save(OUT, {k: make() for k, make in kit.items()})

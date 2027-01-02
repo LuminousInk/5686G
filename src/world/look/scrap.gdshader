@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode cull_disabled;
 // Everything in scrap.glb, and the game's own trucks when they are wrecks. UV is metres, u along the grain.
 // COLOR is the paint, its alpha (times 15) what it is on: 1 bare iron, 2 painted iron, 3 timber, 4 rubber, 5 bone,
-// 6 hung cloth, 7 stone, 8 wire, 9 sacking, 10 slag and poured metal.
+// 6 hung cloth, 7 stone, 8 wire, 9 sacking, 10 slag and poured metal, 11 neon.
 uniform sampler2D metal : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D metal_n : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D wood : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -110,6 +110,18 @@ void fragment() {
 		float seam = texture(grime,uv*3.1).r;
 		bump = (texture(grime,uv*3.1+.01).rg-vec2(seam,texture(grime,uv*3.1).g))*3.;
 		rough = .78;
+	} else if (kind==11) {
+		// Neon that still has power: one tube in six is dead, one in six stutters.
+		float luck = fract(sin(floor(local.x*1.7)*12.99+floor(local.y*1.3)*78.2+self_id*31.)*437.58);
+		float on = luck<.16 ? 0. : (luck<.32 ? step(.35,fract(sin(floor(TIME*11.+luck*90.)*91.7)*437.5)) : 1.);
+		colour = paint*.25;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+		EMISSION = pow(paint,vec3(.45))*on;
+#else
+		EMISSION = paint*on*2.2;
+#endif
+		rough = .3;
+		silt = 0.;
 	} else if (kind==6 || kind==9) {
 		vec2 thread = uv*(kind==9 ? 190. : 620.);
 		float close_up = 1.-smoothstep(1.,kind==9 ? 9. : 5.,length(VERTEX));

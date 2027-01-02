@@ -7,6 +7,7 @@ const LOAD := 700.
 const ENTER := 300.
 const LEAVE := 360.
 const DIR := "res://world/look/maps/"
+const IRON_SHEET := preload("res://rendering/materials/iron_color.png")
 # What each paint in the kit is on. See surface.gdshader: 1 iron, 2 glass, 3 cloth, 4 enamel sign, 5 copper, 6 gilt, 8 masonry.
 const IRON := ["49362d","993c24","242325","b87b43","c44a35","282b2b","c2a686"]
 const CLOTH := ["75ffc9","7ae6ff","ff7751","ba4334","daac62","417e76"]
@@ -44,6 +45,7 @@ var wash := 1.	# how bright the way is beside the map it is laid with
 var works_kit := "res://world/look/maps/scrap.glb"
 # Ground: map for the way through, half its width, and whether cars use it.
 var way := ["asphalt",9.,1.]
+var lane := Vector2(0,5)	# the way that must stay open: metres east of the middle, and half its width
 var sow := Rect2(-36,-42,72,72)
 # ----
 
@@ -247,7 +249,7 @@ func mount(root: Node3D) -> void:
 				repaint(group,style)
 				break
 	if bare:
-		for part: MeshInstance3D in root.find_children("*","MeshInstance3D",true,false):
+		for part: GeometryInstance3D in root.find_children("*","MeshInstance3D",true,false)+root.find_children("*","MultiMeshInstance3D",true,false):
 			if not seen.has(part):
 				seen[part] = true
 				weather(part)
@@ -261,23 +263,29 @@ func mount(root: Node3D) -> void:
 
 
 # A model that stands outside the shared kit: flat paint becomes worn iron, or masonry where it is as big as a wall.
-func weather(part: MeshInstance3D) -> void:
-	if part.mesh==null:
+func weather(part: GeometryInstance3D) -> void:
+	var many := part is MultiMeshInstance3D
+	var mesh: Mesh = part.multimesh.mesh if many else part.mesh
+	if mesh==null:
 		return
-	var box := part.mesh.get_aabb()
-	for i in part.mesh.get_surface_count():
-		var flat := part.get_active_material(i) as StandardMaterial3D
-		if flat==null or flat.albedo_texture!=null or flat.emission_enabled or flat.transparency!=BaseMaterial3D.TRANSPARENCY_DISABLED or flat.shading_mode==BaseMaterial3D.SHADING_MODE_UNSHADED:
+	var box := mesh.get_aabb()
+	for i in mesh.get_surface_count():
+		var flat: StandardMaterial3D = part.material_override as StandardMaterial3D if many or part.material_override!=null else part.get_active_material(i) as StandardMaterial3D
+		if flat==null or flat.albedo_texture!=null and flat.albedo_texture!=IRON_SHEET or flat.emission_enabled or flat.transparency!=BaseMaterial3D.TRANSPARENCY_DISABLED or flat.shading_mode==BaseMaterial3D.SHADING_MODE_UNSHADED:
 			continue
-		var key := "%s %s %s" % [flat.albedo_color.to_html(false),box,part.mesh is BoxMesh]
+		# The old sheet-iron picture is laid over doubled paint.
+		var tone := flat.albedo_color if flat.albedo_texture==null else flat.albedo_color*(1./2.1)
+		# Twenty summers have been at it.
+		tone = tone.lerp(Color(tone.v,tone.v,tone.v)*.8,.32)*.80
+		var key := "%s %s %s %s" % [tone.to_html(false),box,mesh is BoxMesh,many]
 		if not skins.has(key):
 			var mat: ShaderMaterial = skin("loose").duplicate()
 			mat.set_shader_parameter("loose",true)
-			mat.set_shader_parameter("loose_paint",Vector3(flat.albedo_color.r,flat.albedo_color.g,flat.albedo_color.b))
-			mat.set_shader_parameter("loose_kind",8 if box.size[box.size.max_axis_index()]>6. and box.size[box.size.min_axis_index()]>.35 else 1)
+			mat.set_shader_parameter("loose_paint",Vector3(tone.r,tone.g,tone.b))
+			mat.set_shader_parameter("loose_kind",8 if not many and box.size[box.size.max_axis_index()]>6. and box.size[box.size.min_axis_index()]>.35 else 1)
 			mat.set_shader_parameter("loose_size",box.size)
 			mat.set_shader_parameter("loose_heart",box.get_center())
-			mat.set_shader_parameter("boxed",part.mesh is BoxMesh)
+			mat.set_shader_parameter("boxed",mesh is BoxMesh)
 			skins[key] = mat
 		if part.material_override!=null:
 			part.material_override = skins[key]
