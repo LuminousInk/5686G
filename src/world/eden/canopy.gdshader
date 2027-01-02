@@ -5,6 +5,9 @@ render_mode cull_disabled;
 // The root stays put, even when viewed from the dam or the road below.
 uniform sampler2D foliage : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D direction : filter_linear_mipmap, repeat_disable;
+// Sun through the crown from behind, strongest at its ragged edge.
+uniform float leaf_light : hint_range(0.0, 1.0) = 1.0;
+varying vec3 through;
 
 void vertex() {
 	vec3 centre = vec3(0.,.5,0.);
@@ -43,4 +46,26 @@ void fragment() {
 	NORMAL = normalize(mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX) * local);
 	ALBEDO = texel.rgb;
 	ROUGHNESS = .94;
+	through = vec3(1.24,1.13,.50) * mix(.50,.16,smoothstep(.33,.95,texel.a)) * leaf_light;
+}
+
+// The engine's own matt shading, written out because light() replaces it, plus what
+// shines through: a little from any side, far more when the sun stands behind the
+// leaf and the eye looks towards it.
+void light(){
+	vec3 halfway=normalize(VIEW+LIGHT);
+	float nl=clamp(dot(NORMAL,LIGHT),0.,1.);
+	float nv=max(abs(dot(NORMAL,VIEW)),1e-4);
+	float nh=clamp(dot(NORMAL,halfway),0.,1.);
+	float lh=clamp(dot(LIGHT,halfway),0.,1.);
+	vec3 lit=LIGHT_COLOR*ATTENUATION;
+	float graze=2.*lh*lh*ROUGHNESS-.5;
+	float face=nl/PI*(1.+graze*pow(1.-nv,5.))*(1.+graze*pow(1.-nl,5.));
+	float alpha=ROUGHNESS*ROUGHNESS;
+	float spread=alpha/(1.-nh*nh+nh*nh*alpha*alpha);
+	float mask=.5/mix(2.*nl*nv,nl+nv,alpha);
+	float into=clamp(dot(-VIEW,LIGHT),0.,1.);
+	into*=into;
+	DIFFUSE_LIGHT+=lit*(face+through*(.22*(1.-nl)+3.3*into*into)/PI);
+	SPECULAR_LIGHT+=lit*nl*spread*spread/PI*mask*(.04+.96*pow(1.-lh,5.))*SPECULAR_AMOUNT;
 }
