@@ -46,6 +46,7 @@ def hangar(seed, W=33., H=12., D=28.):
     a, b = W / 2 - .35, D / 2 - .35
     wall = 6.3
     arc = [(a * math.cos(t), wall + (H - .5 - wall) * math.sin(t)) for t in np.linspace(0, math.pi, 25)]
+    box(p, 2 * a + .5, 3., 2 * b + .5, POURED[1], STONE, (0, -2.97, 0), None, .05)		# the slab, and what it stands on where the ground falls away
     ribbed(p, arc, -b, b, SKIN[seed % 3], .42, .05, 5)
     for s in (-1, 1):
         ribbed(p, [(s * a, .9), (s * a, 3.6), (s * a, wall)][::s], -b, b, SKIN[(seed + 1) % 3], .42, .05)
