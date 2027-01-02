@@ -1,0 +1,132 @@
+name: Temple pavement source-only graphic proof (held)
+on:
+  push:
+    branches: [review/temple-pavement-source-visual-r001]
+    paths: [.github/workflows/temple-pavement-source-visual-r001.yml]
+permissions:
+  contents: read
+jobs:
+  public-road-visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: qa
+      - uses: actions/checkout@v4
+        with:
+          # Held canonical preimage. Re-pin only after exact #229 accepted source independently verified.
+          ref: a1476c2e1aca96c2ff9111c5b7c61531de247491
+          persist-credentials: false
+          path: source
+      - name: Admit immutable public source and exact held QA
+        run: |
+          set -euo pipefail
+          test "$(git -C source rev-parse HEAD)" = a1476c2e1aca96c2ff9111c5b7c61531de247491
+          test -z "$(git -C source status --porcelain --untracked-files=no)"
+          cd qa/tools/qa/temple-pavement-source-visual-r001
+          printf '%s\n' \
+           'b35cf5c7273d7ca28b73285473e0baf5a680206f0521e1fca31e92a3e65819cf  town-streets-candidate.gd' \
+           '370d8f6c353da433febf2b86d703d90638146fa32c399856b04bd278a96b3e00  compare-pavement-graphics.py' \
+           'e4c14156c24ef1ea9d4ae957a3ae5e2296d3d56441b505d463f6998457503037  pavement-graphics-held-r001.gd'|sha256sum -c -
+          cd "$GITHUB_WORKSPACE/source"
+          printf '%s\n' \
+           '11737422526c7d1dce3055b46cc5d1c3d4cfe4cfa1d1684f2de9f6927a5fc099  src/gameplay/town_streets.gd' \
+           '360a4afa3e87359f3e1d49460a2a41548dae7bbc955828a33ddf74be5bc177a3  content/towns/temple.json' \
+           '18bf38cd231b86c3a0695eff74e6f50174f48337e80b1689ee70004b883e04cf  content/zones/i35_corridor.json' \
+           '1d0cb4bdee438426b195241a57355a4e9c8c5183b10ee53fed404e1dec3eb6b2  content/zones/city_atlas.json' \
+           '9e8046b1a2580615c3782c308719d7bc39f47078b047749cc3f33111d1a0f550  src/world/relief.gd' \
+           'd090ab75f9bd41826f27d510e4a7edafa9b208ef63bfe8661bff8c55098f113f  src/world/waystops.json' \
+           '7742014e4c69759e3aea72a5a6d08dcddf4e7737401355621f65b4e8c886b49a  src/world/texas.bin' \
+           'b6fc17e0b0809118cc8626b46f9b1a1e9db115c4b125b53ee4d96a9b9a0d33a0  src/world/pavement.gdshader' \
+           'ae4c96c21256d523b64e8cedda5950e71d5552a304af53752154152f3a32075b  src/world/south/roads.gd' \
+           '9c71ba12e24cacb9a9820bc5bf783a4ad63217c741ba28f349b415f750572164  src/rendering/materials/concrete_color.png' \
+           'eaaf4aa4545f51c477697406783eaec873900ca435027d49a13024bf0e14c18c  src/rendering/materials/concrete_normal.png' \
+           'c58e0f1533a6a90131ede6db59a1d96f14f8e296a9b897b749d875fcd9976bec  src/rendering/materials/soil_color.png' \
+           '4c12f234d87f3e756b55925db102046e991d065ddd8e48c97724e5f61b953acb  src/rendering/materials/soil_normal.png' \
+           '6da1f031a5548a5f79e98f80e16472e76f97e21c0996038baa10d86ba3b8c503  src/world/materials/wash.png'|sha256sum -c -
+      - name: Set up genuine hosted software GL, Godot and persistent comparator environment
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri mesa-utils fonts-dejavu-core python3-venv
+          python3 -m venv "$RUNNER_TEMP/pavement-python"
+          "$RUNNER_TEMP/pavement-python/bin/python" -m pip install Pillow==13.0.0
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo 'f64d4ed19fc9df9440321653fcc80df8c6e365ba7b6de0a29e2cfa9fa71bfeb3  godot'|sha256sum -c -
+      - name: Actual original candidate and restored road source capture
+        run: |
+          set -euo pipefail
+          G="$RUNNER_TEMP/godot"
+          PY="$RUNNER_TEMP/pavement-python/bin/python"
+          P="$GITHUB_WORKSPACE/source/src"
+          Q="$GITHUB_WORKSPACE/qa/tools/qa/temple-pavement-source-visual-r001"
+          R="$RUNNER_TEMP/pavement-proof"
+          TARGET="$P/gameplay/town_streets.gd"
+          ORIGINAL=11737422526c7d1dce3055b46cc5d1c3d4cfe4cfa1d1684f2de9f6927a5fc099
+          CANDIDATE=b35cf5c7273d7ca28b73285473e0baf5a680206f0521e1fca31e92a3e65819cf
+          mkdir -m700 "$R"
+          cp "$TARGET" "$RUNNER_TEMP/pavement-original.gd"
+          restore() {
+            code=$?
+            trap - EXIT
+            set +e
+            current="$(sha256sum "$TARGET"|cut -d' ' -f1)"
+            if [[ "$current" == "$CANDIDATE" ]];then
+              cp "$RUNNER_TEMP/pavement-original.gd" "$TARGET"
+            elif [[ "$current" != "$ORIGINAL" ]];then
+              echo 'Unknown source bytes, refusing to overwrite'; exit 9
+            fi
+            actual="$(sha256sum "$TARGET"|cut -d' ' -f1)"
+            [[ "$actual" == "$ORIGINAL" ]] || exit 9
+            git -C source diff --exit-code HEAD -- || exit 9
+            exit "$code"
+          }
+          trap restore EXIT
+          export LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2
+          timeout 20s xvfb-run -a glxinfo -B >"$R/glx.log" 2>&1
+          grep -qi llvmpipe "$R/glx.log"
+          # One full original import; use isolated directories and actual imported cache.
+          mkdir -p "$RUNNER_TEMP/pavement-import"/{home,data,config,cache}
+          HOME="$RUNNER_TEMP/pavement-import/home" XDG_DATA_HOME="$RUNNER_TEMP/pavement-import/data" XDG_CONFIG_HOME="$RUNNER_TEMP/pavement-import/config" XDG_CACHE_HOME="$RUNNER_TEMP/pavement-import/cache" timeout --kill-after=5s 300s "$G" --headless --audio-driver Dummy --rendering-method gl_compatibility --path "$P" --editor --import >"$R/import.log" 2>&1
+          git -C source diff --exit-code HEAD --
+          (cd "$P" && find .godot/imported -maxdepth 1 -type f -print0 | sort -z | xargs -0 sha256sum) >"$RUNNER_TEMP/pavement-cache.sha256"
+          run() {
+            local tag="$1" mode="$2" phase="$3"; shift 3
+            local profile="$RUNNER_TEMP/pavement-${tag}-${phase}"
+            mkdir -p "$profile"/{home,data,config,cache}
+            env -i PATH=/usr/bin:/bin LANG=C.UTF-8 HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 TEMPLE_PAVEMENT_GRAPHICS_GRANT=1 TEMPLE_PAVEMENT_EXPECT="$mode" TEMPLE_PAVEMENT_CAPTURE="$tag" TEMPLE_PAVEMENT_OUTPUT="$R" "$@" >"$R/$tag-$phase.log" 2>&1
+          }
+          capture() {
+            local tag="$1" mode="$2"
+            run "$tag" "$mode" parser timeout --kill-after=5s 90s "$G" --headless --audio-driver Dummy --rendering-method gl_compatibility --path "$P" --check-only --script "$Q/pavement-graphics-held-r001.gd"
+            run "$tag" "$mode" native timeout --kill-after=5s 180s xvfb-run -a -s '-screen 0 1280x900x24' "$G" --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 960x720 --path "$P" --script "$Q/pavement-graphics-held-r001.gd"
+            grep -q "TEMPLE_PAVEMENT_RENDER_VIEW" "$R/$tag-native.log"
+            (cd "$P" && sha256sum -c --quiet "$RUNNER_TEMP/pavement-cache.sha256")
+          }
+          capture A original
+          cp "$Q/town-streets-candidate.gd" "$TARGET"
+          [[ "$(sha256sum "$TARGET"|cut -d' ' -f1)" == "$CANDIDATE" ]]
+          [[ "$(git -C source diff --name-only HEAD)" == src/gameplay/town_streets.gd ]]
+          capture B candidate
+          cp "$RUNNER_TEMP/pavement-original.gd" "$TARGET"
+          [[ "$(sha256sum "$TARGET"|cut -d' ' -f1)" == "$ORIGINAL" ]]
+          capture R original
+          git -C source diff --exit-code HEAD --
+          # Same absolute venv under fresh HOME - don't use bare python3.
+          HOME="$RUNNER_TEMP/pavement-R-native/home" XDG_DATA_HOME="$RUNNER_TEMP/pavement-R-native/data" XDG_CONFIG_HOME="$RUNNER_TEMP/pavement-R-native/config" XDG_CACHE_HOME="$RUNNER_TEMP/pavement-R-native/cache" "$PY" -c 'import PIL;assert PIL.__version__=="13.0.0"'
+          "$PY" "$Q/compare-pavement-graphics.py" "$R"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: temple-public-pavement-detached-graphics-proof
+          path: |
+            ${{ runner.temp }}/pavement-proof/*.png
+            ${{ runner.temp }}/pavement-proof/*.log
+            ${{ runner.temp }}/pavement-proof/comparison.json
+          retention-days: 7
