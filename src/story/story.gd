@@ -307,11 +307,32 @@ func inez_relay_supply() -> Dictionary:
 	return {"id":"","objective":"Dead Air: %d/4 circuitry. Collect or trade for %d more boards, then return to Hollis. Keep the supplies needed for the crew." % [count,missing]}
 
 
+# The prisoner search cannot reach Jo until the real main watch has
+# unlocked him. Keep Inez selected, but give the actual next required work
+# instead of a distant 9:15 instruction with no bearing.
+func inez_prisoner_prerequisite() -> Dictionary:
+	if not quests.has("act1_timetable") or not live("act1_timetable") or not is_instance_valid(game.director):
+		return {}
+	var main := "act1_timetable"
+	if game.yard.defense.active or game.director.fighting:
+		return {"guided_quest":main,"stage":quests[main].stage,"objective":"Finish the active yard defense first.","at":[]}
+	# Day2 players may have deferred the optional first-night defense.
+	# The existing real yard bell, not travel to an empty gate, starts it.
+	if game.watch!=null and game.convoy.active() and game.convoy.day>1 and at(main,"wake") and game.director.due()=="raid_prologue":
+		return {"guided_quest":main,"stage":"wake","objective":"Return to the yard and ring the bell to start the outstanding front gate defense.","at":["bell"]}
+	var next := guide(main)
+	var task := {"quest":main,"guided_quest":next,"stage":quests[next].stage,"title":specs[next].title,"objective":objective(next),"at":stage_of(next).get("at",[]).duplicate()}
+	return game.director.opening.task(task)
+
+
 func objective(quest: String) -> String:
 	if quest=="side_inez_prisoner_records" and at(quest,"witness"):
 		if has("gang_freed"):
 			return "Find Ruth Teel in the yard and ask about Inez." if has("convoy_home") else "Leave the freed Milepost 9 gang to walk home, then find Ruth Teel in the yard."
 		if at("act1_ranch_scout","locked"):
+			var prerequisite := inez_prisoner_prerequisite()
+			if not prerequisite.is_empty():
+				return "To reach Jo Baca: "+String(prerequisite.objective)
 			return "Follow First Watch through the 9:15 raid so Palo Pinto scout Jo Baca arrives."
 		return objective("act1_ranch_scout")
 	if quest=="side_inez_relay" and at(quest,"relay"):
@@ -382,6 +403,14 @@ func active_guidance() -> Dictionary:
 	if next=="side_inez_prisoner_records" and now.stage=="witness":
 		if has("gang_freed"):
 			now.at = ["ruth"] if has("convoy_home") else ["gate"]
+		elif at("act1_ranch_scout","locked"):
+			var prerequisite := inez_prisoner_prerequisite()
+			if not prerequisite.is_empty():
+				now.at = prerequisite.at.duplicate()
+				# The visible selected search remains Inez. These are read-only
+				# prerequisite details for the same existing safe approach.
+				now.prerequisite_quest = prerequisite.guided_quest
+				now.prerequisite_stage = prerequisite.stage
 		else:
 			now.at = stage_of("act1_ranch_scout").get("at",[]).duplicate()
 	return game.director.opening.task(now) if is_instance_valid(game.director) else now
@@ -392,7 +421,7 @@ func goals() -> Array:
 	var found := []
 	var active := active_guidance()
 	# Return on the proven clear north-side crew approach, not through the bay wall.
-	if game.get_parent().get_meta("campaign_opening",false) and active.get("guided_quest","")=="act1_pilot_light" and active.get("stage","")=="report":
+	if game.get_parent().get_meta("campaign_opening",false) and active.get("prerequisite_quest",active.get("guided_quest",""))=="act1_pilot_light" and active.get("prerequisite_stage",active.get("stage",""))=="report":
 		var ticket = game.people.find("ticket") if game.people else null
 		if is_instance_valid(ticket) and is_instance_valid(game.player):
 			var eye: Vector3 = game.player.camera.global_position

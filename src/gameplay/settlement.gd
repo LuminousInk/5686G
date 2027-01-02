@@ -1,6 +1,7 @@
 extends Node3D
 
 const Gate = preload("res://gameplay/boxcar_gate.gd")
+const WatchPrefs = preload("res://first_watch/ui/preferences.gd")
 
 # Placed pieces and the rules for putting them down. BuildHand holds the current tool, BuildEdit changes what stands.
 const IDS := ["barricade","corrugated_wall","auto_turret","generator","light","foundation","floor","wall","wall_window","doorway",
@@ -168,8 +169,28 @@ func toggle_gate(body) -> bool:
 		return false
 	defense.changed = true
 	# Opening disables the actual collision only after the leaves finish moving.
-	body.motion.finished.connect(func(): defense.changed = true,CONNECT_ONE_SHOT)
+	body.motion.finished.connect(func():
+		defense.changed = true
+		gate_contact(body),CONNECT_ONE_SHOT)
 	return true
+
+
+# The real leaves have reached their commanded end. Play one licensed
+# metal contact at the actual barrier, not a looping door sound or a
+# synthetic success cue. Refused moves and restored pieces never enter here.
+func gate_contact(body: Node3D) -> void:
+	if not is_instance_valid(body) or body.is_queued_for_deletion() or not body.is_inside_tree() or placed.get(body.position)!=body:
+		return
+	if not is_instance_valid(game.score) or not game.score.able("impact.metal"):
+		return
+	var watch_active: bool = is_instance_valid(game.watch) and game.convoy.active()
+	if watch_active and not WatchPrefs.options.cues:
+		return
+	var barrier: CollisionShape3D = body.get("barrier")
+	if not is_instance_valid(barrier) or not barrier.is_inside_tree():
+		return
+	var gain: float = -8.0 if watch_active and WatchPrefs.options.cues==1 else -2.0
+	game.score.bank.at("impact.metal",barrier.global_position,gain,.90)
 
 
 func block(parent: Node3D, size: Vector3, offset: Vector3, color: Color) -> void:
