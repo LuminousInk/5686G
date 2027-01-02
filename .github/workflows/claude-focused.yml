@@ -15,6 +15,7 @@ jobs:
           - {name: native-suite, script: 'run_all', watch: '0', touch: '', args: ''}
           - {name: gate-look, script: 'gate_look', watch: '0', touch: '', args: ''}
           - {name: capitol-look, script: 'gate_look', watch: '0', touch: '', args: '', place: 'capitol'}
+          - {name: mission-look, script: 'gate_look', watch: '0', touch: '', args: '', place: 'mission'}
           - {name: touch-watch, script: 'touch_play', watch: '1', touch: '1', args: ''}
     name: ${{ matrix.name }}
     steps:
