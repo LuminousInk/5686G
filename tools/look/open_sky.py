@@ -10,8 +10,10 @@ from PIL import Image
 
 OUT = sys.argv[1]
 W = int(sys.argv[2])
-# "foul": dust in the air, a low sun and a heavy broken deck. Default: a clear dry afternoon.
-FOUL = len(sys.argv) > 3 and sys.argv[3] == "foul"
+# "foul": dust in the air, a low sun and a heavy broken deck. "late": the same hour with less dust, so blue shows through.
+# Default: a clear dry afternoon.
+MOOD = sys.argv[3] if len(sys.argv) > 3 else ""
+FOUL = MOOD in ("foul", "late")
 H = int(round(W / 360 * 94))
 SUN = np.array([-0.68, 0.24, 0.62]) if FOUL else np.array([-0.68, 0.40, 0.62])
 SUN /= np.linalg.norm(SUN)
@@ -286,9 +288,14 @@ if __name__ == "__main__":
         # Dust takes the blue out and leaves brown, with fire low in the air where the sun is.
         up = (90 - 94 * (np.arange(len(img)) + .5) / len(img))[:, None, None]
         l = (img @ np.array([.25, .55, .20]))[..., None]
-        low = np.exp(-np.maximum(up, 0) / 9) * np.clip(l / .5, 0, 1) ** .8
-        murk = l * (np.array([1.13, .97, .76]) * (1 - low) + np.array([1.42, .90, .46]) * low)
-        img = (img * .2 + murk * .8) * .72 * np.clip(l / .11, .35, 1.6) ** .45
+        foul = MOOD == "foul"
+        low = np.exp(-np.maximum(up, 0) / (9 if foul else 11)) * np.clip(l / .5, 0, 1) ** .8
+        high, glow = (([1.13, .97, .76], [1.42, .90, .46]) if foul else ([1.08, .98, .84], [1.40, .90, .48]))
+        murk = l * (np.array(high) * (1 - low) + np.array(glow) * low)
+        if foul:
+            img = (img * .2 + murk * .8) * .72 * np.clip(l / .11, .35, 1.6) ** .45
+        else:
+            img = (img * .62 + murk * .38) * np.clip(l / .11, .4, 1.5) ** .22
     np.save(OUT + ".npy", img.astype(np.float16))
     v = np.log2(1 + 16 * np.maximum(img, 0)) / 5.6
     v = v * 255

@@ -3,6 +3,8 @@ uniform sampler2D gate_road_n : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D gate_soil : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D gate_soil_n : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D gate_grime : repeat_enable, filter_linear_mipmap;
+uniform float gate_half = 9.;
+uniform float gate_cars = 1.;
 uniform vec4 gate_area = vec4(-2614.,-5923.,110.,170.);
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 // The phone renderer lights in display space: read maps to real light, work there, hand back display values.
@@ -42,20 +44,20 @@ vec3 shown(vec3 c) { return c; }
 			r.rgb = real(r.rgb);
 			e.rgb = real(e.rgb);
 			// Shoulders wander; stones of the road stand clear of the silt last.
-			float side = abs(from.x+(wide.r-.5)*4.)-9.-(mid.g-.5)*3.;
+			float side = abs(from.x+(wide.r-.5)*4.*gate_cars)-gate_half-(mid.g-.5)*(1.+2.*gate_cars);
 			float soil = smoothstep(-.9,1.1,side+(e.a-r.a)*2.6+(mid.r-.5)*1.6);
 			// Wheels keep two lanes clean, and press tracks into the dirt beside them.
 			float across = from.x+(wide.g-.5)*1.6;
-			float lane = smoothstep(.62,.18,abs(abs(abs(across)-3.1)-.85));
+			float lane = gate_cars*smoothstep(.62,.18,abs(abs(abs(across)-3.1)-.85));
 			float blown = smoothstep(.50,1.02,mid.r*.34+wide.b*.34+(.5-r.a)*.9+smoothstep(-5.,0.,side)*.42-lane*.20)*(1.-soil);
 			vec3 road = mix(r.rgb*1.55,vec3(dot(r.rgb,vec3(.33)))*vec3(1.66,1.60,1.50),.35);
 			vec3 dirt = e.rgb*vec3(.92,.90,.88);
 			vec3 c = mix(road,dirt,soil);
 			c = mix(c,vec3(.262,.204,.143)*(.80+.4*e.a),blown*.62);
 			// Oil down the middle of each lane, tyre rubber in the wheel lines.
-			float oil = smoothstep(.9,.1,abs(abs(across)-3.1))*smoothstep(.35,.75,mid.b)*(1.-soil);
+			float oil = gate_cars*smoothstep(.9,.1,abs(abs(across)-3.1))*smoothstep(.35,.75,mid.b)*(1.-soil);
 			c *= 1.-.26*oil-.10*lane*(1.-soil);
-			float track = smoothstep(.30,.12,abs(abs(abs(across-1.2)-12.6)-.82))*soil*smoothstep(.3,.6,wide.b);
+			float track = gate_cars*smoothstep(.30,.12,abs(abs(abs(across-1.2)-12.6)-.82))*soil*smoothstep(.3,.6,wide.b);
 			float lug = .5+.5*sin(v_vertex.z*42.+sign(fract(across*3.3)-.5)*1.5);
 			c *= 1.-track*(.16+.10*lug);
 			c *= .88+.24*wide.b;

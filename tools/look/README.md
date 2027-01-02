@@ -1,17 +1,27 @@
-# The Stockyards look
+# The looks
 
-A near-photoreal pass on one place, the Fort Worth Stockyards gate. Every map here is drawn by the scripts in this folder. Nothing is downloaded, and no model that stood there is moved or changed. The raider stronghold round the gate is added on top.
+A near-photoreal pass, one place at a time: the Fort Worth Stockyards gate, held by the Syndicate, and the New Austin Capitol, held by the Rangers. Every map here is drawn by the scripts in this folder. Nothing is downloaded, and no model that stood there is moved or changed. The raider stronghold round the gate is added on top.
 
 | File | What it makes |
 | --- | --- |
-| `photo_materials.py <out> 2048` | brick, plaster, iron, asphalt, earth and timber: colour + height, normal + roughness + cover |
+| `photo_materials.py <out> 2048` | brick, plaster, iron, asphalt, earth, timber and granite: colour + height, normal + roughness + cover |
 | `pack.py <out>` | the webp files the game ships, 2K for desktop and 1K for phones |
-| `open_sky.py <out.webp> 6144 foul` | the sky: dusty air, a low sun and heavy cloud, traced once (numba; about two minutes). Without `foul`, a clear dry afternoon |
-| `scrap.py <out.glb>` | every piece of the stronghold: barricades, lookouts, wire, skulls, cages, tyres, drums |
+| `open_sky.py <out.webp> 6144 foul` | the sky: dusty air, a low sun and heavy cloud, traced once (numba; about two minutes). `late` is the same hour with blue showing through. Without either, a clear dry afternoon |
+| `scrap.py <scrap.glb>` | the Syndicate's pieces: barricades, lookouts, wire, skulls, cages, tyres, drums |
+| `scrap.py <fort.glb> fort` | the Rangers' pieces: sandbag walls, watch posts, road barriers, flags, tents, graves, a mast |
 | `crude_paint.py <out.png>` | the hand-daubed signs and splashes |
 | `grass.py`, `mk_grime.py <out.png>` | the plant cards and the soft noise that breaks up repeats |
-| `gate_shot.gd` | pictures from one camera with the look off, then on |
+| `shot.gd` | pictures from fixed cameras with a look off, then on (`PLACE=capitol` for the Capitol) |
 
-The game side is `src/world/look/gate_look.gd` (light, sky, surfaces, ground) and `raider_gate.gd` (where each piece stands, what is solid, fires and smoke). Turn it all off with the project setting `lone_star/look/stockyards = false`. Test: `godot --headless --path src -s res://tests/gate_look.gd`.
+The game side is in `src/world/look`:
 
-If the sun in `open_sky.py` moves, change `SUN_AT` and `SUN` in `gate_look.gd` to match, or shadows will not agree with the clouds.
+- `looks.gd` holds the places and lets at most one show at a time.
+- `place_look.gd` does the work: light, sky, surfaces and ground.
+- `gate_look.gd` and `capitol_look.gd` fill in the values for one place each.
+- `works.gd` puts up what people have built, and `raider_gate.gd` and `ranger_fort.gd` say what goes where.
+
+To add a place, copy `capitol_look.gd` and its works, and add it to the list in `looks.gd`. Turn one off with the project setting `lone_star/look/<sector> = false`.
+
+Test: `godot --headless --path src -s res://tests/gate_look.gd`, and again with `LOOK_PLACE=capitol`.
+
+If the sun in `open_sky.py` moves, change `sun_at` and `sun` in the place's script to match, or shadows will not agree with the clouds.

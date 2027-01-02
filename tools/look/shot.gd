@@ -1,12 +1,18 @@
 extends SceneTree
-# Pictures of the Stockyards gate from one camera, with the new look off and then on.
-# godot --path src --rendering-method forward_plus|gl_compatibility -s ../tools/look/gate_shot.gd   (OUT=folder, VIEWS=gate,wall,post, NATIVE=1)
-const Look = preload("res://world/look/gate_look.gd")
-const VIEWS := {
-	"gate":[Vector3(-2611,-9.7,-5898),Vector3(-2614,-5.7,-5923),45.],
-	"wall":[Vector3(-2625.5,-10.8,-5917),Vector3(-2633,-9.6,-5927),60.],
-	"post":[Vector3(-2620.5,-10.9,-5905),Vector3(-2628,-10.9,-5923),60.],
-	"street":[Vector3(-2614,-10.6,-5932),Vector3(-2612,-9.6,-5960),65.]}
+# Pictures of a place from fixed cameras, with its look off and then on.
+# PLACE=capitol OUT=folder VIEWS=front,walk NATIVE=1 godot --path src --rendering-method forward_plus|gl_compatibility -s ../tools/look/shot.gd
+const PLACES := {
+	"stockyards":{
+		"gate":[Vector3(-2611,-9.7,-5898),Vector3(-2614,-5.7,-5923),45.],
+		"wall":[Vector3(-2625.5,-10.8,-5917),Vector3(-2633,-9.6,-5927),60.],
+		"post":[Vector3(-2620.5,-10.9,-5905),Vector3(-2628,-10.9,-5923),60.],
+		"street":[Vector3(-2614,-10.6,-5932),Vector3(-2612,-9.6,-5960),65.]},
+	"capitol":{
+		"front":[Vector3(13,-3.8,3356),Vector3(8,8,3289),42.],
+		"walk":[Vector3(6,-5.3,3338),Vector3(-4,-2,3300),65.],
+		"line":[Vector3(20,-5.3,3343),Vector3(-10,-6,3331),60.]}}
+var VIEWS := {}
+var look
 var camera := Camera3D.new()
 var out := ""
 var world
@@ -50,12 +56,15 @@ func run() -> void:
 	if out.is_empty():
 		out = OS.get_user_data_dir()
 	DirAccess.make_dir_recursive_absolute(out)
-	Look.on = false
 	var zone = load("res://main.tscn").instantiate()
 	root.add_child(zone)
 	await frames(3)
 	var game = zone.get_node("Game")
 	world = game.corridor
+	var id := OS.get_environment("PLACE") if OS.has_environment("PLACE") else "stockyards"
+	VIEWS = PLACES[id]
+	look = world.look.places[id]
+	look.on = false
 	Picture.apply(game,int(OS.get_environment("LEVEL")) if OS.has_environment("LEVEL") else (1 if Picture.simple() else 2))
 	zone.get_node("Player").process_mode = Node.PROCESS_MODE_DISABLED
 	zone.get_node("Player/Eyes/WeaponView").visible = false
@@ -67,9 +76,9 @@ func run() -> void:
 		# Full-size frames instead of the game's default FSR 2 at 70%.
 		zone.garden.apply_quality(false)
 	world.set_physics_process(false)
-	var at: Vector3 = VIEWS.gate[0]
+	var at: Vector3 = VIEWS.values()[0][0]
 	camera.position = at
-	camera.look_at(VIEWS.gate[1])
+	camera.look_at(VIEWS.values()[0][1])
 	game.player.position = at
 	world.refresh(at)
 	world.terrain.set_camera(camera)
@@ -78,13 +87,13 @@ func run() -> void:
 	for i in 40:
 		world.director.update(at,5.)
 	await shoot("before")
-	Look.on = true
+	look.on = true
 	world.budget.travel = true
 	for i in 2000:
 		world.look.update(at)
-		if world.look.dressed:
+		if look.dressed:
 			break
 		await physics_frame
-	print("SHOT look on ",world.look.inside," grass ",world.look.cards.size()," stones ",world.look.stones.size()," ",Time.get_ticks_msec())
+	print("SHOT look on ",look.inside," grass ",look.cards.size()," stones ",look.stones.size()," ",Time.get_ticks_msec())
 	await shoot("after")
 	quit()

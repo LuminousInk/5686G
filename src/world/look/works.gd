@@ -1,0 +1,219 @@
+extends Node3D
+# What the people of a place have built round it: barricades, lookouts, fires, flags. One small script per place says what goes where.
+# Places are metres from the sector's own origin. Nothing that was there before moves.
+
+# ---- what a place fills in
+var origin := Vector3.ZERO
+var level := Vector2.ZERO	# where the ground counts as the floor, for mud and splash
+var pieces := {}	# piece: [x, z, turn in degrees, height over the ground, size]
+var solid := {}	# what a body runs into: piece -> [size, middle]
+var tall := []	# shows from down the road
+var shady := []	# throws a shadow on phones too
+var flat := []	# never throws one
+var daubs := []	# cell, x, height, z, turn, size, paint, tilt
+var spills := []	# on the ground: cell, x, z, turn, size, paint
+var wrecks := []	# truck, x, z, turn, height, lean, and whether it burns
+var fires := []	# x, z, height, size, smoke, sparks
+var smoke := []	# far columns: x, z, width, height
+var rust := 1.
+# ----
+var phone := Picture.simple()
+var scrap: ShaderMaterial
+var wreck: ShaderMaterial
+var flames: Array[OmniLight3D] = []
+var clock := 0.
+
+
+func build(relief: Callable, maps: Dictionary, packed: PackedScene) -> void:
+	name = "Works"
+	scrap = coat(maps)
+	wreck = coat(maps)
+	wreck.set_shader_parameter("wreck",true)
+	wreck.set_shader_parameter("rust",rust)
+	var ground := func(x: float, z: float) -> float: return relief.call(origin.x+x,origin.z+z)
+	scrap.set_shader_parameter("floor_y",ground.call(level.x,level.y))
+	wreck.set_shader_parameter("floor_y",ground.call(level.x,level.y))
+	var kit: Node = packed.instantiate()
+	for id: String in pieces:
+		var rows: Array[Transform3D] = []
+		for spot: Array in pieces[id]:
+			var turned := Basis(Vector3.UP,deg_to_rad(spot[2])).scaled(Vector3.ONE*spot[4])
+			rows.append(Transform3D(turned,Vector3(spot[0],ground.call(spot[0],spot[1])+spot[3],spot[1])))
+		var source: MeshInstance3D = kit.find_child(id,true,false)
+		lay(id,rows,source.mesh)
+		if solid.has(id):
+			for at in rows:
+				block(at,solid[id][0],solid[id][1])
+	kit.free()
+	for spot: Array in wrecks:
+		burnt(spot,ground)
+	if not daubs.is_empty():
+		paint(maps.daub,ground)
+	for f: Array in fires:
+		burn(Vector3(f[0],ground.call(f[0],f[1])+f[2],f[1]),f[3],f[4],f[5])
+	for spot: Array in smoke:
+		plume(Vector3(spot[0],ground.call(spot[0],spot[1]),spot[1]),Vector2(spot[2],spot[3]),spot[4])
+
+
+func coat(maps: Dictionary) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://world/look/scrap.gdshader")
+	for pair in [["metal","iron_a"],["metal_n","iron_n"],["wood","timber_a"],["wood_n","timber_n"],["stone","plaster_a"],["stone_n","plaster_n"]]:
+		mat.set_shader_parameter(pair[0],maps[pair[1]])
+	mat.set_shader_parameter("grime",preload("res://world/look/maps/grime.png"))
+	return mat
+
+
+func lay(id: String, rows: Array[Transform3D], mesh: Mesh) -> void:
+	# Pieces stand far apart, so each is its own node: it drops detail by its own distance.
+	for at in rows:
+		var node := MeshInstance3D.new()
+		node.name = id
+		node.mesh = mesh
+		node.material_override = scrap
+		node.transform = at
+		node.lod_bias = 1. if id=="colours" else (.22 if phone else .6)
+		node.visibility_range_end = (110. if phone else 150.) if id in tall else (50. if phone else 85.)
+		if id in flat or phone and not id in shady:
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(node,true)
+
+
+func block(at: Transform3D, size: Vector3, middle: Vector3) -> void:
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = size
+	shape.position = middle
+	body.add_child(shape)
+	body.transform = at.orthonormalized()
+	body.name = "Solid"
+	add_child(body,true)
+
+
+# The game's own trucks, burnt out: one or two wheels gone, the rest sunk to the rims.
+func burnt(spot: Array, ground: Callable) -> void:
+	var truck: Node3D = load("res://first_watch/kit/%s.glb" % spot[0]).instantiate()
+	truck.name = "Wreck"
+	truck.transform = Transform3D(Basis(Vector3.UP,deg_to_rad(spot[3]))*Basis.from_euler(spot[5]*PI/180.)*Basis.from_euler(Vector3(.035,0,-.05) if spot[6] else Vector3.ZERO),Vector3(spot[1],ground.call(spot[1],spot[2])+spot[4]-(.14 if spot[6] else 0.),spot[2]))
+	for part: MeshInstance3D in truck.find_children("*","MeshInstance3D",true,false):
+		if spot[6] and part.name=="FrontWheel_L" or (spot[4]>0. and part.name=="BackWheels"):
+			part.visible = false
+		var skin: BaseMaterial3D = part.mesh.surface_get_material(0)
+		if skin!=null and wreck.get_shader_parameter("atlas")==null:
+			wreck.set_shader_parameter("atlas",skin.albedo_texture)
+		part.material_override = wreck
+		part.visibility_range_end = 120.
+		part.lod_bias = .3 if phone else .7
+	add_child(truck,true)
+	block(truck.transform,Vector3(2.3,1.7,5.),Vector3(0,.95,0))
+
+
+func paint(sheet: Texture2D, ground: Callable) -> void:
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_colors = true
+	batch.use_custom_data = true
+	batch.mesh = QuadMesh.new()
+	batch.instance_count = daubs.size()+spills.size()
+	for i in daubs.size():
+		var d: Array = daubs[i]
+		var turned := Basis(Vector3.UP,deg_to_rad(d[4]))*Basis(Vector3.BACK,deg_to_rad(d[7]))
+		batch.set_instance_transform(i,Transform3D(turned.scaled_local(Vector3(d[5],d[5],1)),Vector3(d[1],ground.call(d[1],d[3])+d[2],d[3])))
+		var tone := Color(d[6])
+		batch.set_instance_color(i,tone if phone else tone.srgb_to_linear())
+		batch.set_instance_custom_data(i,Color(d[0],0,0,0))
+	for i in spills.size():
+		var d: Array = spills[i]
+		var turned := Basis(Vector3.UP,deg_to_rad(d[3]))*Basis(Vector3.RIGHT,-PI/2.)
+		batch.set_instance_transform(daubs.size()+i,Transform3D(turned.scaled_local(Vector3(d[4],d[4],1)),Vector3(d[1],ground.call(d[1],d[2])+.035,d[2])))
+		var tone := Color(d[5])
+		batch.set_instance_color(daubs.size()+i,tone if phone else tone.srgb_to_linear())
+		batch.set_instance_custom_data(daubs.size()+i,Color(d[0],0,0,0))
+	var node := MultiMeshInstance3D.new()
+	node.name = "Daubs"
+	node.multimesh = batch
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://world/look/daub.gdshader")
+	mat.set_shader_parameter("daubs",sheet)
+	mat.set_shader_parameter("grime",preload("res://world/look/maps/grime.png"))
+	node.material_override = mat
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.visibility_range_end = 120.
+	add_child(node)
+
+
+func card(at: Vector3, size: Vector2, shader: Shader) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.center_offset = Vector3(0,.5,0)
+	node.mesh = quad
+	node.transform = Transform3D(Basis.from_scale(Vector3(size.x,size.y,1)),at)
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	mat.set_shader_parameter("grime",preload("res://world/look/maps/grime.png"))
+	node.material_override = mat
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# The card turns and leans in the shader, so its own box is no guide to what shows.
+	node.extra_cull_margin = maxf(size.x,size.y)*.6
+	add_child(node,true)
+	return node
+
+
+func burn(at: Vector3, size: Vector2, reek: float, sparky: bool) -> void:
+	card(at,size,preload("res://world/look/fire.gdshader")).name = "Fire"
+	if reek>0.:
+		plume(at+Vector3(0,.7,0),Vector2(size.x*1.55,size.y*4.4),reek)
+	if sparky:
+		sparks(at)
+	var glow := OmniLight3D.new()
+	glow.position = at+Vector3(0,.55,0)
+	glow.light_color = Color(1.,.55,.25)
+	glow.omni_range = 6.
+	glow.light_energy = .55 if phone else 1.1
+	glow.shadow_enabled = false
+	glow.distance_fade_enabled = true
+	glow.distance_fade_begin = 45.
+	glow.distance_fade_length = 15.
+	glow.set_meta("bright",glow.light_energy)
+	add_child(glow)
+	flames.append(glow)
+
+
+func sparks(at: Vector3) -> void:
+	var out := CPUParticles3D.new()
+	out.name = "Sparks"
+	out.position = at+Vector3(0,.5,0)
+	out.amount = 9 if phone else 22
+	out.lifetime = 2.2
+	out.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	out.emission_sphere_radius = .22
+	out.direction = Vector3(.25,1,.1)
+	out.spread = 22.
+	out.gravity = Vector3(.35,.5,.1)
+	out.initial_velocity_min = .7
+	out.initial_velocity_max = 1.9
+	out.scale_amount_min = .4
+	var dot := QuadMesh.new()
+	dot.size = Vector2(.022,.022)
+	var hot := StandardMaterial3D.new()
+	hot.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	hot.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	hot.albedo_color = Color(1.,.48,.12) if phone else Color(4.,1.5,.3)
+	dot.material = hot
+	out.mesh = dot
+	out.visibility_range_end = 45.
+	add_child(out,true)
+
+
+func plume(at: Vector3, size: Vector2, thick: float) -> void:
+	var node := card(at,size,preload("res://world/look/smoke.gdshader"))
+	node.name = "Smoke"
+	node.material_override.set_shader_parameter("thick",thick)
+
+
+func _process(delta: float) -> void:
+	clock += delta
+	for i in flames.size():
+		var t := clock*9.+i*13.7
+		flames[i].light_energy = flames[i].get_meta("bright")*(.82+.13*sin(t)+.09*sin(t*2.63+1.)+.05*sin(t*5.1))

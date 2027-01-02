@@ -10,6 +10,8 @@ uniform bool brick;
 uniform bool boxed = true;
 uniform bool drum;
 uniform float metres = 3.2;
+uniform bool ashlar;
+uniform float soot = 1.;
 varying vec3 world;
 varying vec3 axis;
 varying vec3 local;
@@ -137,6 +139,63 @@ void fragment() {
 		gloss = .15;
 		BACKLIGHT = shown(colour*.55);
 		bump = vec3((texture(grime,at*vec2(.9,.16)+.02).r-fold)*9.,0.,1.);
+	} else if (kind==5) {
+		// Copper sheet in standing seams, gone green where rain sits and brown where it runs off.
+		float green = smoothstep(.25,.62,drift.g*.6+broad.r*.45);
+		colour = mix(vec3(.115,.062,.036),vec3(.150,.270,.215),green)*(.65+.6*texture(grime,uv*.7).r);
+		colour *= mix(1.,.55,smoothstep(.45,.75,runs)*.7);
+		rough = mix(.55,.90,green);
+		shine = .35*(1.-green);
+		bump = vec3((texture(metal_n,at/2.).rg-.5)*.8,1.);
+	} else if (kind==7) {
+		// Sacking, bark, leather, skin: the kit's own colour, used and dusty.
+		float close_up = 1.-smoothstep(1.,8.,far);
+		float weave = .5+.5*sin(uv.x*190.)*sin(uv.y*190.);
+		colour = mix(paint,vec3(dot(paint,vec3(.33)))*vec3(1.15,1.05,.92),.25)*(.50+.75*drift.g)*(1.-.22*close_up*weave);
+		rough = .96;
+		gloss = .15;
+		bump = vec3((texture(grime,at*1.9).rg-.5)*.7,1.);
+	} else if (kind==6) {
+		float left_on = smoothstep(.22,.50,drift.r+.25*(texture(grime,uv*1.7).g-.5));
+		colour = mix(vec3(.10,.062,.036),vec3(.62,.38,.12),left_on)*(.7+.5*drift.g);
+		rough = mix(.85,.38,left_on);
+		shine = .75*left_on;
+		bump = vec3((texture(metal_n,at/2.).rg-.5)*.9,1.);
+	} else if (ashlar) {
+		vec4 p = texture(skin,at/metres);
+		vec4 pn = texture(skin_n,at/metres);
+		p.rgb = real(p.rgb);
+		// Lighter and darker stones of the kit stay lighter and darker; big blocks show their courses, trim is one stone.
+		float light = dot(paint,vec3(.30,.50,.20));
+		bool trim_stone = min(size.y,max(size.x,size.z))<.75 || drum;
+		vec3 sawn = mix(vec3(.47,.275,.215),vec3(.55,.40,.315),smoothstep(.25,.60,light))*(.80+.40*texture(grime,uv*.9).g);
+		vec3 speck = p.rgb/vec3(.33,.20,.15);
+		colour = trim_stone ? sawn*mix(1.,dot(speck,vec3(.33)),.35) : p.rgb*vec3(1.16,.97,.95)*mix(.85,1.30,smoothstep(.12,.55,light));
+		bump = vec3((pn.rg-.5)*(trim_stone ? .6 : 2.),1.);
+		rough = pn.b;
+		gloss = .45;
+		// Shell scars: a ring of fresh broken stone round a dark hole, most of them low on the big walls.
+		if (!trim_stone && max(size.x,size.z)>7. && a.y<.5) {
+			vec2 grid = uv/3.1;
+			vec2 cell = floor(grid);
+			for (int i=0;i<2;i++) {
+				vec2 id = cell+float(i)*vec2(17.,31.);
+				float pick = hash(id+.5);
+				vec2 heart = (vec2(hash(id+2.),hash(id+4.))-.5)*.5+.5;
+				float r = mix(.07,.42,pow(hash(id+6.),3.));
+				vec2 from = (fract(grid)-heart)*3.1;
+				float rim = length(from)*(1.+.55*(texture(grime,uv*.55+.2*float(i)).r-.5)*2.)/r;
+				if (pick<.42 && rim<2.4) {
+					float pit = 1.-smoothstep(.55,1.,rim);
+					float broke = 1.-smoothstep(.95,1.45,rim);
+					colour = mix(colour,vec3(.56,.40,.31)*(.75+.5*texture(grime,uv*2.3).g),broke*.85);
+					colour = mix(colour,vec3(.055,.045,.040),pit*.85);
+					colour *= 1.-.45*smoothstep(2.4,1.2,rim)*(1.-broke);
+					bump.xy += from/max(length(from),.001)*(-1.6)*broke*(1.-pit*.6);
+					rough = mix(rough,.95,broke);
+				}
+			}
+		}
 	} else if (brick) {
 		vec4 b = texture(skin,at/metres);
 		vec4 bn = texture(skin_n,at/metres);
@@ -178,8 +237,8 @@ void fragment() {
 	}
 	if (kind==0 || kind==8) {
 		// Years of fires: soot climbs the masonry and hangs under every edge.
-		float soot = smoothstep(.25,.80,broad.g*.55+runs*.45+(drift.b-.5)*.3);
-		colour *= mix(vec3(.80,.76,.70),vec3(.30,.26,.22),soot*(kind==8 ? .85 : .55));
+		float black = smoothstep(.25,.80,broad.g*.55+runs*.45+(drift.b-.5)*.3);
+		colour *= mix(mix(vec3(1.),vec3(.80,.76,.70),soot),vec3(.30,.26,.22),black*(kind==8 ? .85 : .55)*soot);
 		if (size.y<1. && kind==8) { colour *= .7; }
 	}
 	if (kind!=2 && kind!=3) {

@@ -9,7 +9,7 @@ var resolver
 var director := preload("res://world/biome_director.gd").new()
 var cities := preload("res://world/cities/districts.gd").new()
 var sectors := preload("res://world/corridor_streamer.gd").new()
-var look := preload("res://world/look/gate_look.gd").new()
+var look := preload("res://world/look/looks.gd").new()
 var game
 var relief
 var plan: Dictionary
