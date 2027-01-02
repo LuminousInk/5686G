@@ -95,7 +95,21 @@ func speak(who: String, set_name: String, gap := .4) -> void:
 				line.call()
 
 
+# The first-night defence is an explicit player decision after commissioning
+# and choosing a lead. It does not advance the camp clock or lock the route.
+func first_watch_defense_due() -> bool:
+	return game.watch!=null and game.convoy.active() and game.convoy.day==1 and game.story.has("heard_brief") and game.convoy.route in ConvoyState.CREW and game.story.at("act1_timetable","wake") and not game.story.has("raid_prologue")
+
+
+func first_watch_defense_ready() -> bool:
+	if not first_watch_defense_due() or not acting or fighting or game.yard.defense.active or game.hp<=0:
+		return false
+	return Thumbs.in_yard(game) and not game.car.driving and not game.watch.busy() and not game.watch.legacy() and not game.watch.host.menu.opened and not game.watch.host.mail.mail_open and game.player.is_on_floor() and game.rounds>0
+
+
 func due() -> String:
+	if game.watch!=null and game.convoy.day==1:
+		return "raid_prologue" if first_watch_defense_due() else ""
 	if game.watch!=null and game.convoy.active() and game.convoy.day>1 and game.story.at("act1_timetable","wake"):
 		return "raid_prologue"
 	return RAIDS.get(game.story.quests["act1_timetable"].stage,"")
@@ -106,8 +120,10 @@ func ring() -> bool:
 	if game.yard.defense.active or game.hp<=0:
 		return false
 	if game.watch!=null and game.convoy.day==1:
-		game.notify("Choose a route and keep watch at the fire until dawn.")
-		return false
+		if not first_watch_defense_ready():
+			game.notify("Choose a lead and be ready in the yard before ringing the bell.")
+			return false
+		return raid("raid_prologue")
 	if not Thumbs.in_yard(game):
 		game.notify("Go back to the yard first")
 		return false
@@ -143,7 +159,7 @@ func heard(event: String) -> void:
 
 func ready_to_ring() -> bool:
 	if game.watch!=null and game.convoy.day==1:
-		return false
+		return first_watch_defense_ready()
 	return Thumbs.in_yard(game) and (not due().is_empty() or game.story.has("act1_complete"))
 
 
@@ -225,11 +241,18 @@ func over() -> void:
 		# the mobile guidance on that same receipt, with no extra notice or reward.
 		if Front.touch and id=="raid_prologue" and game.progress.level()>before_level and game.progress.points()>0:
 			heading += " · Level %d: PAD > Perks" % game.progress.level()
-		game.notify(heading+"   ·   "+"   ".join(load_up.keys().map(func(id): return "+%d %s" % [load_up[id],PadPages.label(id)]))+gun)
+		var receipt := heading+"   ·   "+"   ".join(load_up.keys().map(func(id): return "+%d %s" % [load_up[id],PadPages.label(id)]))+gun
+		game.notify(receipt)
+		# The camp overlay returns as the Day 1 fight ends. Present the same
+		# real paid reward through its existing toast instead of losing it.
+		if id=="raid_prologue" and first_completion and game.watch!=null and game.convoy.active() and game.convoy.day==1 and game.story.has(id):
+			game.watch.notice("Gate clear   /   "+receipt)
 		game.saves.checkpoint()
 	elif not gun.is_empty():
 		game.notify(gun.trim_prefix("   ·   "))
 	if game.watch!=null and game.convoy.active() and not game.front:
+		if id=="raid_prologue" and first_completion and game.convoy.day==1 and game.story.has(id):
+			game.watch.notice("Gate clear   /   "+(gun.trim_prefix("   ·   ") if gun else "Watch complete"))
 		game.saves.checkpoint()
 
 

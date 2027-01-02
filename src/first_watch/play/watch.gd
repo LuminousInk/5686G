@@ -146,9 +146,10 @@ func visibility() -> void:
 	var covered: bool = busy() or host.menu.opened or host.mail.mail_open
 	var old := legacy()
 	var night: bool = game.convoy.day==1
-	game.hud.visible = not covered and not game.overview.visible and not game.corridor.atlas.visible and (old or not night or game.car.driving)
-	game.news.visible = not covered and (not night or game.news.reading())
-	overlay.visible = not (old or covered or game.car.driving)
+	var defending: bool = night and game.yard.defense.active and game.director.label=="raid_prologue"
+	game.hud.visible = not covered and not game.overview.visible and not game.corridor.atlas.visible and (old or not night or game.car.driving or defending)
+	game.news.visible = not covered and (not night or game.news.reading() or defending)
+	overlay.visible = not (old or covered or game.car.driving or defending)
 
 
 func _choice(id: String) -> void:

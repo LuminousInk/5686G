@@ -20,6 +20,8 @@ var places := {}
 var read := {}
 # Ephemeral Mabel response result; never persisted or used as a quest flag.
 var _mabel_purchase_ok := false
+var _mabel_water_ok := false
+var _lottie_recovery := 0
 
 
 # Dialogue vocabulary. Short names, because writers type them.
@@ -109,6 +111,45 @@ func buy_mabel_food() -> void:
 
 func mabel_purchase_succeeded() -> bool:
 	return _mabel_purchase_ok
+
+
+# Mabel's promised cup is one small, real, once-per-campaign act of
+# hospitality. The read-only offer and the commit both respect bag capacity.
+func can_claim_mabel_water() -> bool:
+	return marks.size()<400 and not has("mabel_water_once") and game.bag.accepts({"water":1})
+
+
+func claim_mabel_water() -> void:
+	_mabel_water_ok = can_claim_mabel_water() and game.bag.exchange({"water":1})
+	if _mabel_water_ok:
+		mark("mabel_water_once")
+		game.notify("+1 Water")
+	else:
+		game.notify("No water taken")
+
+
+func mabel_water_succeeded() -> bool:
+	return _mabel_water_ok
+
+
+# A short paid recuperation at the actual Railhead Hotel. It never moves
+# the player, changes the day, or substitutes for the doctor's treatment.
+func can_buy_lottie_recovery() -> bool:
+	return game.hp>0 and game.hp<game.progress.max_hp() and not game.yard.defense.active and not game.car.driving and game.bag.accepts({"caps":-3})
+
+
+func buy_lottie_recovery() -> void:
+	_lottie_recovery = 0
+	if not can_buy_lottie_recovery() or not game.bag.exchange({"caps":-3}):
+		game.notify("No sale")
+		return
+	_lottie_recovery = mini(20,game.progress.max_hp()-game.hp)
+	game.hp += _lottie_recovery
+	game.notify("-3 Caps   ·   +%d HP" % _lottie_recovery)
+
+
+func lottie_recovery_succeeded() -> bool:
+	return _lottie_recovery>0
 
 
 # Dialogue and notices refer to the same controls that are actually visible.

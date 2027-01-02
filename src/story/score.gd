@@ -196,6 +196,25 @@ func event(id: String) -> void:
 			bank.duck(9,3)
 		"wendell_relieved": bank.play("bell.hand",-2)
 		"raid_410": bank.play("bell.big")
+		"quest:triage_case":
+			# Only the accepted story edge, never the raw fixture-use event.
+			# Reuse the ordinary pickup cue and active Watch's audio preference.
+			if is_instance_valid(game.watch) and game.convoy.active():
+				game.watch.cue("salvage")
+			elif able("pickup"):
+				bank.play("pickup")
+		"quest:air_mast":
+			# The existing Dead Air repair accepted: a real switch, not invented speech.
+			if is_instance_valid(game.watch) and game.convoy.active():
+				game.watch.cue("radio")
+			elif able("speaker.click"):
+				bank.play("speaker.click")
+		"quest:inez_radio_record","quest:inez_relay_record":
+			# Written clues are logged only after their real story edges commit.
+			if is_instance_valid(game.watch) and game.convoy.active():
+				game.watch.cue("log")
+			elif able("paper"):
+				bank.play("paper")
 
 
 func _physics_process(delta: float) -> void:

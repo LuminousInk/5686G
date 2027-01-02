@@ -13,6 +13,9 @@ else
 - The mast's live. [if story.can("air_news")] => choose
 - Ever hear anything out there? => hear
 - Mara sent me. Have you heard anything up north? [if story.can("inez_radio_record")] => inez_radio
+- Can we keep listening for her? [if story.can("inez_relay_offer")] => inez_relay_offer
+- The yard mast is live. Where should I look? [if story.can("inez_relay_record")] => inez_relay_record
+- Where did you suggest I ask? [if story.has("inez_hillsboro_lead")] => inez_relay_again
 - Leave => END
 
 ~ hear
@@ -62,4 +65,45 @@ else
 ~ inez_log
 do story.apply("inez_radio_record")
 Hollis: A direction, not an address. I've heard nothing that proves she's alive. I'll keep listening.
+=> END
+
+~ inez_relay_offer
+if story.has("mast_live")
+	Hollis: Your yard mast is already singing. No more boards. Let's listen for anything that carries north.
+elif story.has("has_crystal")
+	Hollis: You have my crystal. Fit it in the mast beside the yard's water tower. Come back when it hums.
+else
+	Hollis: We'll need the yard mast. Four circuit boards for my transmitter and you'll get the crystal. Same mast by your water tower.
+- I'll get the mast working. => inez_relay_accept
+- Not yet. => END
+
+~ inez_relay_accept
+if story.can("air_accept")
+	do story.apply("air_accept")
+do story.apply("inez_relay_offer")
+if story.has("mast_live")
+	Hollis: You're already on the air. Ask me where the signal takes us.
+elif story.has("has_crystal")
+	Hollis: Fit the crystal and come back. No extra charge.
+else
+	Hollis: Bring the four boards here. You'll only pay once, for the transmitter.
+Hollis: No promises. A radio's a way to ask, not a way to know.
+=> END
+
+~ inez_relay_record
+Hollis: Now we can keep listening. I still haven't got an address. Pilar knows the road to Nuk-ee’s, Hillsboro. Speak to her first, then ask the Comanches about northern convoy traffic and those counts.
+if story.has("inez_gate")
+	Hollis: I'll keep her name off the open air.
+else
+	Hollis: Keep her name between you and your doctor. Ask about the traffic, not her.
+- Record Hillsboro as the next place to ask. => inez_relay_log
+- Not yet. => END
+
+~ inez_relay_log
+do story.apply("inez_relay_record")
+Hollis: It's somewhere to ask. That isn't proof she's there.
+=> END
+
+~ inez_relay_again
+Hollis: Ask Pilar how to reach Nuk-ee’s, Hillsboro, then ask the Comanches about the northern convoy traffic. No confirmed word of her yet.
 => END
