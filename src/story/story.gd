@@ -210,6 +210,18 @@ func trackable(quest: String) -> bool:
 
 
 func objective(quest: String) -> String:
+	if quest=="side_inez_prisoner_records" and at(quest,"witness"):
+		if has("gang_freed"):
+			return "Find Ruth Teel in the yard and ask about Inez." if has("convoy_home") else "Leave the freed Milepost 9 gang to walk home, then find Ruth Teel in the yard."
+		if at("act1_ranch_scout","locked"):
+			return "Follow First Watch through the 9:15 raid so Palo Pinto scout Jo Baca arrives."
+		return objective("act1_ranch_scout")
+	if quest=="side_inez_relay" and at(quest,"relay"):
+		if has("mast_live"):
+			return "Dead Air mast is live. Return to Hollis in Temple for Inez's next lead."
+		if has("has_crystal"):
+			return "Fit Hollis's crystal to the Dead Air mast by the yard water tower."
+		return "Dead Air: bring Hollis 4 circuitry for the transmitter, then fit his crystal."
 	if quest=="act1_pilot_light" and at(quest,"inspect"):
 		return "Ask Randy in Engine Bay 3 to inspect No. 6." if engine_diagnostic_ready() else "Repair Mr. Handy Randy (3 circuitry)."
 	return String(quests[quest].objectives[quests[quest].stage])
@@ -259,6 +271,15 @@ func active_guidance() -> Dictionary:
 			return {}
 	var next := guide(quest)
 	var now := {"quest":quest,"guided_quest":next,"stage":quests[next].stage,"title":specs[next].title,"objective":objective(next),"at":stage_of(next).get("at",[]).duplicate()}
+	# The existing Dead Air repair advances this same Inez lead. Follow the
+	# actual next action rather than sending the player back to Hollis too early.
+	if next=="side_inez_relay" and now.stage=="relay":
+		now.at = ["mast"] if has("has_crystal") and not has("mast_live") else ["hollis"]
+	if next=="side_inez_prisoner_records" and now.stage=="witness":
+		if has("gang_freed"):
+			now.at = ["ruth"] if has("convoy_home") else ["gate"]
+		else:
+			now.at = stage_of("act1_ranch_scout").get("at",[]).duplicate()
 	return game.director.opening.task(now) if is_instance_valid(game.director) else now
 
 
