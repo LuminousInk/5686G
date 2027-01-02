@@ -24,6 +24,7 @@ var _mabel_water_ok := false
 var _lottie_recovery := 0
 var _cass_spares_ok := false
 var _blackland_provisions_ok := false
+var _triage_handoff_ok := false
 
 
 # Dialogue vocabulary. Short names, because writers type them.
@@ -174,6 +175,32 @@ func buy_cass_spares() -> void:
 
 func cass_spares_succeeded() -> bool:
 	return _cass_spares_ok
+
+
+# A medical-case handoff has one authored quest transaction. Keep the
+# immediate result ephemeral, just like existing shop response callbacks.
+# Do not claim a successful delivery/sale when the cap stack refuses it.
+func handoff_triage_case(id: String) -> void:
+	_triage_handoff_ok = false
+	if id not in ["triage_give","triage_sell"] or not can(id):
+		return
+	var caps_before: int = game.bag.count("caps")
+	var food_before: int = game.bag.count("food")
+	var water_before: int = game.bag.count("water")
+	var xp_before: int = game.progress.xp
+	_triage_handoff_ok = apply(id)
+	if not _triage_handoff_ok:
+		return
+	# Report what actually entered the bag; authored food and water can
+	# fit only partially. Leave existing standing and level cues intact.
+	var receipt := "+%d Caps / +%d XP" % [game.bag.count("caps")-caps_before,game.progress.xp-xp_before]
+	if id=="triage_give":
+		receipt += " / +%d Food / +%d Water" % [game.bag.count("food")-food_before,game.bag.count("water")-water_before]
+	say("Clinic receipt" if id=="triage_give" else "Case sold",receipt)
+
+
+func triage_handoff_succeeded() -> bool:
+	return _triage_handoff_ok
 
 
 # The actual drugstore skirmish completion earns one Temple friendship

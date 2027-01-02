@@ -307,6 +307,38 @@ func inez_relay_supply() -> Dictionary:
 	return {"id":"","objective":"Dead Air: %d/4 circuitry. Collect or trade for %d more boards, then return to Hollis. Keep the supplies needed for the crew." % [count,missing]}
 
 
+# A signed player who took the actual No. 6 job may not have enough
+# circuitry yet. Point to a real uncollected, payable camp recovery rather
+# than sending them repeatedly to Randy with an impossible repair order.
+func pilot_randy_supply() -> Dictionary:
+	if not at("act1_pilot_light","inspect") or engine_diagnostic_ready():
+		return {}
+	var watch = game.watch
+	if not is_instance_valid(watch) or not game.convoy.active() or game.convoy.day<2 or not is_instance_valid(watch.camp) or not is_instance_valid(watch.ledger):
+		return {}
+	var camp = watch.camp
+	if "randy" in game.convoy.fixed or not camp.usable("randy"):
+		return {}
+	var cost: Dictionary = watch.ledger.cost_for("randy")
+	var required: int = int(cost.get("circuitry",0))
+	var held: int = carry("circuitry")
+	if required<=0 or held>=required:
+		return {}
+	for id in ["breaker","drain"]:
+		if not camp.posts.has(id) or not camp.usable(id):
+			continue
+		var load_up: Dictionary = ConvoyState.FINDS[id].duplicate()
+		var fuel: int = load_up.get("fuel",0)
+		load_up.erase("fuel")
+		if game.convoy.fuel+fuel>999 or not game.bag.accepts(load_up):
+			continue
+		var place := "breaker box between Lyle and the pickup" if id=="breaker" else "siphon pump beside the scout car"
+		return {"id":"pilot_randy_supply_"+id,"objective":"Randy: %d/%d circuitry. Salvage the %s (+%d), then wake Randy in Engine Bay 3." % [held,required,place,int(load_up.circuitry)]}
+	# No fictional pickup or free stock. Follow the real work order, which
+	# already offers the ordinary supply store when no recovery remains.
+	return {"id":"randy","objective":"Randy: %d/%d circuitry. Check his work order for supplies; repair him before inspecting No. 6." % [held,required]}
+
+
 # The prisoner search cannot reach Jo until the real main watch has
 # unlocked him. Keep Inez selected, but give the actual next required work
 # instead of a distant 9:15 instruction with no bearing.
@@ -322,6 +354,10 @@ func inez_prisoner_prerequisite() -> Dictionary:
 		return {"guided_quest":main,"stage":"wake","objective":"Return to the yard and ring the bell to start the outstanding front gate defense.","at":["bell"]}
 	var next := guide(main)
 	var task := {"quest":main,"guided_quest":next,"stage":quests[next].stage,"title":specs[next].title,"objective":objective(next),"at":stage_of(next).get("at",[]).duplicate()}
+	if next=="act1_pilot_light" and task.stage=="inspect":
+		var supply := pilot_randy_supply()
+		if not supply.is_empty():
+			task.at = [supply.id]
 	return game.director.opening.task(task)
 
 
@@ -345,6 +381,9 @@ func objective(quest: String) -> String:
 			return supply.objective
 		return "Dead Air: bring Hollis 4 circuitry for the transmitter, then fit his crystal."
 	if quest=="act1_pilot_light" and at(quest,"inspect"):
+		var supply := pilot_randy_supply()
+		if not supply.is_empty():
+			return supply.objective
 		return "Ask Randy in Engine Bay 3 to inspect No. 6." if engine_diagnostic_ready() else "Repair Mr. Handy Randy (3 circuitry)."
 	return String(quests[quest].objectives[quests[quest].stage])
 
@@ -393,6 +432,11 @@ func active_guidance() -> Dictionary:
 			return {}
 	var next := guide(quest)
 	var now := {"quest":quest,"guided_quest":next,"stage":quests[next].stage,"title":specs[next].title,"objective":objective(next),"at":stage_of(next).get("at",[]).duplicate()}
+	# The original Randy work order remains authoritative after supplies.
+	if next=="act1_pilot_light" and now.stage=="inspect":
+		var supply := pilot_randy_supply()
+		if not supply.is_empty():
+			now.at = [supply.id]
 	# The existing Dead Air repair advances this same Inez lead. Follow the
 	# actual next action rather than sending the player back to Hollis too early.
 	if next=="side_inez_relay" and now.stage=="relay":
@@ -443,6 +487,11 @@ func locate(id: String):
 	if parts.size()>1 and has(parts[1]):
 		return null
 	id = parts[0]
+	if id.begins_with("pilot_randy_supply_"):
+		var supply := pilot_randy_supply()
+		if supply.get("id","")!=id:
+			return null
+		return game.watch.camp.aim_at(id.trim_prefix("pilot_randy_supply_"))
 	if id.begins_with("inez_supply_"):
 		# Only resolve the presently viable post.
 		var supply := inez_relay_supply()
