@@ -153,7 +153,7 @@ func run() -> void:
 	check(looks.fill==2 and grass.multimesh.visible_instance_count==all,"everything is drawn to begin with")
 	looks.spared = 2
 	looks.update(there)
-	var cards := look.tended.values().filter(func(row): return is_instance_valid(row[0]) and row[0].name=="OakSavanna")
+	var cards: Array = look.tended.values().filter(func(row): return is_instance_valid(row[0]) and row[0].name=="OakSavanna")
 	check(not cards.is_empty() and cards.all(func(row): return row[0].material_override.get_shader_parameter("crowns_from")==0.) and look.groves.is_empty(),"the near brush goes back to cards")
 	check(looks.fill==0 and grass.multimesh.visible_instance_count==roundi(all*.35) and grass.visibility_range_end<61.,"two steps down, a third of the grass is left and it ends sooner")
 	looks.spared = 0
