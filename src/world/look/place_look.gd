@@ -533,7 +533,9 @@ func enter() -> void:
 	light.light_color = Color(1.,sun.y/sun.x,sun.z/sun.x).linear_to_srgb()
 	light.light_energy = sun.x*1.75
 	light.global_basis = Basis.looking_at(-sun_at.normalized())
-	light.light_angular_distance = .53
+	# A sun with a width would be truer, but the soft search takes in the whole mile the light looks through: lit walls
+	# came out speckled and the ground lost its shadows.
+	light.light_angular_distance = 0.
 	if phone:
 		light.light_color = phone_sun[0]
 		light.light_energy = phone_sun[1]
