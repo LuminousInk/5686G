@@ -24,6 +24,7 @@ func _init() -> void:
 	way = ["earth",5.,.5]
 	spread = Vector2(150,190)
 	lane = Vector2(13,3.5)
+	road = true
 	sow = Rect2(-100,-70,130,170)
 	wanted.append_array(["plaster_a","plaster_n"])
 	works_kit = "res://world/look/maps/plant.glb"
@@ -60,7 +61,7 @@ func hold() -> Node3D:
 			"prop.tanker_wreck":
 				works.stand_for("tanker",kit,slot,220.)
 			"npc.odessa":
-				works.stand_in("odessa",kit,slot)
+				works.stand_in("odessa",kit,slot,195.)
 	return works
 
 
