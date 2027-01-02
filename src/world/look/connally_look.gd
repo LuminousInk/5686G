@@ -28,10 +28,16 @@ func _init() -> void:
 	wanted.append_array(["plaster_a","plaster_n","daub"])
 	works_kit = "res://world/look/maps/airbase.glb"
 	also_kit = "res://world/look/maps/span.glb"
+	rooms_kit = "res://world/look/maps/rooms.glb"
+	burning = true
 
 
 func shelter() -> Array:
 	return [Vector2(-32,-46),Vector2(-2,-46),Vector2(4,-46),Vector2(38,-46),Vector2(-34,-10),Vector2(-16,0),Vector2(0,-10),Vector2(10,-2),Vector2(33,-10),Vector2(-44,20)]
+
+
+func decks() -> Array:
+	return ["blast_bunker_01","blast_bunker_03"].map(func(id): return deck_of(id,Vector2(9.9,6.4),Vector2(0,5.4),["triage.","prop.mireles","prop.waco_archive"])).filter(func(deck): return not deck.is_empty())
 
 
 func hold() -> Node3D:
@@ -39,6 +45,8 @@ func hold() -> Node3D:
 	works.build(relief,maps,kit,also)
 	mounted.add_child(works)
 	works.global_transform = Transform3D(Basis.IDENTITY,works.origin)
+	for id in ["blast_bunker_01","blast_bunker_03"]:
+		furnish(works,id)
 	for slot: Node in mounted.get_children():
 		match slot.get_meta("asset_tag",""):
 			"landmark.military_hangar":

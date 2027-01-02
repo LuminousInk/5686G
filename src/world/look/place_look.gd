@@ -48,6 +48,7 @@ var burn := Vector3.ONE	# what fire has done to the soil
 var burning := false	# the lights in its rooms are still on
 var wash := 1.	# how bright the way is beside the map it is laid with
 var works_kit := "res://world/look/maps/scrap.glb"
+var rooms_kit := ""	# the furniture of the rooms there
 var also_kit := ""	# a second kit, for a place whose people have built elsewhere too
 # Ground: map for the way through, half its width, and whether cars use it.
 var way := ["asphalt",9.,1.]
@@ -81,6 +82,7 @@ var dressed: Node3D
 var held: Node3D
 var kit: PackedScene
 var also: PackedScene
+var indoors: PackedScene
 var things := {}
 var sowing := 0
 var spray_ball: ArrayMesh
@@ -121,7 +123,7 @@ func furnish(works: Node3D, id: String) -> void:
 	var room := room_of(id)
 	if room!=null:
 		var inside_it := preload("res://world/look/room_works.gd").new()
-		inside_it.furnish(room,id,maps,also)
+		inside_it.furnish(room,id,maps,indoors)
 		works.add_child(inside_it)
 		inside_it.global_transform = Transform3D(Basis.IDENTITY,inside_it.origin)
 
@@ -180,8 +182,9 @@ func update(at: Vector3, nearest := true) -> void:
 			ResourceLoader.load_threaded_request(path(id),"Texture2D")
 		ResourceLoader.load_threaded_request(works_kit,"PackedScene")
 		ResourceLoader.load_threaded_request(THINGS,"PackedScene")
-		if not also_kit.is_empty():
-			ResourceLoader.load_threaded_request(also_kit,"PackedScene")
+		for id: String in [also_kit,rooms_kit]:
+			if not id.is_empty():
+				ResourceLoader.load_threaded_request(id,"PackedScene")
 	if far>load_at+GONE and not inside and kit!=null and not world.sectors.loaded.has(sector) and not world.sectors.building.has(sector):
 		release()
 	if not asked or not ready_maps():
@@ -218,6 +221,7 @@ func release() -> void:
 	asked = false
 	kit = null
 	also = null
+	indoors = null
 	mounted = null
 	dressed = null
 	held = null
@@ -251,7 +255,7 @@ func ready_maps() -> bool:
 			push_error("Missing look map "+path(id))
 			on = false
 			return false
-	for id: String in [works_kit,THINGS,also_kit]:
+	for id: String in [works_kit,THINGS,also_kit,rooms_kit]:
 		if not id.is_empty() and ResourceLoader.load_threaded_get_status(id)==ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			return false
 	var shelf: Node = ResourceLoader.load_threaded_get(THINGS).instantiate()
@@ -260,6 +264,8 @@ func ready_maps() -> bool:
 	shelf.free()
 	if not also_kit.is_empty():
 		also = ResourceLoader.load_threaded_get(also_kit)
+	if not rooms_kit.is_empty():
+		indoors = ResourceLoader.load_threaded_get(rooms_kit)
 	kit = ResourceLoader.load_threaded_get(works_kit)
 	return true
 

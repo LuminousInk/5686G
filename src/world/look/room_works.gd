@@ -1,6 +1,6 @@
 extends "res://world/look/works.gd"
-# What stands in two rooms that were bare: the vault at Dealey Crater and the control room at Poseidon.
-# Places are metres from the middle of the room's floor. The door is to the south in both, and the way from it to everything in the room stays open.
+# What stands in the rooms that were bare: the vault at Dealey Crater, the control room at Poseidon, the two shelters at Connally.
+# Places are metres from the middle of the room's floor. The door is to the south in all of them, and the way from it to everything in the room stays open.
 const SETS := {
 	"corporate_vault":{
 		"tiles":[[0.,0.,0.,0.,1.]],
@@ -27,17 +27,38 @@ const SETS := {
 		"icon":[[-6.48,0.,90.,0.,1.]],
 		"shelves_a":[[6.48,4.64,-90.,0.,1.]],
 		"tray":[[-3.05,1.1,0.,6.,1.],[3.05,1.1,0.,6.,1.]],
-		"stool":[[-1.7,-4.5,0.,0.,1.],[2.1,-4.4,0.,0.,1.],[5.1,.5,0.,0.,1.]]}}
+		"stool":[[-1.7,-4.5,0.,0.,1.],[2.1,-4.4,0.,0.,1.],[5.1,.5,0.,0.,1.]]},
+	"blast_bunker_01":{
+		"slabs":[[0.,0.,0.,0.,1.]],
+		"bunk_a":[[-9.96,-5.3,90.,0.,1.],[-9.96,1.7,90.,0.,1.],[-9.96,5.5,90.,0.,1.]],
+		"bunk_b":[[-9.96,-3.1,90.,0.,1.],[-9.96,3.6,90.,0.,1.]],
+		"lockers_a":[[-4.6,-6.48,0.,0.,1.],[9.96,3.5,-90.,0.,1.]],
+		"lockers_b":[[-2.5,-6.48,0.,0.,1.]],
+		"armoury":[[2.,-6.48,0.,0.,1.],[4.2,-6.48,0.,0.,1.]],
+		"shelves_a":[[9.96,-3.4,-90.,0.,1.]],
+		"map_table":[[4.8,.6,9.,0.,1.]],
+		"stool":[[7.9,-3.2,0.,0.,1.]]},
+	"blast_bunker_03":{
+		"slabs":[[0.,0.,0.,0.,1.]],
+		"medicine":[[.9,-6.48,0.,0.,1.],[2.1,-6.48,0.,0.,1.]],
+		"lockers_a":[[-9.96,-3.4,90.,0.,1.]],
+		"lockers_b":[[9.96,3.6,-90.,0.,1.]],
+		"bunk_a":[[9.96,-5.3,-90.,0.,1.]],
+		"screen":[[1.5,-2.6,84.,0.,1.],[-6.4,2.4,70.,0.,1.]]}}
 const SOLID := {
 	"boxes_a":[Vector3(2.85,2.8,.56),Vector3(0,1.4,.28)],"boxes_b":[Vector3(2.85,2.8,.56),Vector3(0,1.4,.28)],"cage":[Vector3(3.1,2.9,.1),Vector3(0,1.45,0)],
 	"cage_door":[Vector3(1.66,2.9,.1),Vector3(-.73,1.45,0)],"great_door":[Vector3(3.1,3.2,.7),Vector3(0,1.6,.35)],
 	"shelves_a":[Vector3(2.4,2.5,.44),Vector3(0,1.25,.22)],"shelves_b":[Vector3(2.4,2.5,.44),Vector3(0,1.25,.22)],"counting":[Vector3(2.3,.8,1.05),Vector3(0,.4,0)],
 	"money_a":[Vector3(1.2,.55,1.),Vector3(0,.28,0)],"money_b":[Vector3(1.2,.4,1.),Vector3(0,.2,0)],
 	"console_a":[Vector3(3.2,1.45,.76),Vector3(0,.72,.38)],"console_b":[Vector3(2.4,1.45,.76),Vector3(0,.72,.38)],"switchboard":[Vector3(3.,3.,.46),Vector3(0,1.5,.23)],
+	"lockers_a":[Vector3(2.1,1.9,.52),Vector3(0,.95,.26)],"lockers_b":[Vector3(1.26,1.9,.52),Vector3(0,.95,.26)],"bunk_a":[Vector3(.9,1.5,2.),Vector3(0,.75,1.)],"bunk_b":[Vector3(.9,1.5,2.),Vector3(0,.75,1.)],
+	"armoury":[Vector3(1.95,1.8,.36),Vector3(0,.9,.18)],"medicine":[Vector3(1.,1.8,.38),Vector3(0,.9,.19)],"map_table":[Vector3(2.2,.8,1.1),Vector3(0,.4,0)],"screen":[Vector3(1.75,1.7,.1),Vector3(0,.85,.1)],
 	"manifold":[Vector3(3.2,3.,.55),Vector3(0,1.5,.28)],"icon":[Vector3(2.4,2.6,.9),Vector3(0,1.3,.45)]}
 const GLOWS := {
 	"corporate_vault":[[-.4,1.05,1.05,5.5,1.5,Color(1.,.80,.50)]],
-	"reactor_control":[[-5.2,0.,1.1,4.5,1.2,Color(1.,.60,.28)],[0.,-4.9,2.9,5.5,.7,Color(1.,.70,.42)]]}
+	"reactor_control":[[-5.2,0.,1.1,4.5,1.2,Color(1.,.60,.28)],[0.,-4.9,2.9,5.5,.7,Color(1.,.70,.42)]],
+	"blast_bunker_01":[[5.3,.4,1.25,5.,1.1,Color(1.,.80,.52)]],
+	"blast_bunker_03":[[-5.5,.2,1.5,4.5,1.,Color(1.,.84,.62)]]}
 const REACH := 34.	# seen through the door from no further than this
 
 
@@ -50,8 +71,8 @@ func furnish(room: Node3D, id: String, maps: Dictionary, kit: PackedScene) -> vo
 	rust = .35
 	ruddy = .5
 	upkeep = 1.5
-	flat = ["tiles","plates","drift_a","drift_b","mimic","stool","tray"]
-	crisp = ["tiles","plates","counting","console_a","console_b"]
+	flat = ["slabs","tiles","plates","drift_a","drift_b","mimic","stool","tray"]
+	crisp = ["slabs","tiles","plates","counting","console_a","console_b"]
 	build(func(_x: float, _z: float) -> float: return deck.y,maps,kit)
 	scrap.set_shader_parameter("dust",.4)
 	name = "Room"

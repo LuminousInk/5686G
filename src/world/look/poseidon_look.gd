@@ -28,7 +28,7 @@ func _init() -> void:
 	sow = Rect2(-100,-70,130,170)
 	wanted.append_array(["plaster_a","plaster_n"])
 	works_kit = "res://world/look/maps/plant.glb"
-	also_kit = "res://world/look/maps/rooms.glb"
+	rooms_kit = "res://world/look/maps/rooms.glb"
 	burning = true
 
 

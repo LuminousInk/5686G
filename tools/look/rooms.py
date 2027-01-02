@@ -605,7 +605,177 @@ def stool(seed):
     return p
 
 
+# ---- the Brotherhood's two shelters
+
+ARMY = ["5a5f4a", "4f5441", "666b55"]
+
+
+def slabs(seed, W=19.9, D=12.9):
+    """Poured floor in bays, ground smooth by boots, cracked at the corners, a drain down the middle. Middle at the origin."""
+    return tiles(seed, W, D, 8, (("77746b", "716e65", "7c7970"), ("726f67", "6b6861", "797668")), 0.)
+
+
+def lockers(seed, n=5):
+    """A row of steel lockers, some open on coats and tins. Backs on a wall, faces +Z."""
+    p = Piece(seed)
+    r = p.rng
+    w, H, D = .42, 1.9, .5
+    for i in range(n):
+        x = (i - (n - 1) / 2) * w
+        T = ARMY[int(r.integers(3))]
+        for s in (-1, 1):
+            box(p, .012, H, D, T, PAINT, (x + s * w / 2, .06, D / 2), None, .002)
+        box(p, w, .012, D, T, PAINT, (x, H + .05, D / 2), None, .002); box(p, w, .012, D, T, PAINT, (x, .06, D / 2), None, .002); box(p, w, H, .01, T, PAINT, (x, .06, .006), None, .002); box(p, w, .06, D - .06, BLACK[1], PAINT, (x, 0, D / 2 - .03))
+        open_ = r.random() < .4
+        t = rot(Y, -r.uniform(1.2, 2.2)) if open_ else np.eye(3)
+        c = np.array([x - w / 2 + .012, .07, D + .006])
+        box(p, w - .024, H - .03, .014, T, PAINT, c + t @ (w / 2 - .012, 0, 0), t, .004)
+        for k in range(4):
+            box(p, w * .5, .008, .008, BLACK[1], RUBBER, c + t @ (w / 2 - .012, H - .30 + k * .035, .009), t, .001)
+        box(p, .02, .12, .025, STEEL[3], IRON, c + t @ (w - .07, H * .48, .018), t, .003); box(p, .09, .04, .003, PAPER[1], BONE, c + t @ (w / 2 - .012, H - .13, .009), t, .0005)
+        if open_:
+            box(p, w - .03, .010, D - .04, T, PAINT, (x, 1.60, D / 2), None, .002)
+            rag(p, (x, 1.54, D * .5), w * .7, 1.0, ["4a4d3c", "5a4a34", "3c4440"][i % 3], None, seed + i, .2)
+            for k in range(3):
+                p.lathe([(0, .11), (.037, .11), (.04, .105), (.04, .004), (0, 0)], ["8a7f6a", "6d706c", "7a4a34"][k], PAINT, 12, (x - .11 + k * .11, 1.612, D * .5))
+    return p
+
+
+def bunk(seed):
+    """Two steel bunks, one over the other, blankets left as they were. Head at the wall, runs out along +Z."""
+    p = Piece(seed)
+    r = p.rng
+    W, L = .86, 1.98
+    for x in (-W / 2, W / 2):
+        for z in (.04, L):
+            p.tube([(x, 0, z), (x, 1.72, z)], .021, ARMY[0], PAINT, 10); p.lathe([(.022, 0), (.026, .01), (.012, .03), (0, .032)], ARMY[0], PAINT, 9, (x, 1.72, z))
+    for y in (.42, 1.34):
+        for x in (-W / 2, W / 2):
+            box(p, .03, .05, L - .04, ARMY[0], PAINT, (x, y - .03, L / 2 + .02), None, .005)
+        for z in (.04, L):
+            box(p, W, .05, .03, ARMY[0], PAINT, (0, y - .03, z), None, .005); p.tube([(-W / 2, y + .30, z), (W / 2, y + .30, z)], .013, ARMY[0], PAINT, 8)
+        for k in range(9):
+            p.tube([(-W / 2, y - .005, .2 + k * .2), (W / 2, y - .005, .2 + k * .2)], .003, STEEL[1], IRON, 4)
+        s_ = seed * 7 + int(y * 10)
+        g = np.random.default_rng(s_); q = g.uniform(0, 6, 4)
+        p.solid(lambda c: np.maximum(np.maximum(np.abs(c[..., 0]) - W * .47, np.abs(c[..., 2] - L / 2) - L * .48), np.abs(c[..., 1] - .07) - .065 - .008 * np.sin(c[..., 0] * 9 + q[0]) * np.sin(c[..., 2] * 7 + q[1])), (-W / 2, -.02, 0), (W / 2, .17, L + .02), .055, "9a8f76", SACK, (0, y, .02))
+        p.solid(lambda c: np.maximum(np.maximum(np.abs(c[..., 0]) - W * .51, np.abs(c[..., 2] - L * .63) - L * .34 - .05 * np.sin(c[..., 0] * 6 + q[2])), np.abs(c[..., 1] - .085) - .075 - .016 * np.sin(c[..., 0] * 11 + c[..., 2] * 5 + q[3]) * np.sin(c[..., 2] * 9)), (-W / 2 - .04, -.03, .2), (W / 2 + .04, .21, L + .06), .055, ["4d5140", "5b4c36"][int(y > 1)], SACK, (0, y, .02))
+        p.solid(lambda c: np.sqrt((c[..., 0] / .30) ** 2 + ((c[..., 1] - .17) / .065) ** 2 + ((c[..., 2] - .24) / .17) ** 2) - 1 + .10 * np.sin(c[..., 0] * 17 + q[0]), (-.38, .05, .02), (.38, .28, .46), .055, "a59b82", SACK, (0, y, .02))
+    for z in (L - .12, L - .42):
+        p.tube([(W / 2 + .01, .10, z), (W / 2 + .01, 1.62, z)], .012, ARMY[0], PAINT, 8)
+    for k in range(5):
+        p.tube([(W / 2 + .01, .30 + k * .28, L - .12), (W / 2 + .01, .30 + k * .28, L - .42)], .010, ARMY[0], PAINT, 7)
+    return p
+
+
+def screen(seed, n=3):
+    """A ward screen: three wheeled frames of old canvas. Middle at the origin."""
+    p = Piece(seed)
+    x, z, a = -.85, 0., .35
+    for k in range(n):
+        d = np.array([math.cos(a), 0, math.sin(a)])
+        A, B = np.array([x, 0, z]), np.array([x, 0, z]) + d * .62
+        for c in (A, B):
+            p.tube([c + (0, .05, 0), c + (0, 1.72, 0)], .011, "a59f90", PAINT, 8); p.lathe([(0, .05), (.025, .04), (.028, .02), (.02, 0), (0, 0)], BLACK[0], RUBBER, 9, c)
+        for y in (.18, 1.70):
+            p.tube([A + (0, y, 0), B + (0, y, 0)], .009, "a59f90", PAINT, 7)
+        rag(p, (A + B) / 2 + (0, 1.69, 0), .58, 1.42, ["a39a84", "978d76", "aca38c"][k], rot(Y, -a), seed + k, .12)
+        x, z = B[0], B[2]; a = -a
+    return p
+
+
+def medicine(seed):
+    """A glass-fronted cabinet of bottles, a green cross on it, one door open. Backs on a wall, faces +Z."""
+    p = Piece(seed)
+    r = p.rng
+    W, H, D, T = .95, 1.75, .36, "a8a190"
+    for s in (-1, 1):
+        box(p, .02, H, D, T, PAINT, (s * W / 2, .10, D / 2), None, .004)
+        for z in (.03, D - .03):
+            box(p, .03, .10, .03, T, PAINT, (s * (W / 2 - .02), 0, z))
+    box(p, W, H, .012, T, PAINT, (0, .10, .008)); box(p, W + .03, .03, D + .02, T, PAINT, (0, H + .10, D / 2), None, .006)
+    for j in range(5):
+        y = .12 + j * .36
+        box(p, W - .03, .012, D - .03, T, PAINT, (0, y, D / 2), None, .002)
+        x = -W / 2 + .07
+        while x < W / 2 - .06 and j < 5:
+            if r.random() < .72:
+                h, q = r.uniform(.09, .22), r.uniform(.018, .036); c = ["5a3a1c", "6d8a86", "3f5a3a", "b5aa8c", "7a2f24"][int(r.integers(5))]
+                p.lathe([(0, 0), (q, 0), (q, h * .7), (q * .45, h * .85), (q * .45, h), (0, h)], c, PAINT, 11, (x, y + .012, r.uniform(.10, D - .09)))
+                box(p, q * 1.5, h * .25, .002, PAPER[2], BONE, (x, y + .03, D - .04 if r.random() < 0 else .30), None, .0004) if r.random() < .0 else None
+            x += r.uniform(.06, .12)
+    for s in (-1, 1):
+        t = rot(Y, 1.9) if s > 0 else np.eye(3)
+        h = np.array([s * (W / 2 - .01), .12, D + .008])
+        for a, b, w, q in ((0, 0, .04, H - .04), (-s * (W / 2 - .05), 0, .04, H - .04)):
+            box(p, w, q, .016, T, PAINT, h + t @ (a - s * .02, b, 0), t, .003)
+        for y in (0, H * .46, H - .08):
+            box(p, W / 2 - .03, .04, .016, T, PAINT, h + t @ (-s * (W / 4), y, 0), t, .003)
+    box(p, .26, .08, .004, "3f6b46", PAINT, (0, H + .22, D), None, .001); box(p, .08, .26, .004, "3f6b46", PAINT, (0, H + .13, D), None, .001); box(p, .36, .34, .02, T, PAINT, (0, H + .09, D - .012), None, .004)
+    return p
+
+
+def armoury(seed, n=7):
+    """A rack of long guns behind a bar, helmets on the shelf over them, boxes of shells under. Backs on a wall, faces +Z."""
+    p = Piece(seed)
+    r = p.rng
+    W = 1.9
+    for x in (-W / 2, W / 2):
+        box(p, .05, 1.85, .34, ARMY[1], PAINT, (x, 0, .17), None, .006)
+    box(p, W, 1.8, .02, ARMY[1], PAINT, (0, .03, .012)); box(p, W, .04, .34, ARMY[1], PAINT, (0, .28, .17), None, .006); box(p, W, .03, .34, ARMY[1], PAINT, (0, 1.50, .17), None, .006); box(p, W, .05, .06, OAK[0], WOOD, (0, 1.02, .22), None, .006)
+    p.tube([(-W / 2, 1.16, .33), (W / 2, 1.16, .33)], .012, STEEL[3], IRON, 8)
+    for i in range(n):
+        if r.random() < .15:
+            continue
+        x = -W / 2 + .18 + i * (W - .36) / (n - 1)
+        t = rot(X, -.05)
+        q = Piece(seed + i)
+        long_ = i % 3
+        box(q, .035, .30, .085, OAK[i % 3], WOOD, (0, 0, .0), rot(X, .10), .012); box(q, .032, .22, .055, BLACK[0], IRON, (0, .29, .005), None, .008)
+        box(q, .028, .30, .042, OAK[(i + 1) % 3], WOOD, (0, .50, .004), None, .010); q.tube([(0, .40, .012), (0, 1.02 - .10 * (long_ == 1), .012)], .0095, BLACK[1], IRON, 9); q.tube([(0, .46, -.014), (0, .84, -.014)], .007, BLACK[1], IRON, 7)
+        box(q, .020, .05, .07, BLACK[0], IRON, (0, .30, .05), rot(X, .3), .005)
+        if long_ == 0:
+            box(q, .022, .17, .05, BLACK[0], IRON, (0, .36, .055), rot(X, 1.35), .006)
+        if long_ == 2:
+            q.tube([(0, .36, -.045), (0, .58, -.045)], .014, BLACK[1], IRON, 10)
+        q.tube([(0, .04, -.045), (.02, .35, -.07), (0, .78, -.018)], .006, "5a4a34", RUBBER, 5)
+        p.put(q, (x, .32, .19), t)
+    for i in range(5):
+        x = -W / 2 + .24 + i * .36
+        p.solid(lambda c: np.where(c[..., 1] < 0, 1., np.abs(np.sqrt((c[..., 0] / .125) ** 2 + (c[..., 1] / .115) ** 2 + (c[..., 2] / .145) ** 2) - 1) * .12 - .006), (-.15, -.02, -.17), (.15, .14, .17), .014, ARMY[i % 3], PAINT, (x, 1.535, .17))
+    for i in range(3):
+        p.put(things.case(seed + i, .46, .20, .26), (-.6 + i * .6, .0, .17), rot(Y, r.normal() * .05))
+    return p
+
+
+def map_table(seed):
+    """A trestle with the sector on it: a sheet map, pins, a tin lamp. Middle at the origin."""
+    p = Piece(seed)
+    r = p.rng
+    W, D, H = 2.2, 1.1, .76
+    for k in range(5):
+        box(p, W, .035, D / 5 - .006, OAK[k % 3], WOOD, (0, H - .035, -D / 2 + D / 10 + k * D / 5), None, .005)
+    for x in (-.8, .8):
+        for s in (-1, 1):
+            p.bar((.06, H, .05), OAK[0], WOOD, (x, H / 2 - .02, s * .30), rot(X, s * .28), .006)
+        box(p, .05, .06, .8, OAK[0], WOOD, (x, .30, 0), None, .006)
+    box(p, 1.5, .003, .86, PAPER[1], BONE, (-.1, H, 0), rot(Y, .03), .0005)
+    for k, tone in enumerate(("6d7f78", "8c5a3c", "5d6b5c", "7a2a1e")):
+        t = np.linspace(0, 1, 12); x = -.75 + t * 1.3; z = .30 * np.sin(t * 3 + k * 1.4) * (.6 + .2 * k) - .05 * k
+        p.tube(np.column_stack([x, t * 0 + H + .004, z]), .003, tone, PAINT, 4)
+    for k in range(14):
+        c = (r.uniform(-.75, .55), H + .003, r.uniform(-.36, .36)); p.tube([c, np.add(c, (0, .035, 0))], .0016, STEEL[3], IRON, 4); p.lathe([(0, .012), (.006, .006), (0, 0)], ["8c2a20", "3c5a78", "c0a040"][k % 3], PAINT, 7, np.add(c, (0, .033, 0)))
+    p.lathe([(0, .02), (.07, .018), (.08, 0)], ARMY[1], PAINT, 16, (.86, H, -.3)); p.tube([(.86, H + .02, -.3), (.84, H + .34, -.3), (.66, H + .46, -.22)], .008, ARMY[1], PAINT, 7); p.lathe([(.03, .10), (.055, .08), (.10, 0), (.095, 0), (.05, .075)], ARMY[1], PAINT, 18, (.62, H + .38, -.20), rot(Z, -.3)); p.lathe([(0, 0), (.022, .01), (.022, .04), (0, .05)], "ffd79a", NEON, 9, (.625, H + .395, -.20))
+    for k in range(3):
+        p.lathe([(0, .004), (.034, .004), (.040, .0), (.040, .09), (.036, .09), (.034, .01)], ["8a7f6a", "54614f", "6a4636"][k], PAINT, 13, (.5 + k * .17, H, .34 - .1 * (k % 2)))
+    for s, x in ((1, -.5), (1, .45), (-1, 0)):
+        p.put(things.chair(seed + int(9 + x * 9), .42, .84, .42), (x, 0, s * .88), rot(Y, (math.pi if s > 0 else 0) + r.normal() * .3))
+    return p
+
+
 ROOMS = {
+    "slabs": lambda: slabs(3), "lockers_a": lambda: lockers(3), "lockers_b": lambda: lockers(8, 3), "bunk_a": lambda: bunk(3), "bunk_b": lambda: bunk(8), "screen": lambda: screen(3),
+    "medicine": lambda: medicine(3), "armoury": lambda: armoury(3), "map_table": lambda: map_table(3),
     "boxes_a": lambda: boxes(3), "boxes_b": lambda: boxes(6), "cage": lambda: grille(3), "cage_door": lambda: grille(5, 3., 2.9, True),
     "great_door": lambda: great_door(3), "money_a": lambda: money(3), "money_b": lambda: money(8, 5), "drift_a": lambda: drift(3), "drift_b": lambda: drift(8, 1.1, 80),
     "shelves_a": lambda: shelves(3), "shelves_b": lambda: shelves(9), "counting": lambda: counting(3),

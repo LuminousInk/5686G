@@ -24,7 +24,7 @@ func _init() -> void:
 	sow = Rect2(-52,-44,104,92)
 	wanted.append_array(["plaster_a","plaster_n","daub"])
 	works_kit = "res://world/look/maps/horde.glb"
-	also_kit = "res://world/look/maps/rooms.glb"
+	rooms_kit = "res://world/look/maps/rooms.glb"
 	burning = true
 
 
