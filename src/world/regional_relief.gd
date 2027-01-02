@@ -5,6 +5,12 @@ extends RefCounted
 # witness tests the whole window, including the outer interpolation ring.
 const WINDOWS := [
 	[Vector2(936,-11704),Vector2(128,192),5.2,31],
+	[Vector2(1040,-11296),Vector2(128,184),4.8,47],
+	[Vector2(912,-10648),Vector2(120,112),5.6,51],
+	[Vector2(320,-5744),Vector2(144,208),12.8,67],
+	[Vector2(304,-5264),Vector2(144,192),15.2,73],
+	[Vector2(608,-2744),Vector2(152,160),11.4,89],
+	[Vector2(448,-2440),Vector2(136,112),9.8,97],
 ]
 const ROUTES := ["i35","sh130","access","rail_south","rail_north","nw","chalk","se","sw"]
 
@@ -76,3 +82,21 @@ static func rise(p: Vector2, origin: Vector2, radii: Vector2, angle: float, high
 		var broken := smoothstep(.08,.53,noise.get_noise_2dv(p*1.9))
 		h += broken*smoothstep(seam-1.,seam+1.,h)*1.5
 	return h
+
+
+# Generate masks from the same admitted windows as the lattice. Fade across
+# flat ground, never along a contour. Reuse the corridor's texture samples.
+static func surface(profile) -> String:
+	var code := "vec2 pasture = vec2(0.);\n"
+	for row in WINDOWS:
+		if not profile.regional.has(Vector2i(row[0])):
+			continue
+		var p: Vector2 = row[0]-Vector2(profile.depot.x,profile.depot.z)
+		var channel := "x" if row[2]<=6 else "y"
+		code += """
+		{
+			vec2 edge = vec2(%f,%f)-abs(pos-vec2(%f,%f));
+			pasture.%s = max(pasture.%s,smoothstep(0.,64.,min(edge.x,edge.y)));
+		}
+		""" % [row[1].x,row[1].y,p.x,p.y,channel,channel]
+	return code

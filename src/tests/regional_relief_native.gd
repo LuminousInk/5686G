@@ -60,6 +60,31 @@ func _initialize() -> void:
 	original.route_nodes.clear()
 	profile.prepare_pads(stops)
 	check(profile.regional==offsets,"determinism")
+	# Every point on a 2 m baked segment lies within 2 m of a sample.
+	# 48 m covers 8 m half deck + 5 m mask + 2 m sample + two full
+	# 8 m cell diagonals. Thus both triangles and their neighbours are
+	# outside the entire support, independent of the diagonal chosen.
+	for row in Regional.WINDOWS:
+		var box := Rect2(row[0]-row[1],row[1]*2)
+		check(offsets.has(Vector2i(row[0])),"inactive window "+str(row[0]))
+		for river in profile.crossings:
+			check(not box.grow(24).intersects(Rect2(Vector2(river.x-440,river.z-175),Vector2(880,350))),"bridge")
+		for pad in Relief.PADS:
+			var extent := Vector2(pad.z,pad.w)
+			check(not box.grow(64).intersects(Rect2(depot+Vector2(pad.x,pad.y)-extent,extent*2)),"pad")
+	for key in offsets:
+		var inside := false
+		for row in Regional.WINDOWS:
+			if Rect2(row[0]-row[1],row[1]*2).has_point(Vector2(key)):
+				inside = true
+		check(inside,"outside surveyed support")
+	check(profile.terrain_offsets==original.terrain_offsets and profile.foundations==original.foundations,"aprons")
+	for key in profile.terrain_offsets:
+		check(not offsets.has(key),"driveway")
+	for x in range(-600,601,8):
+		for z in range(-600,601,8):
+			var p := Vector2i(depot)+Vector2i(x,z)
+			check(profile.terrain_node(p.x,p.y)==original.terrain_node(p.x,p.y),"Temple and yard")
 	var samples := 0
 	for id in Regional.ROUTES:
 		var road = preload("res://world/railway.gd").new() if id.begins_with("rail") else preload("res://world/highway.gd").new()
