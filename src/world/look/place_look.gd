@@ -18,6 +18,7 @@ const BLOCKY := ["star","round","calotte","roof","drum","bough"]
 const STONE := {
 	"granite":{},
 	"limestone":{"stone_mean":Vector3(.506,.427,.318),"trim_dark":Vector3(.40,.315,.215),"trim_light":Vector3(.62,.53,.40),"stone_wash":Vector3(.98,.94,.88),"fresh":Vector3(.66,.58,.45),"shelled":.13}}
+var slack := 1.	# how far shadows keep off the surface that throws them: more where the sun is low and the roofs are flat
 var sector := ""
 var middle := Vector2.ZERO
 var load_at := 700.	# how near you are when its maps are read, when it shows, and when it goes again
@@ -945,8 +946,8 @@ func sparse(node: MultiMeshInstance3D) -> void:
 # unless the shadow starts a little further off.
 func shade(light: DirectionalLight3D) -> void:
 	light.directional_shadow_max_distance = [64.,100.,140.][world.look.fill]
-	light.shadow_normal_bias = [2.6,1.5,1.][world.look.fill]
-	light.shadow_bias = [.10,.06,.04][world.look.fill]
+	light.shadow_normal_bias = [2.6,1.5,1.][world.look.fill]*slack
+	light.shadow_bias = [.10,.06,.04][world.look.fill]*slack
 
 
 # The player picked another level, or the machine turned out slow.

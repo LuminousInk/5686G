@@ -39,6 +39,7 @@ func _init() -> void:
 	bare = true
 	burn = MOODS.iron.burn
 	works_kit = ""
+	slack = 2. if phone else 1.
 
 
 func ready_maps() -> bool:
