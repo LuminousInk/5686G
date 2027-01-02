@@ -3,9 +3,6 @@ extends Node
 # Surfaces change once, when the sector mounts. Sky, sun and camera change on the way in and go back on the way out.
 # It never moves or swaps what stands there; a place can add its own works round it (see hold()).
 
-const LOAD := 700.
-const ENTER := 300.
-const LEAVE := 360.
 const DIR := "res://world/look/maps/"
 const IRON_SHEET := preload("res://rendering/materials/iron_color.png")
 # What each paint in the kit is on. See surface.gdshader: 1 iron, 2 glass, 3 cloth, 4 enamel sign, 5 copper, 6 gilt, 8 masonry.
@@ -21,6 +18,9 @@ const STONE := {
 	"limestone":{"stone_mean":Vector3(.506,.427,.318),"trim_dark":Vector3(.40,.315,.215),"trim_light":Vector3(.62,.53,.40),"stone_wash":Vector3(.98,.94,.88),"fresh":Vector3(.66,.58,.45),"shelled":.13}}
 var sector := ""
 var middle := Vector2.ZERO
+var load_at := 700.	# how near you are when its maps are read, when it shows, and when it goes again
+var enter_at := 300.
+var leave_at := 360.
 var wanted := ["iron_a","iron_n","earth_a","earth_n","timber_a","timber_n"]
 var sky_map := "sky"
 # Where the sun stands in the baked sky (tools/look/open_sky.py), and its colour through that air.
@@ -111,7 +111,7 @@ func update(at: Vector3, nearest := true) -> void:
 	if not on:
 		return
 	var far := Vector2(at.x,at.z).distance_to(middle)
-	if far<LOAD and not asked:
+	if far<load_at and not asked:
 		asked = true
 		for id: String in wanted:
 			ResourceLoader.load_threaded_request(path(id),"Texture2D")
@@ -123,9 +123,9 @@ func update(at: Vector3, nearest := true) -> void:
 		return
 	if world.sectors.loaded.has(sector):
 		mount(world.sectors.loaded[sector])
-	if not inside and nearest and far<ENTER and is_instance_valid(world.daylight) and is_instance_valid(mounted):
+	if not inside and nearest and far<enter_at and is_instance_valid(world.daylight) and is_instance_valid(mounted):
 		enter()
-	elif inside and far>LEAVE:
+	elif inside and far>leave_at:
 		leave()
 	if inside:
 		ground()
@@ -302,7 +302,7 @@ func wayside() -> void:
 				ribbons[strip] = strip.material_override
 				strip.material_override = tar(strip.material_override)
 	for anchor: Node3D in world.wayside.active.values():
-		if stops.has(anchor.get_instance_id()) or Vector2(anchor.global_position.x,anchor.global_position.z).distance_to(middle)>LOAD:
+		if stops.has(anchor.get_instance_id()) or Vector2(anchor.global_position.x,anchor.global_position.z).distance_to(middle)>load_at:
 			continue
 		stops[anchor.get_instance_id()] = true
 		const Civic = preload("res://world/civic.gd")

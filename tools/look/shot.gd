@@ -41,7 +41,12 @@ const PLACES := {
 		"main":[Vector3(6,-28.79,-2304),Vector3(34,-26.87,-2322),68.],
 		"apron":[Vector3(34,-29.45,-2266),Vector3(32,-28.2,-2284),65.],
 		"shelter":[Vector3(44,-29.91,-2262),Vector3(62,-31.37,-2290),68.],
-		"plane":[Vector3(-6,-28.83,-2316),Vector3(-16,-28.08,-2335),65.]}}
+		"plane":[Vector3(-6,-28.83,-2316),Vector3(-16,-28.08,-2335),65.]},
+	"belton":{
+		"main":[Vector3(-400,-11.05,133),Vector3(-403,-15.,92),68.],
+		"pump":[Vector3(-412,-12.44,126),Vector3(-429,-16.6,112),65.],
+		"weir":[Vector3(-401,-15.14,104),Vector3(-403.5,-16.,91),72.],
+		"crest":[Vector3(-380,-11.4,118),Vector3(-416,-17.,92),65.]}}
 var VIEWS := {}
 var look
 var camera := Camera3D.new()

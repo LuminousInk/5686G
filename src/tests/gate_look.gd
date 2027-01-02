@@ -37,7 +37,7 @@ func models(root: Node3D) -> Dictionary:
 			continue
 		# The Capitol swaps its flat sandbags for real ones in the same place.
 		# Some people are drawn again, where they stand.
-		if "sandbag_wall" in str(root.get_path_to(node)) or node is GeometryInstance3D and ["mother_superia","ironhide","hephaestus","cutter_rawls"].any(func(who): return who in str(root.get_path_to(node))):
+		if "sandbag_wall" in str(root.get_path_to(node)) or node is GeometryInstance3D and ["mother_superia","ironhide","hephaestus","cutter_rawls","demolitionist"].any(func(who): return who in str(root.get_path_to(node))):
 			continue
 		out[node.get_instance_id()] = [node.global_transform,node.visible]
 		if node is MultiMeshInstance3D:
@@ -252,10 +252,10 @@ func run() -> void:
 	for i in 20:
 		world.director.update(at,.5)
 	check(mine.fog_density==fog and mine.tonemap_exposure!=sky[0].tonemap_exposure,"the weather leaves this sky alone")
-	await tick(world,at+Vector3(0,0,310),3)
+	await tick(world,at+Vector3(0,0,look.enter_at+10.),3)
 	check(look.inside,"it holds a little past where it came on")
 	var eased := light(world.daylight)
-	await tick(world,at+Vector3(0,0,420),3)
+	await tick(world,at+Vector3(0,0,look.leave_at+60.),3)
 	check(not look.inside,"and lets go further out")
 	var back := light(world.daylight)
 	for i in 12:
