@@ -50,6 +50,12 @@ func run() -> void:
 		for i in 10:
 			await process_frame
 		check(not watch.note.visible and not watch.busy() and not game.player.frozen if "frozen" in game.player else not watch.note.visible,"%s: E gives control back"%route)
+		for n in 4:
+			var b: Vector3 = game.player.global_position
+			var under: Dictionary = game.ray(b+Vector3.UP*60,b+Vector3.DOWN*300,[game.player.get_rid()])
+			print("LEAD %s t%d at %s floor=%s hp=%s ground %.2f (%s) mark %.2f"%[route,n,b,game.player.is_on_floor(),game.hp,under.get("position",Vector3(0,-999,0)).y,under.collider.name if under else "none",goal.y])
+			for i in 60:
+				await physics_frame
 		check(game.player.global_position.y>-5 and game.hp>0,"%s: standing on the ground, alive"%route)
 	print("lead_arrivals: %d failed"%failed)
 	quit(1 if failed else 0)
