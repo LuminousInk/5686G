@@ -20,6 +20,7 @@ window/stretch/aspect="expand"
 
 [rendering]
 renderer/rendering_method="forward_plus"
+reflections/reflection_atlas/reflection_count=24
 lights_and_shadows/directional_shadow/size=2048
 environment/screen_space_reflection/half_size=true
 anti_aliasing/quality/use_taa=true
