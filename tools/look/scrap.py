@@ -1492,7 +1492,7 @@ def mouth(seed, w=4.4, h=3.6):
     g = 12
     u, v = np.meshgrid(np.linspace(-1, 1, g + 1), np.linspace(0, 1, g + 1))
     top = h - w / 2 + np.sqrt(np.maximum(0, 1 - u ** 2)) * w / 2
-    V = np.column_stack([(u * w / 2).ravel(), (v * top).ravel(), (-.45 + .12 * np.sin(u * 7) * np.sin(v * 9)).ravel()])
+    V = np.column_stack([(u * w / 2).ravel(), (v * top).ravel(), (-.06 + .07 * np.sin(u * 7) * np.sin(v * 9)).ravel()])
     p.add(V, [[j * (g + 1) + i + t for t in tri] for j in range(g) for i in range(g) for tri in ((0, 1, g + 2), (0, g + 2, g + 1))], V[:, :2] * .4, "ffc060", SLAG)
     for i in range(7):
         x = -w / 2 + (i + .7) * w / 7.4

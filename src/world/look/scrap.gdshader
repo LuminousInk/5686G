@@ -136,7 +136,7 @@ void fragment() {
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 		EMISSION = pow(clamp(fire*1.2,0.,1.),vec3(1./2.2));
 #else
-		EMISSION = fire*3.2;
+		EMISSION = fire*1.05;
 #endif
 		bump = (texture(grime,uv*1.1+.41).rg-vec2(texture(grime,uv*1.1+.4).r,plate_b))*3.;
 		rough = .82;

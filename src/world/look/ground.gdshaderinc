@@ -25,6 +25,9 @@ vec3 shown(vec3 c) { return c; }
 		vec3 dead = real(ALBEDO);
 		dead = mix(dead,vec3(dot(dead,vec3(.3,.5,.2)))*vec3(1.30,1.,.68),.88);
 		ALBEDO = mix(ALBEDO,shown(dead),1.-smoothstep(700.,1100.,length(from)));
+		// Where the ground glows, it does so through its cracks, not as a lit lawn.
+		float split = abs(texture(gate_grime,v_vertex.xz*.021).g-.5)+.5*abs(texture(gate_grime,v_vertex.xz*.093).r-.5);
+		EMISSION *= mix(.035+2.*smoothstep(.085,.012,split),1.,smoothstep(700.,1100.,length(from)));
 		float held = 1.-smoothstep(gate_area.z,gate_area.w,length(from));
 		if (held>0.) {
 			vec3 wide = texture(gate_grime,v_vertex.xz*.011).rgb;
