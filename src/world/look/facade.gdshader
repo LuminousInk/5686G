@@ -145,7 +145,13 @@ void fragment() {
 				jamb = step(0.,max(out_.x,out_.y));
 				// A room behind it, a bay wide and a floor high.
 				vec2 room = bay*.5-vec2(.12,.10);
-				vec2 start = clamp(deep,-room,room);
+				vec2 from_ = deep;
+				if (sheer) {
+					// Open floors: three panes look into each office.
+					room.x = bay.x*1.5-.12;
+					from_.x += (mod(cell.x,3.)-1.)*bay.x;
+				}
+				vec2 start = clamp(from_,-room,room);
 				float length_ = 4.2+2.5*luck;
 				vec2 reach = (sign(ray.xy)*room-start)/(abs(ray.xy)+1e-4)*sign(ray.xy)*sign(ray.xy);
 				reach = abs(reach);
@@ -155,7 +161,7 @@ void fragment() {
 				vec3 tone = mix(vec3(.19,.17,.13),vec3(.11,.15,.13),step(.5,luck))*(.45+1.1*stuff.r);
 				if (reach.y<min(reach.x,length_)) tone *= ray.y<0. ? vec3(.75,.68,.60) : vec3(1.1);
 				// Daylight falls off quickly from the window, and a burnt room gives none back.
-				inside = tone*mix(1.,.16,burnt)*exp(-far*.62)*1.15;
+				inside = tone*mix(1.,.16,burnt)*exp(-far*.62)*(sheer ? .55 : 1.15);
 				// Heaps on the floor, and something leaning at the back.
 				float heap = smoothstep(.0,.35,end.y+room.y-.5*stuff.g-.15*sin(end.x*3.+luck*9.));
 				inside *= mix(.45,1.,heap);
@@ -174,14 +180,14 @@ void fragment() {
 				glass = vec3(.20,.155,.105)*(.45+.8*texture(grime,vec2(deep.x*.15,deep.y*1.9)+luck).r);
 			} else if (fate<.50) {
 				cover = step(.56,crazed)*.72;
-				glass = vec3(.055,.060,.055)*(.7+.9*patchy.r);
+				glass = vec3(.055,.060,.055)*(.7+.9*patchy.r)*(sheer ? .6 : 1.);
 			} else if (fate<.60) {
 				cover = sheer ? .93 : .80;
 				glass = vec3(.050,.056,.052)*(.5+1.1*patchy.g);
 				if (sheer) {
 					// Dust on the glass, thicker low in each pane, with the day on it at a slant.
 					float film = smoothstep(.35,.75,patchy.g*.6+.4*run)*(.6+.4*smoothstep(half_.y,-half_.y,deep.y));
-					glass = mix(mix(vec3(.050,.040,.028),vec3(.026,.046,.048),step(.5,fract(seed*31.)))*(.75+.5*luck),vec3(.15,.13,.10),film*.34);
+					glass = mix(mix(vec3(.050,.040,.028),vec3(.026,.046,.048),step(.5,fract(seed*31.)))*(.45+.35*luck),vec3(.14,.12,.095),film*.20);
 				}
 			}
 			cover *= 1.-jamb;
@@ -190,8 +196,8 @@ void fragment() {
 			inside = mix(mix(vec3(.030,.028,.025),glass,.35*step(fate,.6)),inside,fine);
 			c = mix(c,inside,hole);
 			float pane = hole*cover*step(.16,fate);
-			rough = mix(mix(rough,.95,hole),sheer ? .10+.35*patchy.g : .22,pane);
-			gloss = mix(mix(gloss,.05,hole),.55,pane);
+			rough = mix(mix(rough,.95,hole),sheer ? .07+.22*patchy.g : .22,pane);
+			gloss = mix(mix(gloss,.05,hole),sheer ? .85 : .55,pane);
 			bump *= 1.-hole;
 		}
 	} else if (COLOR.a<.2) {
