@@ -46,6 +46,9 @@ func run() -> void:
 	await process_frame
 	var game = zone.get_node("Game")
 	var world = game.corridor
+	if is_instance_valid(game.front):
+		game.front.level = 2	# a machine with no graphics card starts on Low
+		game.front.tuned = true
 	var look = world.look.country
 	world.set_physics_process(false)
 	var at := Vector3(6,0,-610)
