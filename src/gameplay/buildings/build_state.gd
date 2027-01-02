@@ -153,6 +153,6 @@ static func scaffold(box: AABB) -> ArrayMesh:
 	var whole := ArrayMesh.new()
 	for spot in data:
 		for i in data[spot].get_surface_count():
-			whole.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data[spot].surface_get_arrays(i))
+			whole.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data[spot].surface_get_arrays(i),[],{},BuildSite.CORNERS)
 			whole.surface_set_material(whole.get_surface_count()-1,data[spot].surface_get_material(i))
 	return whole
