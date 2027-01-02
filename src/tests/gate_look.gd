@@ -156,6 +156,14 @@ func tick(world, at: Vector3, n := 1) -> void:
 		world.look.update(at)
 
 
+# The pieces that go up one a tick, and the trucks that are read on a thread in real time.
+func finish(world, look, at: Vector3) -> void:
+	var until := Time.get_ticks_msec()+20000
+	while Time.get_ticks_msec()<until and is_instance_valid(look.held) and not (look.held.jobs.is_empty() and look.held.coming.is_empty()):
+		await tick(world,at)
+		OS.delay_msec(1)
+
+
 func run() -> void:
 	var zone = load("res://main.tscn").instantiate()
 	root.add_child(zone)
@@ -214,7 +222,8 @@ func run() -> void:
 		quit(1)
 		return
 	print("LOOK grass=%d stones=%d groups=%d longest_tick_ms=%.1f" % [look.cards.size(),look.stones.size(),look.seen.size()-1,longest/1000.])
-	# What was put off for a few frames has all been done by the time the grass is down.
+	# What was put off for a few frames is all done a moment later.
+	await finish(world,look,at)
 	var late := 0
 	for works: Node in place.find_children("*","Node3D",true,false):
 		if "jobs" in works and "coming" in works:
@@ -326,6 +335,7 @@ func run() -> void:
 	until = Time.get_ticks_msec()+40000
 	while Time.get_ticks_msec()<until and look.dressed==null:
 		await tick(world,at)
+	await finish(world,look,at)
 	check(look.inside and is_instance_valid(look.held) and [look.held.get_child_count(),look.things.size(),look.cards.size(),look.maps.size()]==whole,"and the way back brings all of it again %s" % [whole])
 	world.sky_outside(false)
 	check(not look.inside and world.daylight==null,"going home from inside it is safe")

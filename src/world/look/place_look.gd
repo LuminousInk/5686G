@@ -196,9 +196,14 @@ func update(at: Vector3, nearest := true) -> void:
 		return
 	if world.sectors.loaded.has(sector):
 		mount(world.sectors.loaded[sector])
+	if is_instance_valid(held):
+		held.go_on()
 	if not inside and nearest and far<enter_at and is_instance_valid(world.daylight) and is_instance_valid(mounted):
 		world.look.country.leave()
 		enter()
+		# Its own pieces go up from the next tick on.
+		if not world.sectors.budget.travel:
+			return
 	elif inside and far>leave_at:
 		leave()
 	if turn<1.:

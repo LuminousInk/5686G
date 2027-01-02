@@ -18,15 +18,7 @@ var lumps := FastNoiseLite.new()
 
 
 func _init(source: Mesh, rough := 1.) -> void:
-	from_ = source
-	coarse = rough
-var from_: Mesh
-var made: ArrayMesh
-
-
-# Everything the worker needs from the stones as they are.
-func read() -> void:
-	var rows := from_.surface_get_arrays(0)
+	var rows := source.surface_get_arrays(0)
 	points = rows[Mesh.ARRAY_VERTEX]
 	tints = rows[Mesh.ARRAY_COLOR]
 	var order = rows[Mesh.ARRAY_INDEX]
@@ -38,13 +30,13 @@ func read() -> void:
 			t.append(tints[i])
 		points = p
 		tints = t
+	coarse = rough
 	lumps.noise_type = FastNoiseLite.TYPE_SIMPLEX
 	lumps.frequency = 1.
 	lumps.fractal_octaves = 2
 
 
 func work() -> void:
-	read()
 	var total := points.size()/3
 	var from := 0
 	while from<total:
@@ -57,7 +49,6 @@ func work() -> void:
 			odd += 1
 		stone(from,size)
 		from += size
-	made = mesh()
 
 
 # A stone ends in a cap: as many faces as it has spokes, all meeting in one point.
@@ -197,13 +188,12 @@ func mesh() -> ArrayMesh:
 	rows[Mesh.ARRAY_NORMAL] = out_normals
 	rows[Mesh.ARRAY_COLOR] = out_tints
 	rows[Mesh.ARRAY_INDEX] = out_faces
-	var cut := ArrayMesh.new()
-	cut.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,rows)
-	return cut
+	var made := ArrayMesh.new()
+	made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,rows)
+	return made
 
 
 # The small chips share one little spike of eight faces.
 func chip() -> ArrayMesh:
-	read()
 	stone(0,points.size()/3)
 	return mesh()

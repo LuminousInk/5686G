@@ -289,7 +289,7 @@ func hew() -> void:
 		WorkerThreadPool.wait_for_task_completion(hewing[1].task)
 		if is_instance_valid(hewing[0]) and tended.has(hewing[0].get_instance_id()):
 			hewn[hewing[0].get_instance_id()] = [hewing[0],hewing[0].mesh]
-			hewing[0].mesh = hewing[1].made
+			hewing[0].mesh = hewing[1].mesh()
 			odd += hewing[1].odd
 			furthest = maxf(furthest,hewing[1].furthest)
 		hewing = null

@@ -345,16 +345,15 @@ func later(job: Callable) -> void:
 		job.call()
 	else:
 		jobs.append(job)
-		set_physics_process(true)
 var jobs: Array[Callable] = []
 
 
-func _physics_process(_delta: float) -> void:
+# Called once a tick by the place these stand in.
+func go_on() -> void:
 	if not jobs.is_empty():
 		jobs.pop_front().call()
 		return
 	if coming.is_empty():
-		set_physics_process(false)
 		return
 	var state := ResourceLoader.load_threaded_get_status(coming[0][0])
 	if state!=ResourceLoader.THREAD_LOAD_IN_PROGRESS:
