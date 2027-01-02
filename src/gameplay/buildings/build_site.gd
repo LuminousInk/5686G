@@ -23,6 +23,8 @@ const MAKERS := {
 const SCAN := "res://archive/yardlook/brick_%s.webp"
 const SURFACES := "res://rendering/materials/%s.png"
 const MAPS := {"color":"_c","normal":"_n","orm":"_orm"}
+# Each corner also carries the size of its flat face, for worn edges.
+const CORNERS := Mesh.ARRAY_CUSTOM_RG_FLOAT<<Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 static var plans := {}
 static var coats := {}
 
@@ -47,7 +49,8 @@ static func add(mesh: ArrayMesh, chunk: BuildKit.Chunk, paint: Material) -> void
 	data[Mesh.ARRAY_TEX_UV2] = chunk.uv2
 	data[Mesh.ARRAY_COLOR] = chunk.col
 	data[Mesh.ARRAY_INDEX] = chunk.order
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
+	data[Mesh.ARRAY_CUSTOM0] = chunk.pad()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data,[],{},CORNERS)
 	mesh.surface_set_material(mesh.get_surface_count()-1,paint)
 
 
