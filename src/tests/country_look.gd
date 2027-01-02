@@ -179,6 +179,7 @@ func run() -> void:
 	await tick(world,at,2)
 	check(walls.shader==preload("res://world/cities/masonry.gdshader") and walls.get_shader_parameter("daylight")==0.,"at night the cities are drawn as before")
 	check(not look.inside and day.environment==sky and look.ribbons.is_empty() and asleep(world),"when the story makes it night, all of it steps aside")
+	check(is_instance_valid(look.verges) and not look.verges.is_queued_for_deletion() and look.verges.stood==things.size(),"but the cars by the road stay where they are")
 	day.current_time = clock
 	await tick(world,at,3)
 	check(look.inside,"and by day it comes back")

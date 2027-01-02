@@ -70,7 +70,7 @@ func update(at: Vector3) -> void:
 			places[id].leave()
 	var dark := after_dark()
 	if dark:
-		leave()
+		leave(true)
 	for id: String in places:
 		places[id].update(at,id==near and not dark)
 	var taken := false
@@ -167,8 +167,9 @@ func skyline(day: float) -> void:
 	walls.set_shader_parameter("grime",preload("res://world/look/maps/grime.png"))
 
 
-func leave() -> void:
+# dark: the story's night. What stands by the road stays there, only drawn without the look's light.
+func leave(dark := false) -> void:
 	for id: String in places:
 		places[id].leave()
 	country.leave()
-	country.untend()
+	country.untend(dark)
