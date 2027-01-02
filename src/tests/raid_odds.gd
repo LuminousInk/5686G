@@ -3,7 +3,7 @@ extends SceneTree
 # Turns no faster than a hand, aims a little off, gives ground and eats. Measures difficulty; never fails.
 # LONESTAR_FIRST_WATCH=0 LONESTAR_FRONT=1 godot --headless --path src --fixed-fps 60 -s res://tests/raid_odds.gd -- raid_640
 const Talk = preload("res://tests/talker.gd")
-const SETUP := {"raid_640":{"xp":150,"gun":1},"raid_915":{"xp":450,"gun":2},"raid_410":{"xp":1500,"gun":3}}
+const SETUP := {"raid_640":{"xp":150,"gun":1,"stage":"first_bell"},"raid_915":{"xp":450,"gun":2,"stage":"second_bell"},"raid_410":{"xp":1500,"gun":3,"stage":"hold"}}
 const KITS := ["first gun, nothing built","best gun earned, nothing built","best gun earned, two garrisons and friends"]
 const TRIES := 4
 var game
@@ -87,7 +87,7 @@ func prepare(id: String, kit: int) -> void:
 		for flag in ["deacon_stands","vance_stands","temple_stands","pilar_stands"]:
 			game.story.mark(flag)
 		game.bag.stock.merge({"metal_scrap":200,"wood_scrap":200,"circuitry":40,"rubber":20},true)
-		for row in [[0,"mercenary_quarters"],[1,"ranger_station"]]:
+		for row in [[4,"powerhouse"],[0,"mercenary_quarters"],[1,"ranger_station"]]:
 			game.plots.sites[row[0]].clear = true
 			if not game.plots.sites[row[0]].building and not game.plots.build(row[0],row[1]):
 				print("ODDS could not build ",row," ",game.message)
@@ -97,6 +97,7 @@ func prepare(id: String, kit: int) -> void:
 
 func fight(id: String, kit: int, n: int) -> void:
 	game.progress.xp = SETUP[id].xp
+	game.story.quests["act1_timetable"].stage = SETUP[id].stage
 	game.hp = game.progress.max_hp()
 	game.ap = 100
 	game.bag.stock.food = 4
