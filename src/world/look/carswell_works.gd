@@ -1,0 +1,58 @@
+extends "res://world/look/works.gd"
+# Carswell's flight line: a bomber on its nose, a wing, a bomb nobody loaded, runway heaved on edge, and glass where the ground ran.
+# Places are metres from the sector's origin. The rim stands along z -45; the runway comes up from the south between x -15 and 15.
+const SET := {
+	"tail":[[-31.,-16.,-20.,0.,1.]],
+	"wing":[[-44.,2.,28.,0.,1.]],
+	"bomb":[[14.6,14.,150.,0.,1.]],
+	"post":[[-13.,27.,10.,0.,1.]],
+	"slab_a":[[-10.,-29.,8.,0.,1.],[22.,-31.,-14.,0.,1.],[-38.,-31.6,20.,0.,1.],[56.,-30.,-8.,0.,1.]],
+	"slab_b":[[9.4,-26.,24.,0.,1.],[-22.,-32.,-30.,0.,1.],[38.,-30.,10.,0.,1.],[-56.,-29.,-16.,0.,1.]],
+	"drips_a":[[-48.,-33.,10.,0.,1.3],[-28.,-29.,-20.,0.,1.1],[-5.,-33.6,4.,0.,1.4],[4.,-27.,60.,0.,.9],[17.,-33.,-8.,0.,1.3],[46.,-33.,6.,0.,1.3],[30.,-27.,30.,0.,1.],[-16.,-25.,80.,0.,.9],[-1.,-38.,0.,0.,1.2],[33.,-41.,90.,0.,1.3],[-33.5,-41.,86.,0.,1.3]],
+	"drips_b":[[-40.,-26.,50.,0.,1.],[-10.,-22.,-30.,0.,.9],[12.,-20.,20.,0.,.8],[25.,-24.,-50.,0.,1.],[52.,-25.,0.,0.,1.1],[-54.,-22.,110.,0.,1.],[-22.,-20.,0.,0.,.8]],
+	"wire":[[-22.,29.,6.,0.,1.],[-29.,29.6,-4.,0.,1.],[9.,29.,-4.,0.,1.],[16.,29.4,3.,0.,1.],[23.,29.,-2.,0.,1.]],
+	"hedgehog":[[-8.,31.,20.,0.,1.2],[6.4,31.4,60.,0.,1.2],[-17.6,31.,100.,0.,1.2],[12.,32.,10.,0.,1.1]],
+	"bones":[[-7.,-15.,0.,0.,1.1],[8.,-12.,70.,0.,1.1],[18.,4.,30.,0.,1.],[-24.,-5.,90.,0.,1.1]],
+	"drums":[[17.6,10.4,0.,0.,1.],[18.4,19.,60.,0.,1.],[-38.,8.6,20.,0.,1.],[-9.4,20.,90.,0.,1.]],
+	"tyres":[[16.4,18.6,0.,0.,1.],[-36.,-4.,80.,0.,1.],[56.,10.,30.,0.,1.]],
+	"cage":[[17.4,-1.,-20.,0.,1.]],
+	"fire_drum":[[19.,23.,0.,0.,1.15],[-9.4,25.6,0.,0.,1.15]],
+	"rubble_a":[[24.,-18.,0.,0.,1.3],[-46.,-14.,50.,0.,1.2],[50.,-16.,120.,0.,1.3]],
+	"rubble_b":[[-13.,-18.,0.,0.,1.6],[15.,-23.,40.,0.,1.6],[-30.,-24.,90.,0.,1.6],[20.,20.4,10.,0.,1.5],[53.,20.,70.,0.,1.6],[44.,-20.,20.,0.,1.6]]}
+const SOLID := {
+	"tail":[Vector3(4.4,7.,5.),Vector3(0,3.,-5.2)],"wing":[Vector3(16.,1.4,4.6),Vector3(0,.7,.6)],"bomb":[Vector3(1.4,1.6,3.8),Vector3(0,.8,0)],"post":[Vector3(6.2,3.4,.6),Vector3(0,1.7,0)],
+	"slab_a":[Vector3(5.,1.6,4.6),Vector3(0,.6,0)],"slab_b":[Vector3(4.,1.6,4.2),Vector3(0,.6,0)],"hedgehog":[Vector3(1.3,1.4,1.3),Vector3(0,.7,0)],"drums":[Vector3(1.3,.9,1.3),Vector3(.25,.45,.2)],"tyres":[Vector3(1.6,.9,1.2),Vector3(.2,.45,.2)],
+	"cage":[Vector3(1.4,2.2,1.4),Vector3(0,1.1,0)],"fire_drum":[Vector3(.6,.9,.6),Vector3(0,.45,0)],"rubble_a":[Vector3(2.,.7,2.),Vector3(0,.3,0)]}
+const SPILLS := [[7,-3.,-18.,20.,7.,"0c120c"],[7,10.,-16.,80.,6.,"0c120c"],[7,-30.,-10.,140.,7.,"100f0a"],[7,-43.,6.,10.,6.,"100f0a"],[7,16.,15.,200.,4.,"080706"]]
+const SICK := Color(.62,1.,.34)
+
+
+func _init() -> void:
+	origin = Vector3(-2856,0,-5771)
+	level = Vector2(40,-45)
+	pieces = SET
+	solid = SOLID
+	spills = SPILLS
+	rust = 1.05
+	ruddy = .55
+	streaks = .5
+	wrecks = [["hauler",26.,26.,70.,0.,Vector3.ZERO,false],["pickup",-26.,16.,200.,0.,Vector3.ZERO,false]]
+	for d: Array in SET.fire_drum:
+		fires.append([d[0],d[1],.82,Vector2(1.1,1.5),.30,true])
+	# The glass still gives a little light back.
+	glows = [[-46.,-33.5,1.4,13.,1.5,SICK],[-15.,-33.5,1.4,13.,1.6,SICK],[16.,-33.5,1.4,13.,1.7,SICK],[48.,-33.5,1.4,13.,1.6,SICK],[0.,-40.,1.8,12.,1.8,SICK]]
+	smoke = [[2.,-52.,9.,38.,.35]]
+	tall = ["tail","wing","bomb","post","slab_a","slab_b","drips_a","drips_b","wire"]
+	shady = ["rim_6","rim_8","rim_10","rim_12","ruin","tail","wing","bomb","post","slab_a","slab_b"]
+	crisp = ["post"]
+	flat = ["rubble_b","drips_a","drips_b"]
+
+
+func lay(id: String, rows: Array[Transform3D], mesh: Mesh) -> void:
+	super(id,rows,mesh)
+	# The fin shows from the highway.
+	if id=="tail":
+		for node in get_children():
+			if node is MeshInstance3D and node.mesh==mesh:
+				node.visibility_range_end = 320.
+				node.lod_bias = .6 if phone else 1.
