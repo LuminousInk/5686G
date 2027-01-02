@@ -16,8 +16,9 @@ const CELL := 24.	# grass grows in squares this wide round the player
 const LEAFY := 96.	# crowns nearer than this are drawn as leaves
 const LEAF_CELL := 64.
 var mood := ""
-var tended := {}	# material swaps to undo: [node, its own material]
-var miles := {}	# parts of the road already seen to
+# Everything here is kept by instance id. The road is freed mile by mile, and a freed node makes a bad key.
+var tended := {}	# id: [node, what it wore]
+var miles := {}	# id: a mile of road already seen to
 var beds := {}	# grass, by square
 var groves := {}	# leaves, by square
 var crowns := {}	# every crown the road has laid, by square
@@ -77,7 +78,7 @@ func tend(at: Vector3, by_day: bool, open: bool) -> void:
 		ease_in()
 	earth(next)
 	for mile: Node3D in world.chunks.values():
-		if not miles.has(mile):
+		if not miles.has(mile.get_instance_id()):
 			see_to(mile)
 			break
 	if stepped%15==0:
@@ -140,9 +141,9 @@ func adopt() -> void:
 		if id in NOT_MINE or world.look.places.has(id) or world.sectors.building.has(id) or world.sectors.pending!=null or not world.sectors.steps.is_empty():
 			continue
 		var stop: Node3D = world.sectors.loaded[id]
-		if adopted.has(stop):
+		if adopted.has(stop.get_instance_id()):
 			continue
-		adopted[stop] = true
+		adopted[stop.get_instance_id()] = stop
 		for slot: Node in stop.get_children():
 			# The home yard keeps its paint. Only what stands outside its fence is part of the road.
 			if slot is Node3D and (id!="boneyard" or Vector2(slot.position.x,slot.position.z).length()>115.):
@@ -164,17 +165,21 @@ var waiting := []
 
 # ---- what stands along the road
 
+func note(part: Node, wore: Variant) -> void:
+	tended[part.get_instance_id()] = [part,wore]
+
+
 func swap(part: GeometryInstance3D, mat: Material) -> void:
-	tended[part] = part.material_override
+	note(part,part.material_override)
 	part.material_override = mat
 
 
 func see_to(mile: Node3D) -> void:
-	miles[mile] = true
+	miles[mile.get_instance_id()] = mile
 	for part: GeometryInstance3D in mile.find_children("*","GeometryInstance3D",true,false):
 		if part.name=="OakSavanna":
 			part.material_override.set_shader_parameter("crowns_from",LEAFY)
-			tended[part] = null
+			note(part,null)
 			var rows: PackedFloat32Array = part.get_meta("crowns",PackedFloat32Array())
 			for i in range(0,rows.size(),5):
 				var p := Vector3(rows[i],rows[i+1],rows[i+2])+mile.global_position
@@ -191,7 +196,7 @@ func see_to(mile: Node3D) -> void:
 			var cell_ := String(part.name).split("_")
 			var spot := Vector2(int(cell_[1])*80.+40.-world.relief.depot.x,int(cell_[2])*80.+40.-world.relief.depot.z)
 			if not in_town(spot):
-				tended[part] = null
+				note(part,null)
 				part.visible = false
 		elif part.get_parent().name=="Escarpments":
 			swap(part,rock())
@@ -203,7 +208,7 @@ func see_to(mile: Node3D) -> void:
 # Flat paint becomes old paint, in a way that can be taken back.
 func wear_down(part: GeometryInstance3D) -> void:
 	if part is Label3D:
-		tended[part] = [part.shaded,part.modulate]
+		note(part,[part.shaded,part.modulate])
 		part.shaded = true
 		part.modulate *= Color(.60,.56,.48)
 		return
@@ -215,7 +220,7 @@ func wear_down(part: GeometryInstance3D) -> void:
 	elif not (part is MultiMeshInstance3D and own is StandardMaterial3D):
 		return
 	weather(part)
-	tended[part] = [own,each]
+	note(part,[own,each])
 
 
 func rock() -> StandardMaterial3D:
@@ -238,40 +243,50 @@ func rock() -> StandardMaterial3D:
 
 
 func forget() -> void:
-	for part in miles.keys():
-		if not is_instance_valid(part):
-			miles.erase(part)
-			for key in crowns.keys():
-				crowns[key] = crowns[key].filter(func(row: Array) -> bool: return is_instance_valid(row[0]))
-				if crowns[key].is_empty():
-					crowns.erase(key)
-	for list: Dictionary in [tended,adopted]:
-		for part in list.keys():
-			if not is_instance_valid(part):
-				list.erase(part)
+	var gone := false
+	for id: int in miles.keys():
+		if not is_instance_valid(miles[id]):
+			miles.erase(id)
+			gone = true
+	if not gone:
+		return
+	for key in crowns.keys():
+		crowns[key] = crowns[key].filter(func(row: Array) -> bool: return is_instance_valid(row[0]))
+		if crowns[key].is_empty():
+			crowns.erase(key)
+	for list: Dictionary in [tended,ribbons]:
+		for id: int in list.keys():
+			if not is_instance_valid(list[id][0]):
+				list.erase(id)
+	for id: int in adopted.keys():
+		if not is_instance_valid(adopted[id]):
+			adopted.erase(id)
 
 
 func untend() -> void:
 	leave()
-	for part in tended:
-		if is_instance_valid(part):
-			if part.name=="OakSavanna":
-				part.material_override.set_shader_parameter("crowns_from",0.)
-			elif part.name.begins_with("Prairie_"):
-				part.visible = true
-			elif tended[part] is Array and part is Label3D:
-				part.shaded = tended[part][0]
-				part.modulate = tended[part][1]
-			elif tended[part] is Array:
-				part.material_override = tended[part][0]
-				for i in tended[part][1].size():
-					part.set_surface_override_material(i,tended[part][1][i])
-			else:
-				part.material_override = tended[part]
+	for id: int in tended:
+		if not is_instance_valid(tended[id][0]):
+			continue
+		var part: GeometryInstance3D = tended[id][0]
+		var wore = tended[id][1]
+		if part.name=="OakSavanna":
+			part.material_override.set_shader_parameter("crowns_from",0.)
+		elif part.name.begins_with("Prairie_"):
+			part.visible = true
+		elif wore is Array and part is Label3D:
+			part.shaded = wore[0]
+			part.modulate = wore[1]
+		elif wore is Array:
+			part.material_override = wore[0]
+			for i in wore[1].size():
+				part.set_surface_override_material(i,wore[1][i])
+		else:
+			part.material_override = wore
 	tended.clear()
-	for strip in ribbons:
-		if is_instance_valid(strip):
-			strip.material_override = ribbons[strip]
+	for id: int in ribbons:
+		if is_instance_valid(ribbons[id][0]):
+			ribbons[id][0].material_override = ribbons[id][1]
 	ribbons.clear()
 	miles.clear()
 	crowns.clear()

@@ -80,7 +80,7 @@ func run() -> void:
 	check("gate_road" in world.terrain.material.shader_override.code and "vec3 tx_bare" in world.terrain.material.shader_override.code,"and ground of its own, with the streets told apart from the soil")
 	var walls: ShaderMaterial = world.cities.kit.material
 	check(walls.shader==preload("res://world/look/facade.gdshader") and walls.get_shader_parameter("brick")!=null and walls.get_shader_parameter("plaster_n")!=null,"the cities wear their walls for full light")
-	check(not look.ribbons.is_empty() and look.ribbons.keys().all(func(strip): return strip.material_override.shader==preload("res://world/look/road.gdshader")),"the highway wears the old asphalt (%d lengths)" % look.ribbons.size())
+	check(not look.ribbons.is_empty() and look.ribbons.values().all(func(row): return row[0].material_override.shader==preload("res://world/look/road.gdshader")),"the highway wears the old asphalt (%d lengths)" % look.ribbons.size())
 	var moved := 0
 	for part in were:
 		moved += int(not is_instance_valid(part) or part.global_transform!=were[part][2])
