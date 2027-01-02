@@ -8,6 +8,7 @@ const ENTER := 300.
 const LEAVE := 360.
 const DIR := "res://world/look/maps/"
 # What each paint in the kit is on. See surface.gdshader: 1 iron, 2 glass, 3 cloth, 4 enamel sign, 5 copper, 6 gilt, 8 masonry.
+const THINGS := "res://world/look/maps/props.glb"	# tools/look/things.py
 const IRON := ["49362d","993c24","242325","b87b43","c44a35","282b2b","c2a686"]
 const CLOTH := ["75ffc9","7ae6ff","ff7751","ba4334","daac62","417e76"]
 const BLOCKY := ["star","round","calotte","roof","drum","bough"]
@@ -64,6 +65,7 @@ var soil_code: Shader
 var dressed: Node3D
 var held: Node3D
 var kit: PackedScene
+var things := {}
 var sowing := 0
 var spray_ball: ArrayMesh
 var cards: Array[Transform3D] = []
@@ -108,6 +110,7 @@ func update(at: Vector3) -> void:
 		for id: String in wanted:
 			ResourceLoader.load_threaded_request(path(id),"Texture2D")
 		ResourceLoader.load_threaded_request(works_kit,"PackedScene")
+		ResourceLoader.load_threaded_request(THINGS,"PackedScene")
 	if not asked or not ready_maps():
 		return
 	if world.sectors.loaded.has(sector):
@@ -121,6 +124,7 @@ func update(at: Vector3) -> void:
 		if seen.has("all") and not seen.has("held"):
 			seen["held"] = true
 			held = hold()
+			unbox()
 		elif dressed==null and seen.has("all"):
 			dress()
 
@@ -144,8 +148,13 @@ func ready_maps() -> bool:
 			push_error("Missing look map "+path(id))
 			on = false
 			return false
-	if ResourceLoader.load_threaded_get_status(works_kit)==ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-		return false
+	for id: String in [works_kit,THINGS]:
+		if ResourceLoader.load_threaded_get_status(id)==ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return false
+	var shelf: Node = ResourceLoader.load_threaded_get(THINGS).instantiate()
+	for thing: MeshInstance3D in shelf.find_children("*","MeshInstance3D",true,false):
+		things[String(thing.name)] = thing.mesh
+	shelf.free()
 	kit = ResourceLoader.load_threaded_get(works_kit)
 	return true
 
@@ -258,6 +267,42 @@ func mount(root: Node3D) -> void:
 				dim(lamp,true)
 	if last:
 		seen["all"] = true
+
+
+# Where the game still shows a plain block for a small thing, show the thing. Pieces go by the block's size in centimetres.
+# The block stays as it was for everything else: it stops you, it can be used or taken, and far off it still stands in.
+func unbox() -> void:
+	for slot: Node in mounted.get_children():
+		if not slot is StaticBody3D or not slot.get_meta("placeholder_pending",false):
+			continue
+		var size: Array = slot.get_meta("fallback_greybox").size
+		var id := "%dx%dx%d" % [roundi(size[0]*100.),roundi(size[1]*100.),roundi(size[2]*100.)]
+		var visual: Node3D = slot.get_node_or_null("VisualRoot")
+		if not things.has(id) or visual==null or visual.get_child_count()!=1 or not visual.get_child(0) is MeshInstance3D:
+			continue
+		var block: MeshInstance3D = visual.get_child(0)
+		var reach := (26. if phone else 50.)*clampf(size.max(),.6,2.6)
+		weather(block)
+		block.visibility_range_begin = reach
+		var thing := MeshInstance3D.new()
+		thing.name = "Thing"
+		thing.mesh = things[id]
+		thing.material_override = held.scrap
+		thing.lod_bias = .5 if phone else 1.
+		thing.visibility_range_end = reach
+		if size.max()<.5 or phone and size.max()<1.2:
+			thing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		visual.add_child(thing)
+		if phone and size.max()>2.5:
+			# The phone's shadow map is too coarse for a curved body to shade itself: a slightly smaller copy casts for it.
+			var middle: Vector3 = thing.mesh.get_aabb().get_center()
+			var small := Vector3(.95,.95,.88) if size[0]>size[2] else Vector3(.88,.95,.95)
+			var cast_by: MeshInstance3D = thing.duplicate()
+			cast_by.transform = Transform3D(Basis.from_scale(small),middle-middle*small)
+			cast_by.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			cast_by.lod_bias = .2
+			thing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			thing.add_child(cast_by)
 
 
 # A model that stands outside the shared kit: flat paint becomes worn iron, or masonry where it is as big as a wall.

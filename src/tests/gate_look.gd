@@ -32,6 +32,9 @@ func models(root: Node3D) -> Dictionary:
 	for node in root.find_children("*","Node3D",true,false):
 		if str(root.get_path_to(node)).get_slice("/",0) in ["GateDressing","Works"]:
 			continue
+		# A modelled thing is added beside the plain block it is shown instead of; the block itself is still counted.
+		if node.name=="Thing":
+			continue
 		# The Capitol swaps its flat sandbags for real ones in the same place.
 		# Some people are drawn again, where they stand.
 		if "sandbag_wall" in str(root.get_path_to(node)) or node is MultiMeshInstance3D and ["mother_superia","ironhide","hephaestus"].any(func(who): return who in str(root.get_path_to(node))):
@@ -190,6 +193,16 @@ func run() -> void:
 	check(left==0,"every kit surface is repainted")
 	var now := models(place)
 	check(were.size()>20 and were.size()==now.size() and were.keys().all(func(id): return now.has(id) and now[id].size()==were[id].size()),"nothing that stood there is dropped or swapped (%d)" % were.size())
+	var things := 0
+	var astray := []
+	for thing: MeshInstance3D in place.find_children("Thing","MeshInstance3D",true,false):
+		things += 1
+		var block: MeshInstance3D = thing.get_parent().get_child(0)
+		var a: AABB = block.transform*block.mesh.get_aabb()
+		var b: AABB = thing.transform*thing.mesh.get_aabb()
+		if not a.grow(.16).encloses(b) or absf(a.position.y-b.position.y)>.07 or not block.visible or block.visibility_range_begin<=0.:
+			astray.append("%s %s %s" % [thing.get_parent().get_parent().name,a,b])
+	check(astray.is_empty(),"each modelled thing fits the block that still stands there for it (%d) %s" % [things,astray.slice(0,6)])
 	var moved := 0
 	for id in were:
 		for k in were[id].size():
