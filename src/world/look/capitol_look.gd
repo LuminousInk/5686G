@@ -12,6 +12,9 @@ func _init() -> void:
 	masonry = ["granite",3.2]
 	soot = .35
 	lush = 2.2
+	if phone:
+		haze = [Color(.62,.60,.58),.0007]
+		phone_sun = [Color(1.,.88,.74),.72]
 	way = ["granite",6.,0.]
 	sow = Rect2(-52,-34,104,84)
 	wanted.append_array(["plaster_a","plaster_n","daub"])
