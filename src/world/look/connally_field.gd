@@ -30,7 +30,7 @@ func _init() -> void:
 	rust = .8
 	ruddy = .55
 	streaks = .7
-	upkeep = 1.
+	upkeep = 1.5
 	smoke = [[70.,-240.,26.,90.,.45]]
 	tall = ["fuselage","bowser","pole","banner","flood","nest","carrier","twall_a","twall_b","tent","basket"]
 	shady = ["fuselage","bowser","flood","nest","carrier","twall_a","twall_b","tent","basket","hangar_a","hangar_b","radar","transport","scout","paladin"]
