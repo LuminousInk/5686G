@@ -37,6 +37,12 @@ func shape(part: GeometryInstance3D) -> Mesh:
 	return part.mesh if part is MeshInstance3D else null
 
 
+# The ground's own code is there from the start. Asleep, it draws nothing: no open country, and no place anywhere near.
+func asleep(world) -> bool:
+	var set_to: Dictionary = world.terrain.material.get("_shader_parameters")
+	return not set_to.get("land") and set_to.gate_area==world.look.country.NOWHERE
+
+
 # Every surface on the streamed miles, and whether it shows.
 func surfaces(world) -> Dictionary:
 	var out := {}
@@ -71,6 +77,7 @@ func run() -> void:
 	var sky: Environment = day.environment
 	var sun := [day.sun.light_color,day.sun.light_energy,day.sun.transform,day.camera_attributes]
 	var soil: Shader = world.terrain.material.shader_override
+	check("gate_road" in soil.code and asleep(world),"and the new ground under it sleeps")
 
 	look.on = true
 	var longest := 0
@@ -142,7 +149,7 @@ func run() -> void:
 	day.current_time = 20.
 	await tick(world,at,2)
 	check(walls.shader==preload("res://world/cities/masonry.gdshader") and walls.get_shader_parameter("daylight")==0.,"at night the cities are drawn as before")
-	check(not look.inside and day.environment==sky and look.ribbons.is_empty() and world.terrain.material.shader_override==soil,"when the story makes it night, all of it steps aside")
+	check(not look.inside and day.environment==sky and look.ribbons.is_empty() and asleep(world),"when the story makes it night, all of it steps aside")
 	day.current_time = clock
 	await tick(world,at,3)
 	check(look.inside,"and by day it comes back")
@@ -240,7 +247,7 @@ func run() -> void:
 	look.untend()
 	belton.leave()
 	await tick(world,there,8)
-	check(belton.inside and belton.soil_code!=null and look.laid==null,"a place can be first on the ground")
+	check(belton.inside and look.laid==null and world.terrain.material.get("_shader_parameters").gate_area.z==belton.spread.x,"a place can be first on the ground")
 	look.on = true
 	await tick(world,there,8)
 	var code: String = world.terrain.material.shader_override.code
@@ -262,7 +269,7 @@ func run() -> void:
 			wrong += int(part.material_override!=were[part][0] or part.visible!=were[part][1] or shape(part)!=were[part][3])
 	check(wrong==0,"taken off, every surface is as it was (%d wrong)" % wrong)
 	check(day.environment==sky and day.camera_attributes==sun[3] and day.sun.light_color==sun[0] and is_equal_approx(day.sun.light_energy,sun[1]) and day.sun.transform.is_equal_approx(sun[2]),"and so are the sky, the sun and the lens")
-	check(not "gate_road" in world.terrain.material.shader_override.code,"and the ground")
+	check(asleep(world) and world.terrain.material.shader_override==soil,"and the ground, which was never compiled again")
 	check(look.get_child_count()==0 or look.get_children().all(func(node): return node.is_queued_for_deletion()),"no grass or leaves are left behind")
 	await tick(world,at,5)
 	world.sky_outside(false)

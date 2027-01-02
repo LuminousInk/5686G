@@ -35,6 +35,8 @@ var clock := 0.
 
 func build(relief: Callable, maps: Dictionary, packed: PackedScene, also: PackedScene = null) -> void:
 	name = "Works"
+	var host: Object = relief.get_object()
+	covered = host!=null and "world" in host and host.world.sectors.budget.travel
 	scrap = coat(maps)
 	wreck = coat(maps)
 	wreck.set_shader_parameter("wreck",true)
@@ -178,12 +180,26 @@ func block(at: Transform3D, size: Vector3, middle: Vector3) -> void:
 
 
 # The game's own trucks, burnt out: one or two wheels gone, the rest sunk to the rims.
+# What you bump into stands at once. The truck itself is read on a thread, unless a loading screen covers for it.
 func burnt(spot: Array, ground: Callable) -> void:
-	var truck: Node3D = load("res://first_watch/kit/%s.glb" % spot[0]).instantiate()
-	truck.name = "Wreck"
-	truck.transform = Transform3D(Basis(Vector3.UP,deg_to_rad(spot[3]))*Basis.from_euler(spot[5]*PI/180.)*Basis.from_euler(Vector3(.035,0,-.05) if spot[6] else Vector3.ZERO),Vector3(spot[1],ground.call(spot[1],spot[2])+spot[4]-(.14 if spot[6] else 0.),spot[2]))
+	var at := Transform3D(Basis(Vector3.UP,deg_to_rad(spot[3]))*Basis.from_euler(spot[5]*PI/180.)*Basis.from_euler(Vector3(.035,0,-.05) if spot[6] else Vector3.ZERO),Vector3(spot[1],ground.call(spot[1],spot[2])+spot[4]-(.14 if spot[6] else 0.),spot[2]))
 	if "wreck" in leans:
-		truck.basis = slope(ground,spot[1],spot[2])*truck.basis
+		at.basis = slope(ground,spot[1],spot[2])*at.basis
+	block(at,Vector3(2.3,1.7,5.),Vector3(0,.95,0))
+	var file := "res://first_watch/kit/%s.glb" % spot[0]
+	if covered or ResourceLoader.has_cached(file):
+		haul(spot,at,load(file))
+		return
+	ResourceLoader.load_threaded_request(file,"PackedScene")
+	coming.append([file,spot,at])
+var covered := false
+var coming := []
+
+
+func haul(spot: Array, at: Transform3D, model: PackedScene) -> void:
+	var truck: Node3D = model.instantiate()
+	truck.name = "Wreck"
+	truck.transform = at
 	for part: MeshInstance3D in truck.find_children("*","MeshInstance3D",true,false):
 		if spot[6] and part.name=="FrontWheel_L" or (spot[4]>0. and part.name=="BackWheels"):
 			part.visible = false
@@ -194,7 +210,6 @@ func burnt(spot: Array, ground: Callable) -> void:
 		part.visibility_range_end = 120.
 		part.lod_bias = .3 if phone else .7
 	add_child(truck,true)
-	block(truck.transform,Vector3(2.3,1.7,5.),Vector3(0,.95,0))
 
 
 func paint(sheet: Texture2D, ground: Callable) -> void:
@@ -316,6 +331,16 @@ func plume(at: Vector3, size: Vector2, thick: float) -> void:
 	var node := card(at,size,preload("res://world/look/smoke.gdshader"))
 	node.name = "Smoke"
 	node.material_override.set_shader_parameter("thick",thick)
+
+
+func _physics_process(_delta: float) -> void:
+	if coming.is_empty():
+		set_physics_process(false)
+		return
+	var state := ResourceLoader.load_threaded_get_status(coming[0][0])
+	if state!=ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		var next: Array = coming.pop_front()
+		haul(next[1],next[2],ResourceLoader.load_threaded_get(next[0]) if state==ResourceLoader.THREAD_LOAD_LOADED else load(next[0]))
 
 
 func _process(delta: float) -> void:

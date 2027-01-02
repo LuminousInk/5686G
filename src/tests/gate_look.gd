@@ -216,7 +216,7 @@ func run() -> void:
 	print("LOOK grass=%d stones=%d groups=%d longest_tick_ms=%.1f" % [look.cards.size(),look.stones.size(),look.seen.size()-1,longest/1000.])
 	check(world.daylight.environment!=sky[0],"with a sky of its own")
 	check(world.look.shared_sky()==sky[0],"while the shared sky is kept for everywhere else")
-	check(world.terrain.material.shader_override!=soil and "gate_road" in world.terrain.material.shader_override.code and "// An old road" in world.terrain.material.shader_override.code,"and ground of its own")
+	check(world.terrain.material.get("_shader_parameters").gate_area.z==look.spread.x and "gate_road" in world.terrain.material.shader_override.code and "// An old road" in world.terrain.material.shader_override.code,"and ground of its own")
 	check(nights.keys().all(func(lamp): return is_equal_approx(lamp.light_energy,nights[lamp]*.12)),"lamps are low by day (%d)" % nights.size())
 	check(wall.get_shader_parameter("daylight")==1.,"the skyline is lit by day")
 	var left := 0
@@ -290,7 +290,7 @@ func run() -> void:
 		if back[i]!=sky[i]:
 			print("LOOK differs ",i," ",sky[i]," ",back[i])
 	check(back.slice(0,12)==sky.slice(0,12),"the shared sky, sun and lens are back as they were")
-	check(world.terrain.material.shader_override==soil,"so is the ground")
+	check(world.terrain.material.shader_override==soil and world.terrain.material.get("_shader_parameters").gate_area.z<=0.,"so is the ground")
 	if look.road:
 		check(strips.all(func(strip): return not is_instance_valid(strip) or strip.material_override.shader==preload("res://world/pavement.gdshader")),"so is the highway")
 	check(nights.keys().all(func(lamp): return is_equal_approx(lamp.light_energy,nights[lamp])),"so are the lamps")

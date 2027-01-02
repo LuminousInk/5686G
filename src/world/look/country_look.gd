@@ -27,7 +27,6 @@ var crowns := {}	# every crown the road has laid, by square
 var built := {}	# id: what has been modelled of a stop by the road
 var models := {}	# the pieces those are put together from, by name
 var laid: Object	# the terrain material that has the ground on it
-var plain: Shader
 var stepped := 0
 
 
@@ -90,7 +89,7 @@ func tend(at: Vector3, by_day: bool, open: bool) -> void:
 		model_stops()
 	if stepped%15==0:
 		wayside()
-		forget()
+	forget()
 	adopt()
 	hew()
 	grow(at)
@@ -137,19 +136,11 @@ func wear(id: String) -> void:
 func earth(region: String) -> void:
 	var m: Dictionary = MOODS[region]
 	if world.terrain.material!=laid:
+		# The ground itself has lain there asleep since the land was made: see caliche.gd.
 		laid = world.terrain.material
-		plain = laid.shader_override
-		var under: Node
-		for id: String in world.look.places:
-			if world.look.places[id].soil==laid and world.look.places[id].soil_code!=null:
-				under = world.look.places[id]
-		if under==null:
-			laid.shader_override = earth_shader(plain)
+		# A place that got here first keeps its own in the middle of it.
+		if not world.look.places.values().any(func(place): return place.soil==laid):
 			streets()
-		else:
-			# A place got here first and laid the same ground for itself. From now on it is the road's to take up again.
-			plain = under.soil_code
-			under.soil_code = null
 		laid.set_shader_param("land",1.)
 		burn = m.burn
 		tint = m.straw
@@ -171,6 +162,8 @@ var painted := false
 # The streets as the road has them. A place that lays its own paving hands them back through this.
 func streets() -> void:
 	if not is_instance_valid(laid):
+		if is_instance_valid(world.terrain):
+			world.terrain.material.set_shader_param("gate_area",NOWHERE)
 		return
 	for pair in [["gate_road","asphalt_a"],["gate_road_n","asphalt_n"],["gate_soil","earth_a"],["gate_soil_n","earth_n"]]:
 		laid.set_shader_param(pair[0],maps[pair[1]])
@@ -279,7 +272,7 @@ func hew() -> void:
 		WorkerThreadPool.wait_for_task_completion(hewing[1].task)
 		if is_instance_valid(hewing[0]) and tended.has(hewing[0].get_instance_id()):
 			hewn[hewing[0].get_instance_id()] = [hewing[0],hewing[0].mesh]
-			hewing[0].mesh = hewing[1].mesh()
+			hewing[0].mesh = hewing[1].made
 			odd += hewing[1].odd
 			furthest = maxf(furthest,hewing[1].furthest)
 		hewing = null
@@ -317,25 +310,32 @@ func rock() -> ShaderMaterial:
 	return skins["rock"]
 
 
+# What went with a mile of road is struck off the lists, a few dozen lines at a time.
 func forget() -> void:
-	var gone := false
 	for id: int in miles.keys():
 		if not is_instance_valid(miles[id]):
 			miles.erase(id)
-			gone = true
-	if not gone:
-		return
-	for key in crowns.keys():
-		crowns[key] = crowns[key].filter(func(row: Array) -> bool: return is_instance_valid(row[0]))
-		if crowns[key].is_empty():
-			crowns.erase(key)
-	for list: Dictionary in [tended,ribbons,hewn]:
-		for id: int in list.keys():
-			if not is_instance_valid(list[id][0]):
-				list.erase(id)
-	for id: int in adopted.keys():
-		if not is_instance_valid(adopted[id]):
-			adopted.erase(id)
+			stale = [[crowns,crowns.keys()]]
+			for list: Dictionary in [tended,ribbons,hewn,adopted]:
+				stale.append([list,list.keys()])
+	var left := 60
+	while left>0 and not stale.is_empty():
+		left -= 1
+		var list: Dictionary = stale[0][0]
+		if stale[0][1].is_empty():
+			stale.pop_front()
+			continue
+		var key = stale[0][1].pop_back()
+		if not list.has(key):
+			continue
+		if is_same(list,crowns):
+			left -= 8
+			crowns[key] = crowns[key].filter(func(row: Array) -> bool: return is_instance_valid(row[0]))
+			if crowns[key].is_empty():
+				crowns.erase(key)
+		elif not is_instance_valid(list[key] if is_same(list,adopted) else list[key][0]):
+			list.erase(key)
+var stale := []
 
 
 func thin() -> void:
@@ -398,7 +398,9 @@ func untend() -> void:
 				list[key].queue_free()
 		list.clear()
 	if is_instance_valid(laid):
-		laid.shader_override = plain
+		laid.set_shader_param("land",0.)
+		if not world.look.places.values().any(func(place): return place.soil==laid):
+			laid.set_shader_param("gate_area",NOWHERE)
 	laid = null
 	painted = false
 

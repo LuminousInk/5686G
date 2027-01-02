@@ -6,6 +6,7 @@ extends Node
 const DIR := "res://world/look/maps/"
 const IRON_SHEET := preload("res://rendering/materials/iron_color.png")
 # What each paint in the kit is on. See surface.gdshader: 1 iron, 2 glass, 3 cloth, 4 enamel sign, 5 copper, 6 gilt, 8 masonry.
+const NOWHERE := Vector4(1e6,1e6,0,1)	# where a place's own ground lies while no place shows one
 const GONE := 250.	# how far past load_at a place is when its maps and models go again
 const THINGS := "res://world/look/maps/props.glb"	# tools/look/things.py
 const IRON := ["49362d","993c24","242325","b87b43","c44a35","282b2b","c2a686"]
@@ -354,13 +355,12 @@ func mount(root: Node3D) -> void:
 		return
 	var last: bool = not world.sectors.building.has(sector) and world.sectors.pending==null and world.sectors.steps.is_empty()
 	const Civic = preload("res://world/civic.gd")
-	var room := 200 if world.sectors.budget.travel else 5
+	var until := Time.get_ticks_usec()+(1000000 if world.sectors.budget.travel else 2500)
 	for group: MultiMeshInstance3D in root.find_children("*","MultiMeshInstance3D",true,false):
 		if seen.has(group):
 			continue
-		if room==0:
+		if Time.get_ticks_usec()>until:
 			return
-		room -= 1
 		seen[group] = true
 		if bare and group.material_override is StandardMaterial3D and not Civic.materials.values().has(group.material_override):
 			weather(group)
@@ -854,7 +854,7 @@ func dress() -> void:
 		patches.seed = 9
 		patches.frequency = .11
 	var space: PhysicsDirectSpaceState3D = world.get_world_3d().direct_space_state
-	for k in (250 if not world.sectors.budget.travel else 3000):
+	for k in (140 if not world.sectors.budget.travel else 3000):
 		if sowing>=15000:
 			break
 		sowing += 1
