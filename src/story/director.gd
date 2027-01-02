@@ -63,7 +63,7 @@ func hosted_opening() -> bool:
 
 func opening_ready() -> bool:
 	if game.watch!=null:
-		return false # Do not arm the ordinary gate prologue underneath the camp.
+		return game.watch.opening_defense_ready() # Only the signed, selected new First Watch.
 	if not opening_armed or not acting or not game.story.at("act1_timetable","wake"):
 		return false
 	if game.hp<=0 or game.yard.defense.active or game.car.driving or game.modal or game.news.reading() or game.yard.selected>=0 or not game.player.is_on_floor():
@@ -106,6 +106,8 @@ func ring() -> bool:
 	if game.yard.defense.active or game.hp<=0:
 		return false
 	if game.watch!=null and game.convoy.day==1:
+		if game.watch.opening_defense_ready(false):
+			return start_first_watch_prologue(false)
 		game.notify("Choose a route and keep watch at the fire until dawn.")
 		return false
 	if not Thumbs.in_yard(game):
@@ -143,7 +145,7 @@ func heard(event: String) -> void:
 
 func ready_to_ring() -> bool:
 	if game.watch!=null and game.convoy.day==1:
-		return false
+		return game.watch.opening_defense_ready(false)
 	return Thumbs.in_yard(game) and (not due().is_empty() or game.story.has("act1_complete"))
 
 
@@ -260,11 +262,28 @@ func moved(quest: String, stage: String) -> void:
 		speak("Loudspeaker","at_"+stage)
 
 
+# Shared explicit Bell / ordinary approach transaction. No forced early raid.
+func start_first_watch_prologue(require_gate := true) -> bool:
+	if game.watch==null or not game.watch.opening_defense_ready(require_gate):
+		return false
+	# The real on-foot pre-wave receipt remains mandatory for either entry.
+	var prepared: bool = game.watch.prepare_early_prologue(require_gate)
+	opening_armed = false
+	if not prepared or not raid("raid_prologue"):
+		game.watch.abandon_early_prologue()
+		game.watch.notice("Gate defense unavailable. Ring the bell after dawn.")
+		return false
+	return true
+
+
 func _physics_process(delta: float) -> void:
 	clock += delta
 	if opening_ready():
-		opening_armed = false
-		insist("raid_prologue")
+		if game.watch!=null:
+			start_first_watch_prologue()
+		else:
+			opening_armed = false
+			insist("raid_prologue")
 	for cue in cues.duplicate():
 		if clock>=cue[0]:
 			cues.erase(cue)

@@ -6,6 +6,7 @@ const Commission = preload("res://first_watch/play/commission.gd")
 const Posts = preload("res://first_watch/story/posts.gd")
 const Cast = preload("res://first_watch/story/roster.gd")
 const Prefs = preload("res://first_watch/ui/preferences.gd")
+const Rig = preload("res://actors/humanoid.gd")
 # Bay 03 returns approach, a waypoint in the authored Taylor receiving route.
 # The sector origin is on the highway, over 120m short of the fab.
 const WATTZ_APPROACH := [127.,1.6,0.]
@@ -31,6 +32,8 @@ var controls := preload("res://first_watch/play/controls.gd").new()
 var trail := preload("res://first_watch/play/footpath.gd").new()
 var field_test := false
 var closed := false
+var early_prologue_checkpoint := ""
+var early_prologue_checkpoint_sha := ""
 
 
 func start(parent, mode: String, reviewed_owner_checkpoint: String="") -> bool:
@@ -107,6 +110,103 @@ func handle(event: InputEvent) -> bool:
 	return closed or controls.dispatch(event)
 
 
+# Selected release only. The original Day2 bell remains the fallback for
+# an older/continued campaign, a player who defers the gate, or a route HOLD.
+static func opening_defense_requested() -> bool:
+	return OS.has_feature("owner_first_watch_defense") or (OS.has_feature("editor") and OS.get_environment("LONESTAR_FIRST_WATCH_DEFENSE")=="1")
+
+
+func opening_defense_armed() -> bool:
+	return opening_defense_requested() and game.convoy.first_night() and game.story.has("heard_brief") and game.story.at("act1_timetable","wake") and not game.story.has("raid_prologue") and game.director.opening_armed
+
+
+func arm_opening_defense() -> void:
+	if not opening_defense_requested() or not game.convoy.first_night() or not game.story.has("heard_brief") or not game.story.at("act1_timetable","wake") or game.story.has("raid_prologue"):
+		return
+	if not Rig.opening_ghoul_art_ready(game.enemies.get("ghoul",{})):
+		notice("Gate defense unavailable. Ring the bell after dawn.")
+		return
+	var marker = game.story.locate("gate")
+	if not marker is Vector3 or not marker.is_finite():
+		return
+	game.director.opening_armed = true
+	cue("discover")
+	notice("Deacon: Something followed us. Ring the bell here or approach the front gate.")
+
+
+func opening_defense_ready(require_gate := true) -> bool:
+	if not opening_defense_armed() or closed or busy() or legacy() or not opening.phase.is_empty() or not chat.person.is_empty() or get_tree().paused or host.menu.opened or host.mail.mail_open:
+		return false
+	if game.hp<=0 or game.car.driving or game.yard.defense.active or game.director.fighting or not game.player.is_on_floor() or not Thumbs.in_yard(game):
+		return false
+	if not Rig.opening_ghoul_art_ready(game.enemies.get("ghoul",{})):
+		return false
+	var marker = game.story.locate("gate")
+	if not marker is Vector3 or not marker.is_finite():
+		return false
+	# Voluntary Bell shares every original guard other than gate proximity.
+	if not require_gate:
+		return not LimboConsole.is_open()
+	var here: Vector3 = game.player.global_position
+	return Vector2(here.x-marker.x,here.z-marker.z).length()<=10.0
+
+
+func opening_defense_active() -> bool:
+	return opening_defense_requested() and game.convoy.day==1 and game.yard.defense.active and game.director.label=="raid_prologue"
+
+
+# The actual on-foot gate approach or explicit Bell is a normal checkpoint before combat,
+# retaining any earned first-watch choices or salvage. The temporary receipt
+# never enters a save, and active raids still refuse further checkpoints.
+func prepare_early_prologue(require_gate := true) -> bool:
+	if not opening_defense_ready(require_gate) or not is_instance_valid(game.front) or not game.front.has_method("finish_early_prologue_retry") or game.saves.slot!=ConvoyState.SLOT or not checkpoint():
+		return false
+	var text := FileAccess.get_file_as_string(ConvoyState.SLOT)
+	var digest := FileAccess.get_sha256(ConvoyState.SLOT)
+	if text.is_empty() or digest.is_empty() or text.sha256_text()!=digest:
+		return false
+	early_prologue_checkpoint = text
+	early_prologue_checkpoint_sha = digest
+	return true
+
+
+func abandon_early_prologue() -> void:
+	early_prologue_checkpoint = ""
+	early_prologue_checkpoint_sha = ""
+
+
+func early_prologue_in_progress() -> bool:
+	return opening_defense_requested() and game.convoy.first_night() and not game.story.has("raid_prologue") and not early_prologue_checkpoint.is_empty()
+
+
+# Completion is live first; the original Director's existing save/settle
+# owns persistence. Keep this factual pre-wave receipt until the actual
+# signed slot records the original mark AND its real main-story transition.
+# Storage failure exposes the normal checkpoint-recovery hint, never re-arms.
+func settle_early_prologue_receipt() -> void:
+	if early_prologue_checkpoint.is_empty() or not game.story.has("raid_prologue") or Engine.get_process_frames()%30!=0:
+		return
+	var text := FileAccess.get_file_as_string(ConvoyState.SLOT)
+	var checked: Dictionary = game.saves._prepare(text) if not text.is_empty() and text.sha256_text()!=early_prologue_checkpoint_sha and FileAccess.get_sha256(ConvoyState.SLOT)==text.sha256_text() else {}
+	if not checked.is_empty() and checked.convoy.active() and checked.state.story is Dictionary and "raid_prologue" in checked.state.story.get("marks",[]) and "t_followed" in checked.state.story.get("order",[]):
+		overlay.fault = ""
+		abandon_early_prologue()
+	else:
+		overlay.fault = checkpoint_failure_hint(game)
+
+
+# If the player dies or chooses Load, use the exact pre-wave signed receipt.
+# Existing persistence restores bag/XP/story/pose and clears live raid state;
+# Director.resume intentionally does not arm an opening on Continue or Load.
+func retry_early_prologue() -> bool:
+	if not early_prologue_in_progress() or game.saves.slot!=ConvoyState.SLOT or FileAccess.get_sha256(ConvoyState.SLOT)!=early_prologue_checkpoint_sha or FileAccess.get_file_as_string(ConvoyState.SLOT)!=early_prologue_checkpoint or not is_instance_valid(game.front) or not game.front.has_method("finish_early_prologue_retry"):
+		return false
+	if not game.saves.restore(early_prologue_checkpoint):
+		return false
+	game.front.finish_early_prologue_retry()
+	return true
+
+
 func prompt() -> String:
 	var diagnosis: String = game.reach.diagnostic_hint()
 	if not diagnosis.is_empty():
@@ -146,9 +246,10 @@ func visibility() -> void:
 	var covered: bool = busy() or host.menu.opened or host.mail.mail_open
 	var old := legacy()
 	var night: bool = game.convoy.day==1
-	game.hud.visible = not covered and not game.overview.visible and not game.corridor.atlas.visible and (old or not night or game.car.driving)
-	game.news.visible = not covered and (not night or game.news.reading())
-	overlay.visible = not (old or covered or game.car.driving)
+	var combat := opening_defense_active()
+	game.hud.visible = not covered and not game.overview.visible and not game.corridor.atlas.visible and (old or not night or game.car.driving or combat)
+	game.news.visible = not covered and (not night or game.news.reading() or combat)
+	overlay.visible = not (old or covered or game.car.driving or combat)
 
 
 func _choice(id: String) -> void:
@@ -185,7 +286,8 @@ func _menu(id: String) -> void:
 			pause.queue_redraw()
 			cue("click")
 		"load":
-			if not game.saves.load_game():
+			var loaded: bool = retry_early_prologue() if early_prologue_in_progress() else game.saves.load_game()
+			if not loaded:
 				pause.status = "Couldn’t load this checkpoint."
 				pause.queue_redraw()
 		"title":
@@ -229,6 +331,7 @@ func checkpoint() -> bool:
 
 
 func restored() -> void:
+	abandon_early_prologue()
 	trail.signature.clear()
 	bind_stock()
 	camp.sync(game.convoy)
@@ -317,6 +420,7 @@ func _process(delta: float) -> void:
 	if not game or closed or pause.visible or host.menu.opened:
 		return
 	visibility()
+	settle_early_prologue_receipt()
 	if game.hp<=0:
 		game_over("You fell in the yard.")
 		return

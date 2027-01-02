@@ -81,6 +81,8 @@ func bring(row: Dictionary) -> void:
 	var under: Dictionary = game.ray(path[0]+Vector3.UP*30,path[0]+Vector3.DOWN*10,[])
 	path[0].y = under.position.y if under else 0.0
 	var enemy: CharacterBody3D = game.spawn_enemy(group.enemy_id,path[0],group.get("mesh_path",""))
+	if group.enemy_id=="ghoul":
+		enemy.get_node("Brain").update_city_ghoul_support(under)
 	enemy.set_meta("lane",row.lane)
 	enemy.set_meta("path",path)
 	enemy.set_meta("wait",maxi(0,row.due-Engine.get_physics_frames()))

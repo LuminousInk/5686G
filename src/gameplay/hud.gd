@@ -108,10 +108,11 @@ func update_info(game, turn := -1) -> void:
 	put("ammo","" if building else count,Vector2(size.x-edge-w,y+42*unit),w-10*unit,roundi(24*unit),HORIZONTAL_ALIGNMENT_RIGHT)
 	put("weapon","" if building or driving else game.weapon.name,Vector2(size.x-edge-w,y-26*unit),w-4*unit,roundi(14*unit),HORIZONTAL_ALIGNMENT_RIGHT)
 	# Notices top left, target or alert top centre, actions below the reticle.
+	var opening_ghouls := early_ghoul_count(game)
 	var news: String = game.message if game.ttl and clear else ""
 	if news.is_empty() and clear and not learned and not game.front and game.armory.can_aim() and not game.armory.aiming:
 		news = "Tab) Field Pad\nEsc) Controls"
-	if news.is_empty() and clear and game.front and not game.armory.aiming:
+	if news.is_empty() and clear and game.front and not game.armory.aiming and opening_ghouls<0:
 		news = game.front.hint()
 	var notice_at := Vector2(edge,(24 if compact else 40)*unit)
 	var notice_wide := minf(420*unit,size.x-edge*2)
@@ -125,11 +126,15 @@ func update_info(game, turn := -1) -> void:
 		seen = null
 	art.drive = [game.car.boost.meter,game.car.boost.on,maxf(game.car.guns.heat.roof_mount,game.car.guns.heat.hood_mount),game.car.guns.jammed.roof_mount,1-game.car.lob.wait/TruckLob.EVERY] if driving else []
 	var alert := status(game) if clear and not (seen and game.targets.has(seen)) else ""
+	if clear and opening_ghouls>=0 and not (seen and game.targets.has(seen)):
+		alert = "Ghouls left %d" % opening_ghouls
 	art.foe = -1.0
 	art.heat = float(art.drive[2]) if driving and not art.drive.is_empty() else -1.0
 	if alert.is_empty() and seen and game.targets.has(seen):
 		var record: Dictionary = game.enemies[seen.get_meta("enemy")]
 		alert = record.name
+		if opening_ghouls>=0:
+			alert += " / %d left" % opening_ghouls
 		art.foe = float(seen.get_meta("hp"))/record.max_hp
 	# A target reads in red between the brackets; assault status stays above the view.
 	var low: bool = art.foe>=0 and not compact
@@ -246,6 +251,29 @@ func threats(game) -> Array:
 			var way: Vector3 = body.global_position-game.player.global_position
 			found.append(atan2(way.x,-way.z))
 	return found
+
+
+# The first-watch tutorial reuses the ordinary story prologue once. Count
+# only its existing live targets (including waiting bodies) and queued rows.
+# No new wave/reward/state authority and no second combat overlay.
+static func early_ghoul_count(game) -> int:
+	if game.watch==null or not game.convoy.active() or game.convoy.day!=1:
+		return -1
+	var defense = game.yard.defense
+	if not defense.active or defense.label!="raid_prologue":
+		return -1
+	var count := 0
+	for enemy in defense.attackers:
+		if not is_instance_valid(enemy) or not game.targets.has(enemy):
+			continue
+		if enemy.get_meta("enemy","")!="ghoul":
+			return -1
+		count += 1
+	for row in defense.arrival.rows:
+		if row.get("group",{}).get("enemy_id","")!="ghoul":
+			return -1
+		count += 1
+	return count
 
 
 func status(game) -> String:

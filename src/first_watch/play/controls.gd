@@ -36,6 +36,12 @@ func dispatch(event: InputEvent) -> bool:
 			else:
 				overlay.handle(overlay.logical_event(event))
 			return true
+	# The selected early wave's F9 must use the same exact pre-wave restore
+	# as the real Pause Load, before a legacy page can route it elsewhere.
+	if key==KEY_F9 and not LimboConsole.is_open() and w.early_prologue_in_progress():
+		if not w.retry_early_prologue():
+			w.notice("Couldn’t load the checkpoint.")
+		return true
 	if w.legacy() or LimboConsole.is_open():
 		return false
 	if key in [KEY_ESCAPE,KEY_F1] or button==JOY_BUTTON_START:
@@ -81,7 +87,11 @@ func dispatch(event: InputEvent) -> bool:
 				w.open_record(2)
 				return true
 			KEY_V:
-				w.notice("The watch changes at the fire.")
+				# Same existing Bell action from touch release or keyboard.
+				if game.director.ready_to_ring():
+					game.director.ring()
+				else:
+					w.notice("The watch changes at the fire.")
 				return true
 			KEY_G,KEY_F3,KEY_F2:
 				w.open_record(0)

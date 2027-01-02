@@ -37,6 +37,11 @@ var open := 1.0
 var open_left := 0
 var rage := false
 var lean := Vector2.ZERO
+# Last verified existing support ray, used only by the exact city ghoul visual.
+var city_support_lift := 0.0
+# A committed authored ghoul attack may retain its current visual clip on
+# the normal patrol entry, without changing that state or its gameplay.
+var keep_patrol_visual := false
 
 
 func setup(body: CharacterBody3D, session, profile: Dictionary) -> void:
@@ -67,6 +72,8 @@ func setup(body: CharacterBody3D, session, profile: Dictionary) -> void:
 
 
 func enter_state(id: String) -> void:
+	var retain := keep_patrol_visual and id=="patrol"
+	keep_patrol_visual = false
 	actor.set_meta("state",id)
 	if id=="dead":
 		die()
@@ -74,6 +81,8 @@ func enter_state(id: String) -> void:
 	# Hold ready between swings; the swing itself starts in attack().
 	if id!="attack":
 		windup = -1
+	if retain:
+		return
 	var stand: String = form.get("stand","idle")
 	show_clip({"rush":form.get("go","run"),"cover":form.get("go","run"),"patrol":stand,"attack":stand}.get(id,id))
 
@@ -130,9 +139,11 @@ func fall() -> void:
 		body.linear_velocity += away.normalized()*maxf(0,body.global_position.y-actor.global_position.y)*2.1
 
 
-func enter(id: String) -> void:
+func enter(id: String, retain_visual := false) -> void:
 	if get_active_state()!=states[id]:
+		keep_patrol_visual = retain_visual and id=="patrol" and is_instance_valid(animator) and Rig.is_city_ghoul_player(actor,animator)
 		change_active_state(states[id])
+		keep_patrol_visual = false
 
 
 # Play one of the model's own clips. Pace also carries the run at the body's real ground speed.
@@ -284,6 +295,24 @@ func posture(want: Vector2, rate := .16) -> void:
 		look.scale = look.get_meta("size",Vector3.ONE)*Vector3(1+lean.y*.35,1-lean.y,1+lean.y*.35)
 	if bulk or melee:
 		look.rotation.x = lean.x
+	# Exact alternate model child only, after the unchanged stock visual
+	# posture. This never writes actor, collision, motion or animation state.
+	if spec.id=="ghoul" and not actor.has_meta("rag") and is_instance_valid(animator):
+		Rig.update_city_ghoul_ground(actor,animator,lean,city_support_lift)
+
+
+# Arrival and Legs already own these rays. Never request a new ray or move
+# the gameplay body; retain the last visual lift through authored flight.
+func update_city_ghoul_support(hit: Dictionary) -> void:
+	if spec.id!="ghoul" or actor.has_meta("rag") or not is_instance_valid(animator) or not Rig.is_city_ghoul_player(actor,animator):
+		return
+	city_support_lift=0.0
+	if not hit.is_empty() and not legs.airborne():
+		var at: Vector3=hit.position
+		var normal: Vector3=hit.normal
+		if at.is_finite() and absf(at.y-actor.global_position.y)<=.15 and Vector2(at.x-actor.global_position.x,at.z-actor.global_position.z).length()<=.01:
+			city_support_lift=Rig.city_ghoul_slope_lift(normal)
+	Rig.update_city_ghoul_ground(actor,animator,lean,city_support_lift)
 
 
 func say(kind: String) -> void:

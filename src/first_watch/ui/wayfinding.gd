@@ -62,7 +62,11 @@ func update(delta: float) -> void:
 	# Optional guidance only: the signed convoy has no tracked marker until the
 	# player chooses one. Offer the actual authored lead, never write a route.
 	if record.first_night() and Prefs.options.guidance:
-		if record.tracked:
+		# The view's temporary gate bearing is never a saved convoy route.
+		if not record.tracked and not record.route and (OS.has_feature("owner_first_watch_defense") or (OS.has_feature("editor") and OS.get_environment("LONESTAR_FIRST_WATCH_DEFENSE")=="1")) and w.opening_defense_armed():
+			pin = "opening_gate"
+			guidance_hint = "Defend the front gate"
+		elif record.tracked:
 			guidance_hint = tracked_goal(record.tracked,record.fixed)
 			if record.tracked=="fire" and record.route:
 				var unheard: int = ConvoyState.CREW.size()-record.heard.size()
@@ -86,7 +90,12 @@ func update(delta: float) -> void:
 	if position_3d.is_finite():
 		position_3d = Vector3.INF
 	if pin and Prefs.options.guidance and not game.car.driving:
-		if record.day>1 and pin==record.route:
+		if pin=="opening_gate":
+			var gate = game.story.locate("gate")
+			if gate is Vector3 and gate.is_finite():
+				position_3d = gate
+				directional_only = true
+		elif record.day>1 and pin==record.route:
 			position_3d = w.destination()
 		elif pin=="truck" and w.camp.truck_locatable():
 			# The repaired truck is no longer a camp work order. This is a
@@ -135,7 +144,7 @@ func _draw() -> void:
 	# Speaking to the route sponsor at camp does not reach their destination.
 	var local := record.day==1 or pin!=record.route
 	var reached := local and not focused.is_empty() and pin!="" and focused==Posts.action(pin,record.active())
-	var goal := guidance_hint if appearance<=0. or record.tracked else ""
+	var goal := guidance_hint if appearance<=0. or record.tracked or pin=="opening_gate" else ""
 	if record.day>1 and position_3d.is_finite():
 		goal = Cast.CLAIMS[pin][1] if not local and pin in ConvoyState.CREW else Posts.label(pin)
 	# The record confirms a new pin for a few seconds. Attach that feedback
