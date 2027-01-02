@@ -9,6 +9,7 @@ uniform sampler2D soil_n : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D grime : repeat_enable, filter_linear_mipmap;
 uniform float road_radius = 8.;
 uniform vec3 burn = vec3(1.);
+uniform vec3 straw = vec3(0.);	// dry grass over the verge, out on the open road
 varying vec2 at;
 
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
@@ -74,6 +75,7 @@ void fragment() {
 	vec3 dust = vec3(.262,.204,.143)*burn*(.80+.4*e.a);
 	c = mix(c,dust,blown*.55);
 	vec3 dirt = e.rgb*vec3(.92,.90,.88)*burn;
+	dirt = mix(dirt,straw*(.62+.5*mid.g+.25*fine.r),step(.001,straw.r)*(.35+.40*smoothstep(.35,.65,mid.b)));
 	// The poured side of the deck shows where the verge drops away.
 	float steep = smoothstep(.75,.35,abs((INV_VIEW_MATRIX*vec4(NORMAL,0.)).y));
 	dirt = mix(dirt,vec3(.17,.16,.145)*(.6+.7*mid.r),steep);
