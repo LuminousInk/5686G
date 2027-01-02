@@ -1,0 +1,85 @@
+name: R026 exact public candidate Phase3 renderer evidence
+on:
+  push:
+    branches: [evidence/r026-public-integrated-phase3-r001]
+permissions:
+  contents: read
+jobs:
+  phase3:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exact source candidate and one workflow-only child
+        run: |
+          set -Eeuo pipefail
+          parent=$(git cat-file -p HEAD | sed -n 's/^parent //p')
+          test "$parent" = b1e36f73d8161e22eee7f024fdf1cce20a23c0c3
+          git cat-file -e "${parent}^{commit}" || git fetch --no-tags --depth=1 origin "$parent"
+          test "$(git rev-parse "${parent}^{tree}")" = 2e39cfa9f10732c039feb35582bff11b379fc2a6
+          test "$(git diff --name-only "$parent" HEAD)" = ".github/workflows/r026-integrated-phase3-evidence.yml"
+          test "$(git rev-parse HEAD:tools/render_qa.sh)" = dd7ac057c74b741a54850985c1d0be93d9983c10
+          test "$(git rev-parse HEAD:tools/evidence.py)" = c81948706baedfe69be091e2aa85fa09506e3cd4
+          test "$(git rev-parse HEAD:tools/check_gameplay_report.py)" = b6797ca59ea10228ac97d48221aed6f65f541797
+          test -z "$(git status --porcelain)"
+          out="$RUNNER_TEMP/r026-phase3-evidence"; mkdir -p "$out"
+          { git rev-parse HEAD; git rev-parse HEAD^{tree}; git rev-parse "$parent"; git rev-parse "${parent}^{tree}"; } > "$out/source-identity.txt"
+          python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())' > "$out/render-inputs-before.txt"
+          sha256sum artifacts/phase3_budget.json > "$out/old-report-sha256.txt"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Existing renderer dependencies and immutable historical yard
+        run: |
+          set -Eeuo pipefail
+          python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+          historical=78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          git cat-file -e "${historical}^{commit}" || git fetch --no-tags --depth=1 origin "$historical"
+          test "$(git rev-parse "${historical}^{tree}")" = 2c19d1d01327ae1c38f602318e203b4c07284b0a
+      - name: Install exact Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -Eeuo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          sha256sum godot > "$RUNNER_TEMP/r026-phase3-evidence/godot-sha256.txt"
+      - name: Real fresh import then existing Phase3 renderer only
+        env:
+          SKIP_WORLD_CAPTURE: '1'
+          QA_TIMEOUT: '3600s'
+          LP_NUM_THREADS: '4'
+        run: |
+          set -Eeuo pipefail
+          unset PYTHONOPTIMIZE
+          out="$RUNNER_TEMP/r026-phase3-evidence"
+          profile="$RUNNER_TEMP/r026-render-profile"; mkdir -p "$profile"/{home,data,config,cache,runtime}; chmod 700 "$profile/runtime"
+          export HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime"
+          for key in $(env|cut -d= -f1|grep '^LONESTAR_'||true); do unset "$key"; done
+          godot --headless --path src --import > "$out/import.log" 2>&1
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error:' "$out/import.log"; then exit 1; fi
+          bash tools/render_qa.sh 2>&1 | tee "$out/phase3.log"
+          python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())' > "$out/render-inputs-after.txt"
+          cmp "$out/render-inputs-before.txt" "$out/render-inputs-after.txt"
+          cmp artifacts/phase3/budget_report.json artifacts/phase3_budget.json
+          if sha256sum -c --status "$out/old-report-sha256.txt"; then exit 1; fi
+          test "$(git diff --name-only)" = artifacts/phase3_budget.json
+          python tools/check_gameplay_report.py 2>&1 | tee "$out/report-gate.log"
+          sha256sum artifacts/phase3_budget.json > "$out/report-sha256.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r026-exact-phase3-renderer-proof
+          path: |
+            artifacts/phase3/
+            artifacts/phase3_budget.json
+            ${{ runner.temp }}/r026-phase3-evidence/
+          if-no-files-found: error
+          retention-days: 2
