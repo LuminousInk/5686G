@@ -7,22 +7,35 @@ uniform vec3 ground : source_color = vec3(.46,.36,.27);
 uniform vec3 cast = vec3(1.);
 uniform vec3 under = vec3(0.);
 uniform float phone_power = 1.75;
+// The sky it is turning from, while the land changes round you: at 1 only the sky above is left.
+uniform sampler2D was_sky : repeat_enable, filter_linear_mipmap;
+uniform float below = .82;	// how bright the far haze is under the horizon
+uniform vec3 was_cast = vec3(1.);
+uniform vec3 was_under = vec3(0.);
+uniform float turn = 1.;
+
+vec3 stained(vec3 v, float up, vec3 tint, vec3 low) {
+	vec3 c = (exp2(v*5.6)-1.)/16.;
+	c = mix(c,vec3(dot(c,vec3(.3,.55,.15))),step(.001,abs(tint.r-1.)))*tint;
+	return c+low*exp(-max(up,0.)*.085)*(.6+.8*v.g);
+}
 
 vec3 look(vec3 way, float lod) {
 	float up = degrees(asin(clamp(way.y,-1.,1.)));
 	vec2 at = vec2(atan(way.x,-way.z)/TAU,clamp((90.-up)/94.,.0005,.9995));
 	// The seam behind the map edge must not pick a tiny mipmap.
-	vec3 v = textureLod(open_sky,at,lod).rgb;
-	vec3 c = (exp2(v*5.6)-1.)/16.;
-	c = mix(c,vec3(dot(c,vec3(.3,.55,.15))),step(.001,abs(cast.r-1.)))*cast;
-	return c+under*exp(-max(up,0.)*.085)*(.6+.8*v.g);
+	vec3 c = stained(textureLod(open_sky,at,lod).rgb,up,cast,under);
+	if (turn<1.) {
+		c = mix(stained(textureLod(was_sky,at,lod).rgb,up,was_cast,was_under),c,turn);
+	}
+	return c;
 }
 
 void sky() {
 	vec3 c = look(EYEDIR,AT_CUBEMAP_PASS ? 3. : 0.);
 	vec3 soil = ground*.5;
 	vec3 far = look(normalize(vec3(EYEDIR.x,.012,EYEDIR.z)),2.);
-	c = mix(c,mix(far*.82,soil*.55,smoothstep(0.,-.22,EYEDIR.y)),smoothstep(.004,-.012,EYEDIR.y));
+	c = mix(c,mix(far*below,soil*.55,smoothstep(0.,-.22,EYEDIR.y)),smoothstep(.004,-.012,EYEDIR.y));
 	if (!AT_CUBEMAP_PASS && LIGHT0_ENABLED) {
 		float edge = acos(clamp(dot(EYEDIR,LIGHT0_DIRECTION),-1.,1.));
 		c += sun_colour*60.*smoothstep(.0050,.0040,edge)*step(0.,EYEDIR.y);

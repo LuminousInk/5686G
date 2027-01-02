@@ -1,0 +1,165 @@
+extends SceneTree
+# The open road's own look: what it changes, what it must leave alone, and that all of it can be taken back.
+var passed := 0
+var failed := 0
+
+
+func _initialize() -> void:
+	run.call_deferred()
+
+
+func check(ok: bool, what: String) -> void:
+	passed += int(ok)
+	failed += int(not ok)
+	print("  " if ok else "FAIL ",what)
+
+
+func settle(world) -> void:
+	world.budget.travel = true
+	for i in 9000:
+		if not world.cities.busy() and not world.sectors.busy():
+			break
+		world.cities._process(.016)
+		world.sectors._process(.016)
+		OS.delay_msec(1)
+	world.budget.travel = false
+
+
+func tick(world, at: Vector3, n := 1) -> void:
+	for i in n:
+		await physics_frame
+		world.look.update(at)
+
+
+# Every surface on the streamed miles, and whether it shows.
+func surfaces(world) -> Dictionary:
+	var out := {}
+	for mile: Node3D in world.chunks.values():
+		for part: GeometryInstance3D in mile.find_children("*","GeometryInstance3D",true,false):
+			out[part] = [part.material_override,part.visible,part.global_transform]
+	return out
+
+
+func run() -> void:
+	var zone = load("res://main.tscn").instantiate()
+	root.add_child(zone)
+	await process_frame
+	var game = zone.get_node("Game")
+	var world = game.corridor
+	var look = world.look.country
+	world.set_physics_process(false)
+	var at := Vector3(6,0,-610)
+	check(look.on,"the look is on unless the project setting says otherwise")
+	look.on = false
+	game.player.position = at
+	world.refresh(at)
+	world.terrain.set_camera(root.get_camera_3d())
+	settle(world)
+	await tick(world,at,10)
+	check(not look.inside and not look.asked and look.miles.is_empty(),"switched off, it does nothing at all")
+	var were := surfaces(world)
+	var day: Sky3D = world.daylight
+	var sky: Environment = day.environment
+	var sun := [day.sun.light_color,day.sun.light_energy,day.sun.transform,day.camera_attributes]
+	var soil: Shader = world.terrain.material.shader_override
+
+	look.on = true
+	var longest := 0
+	var until := Time.get_ticks_msec()+40000
+	while Time.get_ticks_msec()<until:
+		await physics_frame
+		var from := Time.get_ticks_usec()
+		world.look.update(at)
+		if look.inside:
+			longest = maxi(longest,Time.get_ticks_usec()-from)
+		if look.beds.size()>=(25 if look.phone else 49) and look.miles.size()>=world.chunks.size() and look.turn>=1. and look.stepped>200:
+			break
+	print("ROAD beds=%d groves=%d miles=%d longest_tick_ms=%.1f" % [look.beds.size(),look.groves.size(),look.miles.size(),longest/1000.])
+	check(look.inside and day.environment!=sky,"the open road has a sky of its own")
+	check(world.look.shared_sky()==sky,"while the shared sky is kept")
+	check("gate_road" in world.terrain.material.shader_override.code and "vec3 tx_bare" in world.terrain.material.shader_override.code,"and ground of its own, with the streets told apart from the soil")
+	check(not look.ribbons.is_empty() and look.ribbons.keys().all(func(strip): return strip.material_override.shader==preload("res://world/look/road.gdshader")),"the highway wears the old asphalt (%d lengths)" % look.ribbons.size())
+	var moved := 0
+	for part in were:
+		moved += int(not is_instance_valid(part) or part.global_transform!=were[part][2])
+	check(moved==0,"nothing along the road moves or goes (%d)" % were.size())
+
+	# Grass: on the ground, never on tar, and nothing to bump into.
+	var blades := 0
+	var on_road := 0
+	var adrift := 0
+	for key in look.beds:
+		if not is_instance_valid(look.beds[key]):
+			continue
+		# A headless renderer keeps no plants, so sow the same square again and read them from the plot.
+		var plot = look.survey(key)
+		plot.sow()
+		for i in range(0,plot.rows.size(),12):
+			var p := Vector3(plot.corner.x+plot.rows[i+3],plot.rows[i+7],plot.corner.y+plot.rows[i+11])
+			blades += 1
+			on_road += int(world.scenery.reserved(p,0.) or world.roads.any(func(road): return road.nearby(p,-1.8)))
+			if i%108==0:
+				adrift += int(absf(p.y-Vector3(plot.rows[i+1],plot.rows[i+5],plot.rows[i+9]).length()*.43-world.relief.grade(p.x,p.z))>1.3)
+	check(blades>500 and on_road==0,"grass keeps off the road (%d cards, %d on it)" % [blades,on_road])
+	check(adrift<blades*.002,"and stands on the ground (%d)" % adrift)
+	check(look.find_children("*","CollisionObject3D",true,false).is_empty(),"and none of it can be bumped into")
+	# Leaves stand exactly where the crowns were.
+	var balls := 0
+	var crowns := 0
+	for key in look.groves:
+		balls += look.groves[key].multimesh.instance_count
+		crowns += look.crowns[key].size()
+	check(balls>0 and balls==crowns,"every near crown is drawn once as leaves (%d)" % balls)
+
+	# The night of the story stays as it is.
+	var clock: float = day.current_time
+	day.current_time = 20.
+	await tick(world,at,2)
+	check(not look.inside and day.environment==sky and look.ribbons.is_empty() and world.terrain.material.shader_override==soil,"when the story makes it night, all of it steps aside")
+	day.current_time = clock
+	await tick(world,at,3)
+	check(look.inside,"and by day it comes back")
+
+	# Driving up to a place hands over, and the light eases.
+	var belton = world.look.places.belton
+	var there := Vector3(belton.middle.x+6.,0,belton.middle.y+30.)
+	game.player.position = there
+	world.refresh(there)
+	settle(world)
+	until = Time.get_ticks_msec()+40000
+	var eased := false
+	while Time.get_ticks_msec()<until:
+		await physics_frame
+		world.look.update(there)
+		eased = eased or belton.inside and belton.turn<1.
+		if belton.inside and belton.turn>=1. and belton.dressed:
+			break
+	check(belton.inside and not look.inside,"a place takes over when you reach it")
+	check(eased,"and its light comes round over a few seconds")
+	check(absf(day.environment.tonemap_exposure-(belton.exposure if not belton.phone else 1.))<.001,"to just what that place asks for")
+	check(world.look.shared_sky()==sky,"with the same shared sky behind both")
+	check("gate_road" in world.terrain.material.shader_override.code,"the land round it stays as the road had it")
+
+	# Home again: everything back.
+	at = Vector3(6,0,-610)
+	game.player.position = at
+	world.refresh(at)
+	settle(world)
+	await tick(world,at,40)
+	check(look.inside and not belton.inside,"leaving it hands back to the road")
+	world.look.leave()
+	var wrong := 0
+	for part in were:
+		if is_instance_valid(part):
+			wrong += int(part.material_override!=were[part][0] or part.visible!=were[part][1])
+	check(wrong==0,"taken off, every surface is as it was (%d wrong)" % wrong)
+	check(day.environment==sky and day.camera_attributes==sun[3] and day.sun.light_color==sun[0] and is_equal_approx(day.sun.light_energy,sun[1]) and day.sun.transform.is_equal_approx(sun[2]),"and so are the sky, the sun and the lens")
+	check(not "gate_road" in world.terrain.material.shader_override.code,"and the ground")
+	check(look.get_child_count()==0 or look.get_children().all(func(node): return node.is_queued_for_deletion()),"no grass or leaves are left behind")
+	await tick(world,at,5)
+	world.sky_outside(false)
+	check(not look.inside and world.daylight==null and look.ribbons.is_empty(),"going home from the road is safe")
+	await tick(world,at,2)
+	check(look.miles.is_empty(),"and the yard's side of the fence is left alone")
+	print("ROAD ",passed," passed, ",failed," failed")
+	quit(int(failed>0))
