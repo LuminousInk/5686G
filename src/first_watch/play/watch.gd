@@ -143,7 +143,7 @@ func back_out() -> void:
 
 
 func visibility() -> void:
-	var covered: bool = busy() or host.menu.opened or host.mail.mail_open
+	var covered: bool = busy() or host.menu.opened
 	var old := legacy()
 	var night: bool = game.convoy.day==1
 	game.hud.visible = not covered and not game.overview.visible and not game.corridor.atlas.visible and (old or not night or game.car.driving)
