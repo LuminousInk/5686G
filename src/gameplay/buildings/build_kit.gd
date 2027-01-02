@@ -32,6 +32,7 @@ var stack: Array[Transform3D] = []
 var inks := {}
 var made := 1
 var tier := 1
+var bevelled := BuildBevel.wanted()
 
 
 func _init(faction: Dictionary, seed_text: String, level: int) -> void:
@@ -101,6 +102,9 @@ func block(fin: String, spot: Transform3D, size: Vector3) -> void:
 	var ink := Color.WHITE if fin=="glass" else shade(fin)
 	var tag := Vector2(0 if fin=="glass" else inks[fin][0],dice.randf())
 	var half := size*.5
+	var trim := BuildBevel.cut(size) if bevelled and fin!="glass" else 0.0
+	var first := c.pos.size()
+	var laid := []
 	for axis in 3:
 		var u := (axis+1)%3
 		var v := (axis+2)%3
@@ -109,14 +113,18 @@ func block(fin: String, spot: Transform3D, size: Vector3) -> void:
 			u = v
 			v = keep
 		var n := t.basis[axis]
-		var a := t.basis[u]*half[u]
-		var b := t.basis[v]*half[v]
+		var a := t.basis[u]*(half[u]-trim)
+		var b := t.basis[v]*(half[v]-trim)
+		laid.append([u,v,1])
 		if n.dot(a.cross(b))<0:
 			b = -b
+			laid[axis][2] = -1
 		for side: float in [1.0,-1.0]:
 			var mid := t.origin+n*half[axis]*side
 			var far := b*side
-			face(c,mid-a-far,mid+a-far,mid+a+far,mid-a+far,n*side,size[u],size[v],ink,tag)
+			face(c,mid-a-far,mid+a-far,mid+a+far,mid-a+far,n*side,size[u]-trim*2,size[v]-trim*2,ink,tag)
+	if trim>0:
+		BuildBevel.close(c,first,laid)
 
 
 # A member between two points, square in section unless told otherwise.
