@@ -18,10 +18,10 @@ const PLACES := {
 		"sister":[Vector3(-770.9,-2.9,7539.2),Vector3(-772,-3.5,7536),45.],
 		"door":[Vector3(-771,-2.8,7537),Vector3(-770.5,2.,7519),62.]},
 	"dealey":{
-		"front":[Vector3(-934,4,-6548),Vector3(-934,14,-6640),60.],
-		"guard":[Vector3(-944,1.7,-6588),Vector3(-934,4,-6625),65.],
-		"far":[Vector3(-975,8,-6520),Vector3(-915,30,-6640),60.],
-		"vault":[Vector3(-924,1.7,-6650),Vector3(-924,6,-6687),65.]}}
+		"guard":[Vector3(-944,-24.6,-6588),Vector3(-934,-21,-6625),65.],
+		"front":[Vector3(-934,-18.3,-6548),Vector3(-934,-10.1,-6640),60.],
+		"far":[Vector3(-975,-7,-6520),Vector3(-915,11.5,-6640),60.],
+		"vault":[Vector3(-924,-21.3,-6650),Vector3(-924,-16.3,-6687),65.]}}
 var VIEWS := {}
 var look
 var camera := Camera3D.new()

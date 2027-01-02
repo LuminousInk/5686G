@@ -401,6 +401,8 @@ func enter() -> void:
 	before = {"eye":day.camera_attributes,"runs":[day.is_processing(),day.tod.is_processing()],"sun":{}}
 	for key in ["light_color","light_energy","transform","light_angular_distance","directional_shadow_max_distance","shadow_normal_bias","shadow_bias","directional_shadow_blend_splits"]:
 		before.sun[key] = light.get(key)
+	before["motes"] = world.director.motes.mesh
+	world.director.motes.mesh = ash()
 	day.set_process(false)
 	day.tod.set_process(false)
 	day.environment = picture(shared)
@@ -424,10 +426,35 @@ func enter() -> void:
 	GameSettings.grade_exterior(world.game)
 
 
+# Ash on the wind: soft round flecks, where the shared ones are small squares.
+func ash() -> Mesh:
+	var fade := Gradient.new()
+	fade.colors = [Color(1,1,1,.75),Color(1,1,1,.45),Color(1,1,1,0)]
+	fade.offsets = [0.,.45,1.]
+	var spot := GradientTexture2D.new()
+	spot.gradient = fade
+	spot.fill = GradientTexture2D.FILL_RADIAL
+	spot.fill_from = Vector2(.5,.5)
+	spot.fill_to = Vector2(1.,.5)
+	spot.width = 32
+	spot.height = 32
+	var paint := StandardMaterial3D.new()
+	paint.vertex_color_use_as_albedo = true
+	paint.albedo_color = Color(.62,.60,.56)
+	paint.albedo_texture = spot
+	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	paint.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	var fleck := QuadMesh.new()
+	fleck.size = Vector2(.030,.030)
+	fleck.material = paint
+	return fleck
+
+
 func leave() -> void:
 	if not inside:
 		return
 	inside = false
+	world.director.motes.mesh = before.motes
 	var day: Sky3D = world.daylight
 	GameSettings.full.erase(day.environment)
 	day.environment = shared
