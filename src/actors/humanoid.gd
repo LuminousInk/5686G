@@ -196,12 +196,27 @@ static func city_ghoul_ground_height(lean: Vector2) -> float:
 	return CITY_GROUND_NEUTRAL+(CITY_GROUND_COIL-CITY_GROUND_NEUTRAL)*coil+(CITY_GROUND_SPRAWL-CITY_GROUND_NEUTRAL)*sprawl
 
 
-static func update_city_ghoul_ground(root: Node, player: AnimationPlayer, lean: Vector2) -> void:
+# Visual-only bounded rise over a conservative 10cm contact footprint. The
+# support sample comes from existing Arrival/Legs rays; flat floor adds zero.
+# It is not a floor solver, a collision change, or a change to source posture.
+static func city_ghoul_slope_lift(normal: Vector3) -> float:
+	if not normal.is_finite() or normal.y<=.6:
+		return 0.0
+	return minf(.025,.10*Vector2(normal.x,normal.z).length()/normal.y)
+
+
+static func update_city_ghoul_ground(root: Node, player: AnimationPlayer, lean: Vector2, support_lift := 0.0) -> void:
 	var model := city_ghoul_model(root,player)
 	if model==null or not model.has_meta(CITY_SOURCE_ORIGIN):
 		return
 	var source_origin: Vector3 = model.get_meta(CITY_SOURCE_ORIGIN)
 	model.position=source_origin+Vector3.UP*city_ghoul_ground_height(lean)
+	# Apply exact world-up displacement through the visual parent's basis, so
+	# crouch/lean cannot turn a small lift into horizontal shoe motion.
+	if support_lift>0.0:
+		var parent := model.get_parent_node_3d()
+		if parent!=null and absf(parent.global_basis.determinant())>.001:
+			model.position+=parent.global_basis.inverse()*Vector3.UP*support_lift
 
 
 static func animate(root: Node, action: String, again := false, pace := 1.0) -> void:

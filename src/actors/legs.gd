@@ -172,11 +172,15 @@ func settle() -> void:
 	var hit: Dictionary = brain.game.ray(body.position+Vector3.UP*.7,body.position+Vector3.DOWN*9,skip)
 	# Past the edge of the ground there is nothing to stand on but the lane itself.
 	if hit.is_empty():
+		if body.get_meta("enemy","")=="ghoul":
+			brain.update_city_ghoul_support(hit)
 		return
 	var gap: float = hit.position.y-body.position.y
 	fallen = minf(fallen+.006,.3) if gap<-.7 else 0.0
 	body.position.y += maxf(gap,-fallen) if fallen else clampf(gap,-.14,.14)
 	loft = gap<-.15
+	if body.get_meta("enemy","")=="ghoul":
+		brain.update_city_ghoul_support(hit)
 
 
 # Playback follows actual horizontal travel, not the requested step. The
