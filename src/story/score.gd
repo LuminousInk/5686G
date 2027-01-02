@@ -359,6 +359,20 @@ func _process(delta: float) -> void:
 	ambience(game.director.hours.goal in ["night","small"])
 
 
+# Only the actual exterior Hollow region and fully published Eden sector.
+# Match the same location and region function used by Corridor itself;
+# a nearby prefetched sector never changes the listener's environment.
+func eden_ambience() -> bool:
+	var world = game.corridor
+	if not is_instance_valid(world) or not world.active or not is_instance_valid(world.daylight) or not world.sectors.loaded.has("eden") or world.sectors.building.has("eden"):
+		return false
+	var sector: Node3D = world.sectors.loaded.eden
+	if not is_instance_valid(sector) or not sector.is_inside_tree():
+		return false
+	var at: Vector3 = game.car.position if game.car.driving else game.player.position
+	return world.director.region(at)=="hollow"
+
+
 func ambience(night: bool) -> void:
 	if convoy_cinematic_audio_active:
 		return
@@ -371,9 +385,22 @@ func ambience(night: bool) -> void:
 			if is_instance_valid(part) and part is StormSound and part.beds.has("wind"):
 				storm_wind = is_instance_valid(part.beds.wind) and part.beds.wind.playing
 				break
+	var eden := eden_ambience()
+	var dedicated := false
+	if is_instance_valid(game.corridor) and is_instance_valid(game.corridor.director) and game.corridor.director.current=="hollow":
+		var local_bed: AudioStreamPlayer = game.corridor.director.ambient
+		dedicated = is_instance_valid(local_bed) and (local_bed.playing or local_bed.stream_paused) and local_bed.stream!=null and local_bed.stream.resource_path=="res://archive/ambient/hollow.ogg"
+		# A real storm owns the air, including over a restored dedicated
+		# Hollow stem. This particular player belongs to BiomeDirector.
+		if dedicated:
+			local_bed.stream_paused = storm_wind
 	var id := ""
-	if storm_wind:
-		pass # Fade out the ordinary bed while the actual wind has ownership.
+	if storm_wind or dedicated:
+		pass # The actual region/storm owns the single atmospheric bed.
+	elif eden and able("ambience.night"):
+		# Eden's insects are a genuine existing CC0 recording. Keep this
+		# distinct quiet bed in the woods, not a second loop over wind.
+		id = "ambience.night"
 	elif night and able("ambience.night"):
 		id = "ambience.night"
 	elif able("wind.yard"):
@@ -390,4 +417,4 @@ func ambience(night: bool) -> void:
 		var wind := game.watch.host.get("wind") as AudioStreamPlayer
 		if wind:
 			wind.bus = "Air"
-			wind.stream_paused = storm_wind or not id.is_empty()
+			wind.stream_paused = storm_wind or dedicated or not id.is_empty()

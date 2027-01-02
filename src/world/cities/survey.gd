@@ -108,9 +108,16 @@ static func streets(urban: Dictionary, owner_roads := false) -> String:
 				vec3 pavement = vec3(.043,.039,.033)*(.41+grit.g+.44*flakes);
 				%s
 				vec3 shoulder = mix(vec3(.109,.084,.057),vec3(.223,.166,.105),seams);
-				ALBEDO = mix(ALBEDO,shoulder*(.55+.9*flakes),fringe*fade*intact*.76);
+				// Keep the surveyed centreline and masks. The existing road and
+				// apron texels identify the ravelled shoulder; reuse the real
+				// caliche/gravel samples for a graded, dusty pavement edge.
+				float ragged_edge = (1.-smoothstep(.52,.96,verge))*smoothstep(.27,.66,road);
+				ragged_edge *= smoothstep(.30,.72,seams+.18*grain_mask);
+				vec3 loose_edge = shoulder*(.55+.9*flakes);
+				pavement = mix(pavement,loose_edge,ragged_edge*.46);
+				ALBEDO = mix(ALBEDO,loose_edge,fringe*fade*intact*.76);
 				ALBEDO = mix(ALBEDO,pavement,verge*fade*intact);
-				ROUGHNESS = mix(ROUGHNESS,.68+.17*grit.g,verge*fade*intact);
+				ROUGHNESS = mix(ROUGHNESS,mix(.68+.17*grit.g,.94,ragged_edge*.62),verge*fade*intact);
 				float broken = 1.-smoothstep(.73,1.58,blast+grit.g*.26);
 				ALBEDO *= mix(1.,.115+.27*grit.r,broken);
 				float pit = blast+(seams-.5)*.31;

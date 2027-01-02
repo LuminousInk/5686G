@@ -54,10 +54,14 @@ func update(at: Vector3, dt: float) -> void:
 		current = next
 		ambient.set_meta("biome",current)
 		ambient.stop()
+		ambient.stream_paused = false
 		var path := "res://archive/ambient/"+current+".ogg"
 		if not ResourceLoader.exists(path):
-			path = "res://assets/archive/LS-5C6D6D2996.wav"
-		if ResourceLoader.exists(path):
+			# Eden uses the real recorded insect bed already owned by Score
+			# when present, never the generic regional WAV on top of it.
+			var has_eden_recording: bool = current=="hollow" and is_instance_valid(world.game.score) and world.game.score.able("ambience.night")
+			path = "" if has_eden_recording else "res://assets/archive/LS-5C6D6D2996.wav"
+		if not path.is_empty() and ResourceLoader.exists(path):
 			ambient.stream = load(path)
 			ambient.volume_db = -45
 			ambient.play()
