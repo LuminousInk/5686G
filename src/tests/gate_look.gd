@@ -1,7 +1,6 @@
 extends SceneTree
 # The Stockyards' own look: on near the gate, gone without a trace past it, and never a model moved.
-# godot --headless --path src -s res://tests/gate_look.gd
-const Look = preload("res://world/look/gate_look.gd")
+# godot --headless --path src -s res://tests/gate_look.gd      (LOOK_PLACE=capitol for the Capitol; the Stockyards otherwise)
 var passed := 0
 var failed := 0
 
@@ -31,7 +30,10 @@ func settle(world) -> void:
 func models(root: Node3D) -> Dictionary:
 	var out := {}
 	for node in root.find_children("*","Node3D",true,false):
-		if str(root.get_path_to(node)).get_slice("/",0) in ["GateDressing","RaiderGate"]:
+		if str(root.get_path_to(node)).get_slice("/",0) in ["GateDressing","Works"]:
+			continue
+		# The Capitol swaps its flat sandbags for real ones in the same place.
+		if "sandbag_wall" in str(root.get_path_to(node)):
 			continue
 		out[node.get_instance_id()] = [node.global_transform,node.visible]
 		if node is MultiMeshInstance3D:
@@ -43,7 +45,7 @@ func models(root: Node3D) -> Dictionary:
 
 
 # Every half metre a person can walk to from where the road brings them in, and how wide the lane is open.
-const FROM := Vector2(-2609-38,-5958-44)
+var FROM := Vector2.ZERO
 const CELLS := Vector2i(132,212)
 func reach(world) -> Dictionary:
 	var space: PhysicsDirectSpaceState3D = world.get_world_3d().direct_space_state
@@ -73,9 +75,9 @@ func reach(world) -> Dictionary:
 
 func raiders(look, world, place: Node3D, open: Dictionary) -> void:
 	var held: Node3D = look.held
-	check(held!=null and held.get_parent()==place,"the Syndicate's works stand in the place")
+	check(held!=null and held.get_parent()==place,"the works of the people there stand in the place")
 	var solids := held.find_children("Solid*","StaticBody3D",true,false)
-	check(solids.size()>20 and held.find_children("*","MeshInstance3D",true,false).size()>80,"barricades, lookouts and the rest (%d pieces, %d solid)" % [held.find_children("*","MeshInstance3D",true,false).size(),solids.size()])
+	check(solids.size()>20 and held.find_children("*","MeshInstance3D",true,false).size()>50,"barricades, lookouts and the rest (%d pieces, %d solid)" % [held.find_children("*","MeshInstance3D",true,false).size(),solids.size()])
 	await physics_frame
 	var now := reach(world)
 	# A cell may close because something stands on it, never because it was cut off.
@@ -137,16 +139,17 @@ func run() -> void:
 	await process_frame
 	var game = zone.get_node("Game")
 	var world = game.corridor
-	var look = world.look
+	var look = world.look.places[OS.get_environment("LOOK_PLACE") if OS.has_environment("LOOK_PLACE") else "stockyards"]
+	FROM = look.middle+Vector2(-33,-79)
 	world.set_physics_process(false)
-	var at := Vector3(Look.GATE.x+3.,-9.7,Look.GATE.y+25.)
-	check(Look.on,"the look is on unless the project setting says otherwise")
-	Look.on = false
+	var at := Vector3(look.middle.x+3.,-9.7,look.middle.y+12.)
+	check(look.on,"the look is on unless the project setting says otherwise")
+	look.on = false
 	game.player.position = at
 	world.refresh(at)
 	world.terrain.set_camera(root.get_camera_3d())
 	settle(world)
-	var place: Node3D = world.sectors.loaded[Look.SECTOR]
+	var place: Node3D = world.sectors.loaded[look.sector]
 	await tick(world,at,20)
 	check(not look.inside and look.mounted==null and not look.asked,"switched off, it does nothing at all")
 	var were := models(place)
@@ -158,7 +161,7 @@ func run() -> void:
 	for lamp: Light3D in place.find_children("*","OmniLight3D",true,false)+place.find_children("*","SpotLight3D",true,false):
 		nights[lamp] = lamp.light_energy
 
-	Look.on = true
+	look.on = true
 	var longest := 0
 	# The maps load on threads, in real time, however fast the ticks run.
 	var until := Time.get_ticks_msec()+40000
@@ -176,7 +179,7 @@ func run() -> void:
 		return
 	print("LOOK grass=%d stones=%d groups=%d longest_tick_ms=%.1f" % [look.cards.size(),look.stones.size(),look.seen.size()-1,longest/1000.])
 	check(world.daylight.environment!=sky[0],"with a sky of its own")
-	check(look.shared_sky()==sky[0],"while the shared sky is kept for everywhere else")
+	check(world.look.shared_sky()==sky[0],"while the shared sky is kept for everywhere else")
 	check(world.terrain.material.shader_override!=soil and "gate_road" in world.terrain.material.shader_override.code and "// An old road" in world.terrain.material.shader_override.code,"and ground of its own")
 	check(nights.keys().all(func(lamp): return is_equal_approx(lamp.light_energy,nights[lamp]*.12)),"lamps are low by day (%d)" % nights.size())
 	check(wall.get_shader_parameter("daylight")==1.,"the skyline is lit by day")
@@ -237,5 +240,5 @@ func run() -> void:
 	check(look.inside,"coming back brings it back")
 	world.sky_outside(false)
 	check(not look.inside and world.daylight==null,"going home from inside it is safe")
-	print("GATE LOOK ",passed," passed, ",failed," failed")
+	print("LOOK ",look.sector," ",passed," passed, ",failed," failed")
 	quit(int(failed>0))

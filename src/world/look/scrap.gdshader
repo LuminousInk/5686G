@@ -12,6 +12,7 @@ uniform sampler2D stone_n : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D grime : repeat_enable, filter_linear_mipmap;
 uniform sampler2D atlas : source_color, filter_linear;
 uniform bool wreck;
+uniform float rust = 1.;
 uniform float floor_y = -12.;
 varying vec3 world;
 varying vec3 axis;
@@ -74,15 +75,15 @@ void fragment() {
 		m.rgb = real(m.rgb);
 		vec4 mn = texture(metal_n,uv*.62);
 		// Rust comes in crusts of dark scale and fresh orange.
-		vec3 rust = mix(vec3(.085,.038,.022),vec3(.265,.098,.036),smoothstep(.25,.75,drift.r*.6+m.a*.5));
-		rust = mix(rust,m.rgb,(1.-mn.a)*.7)*(.75+.5*drift.g);
+		vec3 red = mix(vec3(.085,.038,.022),vec3(.265,.098,.036),smoothstep(.25,.75,drift.r*.6+m.a*.5));
+		red = mix(red,m.rgb,(1.-mn.a)*.7)*(.75+.5*drift.g);
 		if (kind==2) {
-			float hold = wreck ? smoothstep(.34,.56,drift.r*.5+broad.g*.35+mn.a*.18) : mn.a*smoothstep(.24,.50,drift.b+mn.a*.22);
+			float hold = wreck ? mix(1.,smoothstep(.34,.56,drift.r*.5+broad.g*.35+mn.a*.18),rust) : mn.a*smoothstep(.24,.50,drift.b+mn.a*.22);
 			vec3 coat = m.rgb/.56*mix(paint,vec3(dot(paint,vec3(.33)))*vec3(1.1,1.,.88),wreck ? .55 : .22)*(wreck ? .62 : 1.);
-			colour = mix(rust,coat,hold);
+			colour = mix(red,coat,hold);
 			rough = mix(.92,mn.b,hold);
 		} else {
-			colour = mix(rust,paint,.18);
+			colour = mix(red,paint,.18);
 			rough = kind==8 ? .55 : .90;
 			shine = kind==8 ? .6 : 0.;
 		}
@@ -113,6 +114,7 @@ void fragment() {
 		colour = mix(paint,vec3(dot(paint,vec3(.33)))*vec3(1.2,1.08,.90),.30)*(.55+.75*drift.g);
 		colour *= mix(1.,.45,smoothstep(.55,.80,drift.b+.25*drift.r));
 		colour *= 1.-close_up*.30*(.5+.5*sin(thread.x)*sin(thread.y));
+		if (kind==9) { colour *= 1.45; }
 		rough = .97;
 		gloss = .12;
 		if (kind==6) { BACKLIGHT = shown(colour*.5); }

@@ -300,9 +300,44 @@ def timber():
     save("timber", np.clip(c, 0.004, 1), h, M, .006, .84 + .05 * split + .02 * fine, split)
 
 
+def granite():
+    """Sunset-red Texas granite, sawn blocks 0.8 by 0.4 m in running bond. 3.2 m. Cover is soot and runs."""
+    M, W, H = 3.2, 4, 8
+    y, x = np.meshgrid(np.arange(N) / N, np.arange(N) / N, indexing="ij")
+    wob = noise(2.2, 2, 40) * .0005
+    row = np.floor((y + wob) * H).astype(int)
+    u = (x + wob) * W + .5 * (row % 2)
+    col = np.floor(u).astype(int) % W
+    fu, fv = u - np.floor(u), (y + wob) * H - row
+    # Metres to the nearest joint, with the odd knocked corner.
+    off = np.minimum(np.minimum(fu, 1 - fu) * M / W, np.minimum(fv, 1 - fv) * M / H)
+    chip = np.maximum(0, noise(1.6, 8, 160) - 1.1) * .010
+    face = step(.0025, .0095, off - chip)
+    d1, d2, who, n = cells(150000)
+    kind = rng.random(n)
+    feld = np.array([.50, .235, .165]) * (1 + .30 * (rng.random((n, 1)) - .5))
+    tone = np.where(kind[:, None] < .56, feld, np.where(kind[:, None] < .84, np.array([.47, .41, .36]), np.array([.10, .085, .08])))
+    c = tone[who]
+    c = c * (1 + .10 * noise(1., 40))[..., None]
+    each = rng.random((H, W))[row % H, col]
+    hue = rng.random((H, W))[(row + 3) % H, col]
+    c = c * (.82 + .34 * each)[..., None]
+    c = mix(c, c.mean(-1, keepdims=True) * np.array([1.10, .96, .88]), .25 + .35 * hue)
+    fine, mid, broad = noise(1.1, 60), noise(1.9, 5, 120), noise(2.4, 1, 14)
+    h = face * (.70 + .025 * fine + .02 * mid + .05 * (each - .5)) + (1 - face) * (.30 + .03 * fine)
+    mortar = np.array([.27, .235, .195]) * (1 + .12 * fine)[..., None]
+    c = mix(mortar, c, face)
+    runs = step(.3, 1.9, noise(1.4, 1, 300, (14, 1)) + .4 * broad)
+    c = mix(c, c * np.array([.52, .47, .43]), runs * .55)
+    bloom = step(1.2, 2.2, mid + .4 * broad)
+    c = mix(c, np.array([.50, .43, .36]), bloom * .28)
+    c *= (1 - .55 * hollow(h, 5))[..., None]
+    save("granite", np.clip(c, .004, 1), h, M, .010, .66 + .12 * runs + .04 * fine + .2 * (1 - face), runs)
+
+
 if __name__ == "__main__":
     import os
     os.makedirs(OUT, exist_ok=True)
-    for make in (brick, plaster, iron, asphalt, earth, timber):
+    for make in (brick, plaster, iron, asphalt, earth, timber, granite):
         if len(sys.argv) < 4 or make.__name__ in sys.argv[3:]:
             make()
