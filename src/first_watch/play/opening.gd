@@ -135,10 +135,29 @@ func _feet() -> void:
 	ward.stand(Treatment.WALK)
 	ward.leave()
 	ward = null
+	_floor_contact()
 	w.sub.fade = .0
 	phase = ""
 	w.back_out()
 	w.overlay.appear(6.)
+
+
+# The authored stand sequence puts the actual player on the actual clinic
+# floor. One quiet original foot plant here bridges the camera handoff;
+# a missing floor or missing matching recording stays quiet.
+func _floor_contact() -> void:
+	if not Prefs.options.cues or not is_instance_valid(w.game.score):
+		return
+	var player: FPSController = w.game.player
+	var at: Vector3 = player.global_position
+	var hit: Dictionary = w.game.ray(at+Vector3.UP*.3,at+Vector3.DOWN*.6,[player.get_rid()])
+	var normal: Vector3 = hit.get("normal",Vector3.ZERO)
+	if not hit.get("collider") or normal.y<.7:
+		return
+	var ground: String = YardSurfaces.ground(hit.collider,hit.position,normal)
+	var id: String = YardSurfaces.FEET.get(ground,"")
+	if not id.is_empty() and w.game.score.able(id):
+		w.game.score.bank.play(id,-7.0-(6.0 if Prefs.options.cues==1 else 0.0),.94)
 
 
 func report() -> void:

@@ -10,6 +10,8 @@ var active := false
 var glow := OmniLight3D.new()
 var replies := []
 var generation := 0
+# Identity of the actual pending/painted line, including repeated text.
+var line_revision := 0
 var books := {}
 var book: DialogueResource
 var speaker: Node3D
@@ -145,6 +147,7 @@ func start(id: String, body: Node3D = null, title := "start") -> bool:
 
 
 func show_line(key: String) -> void:
+	line_revision += 1
 	var token := generation
 	replies.clear()
 	var source_book := book

@@ -35,6 +35,30 @@ func apply(id: String) -> bool:
 	return _apply_edge(id)
 
 
+# Read-only quote and fresh ephemeral result; never a new save flag.
+var _pilot_rewire_ok := false
+
+
+func pilot_rewire_price() -> int:
+	return 3 if perk("junkyard_mechanic") else 6
+
+
+func can_pay_pilot_rewire(quoted: int) -> bool:
+	return can("pilot_rewire") and quoted==pilot_rewire_price() and game.bag.accepts({"caps":30,"circuitry":-quoted})
+
+
+func commit_pilot_rewire(quoted: int) -> void:
+	_pilot_rewire_ok = false
+	if not can_pay_pilot_rewire(quoted):
+		game.notify("No rewire · Check circuitry or room for 30 caps")
+		return
+	_pilot_rewire_ok = _apply_edge("pilot_rewire")
+
+
+func pilot_rewire_succeeded() -> bool:
+	return _pilot_rewire_ok
+
+
 # Ordinary quest processing is unchanged. Only the exact already-paid
 # First Watch Randy edge may omit its matching camp-ledger debit.
 func _apply_edge(id: String, ledger_paid_randy := false, engine_report := false) -> bool:
@@ -54,11 +78,24 @@ func _apply_edge(id: String, ledger_paid_randy := false, engine_report := false)
 			return false
 		edge = edge.duplicate(true)
 		edge.erase("cost") # The same exact cost was already committed atomically by CampLedger.
+	var pilot_cost := 0
+	if id=="pilot_rewire":
+		var cost = edge.get("cost",{})
+		if quest!="act1_pilot_light" or edge.from!="report" or edge.to!="both_running" or not SaveManager.exact(cost,["circuitry"]) or not SaveManager.integer(cost.circuitry,3,3) or not SaveManager.integer(edge.reward.caps,30,30) or not edge.get("items",{}).is_empty():
+			return false
+		pilot_cost = pilot_rewire_price()
+		if not game.bag.accepts({"caps":30,"circuitry":-pilot_cost}):
+			game.notify("No rewire · Check circuitry or room for 30 caps")
+			return false
+		# QuestEngine advances this exact edge only after one combined exchange.
+		# Keep its original metadata for save replay, but do not debit twice in settle.
+		edge = edge.duplicate(true)
+		edge.erase("cost")
 	for need in edge.get("cost",{}):
 		if game.bag.count(need)<int(edge.cost[need]):
 			return false
 	var caps_before: int = game.bag.count("caps")
-	if not quests[quest].advance(id,game.bag):
+	if not quests[quest].advance(id,game.bag,pilot_cost):
 		game.notify("Pockets full")
 		return false
 	order.append(id)
@@ -172,7 +209,120 @@ func trackable(quest: String) -> bool:
 	return quests.has(quest) and (live(quest) or offered(quest))
 
 
+# This lead follows the actual shared bag and one-time camp salvage.
+# It does not reserve, grant or buy supplies.
+# The intercepted radio count and the real Temple freight paper are
+# separate evidence. Follow the already-open investigation on request only.
+func can_follow_inez_depot() -> bool:
+	return has("inez_radio_lead") and has("dealer_intel_heard") and (at("act1_brazos_rumors","trail") or at("act1_brazos_rumors","teel"))
+
+
+func follow_inez_depot() -> void:
+	if not can_follow_inez_depot():
+		return
+	tracked = "act1_brazos_rumors"
+	game.news.quest(specs[tracked].title,objective(tracked),false)
+
+
+func can_ask_inez_teel() -> bool:
+	return has("inez_radio_lead") and has("knows_teel") and not has("inez_teel_checked")
+
+
+# The real visited Mission route supports the camp water still. Doc offers
+# a deliberate local priority, not a change of faction, free supplies,
+# or a fictitious patient transfer to a road not yet in the game.
+func mission_clinic_plan_ready() -> bool:
+	return is_instance_valid(game.watch) and game.convoy.active() and game.convoy.day>1 and game.convoy.route=="vance" and game.convoy.visited
+
+
+func mission_clinic_case_available() -> bool:
+	return mission_clinic_plan_ready() and (can("triage_accept") or live("side_triage"))
+
+
+func mission_clinic_water_available() -> bool:
+	return mission_clinic_plan_ready() and is_instance_valid(game.watch.ledger) and game.watch.ledger.supported_job()=="still" and not "still" in game.convoy.fixed and is_instance_valid(game.watch.camp) and game.watch.camp.usable("still")
+
+
+func mission_clinic_plan_offer() -> bool:
+	return mission_clinic_case_available() or mission_clinic_water_available()
+
+
+func choose_mission_clinic_case() -> void:
+	if not mission_clinic_case_available():
+		return
+	if can("triage_accept") and not apply("triage_accept"):
+		return
+	if not live("side_triage"):
+		return
+	# Explicit new priority: ordinary Triage controls the same real arena,
+	# medical case, clinic/courier branches, XP and reputation as before.
+	tracked = "side_triage"
+	game.convoy.tracked = ""
+	game.news.quest(specs[tracked].title,objective(tracked),false)
+
+
+func choose_mission_clinic_water() -> void:
+	if not mission_clinic_water_available():
+		return
+	# The player still has to reach and approve the ordinary work order;
+	# the real ledger charges the actual aided recipe once.
+	game.convoy.tracked = "still"
+	game.watch.notice("Tracking   /   Water still")
+
+
+func inez_relay_supply() -> Dictionary:
+	if not at("side_inez_relay","relay") or has("has_crystal") or has("mast_live"):
+		return {}
+	var count := carry("circuitry")
+	if count>=4:
+		return {}
+	var watch = game.watch
+	if not is_instance_valid(watch) or not game.convoy.active() or game.convoy.day<2:
+		return {}
+	var camp = watch.camp
+	if not is_instance_valid(camp) or not camp.is_inside_tree():
+		return {}
+	var missing := 4-count
+	for id in ["breaker","drain"]:
+		if not camp.posts.has(id) or not camp.usable(id):
+			continue
+		var load_up: Dictionary = ConvoyState.FINDS[id].duplicate()
+		var fuel: int = load_up.get("fuel",0)
+		load_up.erase("fuel")
+		if game.convoy.fuel+fuel>999 or not game.bag.accepts(load_up):
+			continue
+		var name_tag := "breaker box between Lyle and the pickup" if id=="breaker" else "siphon pump beside the scout car"
+		return {"id":"inez_supply_"+id,"objective":"Dead Air: %d/4 circuitry. Salvage the %s (+%d), then bring four boards to Hollis." % [count,name_tag,load_up.circuitry]}
+	if not is_instance_valid(watch.ledger):
+		return {}
+	var price: Dictionary = watch.ledger.quote("circuitry")
+	var lots := ceili(float(missing)/2.0)
+	if camp.posts.has("fire") and camp.usable("fire") and not price.is_empty():
+		var total := {}
+		for key in price:
+			total[key] = int(price[key])*lots
+		if game.bag.accepts(total):
+			var menu := "Trade supplies, Browse regular supplies" if watch.ledger.faction_lot_ready() else "Trade supplies"
+			return {"id":"inez_supply_fire","objective":"Dead Air: %d/4 circuitry. Campfire: %s, then %d circuitry (%d caps per lot)." % [count,menu,int(price.circuitry),-int(price.caps)]}
+	return {"id":"","objective":"Dead Air: %d/4 circuitry. Collect or trade for %d more boards, then return to Hollis. Keep the supplies needed for the crew." % [count,missing]}
+
+
 func objective(quest: String) -> String:
+	if quest=="side_inez_prisoner_records" and at(quest,"witness"):
+		if has("gang_freed"):
+			return "Find Ruth Teel in the yard and ask about Inez." if has("convoy_home") else "Leave the freed Milepost 9 gang to walk home, then find Ruth Teel in the yard."
+		if at("act1_ranch_scout","locked"):
+			return "Follow First Watch through the 9:15 raid so Palo Pinto scout Jo Baca arrives."
+		return objective("act1_ranch_scout")
+	if quest=="side_inez_relay" and at(quest,"relay"):
+		if has("mast_live"):
+			return "Dead Air mast is live. Return to Hollis in Temple for Inez's next lead."
+		if has("has_crystal"):
+			return "Fit Hollis's crystal to the Dead Air mast by the yard water tower."
+		var supply := inez_relay_supply()
+		if not supply.is_empty():
+			return supply.objective
+		return "Dead Air: bring Hollis 4 circuitry for the transmitter, then fit his crystal."
 	if quest=="act1_pilot_light" and at(quest,"inspect"):
 		return "Ask Randy in Engine Bay 3 to inspect No. 6." if engine_diagnostic_ready() else "Repair Mr. Handy Randy (3 circuitry)."
 	return String(quests[quest].objectives[quests[quest].stage])
@@ -222,6 +372,18 @@ func active_guidance() -> Dictionary:
 			return {}
 	var next := guide(quest)
 	var now := {"quest":quest,"guided_quest":next,"stage":quests[next].stage,"title":specs[next].title,"objective":objective(next),"at":stage_of(next).get("at",[]).duplicate()}
+	# The existing Dead Air repair advances this same Inez lead. Follow the
+	# actual next action rather than sending the player back to Hollis too early.
+	if next=="side_inez_relay" and now.stage=="relay":
+		now.at = ["mast"] if has("has_crystal") and not has("mast_live") else ["hollis"]
+		var supply := inez_relay_supply()
+		if not supply.is_empty():
+			now.at = [supply.id] if not String(supply.id).is_empty() else []
+	if next=="side_inez_prisoner_records" and now.stage=="witness":
+		if has("gang_freed"):
+			now.at = ["ruth"] if has("convoy_home") else ["gate"]
+		else:
+			now.at = stage_of("act1_ranch_scout").get("at",[]).duplicate()
 	return game.director.opening.task(now) if is_instance_valid(game.director) else now
 
 
@@ -252,6 +414,12 @@ func locate(id: String):
 	if parts.size()>1 and has(parts[1]):
 		return null
 	id = parts[0]
+	if id.begins_with("inez_supply_"):
+		# Only resolve the presently viable post.
+		var supply := inez_relay_supply()
+		if supply.get("id","")!=id:
+			return null
+		return game.watch.camp.aim_at(id.trim_prefix("inez_supply_"))
 	if id.begins_with("gate_"):
 		return game.director.opening.locate(id)
 	# The sign at the edge of the first plot, not the wreckage in the middle of it.

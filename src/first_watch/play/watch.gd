@@ -146,9 +146,10 @@ func visibility() -> void:
 	var covered: bool = busy() or host.menu.opened or host.mail.mail_open
 	var old := legacy()
 	var night: bool = game.convoy.day==1
-	game.hud.visible = not covered and not game.overview.visible and not game.corridor.atlas.visible and (old or not night or game.car.driving)
-	game.news.visible = not covered and (not night or game.news.reading())
-	overlay.visible = not (old or covered or game.car.driving)
+	var defending: bool = night and game.yard.defense.active and game.director.label=="raid_prologue"
+	game.hud.visible = not covered and not game.overview.visible and not game.corridor.atlas.visible and (old or not night or game.car.driving or defending)
+	game.news.visible = not covered and (not night or game.news.reading() or defending)
+	overlay.visible = not (old or covered or game.car.driving or defending)
 
 
 func _choice(id: String) -> void:
@@ -292,6 +293,18 @@ func destination() -> Vector3:
 	return game.corridor.sectors.location(place,WATTZ_APPROACH if route=="lyle" else [0.,1.6,0.])
 
 
+# Resolve only a real other faction's authored sector; this never changes
+# the selected route, visit flags, discovery beacons or material aid.
+func other_lead_destination(id: String) -> Vector3:
+	if not game.convoy.can_follow_other_lead(id):
+		return Vector3.INF
+	var place: String = ConvoyState.CREW[id].place
+	var stream = game.corridor.sectors
+	if not stream.catalog.has(place) or not stream.centers.has(place):
+		return Vector3.INF
+	return stream.location(place,WATTZ_APPROACH if id=="lyle" else [0.,1.6,0.])
+
+
 func _arrival() -> void:
 	var state: ConvoyState = game.convoy
 	if state.day<2 or state.visited or game.car.driving or game.yard.defense.active or not ConvoyState.CREW.has(state.route):
@@ -309,7 +322,17 @@ func _arrival() -> void:
 	freeze()
 	cue("discover")
 	var data: Array = Cast.CLAIMS[route]
-	note.open("arrival",data[0],data[3],book.leads[route].arrival,data[1],{"back":"Record in the log"})
+	var discovery: String = book.leads[route].arrival
+	var supply: String = ledger.faction_lot_label()
+	if not supply.is_empty():
+		discovery += "\nYard store: "+supply+"."
+	var project: String = ledger.supported_job()
+	if not project.is_empty() and project not in state.fixed:
+		discovery += "\nFaction material aid: "+Posts.label(project)+"."
+	var sponsor: String = ConvoyState.CREW[route].name
+	# This is a local road discovery, not a live radio call. The next report
+	# is the ordinary campfire interaction already available after arrival.
+	note.open("arrival",data[0],data[3],discovery, data[1]+"\nCampfire report: "+sponsor,{"back":"Record in the log"})
 	checkpoint()
 
 
