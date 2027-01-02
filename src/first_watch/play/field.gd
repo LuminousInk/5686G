@@ -329,6 +329,9 @@ func night() -> void:
 	if need:
 		title = "The convoy won’t survive"
 		copy = "You’ll be short "+CampLedger.describe(need)+" at dawn. Find supplies or change your plans. Going ahead ends this run."
+		var alternate: String = w.ledger.survival_lead()
+		if not alternate.is_empty():
+			copy = "Short "+CampLedger.describe(need)+" at dawn. Forecast: "+String(Cast.CLAIMS[alternate][1])+" covers both. Review plans or end this run."
 	var action := "End this run" if need else "Stand watch until dawn"
 	var options := {"back":"Review plans" if state.first_night() else "Keep exploring","dawn":action}
 	# Optional real work-order bearings only. The ordinary explicit dawn

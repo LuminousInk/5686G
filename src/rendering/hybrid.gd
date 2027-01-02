@@ -203,8 +203,8 @@ func surface(instance: MeshInstance3D, mat: StandardMaterial3D) -> Material:
 		"pigment": mat.albedo_texture if train else texture(set_id+"_color"),
 		"relief": mat.normal_texture if train else texture(set_id+"_normal"),
 		"orm": mat.roughness_texture if train else texture(set_id+"_orm"),
-		"soil": load(ROOT+"soil_color.png"), "soil_normal": load(ROOT+"soil_normal.png"),
-		"soil_orm": load(ROOT+"soil_orm.png"), "scanned": scanned, "sleeper": id=="Timber", "rail": id=="Rail", "volume": probes,
+		"soil": load(ROOT+"soil_color.png"), "soil_normal": null if mobile and not compat_role.ends_with("soil") else load(ROOT+"soil_normal.png"),
+		"soil_orm": null if mobile else load(ROOT+"soil_orm.png"), "scanned": scanned, "sleeper": id=="Timber", "rail": id=="Rail", "volume": probes,
 		"dynamic_probe": atlas.is_empty(), "dummy": id=="Dummy",
 		"train": train, "grille": id=="SteamLoco03", "tint": tint,
 		"ballast": id=="Ballast", "stone": stone, "weathered_paint": paint,
@@ -212,7 +212,7 @@ func surface(instance: MeshInstance3D, mat: StandardMaterial3D) -> Material:
 		"roof_weathered": roof_weathered,
 		"steel": iron or id=="Truss" or roof_weathered, "scale_m": (2.6 if set_id=="dirt" else 1.35) if mobile and scanned and id in ["Concrete","Ballast"] else size(set_id) if scanned else 5.5 if floor_mat else 3.2,
 		"label": 1 if id=="Stencil" else (2 if id=="Warning" else 0),
-		"plate": texture("warning" if id=="Warning" else "shed")
+		"plate": null if mobile and not compat_role.ends_with("plate") else texture("warning" if id=="Warning" else "shed")
 	}
 	if packed_ground:
 		if not compat_ready or not compat_terrain.bind_maps(shader,compat_packs[set_id],false,atlas.is_empty()):

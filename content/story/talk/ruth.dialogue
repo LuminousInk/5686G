@@ -13,6 +13,7 @@ else
 - What was the Tallyman like? => boss
 - I'm looking for Inez Rios from my convoy. Did you see anyone sent north? [if story.can("inez_prisoner_record")] => inez_witness
 - Where should I look for the Dallas transfer record? [if story.can_choose_inez_dallas_receiver()] => inez_receiver_offer
+- The Dallas slip had no names. What else can we check? [if story.can_choose_inez_stockyards_files()] => inez_stockyards_offer
 - Take care. => END
 
 ~ holding
@@ -65,6 +66,20 @@ Ruth: There was an old dispatch point for the last coach, near Dealey. I don't k
 do story.choose_inez_dallas_receiver()
 if story.at("side_inez_dallas_receiver","receiver")
 	Ruth: Read the names, if there are any. Don't put Inez on a list she isn't on.
+else
+	Ruth: We don't have another confirmed record to follow just now.
+=> END
+
+
+~ inez_stockyards_offer
+Ruth: The Syndicate keeps auction papers at the Navarro pens in Fort Worth. A shipment record may show what happened to the paperwork, not who was on that wagon.
+- I'll check the Navarro auction files. => inez_stockyards_accept
+- Not yet. => END
+
+~ inez_stockyards_accept
+do story.choose_inez_stockyards_files()
+if story.at("side_inez_stockyards_files","files")
+	Ruth: If there are still no names, that's what we record. Not a guess.
 else
 	Ruth: We don't have another confirmed record to follow just now.
 => END

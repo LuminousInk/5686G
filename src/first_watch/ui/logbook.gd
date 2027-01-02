@@ -316,8 +316,15 @@ func _compact_logbook() -> void:
 		var who := state.profile
 		var job: Dictionary = ConvoyState.JOBS[who.job]
 		var lines := [who.name+" / "+job.title,who.company,ConvoyState.ORIGINS[who.origin].title,ConvoyState.AIMS[who.aim].title,"Right hand: "+Crew[who.deputy].name,"Health: %d / %d"%[w.game.hp,w.game.progress.max_hp()]]
+		# Six fixed 37px rows require 230px of body height. Short phone
+		# landscape has less; keep all six readouts above the same footer.
+		var two_columns := not portrait and body.size.y<230.
 		for i in lines.size():
-			ink(Rect2(body.position+Vector2(14.,10.+i*37.),Vector2(body.size.x-28.,35.)),lines[i],BODY,22,lime if i==0 else BONE)
+			var column := 1 if two_columns and i>=3 else 0
+			var row := i%3 if two_columns else i
+			var line_width := (body.size.x-36.)*.5 if two_columns else body.size.x-28.
+			var line_origin := body.position+Vector2(14.+column*(line_width+8.),10.+row*37.)
+			ink(Rect2(line_origin,Vector2(line_width,35.)),lines[i],BODY,22,lime if i==0 else BONE)
 	else:
 		glass(left)
 		glass(right)
@@ -327,7 +334,14 @@ func _compact_logbook() -> void:
 			var id: String = entries[list_offset+i]
 			var row := Rect2(left.position+Vector2(7.,5.+i*52.),Vector2(left.size.x-14.,46.))
 			target(id,row)
-			ink(relief(row,id==selected,cursor==id or selected==id),_row_label(id),BODY,21,lime if id==selected else BONE,1)
+			var cap := relief(row,id==selected,cursor==id or selected==id)
+			if tab==1 and state.first_night() and id in Crew:
+				# Existing six crew leads: expose real conversation progress without another tap.
+				var status := "ROUTE" if id==state.route else "HEARD" if id in state.heard else "UNHEARD"
+				ink(Rect2(cap.position+Vector2(6.,1.),Vector2(cap.size.x-12.,24.)),_row_label(id),BODY,21,lime if id==selected else BONE,1)
+				ink(Rect2(cap.position+Vector2(6.,24.),Vector2(cap.size.x-12.,17.)),status,LABEL,15,gold if id==state.route else lime if id in state.heard else BONE,1)
+			else:
+				ink(cap,_row_label(id),BODY,21,lime if id==selected else BONE,1)
 		if entries.size()>rows:
 			var half := (left.size.x-24.)*.5
 			button("list_prev",Rect2(left.position.x+8.,left.end.y-49.,half,44.),"Previous")

@@ -2052,6 +2052,71 @@
      "summary": "Read the retained Last Coach dispatch strip in Dealey. It counts iron and people but the name column is cut away. Inez remains missing."
     }
    ]
+  },
+  {
+   "id": "side_inez_stockyards_files",
+   "title": "Inez Rios — Names on paper",
+   "giver": "ruth",
+   "initial_stage": "locked",
+   "terminal_stages": [
+    "record"
+   ],
+   "stages": [
+    {
+     "id": "locked",
+     "objective": "Ask Ruth after reading the actual Dallas Last Coach dispatch.",
+     "at": []
+    },
+    {
+     "id": "files",
+     "objective": "Read the Navarro auction files at the Fort Worth Stockyards. A paper trail may explain the missing names.",
+     "at": []
+    },
+    {
+     "id": "record",
+     "objective": "The auction copy says the name ledger was returned separately; no passengers are identified. Inez remains missing.",
+     "at": []
+    }
+   ],
+   "transitions": [
+    {
+     "id": "inez_stockyards_files_offer",
+     "from": "locked",
+     "to": "files",
+     "requires": [],
+     "needs": [
+      "first_watch",
+      "inez_dallas_receiver_read"
+     ],
+     "set_flags": [
+      "inez_stockyards_files_assigned"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Ruth suggested the existing Navarro auction files as another paper trail, not proof of Inez’s whereabouts."
+    },
+    {
+     "id": "inez_stockyards_files_read",
+     "from": "files",
+     "to": "record",
+     "requires": [
+      "inez_stockyards_files_assigned"
+     ],
+     "needs": [
+      "inez_dallas_receiver_read"
+     ],
+     "set_flags": [
+      "inez_stockyards_files_read"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Read the auction index copy at the Fort Worth Stockyards. It says a name ledger was returned separately, but lists no passengers or location for Inez."
+    }
+   ]
   }
  ]
 }

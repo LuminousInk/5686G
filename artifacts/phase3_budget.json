@@ -1,19 +1,19 @@
 {
-  "render_inputs_sha256": "7a6856e7b6b33717bc2173b20bab98a4b056b7bebb3d60eedcd2e67bcc819715",
+  "render_inputs_sha256": "3039637d05f170e37f88758625eef0758134994c78de73bd336ca5442ac58b0d",
   "png_sha256": {
     "01_roundhouse_skylight_godrays_gi_off.png": "3e405c06a4bdfdb19b0090786489dbe916c8127f3e76ea2d29a3588c0fbcbae6",
-    "01_roundhouse_skylight_godrays_gi_on.png": "1f7be914673c14e1109b9b4cbd2bef9dd6c498344808b17285fe23dc92233f35",
+    "01_roundhouse_skylight_godrays_gi_on.png": "bfa51dc1c803bbc21095c999030eb014eaf65af86db4e6c79aa4e55181ae600f",
     "02_roundhouse_doorway_exposure_gi_off.png": "0268b078b6651e3934457a0ae38825df9b193079d3f7c9e4705498e709c861db",
-    "02_roundhouse_doorway_exposure_gi_on.png": "e515238a24feebb567e8ca8599b9f00884ac73378c37870625e9e1957d330551",
-    "03_turntable_puddle_ssr_gi_off.png": "56e561cd5ffc84c574194054e3bd3538b58b8d8752e9f2eca36ee9aaca5b979d",
-    "03_turntable_puddle_ssr_gi_on.png": "c6d562e2f2d4728991964255a07a8cfbb3dfe9758ce8eff27871c71daec34431",
+    "02_roundhouse_doorway_exposure_gi_on.png": "87b3b002627b6f2edb7e73b55e6fa217d1c7cb5e1c928a9c5c0bca57434a31c9",
+    "03_turntable_puddle_ssr_gi_off.png": "e2b4f6b358499df2d83437dc95ead059f797a69a77e23e5fcbc7b5563339f02a",
+    "03_turntable_puddle_ssr_gi_on.png": "113a5218e96772806c2900fea77aa6d81b2415219080db58b285ddb8204646ee",
     "04_shed9_west_yard_gi_off.png": "63a8201a4c1431128600dd02594d2c0db7add047c8091889e1a3af45b50598ba",
     "04_shed9_west_yard_gi_on.png": "523e2d4e311ee7a17b2f9fe5572537ecea69cc9534b541a07c3cb82070ca881f",
-    "defense_map.png": "015d5c43926a0ad0b50490ad7d07689b3e96b79942800250b1245c800a64bbb9",
-    "gi_comparison_sheet.png": "55a75adb320c2a4fd926df642f7fe030a6d21953710e0b073c2acff26e9e746c",
-    "i35_drive.png": "2289d87264ec97b16feb2bf73124e4aec00bf1a525f8ae34014e8417dd81e09a",
-    "power_bay.png": "29fb3dbe36110e88a679f4afbdb1ac1a23dd2fd3c47d7171cefbdaad8f493162",
-    "yard_overview.png": "017977ffba34e89c7e0329c86ee1d9531b296dc75f9acd75ac92f51bbb5709e9"
+    "defense_map.png": "9e82a8645977697d0a7afa5bc50c48111baaa38a801cf20a2d374f776a9b5899",
+    "gi_comparison_sheet.png": "965bc1fdb1852955720e98c7314b0cd4254c0d88883cf46b9edb1f8c01197b9f",
+    "i35_drive.png": "90311915edb196b8c7f50e73fe4db26e531f298ad117b822eaee27488be78d82",
+    "power_bay.png": "65c524ed5e6bb3663971308ded0c549ea60174c5487a0fa617a8f51b03498efc",
+    "yard_overview.png": "772bc32e476f6754d9e417551fbe7fbea6632f3b5a33a5c436951eb6b5bca382"
   },
   "proxy_chest_mean_rgb_8bit": {
     "off": [
@@ -201,7 +201,7 @@
         "surfaces": 598,
         "triangles": 742513
       },
-      "video_bytes": 1234892896,
+      "video_bytes": 1234888672,
       "white_fraction": 0.0
     }
   },
