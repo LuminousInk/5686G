@@ -4,6 +4,7 @@ extends RefCounted
 # Each surveyed window includes the flat around the foot. The clearance
 # witness tests the whole window, including the outer interpolation ring.
 const Survey = preload("res://world/regional_survey.gd")
+const Table = preload("res://world/regional_table.gd")
 const WINDOWS := Survey.WINDOWS
 const ROUTES := ["i35","sh130","access","rail_south","rail_north","nw","chalk","se","sw"]
 
@@ -25,9 +26,15 @@ static func clear_window(box: Rect2, plan: Dictionary, stops: Array) -> bool:
 	return true
 
 
-# Bake sparse offsets once, before any streaming workers start. No extra
-# physics surface, no tile-local seeds and no additional resident tiles.
-static func bake(profile, stops: Array, admitted: Array) -> Dictionary:
+# Always admit against live roads and stops. A partial survey must go
+# through the original fitter, even if a complete stock table exists.
+static func prepare(profile, stops: Array, admitted: Array) -> Dictionary:
+	return bake(profile,stops,admitted,Table.read())
+
+
+# Without a table this remains the independent bake used by the generator
+# and by the native geometry checks.
+static func bake(profile, stops: Array, admitted: Array, table := PackedByteArray()) -> Dictionary:
 	var offsets := {}
 	admitted.clear()
 	for row in WINDOWS:
@@ -38,6 +45,10 @@ static func bake(profile, stops: Array, admitted: Array) -> Dictionary:
 		admitted.append(row)
 	if admitted.is_empty():
 		return offsets
+	if admitted.size()==WINDOWS.size() and not table.is_empty():
+		var fitted := Table.decode(profile,admitted,stops,table)
+		if not fitted.is_empty():
+			return fitted
 	# Each window owns its own temporary field data. Share read-only
 	# survey inputs as in travel_tiles, then publish in survey order.
 	var parts := []
