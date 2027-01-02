@@ -65,5 +65,5 @@ func fill(slot: Node3D) -> void:
 	add_child(node)
 	node.global_transform = slot.global_transform.orthonormalized()*Transform3D(Basis.IDENTITY,Vector3(0,.18,0))
 	for x: float in [-32.,0.,32.]:
-		glow(here(slot,Vector3(x,3.,4.)),30.,2.2,LIVE)
+		glow(here(slot,Vector3(x,4.,8.)),34.,5.,LIVE)
 		flames[-1].distance_fade_begin = 200.
