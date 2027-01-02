@@ -8,7 +8,7 @@ import numpy as np
 from skimage import measure
 
 import scrap
-from scrap import BONE, IRON, PAINT, RUBBER, SACK, STONE, WOOD, X, Y, Z, _sign, blend, carve, cow, ell, rot, save, spike, tyre
+from scrap import BONE, IRON, PAINT, RUBBER, SACK, STONE, WOOD, X, Y, Z, _sign, bike, blend, carve, ell, motor, rot, save, spike, tyre, words
 
 
 class Piece(scrap.Piece):
@@ -30,51 +30,6 @@ class Piece(scrap.Piece):
 # ---- small things that stand about everywhere: each is as big as the plain block it takes the place of, base on the floor
 
 STEEL, GREY, DRAB, TAN, ENAMEL, DARK = "77736a", "6d706c", "565a42", "8f7f60", "b3ab98", "1a1816"
-
-
-def motor(p, at, turn=None):
-    """A V8 with a blower and a scoop: 0.9 m long, nose to +Z."""
-    q = Piece(5)
-    q.bar((.34, .30, .70), "4a4a46", IRON, (0, 0, 0), None, .04)
-    for s in (-1, 1):
-        q.bar((.20, .24, .68), "5a564e", IRON, (s * .20, .14, 0), rot(Z, -s * .75), .03); q.bar((.17, .10, .66), "8a2f22", PAINT, (s * .29, .235, 0), rot(Z, -s * .75), .03)
-    q.bar((.26, .22, .52), "8d8577", PAINT, (0, .36, -.02), None, .04)
-    for k in range(9):
-        q.bar((.28, .015, .012), "6b665c", PAINT, (0, .40, -.22 + k * .05))
-    q.bar((.30, .13, .34), "6a2a20", PAINT, (0, .55, -.02), None, .04); q.bar((.25, .09, .03), "0f0d0c", RUBBER, (0, .56, .16))
-    for y, R in ((-.02, .11), (.36, .085), (.17, .06)):
-        q.lathe([(0, .02), (R * .4, .02), (R, .03), (R * .9, .0), (R, -.03), (0, -.03)], "3b3733", IRON, 18, (.0 if y != .17 else .13, y, .40), rot(X, math.pi / 2))
-    belt = [(-.11, -.02), (-.085, .36), (.085, .36), (.15, .17), (.11, -.02), (0, -.13)]
-    q.tube([(x, y, .41) for x, y in belt], .012, "191715", RUBBER, 5, closed=True)
-    p.put(q, at, turn)
-
-
-def bike(seed):
-    """A long-forked road bike on its stand, 2.9 m, nose to +X."""
-    p = Piece(seed)
-    for x, R, w in ((1.12, .34, .12), (-.72, .33, .19)):
-        tyre(p, (x, R, 0), rot(X, math.pi / 2), R, w)
-        for k in range(9):
-            a = k * math.pi / 4.5; p.tube([(x, R, 0), (x + math.cos(a) * R * .6, R + math.sin(a) * R * .6, 0)], .005, "8d8577", IRON, 4)
-        p.lathe([(.0, -.06), (.05, -.06), (.05, .06), (0, .06)], "8d8577", PAINT, 12, (x, R, 0), rot(X, math.pi / 2))
-    for s in (-1, 1):
-        p.tube([(1.12, .34, s * .11), (.42, 1.02, s * .09)], .022, "a79c86", PAINT, 8)
-        p.tube([(.42, 1.02, s * .09), (.38, 1.34, s * .20), (.20, 1.40, s * .36), (.08, 1.36, s * .40)], .014, "a79c86", PAINT, 7)
-        p.tube([(.40, .92, s * .03), (.05, .30, s * .13), (-.35, .30, s * .13), (-.72, .33, s * .15)], .020, "2f2b27", PAINT, 7)
-        p.tube([(.40, .95, 0), (-.25, .72, s * .06), (-.72, .33, s * .15)], .018, "2f2b27", PAINT, 7)
-        p.tube([(.10, .52, s * .10), (.18, .38, s * .17), (-.2, .26, s * .19), (-1.05, .34, s * .19)], .030, "8a7a66", IRON, 9)
-        p.bar((.36, .22, .12), "4b3626", SACK, (-.62, .62, s * .22), None, .03)
-    p.solid(lambda g: blend(ell(g, (.10, .84, 0), (.28, .11, .13)), ell(g, (-.05, .80, 0), (.20, .08, .10)), .05), (-.35, .65, -.2), (.45, 1.02, .2), .022, "7a2f24", PAINT)
-    p.solid(lambda g: blend(ell(g, (-.38, .74, 0), (.22, .05, .14)), ell(g, (-.60, .84, 0), (.08, .13, .12)), .06), (-.75, .62, -.2), (-.1, 1.02, .2), .022, "2b1f17", RUBBER)
-    for t in (-.42, .42):
-        p.bar((.13, .30, .15), "6b665c", IRON, np.array([-.02, .50, 0]) + rot(Z, t) @ (0, .05, 0), rot(Z, t), .02)
-        for k in range(5):
-            p.bar((.17, .012, .19), "8d8577", IRON, np.array([-.02, .50, 0]) + rot(Z, t) @ (0, -.03 + k * .04, 0), rot(Z, t), .003)
-    p.solid(lambda g: np.maximum(np.abs(np.hypot(g[..., 0] + .72, g[..., 1] - .33) - .40) - .012, np.maximum(np.abs(g[..., 2]) - .12, .45 - g[..., 1])), (-1.2, .4, -.14), (-.2, .8, .14), .022, "7a2f24", PAINT)
-    p.lathe([(0, .09), (.06, .07), (.085, 0), (.08, -.03)], "a79c86", PAINT, 16, (.50, 1.06, 0), rot(Z, -math.pi / 2))
-    q = cow(seed, True); p.put(q, (.62, 1.18, 0), rot(Y, math.pi / 2), .55)
-    p.tube([(-.1, .28, .1), (-.18, .0, .30)], .014, "4b3a30", IRON, 6)
-    return p
 
 
 def box(p, w, h, d, tone, kind, at=(0, 0, 0), turn=None, bevel=.012):
@@ -609,33 +564,6 @@ def engine(seed, w, h, d):
         box(p, .09, .09, d * .9, "6b563a", WOOD, (x * w, 0, 0), None, .006)
     q = Piece(seed); motor(q, (0, 0, 0)); p.put(q, (0, .36, 0), rot(Y, .2) @ rot(Z, .05), min(1., (h - .2) / .85))
     return p
-
-
-def words(p, text, height, deep, tone, kind, at=(0, 0, 0), turn=None, gone=()):
-    """Letters cut from sheet, standing on y = 0 and centred on x. Faces +Z. Letters in gone have fallen off."""
-    from PIL import Image, ImageDraw, ImageFont
-    from scipy import ndimage
-    font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 28)
-    full = font.getlength(text)
-    x = 0.
-    k = height / 20.5
-    for i, c in enumerate(text):
-        wide = font.getlength(c)
-        if c != " " and i not in gone:
-            im = Image.new("L", (int(wide) + 8, 40))
-            ImageDraw.Draw(im).text((4, 3), c, 255, font)
-            a = np.asarray(im, float)[::-1] / 255 > .5
-            d = np.pad(ndimage.distance_transform_edt(~a) - ndimage.distance_transform_edt(a), 1, constant_values=4.)
-            d = ndimage.gaussian_filter(d, .55)
-            vol = np.repeat(d.T[:, :, None], 3, 2)
-            vol[:, :, 0] = vol[:, :, 2] = 1.
-            v, f, n, _ = measure.marching_cubes(vol, 0., spacing=(k, k, deep))
-            v += ((x - full / 2 - 5) * k, -(40 - 3 - 26) * k, -deep)
-            tilt = p.rng.normal() * .02
-            v = (v - (0, 0, 0)) @ rot(Z, tilt).T
-            f = f[:, ::-1]
-            p.add(v, f, v[:, :2], tone, kind, n=-n if _sign(v, f, n) else n, at=at, turn=turn)
-        x += wide
 
 
 def parts_sign(seed, w, h, d):
