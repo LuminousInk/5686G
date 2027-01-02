@@ -109,6 +109,12 @@ func lay(id: String, rows: Array[Transform3D], mesh: Mesh) -> void:
 
 # A better figure in the place of one of the kit's people. The person is still who and where they were: only the picture changes.
 func stand_in(id: String, packed: PackedScene, person: Node3D, turn := 0.) -> void:
+	later(func() -> void:
+		if is_instance_valid(person):
+			take_over(id,packed,person,turn))
+
+
+func take_over(id: String, packed: PackedScene, person: Node3D, turn: float) -> void:
 	# The kit turns its people round inside the body, so face the way the old figure faced.
 	var facing := person.global_basis
 	for group: GeometryInstance3D in person.find_children("*","GeometryInstance3D",true,false):
@@ -333,7 +339,20 @@ func plume(at: Vector3, size: Vector2, thick: float) -> void:
 	node.material_override.set_shader_parameter("thick",thick)
 
 
+# Work that can wait a few frames: one piece of it a tick, in order, or all of it at once behind a loading screen.
+func later(job: Callable) -> void:
+	if covered:
+		job.call()
+	else:
+		jobs.append(job)
+		set_physics_process(true)
+var jobs: Array[Callable] = []
+
+
 func _physics_process(_delta: float) -> void:
+	if not jobs.is_empty():
+		jobs.pop_front().call()
+		return
 	if coming.is_empty():
 		set_physics_process(false)
 		return

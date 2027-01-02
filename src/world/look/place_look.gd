@@ -122,11 +122,15 @@ func outline() -> Node3D:
 # The furniture of a room whose bare shell came with the game.
 func furnish(works: Node3D, id: String) -> void:
 	var room := room_of(id)
-	if room!=null:
+	if room==null:
+		return
+	works.later(func() -> void:
+		if not is_instance_valid(room):
+			return
 		var inside_it := preload("res://world/look/room_works.gd").new()
 		inside_it.furnish(room,id,maps,indoors)
 		works.add_child(inside_it)
-		inside_it.global_transform = Transform3D(Basis.IDENTITY,inside_it.origin)
+		inside_it.global_transform = Transform3D(Basis.IDENTITY,inside_it.origin))
 
 
 func room_of(id: String) -> Node3D:

@@ -83,8 +83,15 @@ func tend(at: Vector3, by_day: bool, open: bool) -> void:
 	earth(next)
 	for mile: Node3D in world.chunks.values():
 		if not miles.has(mile.get_instance_id()):
-			see_to(mile)
+			miles[mile.get_instance_id()] = mile
+			for part: GeometryInstance3D in mile.find_children("*","GeometryInstance3D",true,false):
+				ahead.append([mile,part,0])
 			break
+	var until := Time.get_ticks_usec()+(1000000 if world.sectors.budget.travel else 2000)
+	while not ahead.is_empty() and Time.get_ticks_usec()<until:
+		var job: Array = ahead.pop_front()
+		if is_instance_valid(job[1]):
+			see_to(job)
 	if stepped%5==0:
 		model_stops()
 	if stepped%15==0:
@@ -104,6 +111,7 @@ func model_stops() -> void:
 		for source: MeshInstance3D in kit.find_children("*","MeshInstance3D",true,false):
 			models[String(source.name)] = source.mesh
 		kit.free()
+		return
 	for id: int in built.keys():
 		if not is_instance_valid(built[id]):
 			built.erase(id)
@@ -214,36 +222,45 @@ func swap(part: GeometryInstance3D, mat: Material) -> void:
 	part.material_override = mat
 
 
-func see_to(mile: Node3D) -> void:
-	miles[mile.get_instance_id()] = mile
-	for part: GeometryInstance3D in mile.find_children("*","GeometryInstance3D",true,false):
-		if part.name=="OakSavanna":
+var ahead := []	# what stands along the miles just laid, still to be seen to
+
+
+# A mile, one thing on it, and how many of its crowns are already filed.
+func see_to(job: Array) -> void:
+	var mile: Node3D = job[0]
+	var part: GeometryInstance3D = job[1]
+	if part.name=="OakSavanna":
+		if job[2]==0:
 			part.material_override.set_shader_parameter("crowns_from",LEAFY[world.look.fill])
 			note(part,null)
-			var rows: PackedFloat32Array = part.get_meta("crowns",PackedFloat32Array())
-			for i in range(0,rows.size(),5):
-				var p := Vector3(rows[i],rows[i+1],rows[i+2])+mile.global_position
-				var key := Vector2i(floori(p.x/LEAF_CELL),floori(p.z/LEAF_CELL))
-				if not crowns.has(key):
-					crowns[key] = []
-				elif groves.has(key):
-					# The next mile adds to a square already drawn: draw it again.
-					groves[key].queue_free()
-					groves.erase(key)
-				crowns[key].append([mile,p,rows[i+3],rows[i+4]])
-		elif part.name.begins_with("Prairie_"):
-			# The road's own tufts make way where this look grows its grass.
-			var cell_ := String(part.name).split("_")
-			var spot := Vector2(int(cell_[1])*80.+40.-world.relief.depot.x,int(cell_[2])*80.+40.-world.relief.depot.z)
-			if not in_town(spot):
-				note(part,null)
-				part.visible = false
-		elif part.get_parent().name=="Escarpments":
-			swap(part,rock())
-			rough.append(part)
-		elif not part.get_parent().name.contains("Pavement") and (part is MeshInstance3D or part is Label3D):
-			# Sign gantries, bridge rails and girders.
-			wear_down(part)
+		var rows: PackedFloat32Array = part.get_meta("crowns",PackedFloat32Array())
+		var stop := mini(job[2]+1500,rows.size())
+		for i in range(job[2],stop,5):
+			var p := Vector3(rows[i],rows[i+1],rows[i+2])+mile.global_position
+			var key := Vector2i(floori(p.x/LEAF_CELL),floori(p.z/LEAF_CELL))
+			if not crowns.has(key):
+				crowns[key] = []
+			elif groves.has(key):
+				# The next mile adds to a square already drawn: draw it again.
+				groves[key].queue_free()
+				groves.erase(key)
+			crowns[key].append([mile,p,rows[i+3],rows[i+4]])
+		if stop<rows.size():
+			job[2] = stop
+			ahead.push_front(job)
+	elif part.name.begins_with("Prairie_"):
+		# The road's own tufts make way where this look grows its grass.
+		var cell_ := String(part.name).split("_")
+		var spot := Vector2(int(cell_[1])*80.+40.-world.relief.depot.x,int(cell_[2])*80.+40.-world.relief.depot.z)
+		if not in_town(spot):
+			note(part,null)
+			part.visible = false
+	elif part.get_parent().name=="Escarpments":
+		swap(part,rock())
+		rough.append(part)
+	elif not part.get_parent().name.contains("Pavement") and (part is MeshInstance3D or part is Label3D):
+		# Sign gantries, bridge rails and girders.
+		wear_down(part)
 
 
 # Flat paint becomes old paint, in a way that can be taken back.
@@ -391,6 +408,7 @@ func untend() -> void:
 			ribbons[id][0].material_override = ribbons[id][1]
 	ribbons.clear()
 	miles.clear()
+	ahead.clear()
 	crowns.clear()
 	for list: Dictionary in [beds,groves]:
 		for key in list:

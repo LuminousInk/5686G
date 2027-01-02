@@ -91,30 +91,79 @@ func build(relief: Callable, maps: Dictionary, packed: PackedScene, also: Packed
 		block(Transform3D(Basis.IDENTITY,Vector3(122,relief.call(origin.x+122.,origin.z+z),z)),Vector3(1.2,6.4,1.1),Vector3(0,3.,0))
 
 
+const COLS := [-6.9,-5.35,-4.65,-2.3,0.,2.3,4.65,5.35,6.9]
+const STEPS := 260
+
+
 # One ribbon of old tar that lies on the ground all the way round, kerbs in the turns, and a chequered line under the gantry.
 func pave(relief: Callable, maps: Dictionary, burnt_soil: Vector3) -> void:
-	const COLS := [-6.9,-5.35,-4.65,-2.3,0.,2.3,4.65,5.35,6.9]
-	const STEPS := 260
-	var tar := Color(.20,.19,.18)
 	var rows := []
-	var run := 0.
-	var last := Vector2.ZERO
-	for i in STEPS+1:
+	var so_far := {"run":0.,"last":Vector2.ZERO}
+	for from in range(0,STEPS+1,20):
+		later(survey.bind(relief,rows,so_far,from,mini(from+20,STEPS+1)))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for from in range(0,STEPS,40):
+		later(ribbon.bind(st,rows,from,mini(from+40,STEPS)))
+	later(func() -> void:
+		# The line: three rows of squares, painted on.
+		var start: Array = rows[0][0]
+		var next: Array = rows[2][0]
+		for j in 4:
+			for i in 18:
+				if (i+j)%2==0:
+					continue
+				var at := func(u: float, v: float) -> Vector3:
+					var c := lerpf(-4.5,4.5,u)
+					var k := 0
+					while k<COLS.size()-2 and COLS[k+1]<c:
+						k += 1
+					var t: float = (c-COLS[k])/(COLS[k+1]-COLS[k])
+					var e: Vector3 = start[k].lerp(start[k+1],t)
+					return e.lerp(next[k].lerp(next[k+1],t),v*.72)+Vector3.UP*.016
+				var q := [at.call(i/18.,j/4.),at.call((i+1)/18.,j/4.),at.call((i+1)/18.,(j+1)/4.),at.call(i/18.,(j+1)/4.)]
+				for c: int in [0,1,2,0,2,3]:
+					st.set_color(Color(.90,.88,.82))
+					st.set_uv(Vector2(lerpf(-4.5,4.5,(i+float(c==1 or c==2))/18.),j))
+					st.add_vertex(q[c]))
+	later(st.index)
+	later(st.generate_normals)
+	later(func() -> void:
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://world/look/road.gdshader")
+		for pair in [["road","asphalt_a"],["road_n","asphalt_n"],["soil","earth_a"],["soil_n","earth_n"]]:
+			mat.set_shader_parameter(pair[0],maps[pair[1]])
+		mat.set_shader_parameter("grime",preload("res://world/look/maps/grime.png"))
+		mat.set_shader_parameter("road_radius",HALF+.3)
+		mat.set_shader_parameter("burn",burnt_soil)
+		var node := MeshInstance3D.new()
+		node.name = "Track"
+		node.mesh = st.commit()
+		node.material_override = mat
+		node.visibility_range_end = FAR
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(node))
+
+
+func survey(relief: Callable, rows: Array, so_far: Dictionary, from: int, to: int) -> void:
+	for i in range(from,to):
 		var a := TAU*(i%STEPS)/STEPS-PI*.5
 		var mid := RING+Vector2(REACH.x*cos(a),REACH.y*sin(a))
 		var out := Vector2(cos(a)/REACH.x,sin(a)/REACH.y).normalized()
 		if i>0:
-			run += mid.distance_to(last)
-		last = mid
+			so_far.run += mid.distance_to(so_far.last)
+		so_far.last = mid
 		var row := []
 		for c: float in COLS:
 			var p := mid+out*c
 			var y: float = rows[0][0][row.size()].y if i==STEPS else relief.call(origin.x+p.x,origin.z+p.y)+(-.20 if absf(c)>6. else .09)
 			row.append(Vector3(p.x,y,p.y))
-		rows.append([row,run,absf(cos(a))>.72])
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in STEPS:
+		rows.append([row,so_far.run,absf(cos(a))>.72])
+
+
+func ribbon(st: SurfaceTool, rows: Array, from: int, to: int) -> void:
+	var tar := Color(.20,.19,.18)
+	for i in range(from,to):
 		for k in COLS.size()-1:
 			var tone := tar
 			if (k==1 or k==6) and rows[i][2]:
@@ -125,39 +174,3 @@ func pave(relief: Callable, maps: Dictionary, burnt_soil: Vector3) -> void:
 				st.set_color(tone)
 				st.set_uv(Vector2(COLS[c[1]],rows[c[0]][1]))
 				st.add_vertex(rows[c[0]][0][c[1]])
-	# The line: three rows of squares, painted on.
-	var start: Array = rows[0][0]
-	var next: Array = rows[2][0]
-	for j in 4:
-		for i in 18:
-			if (i+j)%2==0:
-				continue
-			var at := func(u: float, v: float) -> Vector3:
-				var c := lerpf(-4.5,4.5,u)
-				var k := 0
-				while k<COLS.size()-2 and COLS[k+1]<c:
-					k += 1
-				var t: float = (c-COLS[k])/(COLS[k+1]-COLS[k])
-				var e: Vector3 = start[k].lerp(start[k+1],t)
-				return e.lerp(next[k].lerp(next[k+1],t),v*.72)+Vector3.UP*.016
-			var q := [at.call(i/18.,j/4.),at.call((i+1)/18.,j/4.),at.call((i+1)/18.,(j+1)/4.),at.call(i/18.,(j+1)/4.)]
-			for c: int in [0,1,2,0,2,3]:
-				st.set_color(Color(.90,.88,.82))
-				st.set_uv(Vector2(lerpf(-4.5,4.5,(i+float(c==1 or c==2))/18.),j))
-				st.add_vertex(q[c])
-	st.index()
-	st.generate_normals()
-	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://world/look/road.gdshader")
-	for pair in [["road","asphalt_a"],["road_n","asphalt_n"],["soil","earth_a"],["soil_n","earth_n"]]:
-		mat.set_shader_parameter(pair[0],maps[pair[1]])
-	mat.set_shader_parameter("grime",preload("res://world/look/maps/grime.png"))
-	mat.set_shader_parameter("road_radius",HALF+.3)
-	mat.set_shader_parameter("burn",burnt_soil)
-	var node := MeshInstance3D.new()
-	node.name = "Track"
-	node.mesh = st.commit()
-	node.material_override = mat
-	node.visibility_range_end = FAR
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(node)
