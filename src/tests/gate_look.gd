@@ -215,6 +215,14 @@ func run() -> void:
 	check(floating==0,"and lie on the ground (%d)" % floating)
 	check(look.dressed.find_children("*","CollisionObject3D",true,false).is_empty(),"and neither can be bumped into")
 	await raiders(look,world,place,open)
+	var afloat := []
+	for d: Array in look.held.daubs:
+		var face := Vector3.BACK.rotated(Vector3.UP,deg_to_rad(d[4]))
+		var spot := place.to_global(Vector3(d[1],0,d[3]))
+		spot.y = world.relief.grade(spot.x-world.position.x,spot.z-world.position.z)+d[2]
+		if space.intersect_ray(PhysicsRayQueryParameters3D.create(spot+face*.5,spot-face*1.3)).is_empty():
+			afloat.append(d.slice(0,5))
+	check(afloat.is_empty(),"no painted mark hangs in the air %s" % [afloat])
 
 	# The weather goes on easing the shared sky, so there is no jump on the way out.
 	var mine: Environment = world.daylight.environment
