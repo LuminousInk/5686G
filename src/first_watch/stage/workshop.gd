@@ -36,6 +36,7 @@ func build(kit: Kit, base) -> void:
 		collision[id] = k.solid(root,Vector3(0,height*.5,0),span,id)
 		k.shadow(root,Vector3.ZERO,1.61,1.61)
 		placard(root,Vector3(0,height-.236,.38),MARKS[id])
+		k.weld(root)
 	for id in PROJECTS:
 		var root: Node3D = camp.station(self,id)
 		var parts := k.pivot(root,"Built")
@@ -49,6 +50,9 @@ func build(kit: Kit, base) -> void:
 			"still": _still(parts)
 			"defense": _wall(parts)
 			"shelter": _berths(parts)
+		# The last piece settles into place when the work is done.
+		k.weld(parts,[fittings[id]])
+		k.weld(tags[id])
 	if camp.game:
 		var world = camp.game.corridor
 		world.sectors.instantiated.connect(_bind)
@@ -88,6 +92,7 @@ func _locker(body: StaticBody3D) -> void:
 		k.block(root,panel+Vector3(-.155*sign_x,.03,.037),Vector3(.036,.211,.06),k.STEEL,.69,.01)
 		k.words(root,panel+Vector3(0,.317,.027),"WATER" if sign_x<0 else "RATIONS",.062)
 	k.lantern(root,Vector3(.207,.9,0),1.1)
+	k.weld(root)
 
 
 func placard(root: Node3D, at: Vector3, text: String, wide := .561) -> void:

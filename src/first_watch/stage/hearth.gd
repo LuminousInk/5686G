@@ -47,6 +47,7 @@ func build(kit: Kit) -> void:
 	fill = k.lamp(self,Vector3(0,1.031,-.224),"ffb568",2.5,5.6)
 	k.solid(self,Vector3(0,.308,0),Vector3(.804,.616,.804),"fire")
 	kettle()
+	k.weld(self)
 	set_process(true)
 
 
