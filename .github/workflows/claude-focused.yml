@@ -33,6 +33,7 @@ jobs:
           - {name: wattz-look, script: 'gate_look', watch: '0', touch: '', args: '', place: 'wattz'}
           - {name: river-look, script: 'gate_look', watch: '0', touch: '', args: '', place: 'river_walk'}
           - {name: country-look, script: 'country_look', watch: '0', touch: '', args: '', place: ''}
+          - {name: originals-look, script: 'look_keeps_originals', watch: '0', touch: '', args: '', place: ''}
           - {name: top-line, script: 'top_line_clear', watch: '0', touch: '1', args: ''}
           - {name: touch-watch, script: 'touch_play', watch: '1', touch: '1', args: ''}
     name: ${{ matrix.name }}
