@@ -67,6 +67,7 @@ func build(site, parent: Node3D, cell: int, span: float) -> void:
 				stone(p,r,r*rng.randf_range(.25,.59),false)
 				p += Vector3(rng.randf_range(-r,r),0,rng.randf_range(-r,r))*1.7
 				r *= .59
+	preload("res://world/regional_scrub.gd").talus(self,cell,span)
 	if faces.is_empty():
 		return
 	var body := StaticBody3D.new()

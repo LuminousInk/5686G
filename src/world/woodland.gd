@@ -61,6 +61,7 @@ func build(site, parent: Node3D, cell: int, span: float) -> void:
 			plant(p,rng.randf_range(.9,2.8),false)
 		else:
 			bunchgrass(p,offset,detail)
+	preload("res://world/regional_scrub.gd").scatter(self,parent,cell,span)
 	var wood := MeshInstance3D.new()
 	wood.name = "OakSavanna"
 	wood.mesh = mesh.commit()

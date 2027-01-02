@@ -80,6 +80,8 @@ const GROUND := """
 	vec2 earth_n = texture(_texture_array_normal,vec3(earth_uv,0.)).rg*2.-1.;
 	float flakes = clamp(.5+.73*(grit.b-.25)+.58*(clay.r-.28),0.,1.);
 	float grass_line = basin*.45+seams*.37+prairie*.13+.12*strata_mask;
+	__PASTURE__
+	grass_line += .075*pasture.x+.03*pasture.y;
 	float tuft = smoothstep(.39,.59,grass_line-slope*1.6+near_mask*(turf.g-.32)*.35);
 	vec3 clay_pan = mix(vec3(.105,.051,.034),vec3(.253,.137,.067),strata_mask);
 	clay_pan = mix(clay_pan,vec3(.083,.060,.042),.56*prairie*(1.-salt));
@@ -87,6 +89,8 @@ const GROUND := """
 	vec3 earth_detail = earth*vec3(1.76,3.03,7.15);
 	clay_pan *= mix(vec3(1.),(.50+grit.r*.46+clay.g*.72)*mix(vec3(1.),earth_detail,.54),near_mask);
 	grass_pan *= mix(vec3(1.),.32+turf*vec3(1.95,2.1,5.35),near_mask);
+	clay_pan = mix(clay_pan,clay_pan*vec3(.64,.76,.91),pasture.x);
+	grass_pan *= 1.+.11*max(pasture.x,pasture.y);
 	vec3 soil = mix(clay_pan,grass_pan,tuft);
 
 	// Sedimentary beds of unequal thickness. Project the same Rock023
@@ -129,6 +133,9 @@ const GROUND := """
 	float fill = smoothstep(.012,.076,tx_hollow)*(1.-breakline);
 	chalk = max(chalk,bare)*(1.-.78*fill);
 	chalk = smoothstep(.09,.88,chalk+near_mask*(stone.g-.27)*.77);
+	chalk *= 1.-.84*pasture.x;
+	chalk = mix(chalk,smoothstep(.029,.109,slope)*smoothstep(.19,.62,seams),pasture.y);
+	shelf = mix(shelf,shelf*vec3(.99,1.08,1.23),pasture.y);
 	soil = mix(soil,shelf,chalk);
 
 	vec2 river = pos.y>__DIVIDE__ ? __SOUTH__ : __NORTH__;
@@ -169,4 +176,5 @@ static func ground(profile) -> String:
 				(1.-smoothstep(60.,85.,abs(pos.y-(%f)))));
 			""" % [pool.y,pool.y+10.,center.x-profile.depot.x+pool.x,
 				center.y+profile.WATER_Y-profile.depot.y,center.z-profile.depot.z]
-	return GROUND.replace("__POOLS__",pools)
+	var pasture := preload("res://world/regional_relief.gd").surface(profile)
+	return GROUND.replace("__POOLS__",pools).replace("__PASTURE__",pasture)
