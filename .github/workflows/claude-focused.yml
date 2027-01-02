@@ -1,0 +1,42 @@
+name: Claude focused native checks
+on:
+  push:
+    branches: ['review/claude-**']
+permissions:
+  contents: read
+jobs:
+  picture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: phone, method: gl_compatibility, driver: opengl3, touch: '1', base: ''}
+          - {name: phone-base, method: gl_compatibility, driver: opengl3, touch: '1', base: '1'}
+          - {name: desktop, method: forward_plus, driver: vulkan, touch: '', base: ''}
+          - {name: desktop-base, method: forward_plus, driver: vulkan, touch: '', base: '1'}
+    name: ${{ matrix.name }}
+    env:
+      LP_NUM_THREADS: '4'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, filter: 'blob:none'}
+      - if: matrix.base
+        run: git checkout origin/main -- src/first_watch
+      - name: Official Godot 4.6.3 and software graphics
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xauth mesa-vulkan-drivers libvulkan1 libgl1-mesa-dri fonts-dejavu-core >/dev/null
+      - run: timeout 900s godot --headless --path src --import 2>&1 | tail -3
+      - name: Count
+        run: |
+          set -o pipefail
+          export XDG_DATA_HOME="$(mktemp -d)" VK_DRIVER_FILES="$(ls /usr/share/vulkan/icd.d/lvp*.json | head -1)" LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_TOUCH=${{ matrix.touch }}
+          timeout 65m xvfb-run -a -s "-screen 0 640x360x24" godot --path src --resolution 640x360 --audio-driver Dummy --rendering-method ${{ matrix.method }} --rendering-driver ${{ matrix.driver }} -s "$PWD/tools/ab/spawn_cost.gd" 2>&1 | tee "$RUNNER_TEMP/run.log"
