@@ -158,6 +158,9 @@ func show_fire() -> void:
 			copy += " The still refills our water."
 		options.sleep = "Review the next watch"
 	if state.first_night():
+		if game.director.first_watch_defense_due():
+			copy += "\nDeacon heard ghouls outside the gate. Defend it when ready, or leave the watch until dawn."
+			options.defend = "Defend the gate (3 ghouls)"
 		options.routes = "See all leads    /    %d of 6 heard" % state.heard.size()
 	options.trade = "Trade supplies"
 	options.back = "Keep exploring"
@@ -249,6 +252,11 @@ func decide(id: String) -> void:
 	match id:
 		"fix": fix(choice)
 		"sleep": night()
+		"defend":
+			# Close the dispatch before the normal bell's readiness check.
+			w.back_out()
+			if not game.director.ring():
+				w.notice("Gate watch not ready. Keep your weapon loaded and stay in the yard.")
 		"dawn": dawn()
 		"trade": trade()
 		"routes": w.open_record(1)
