@@ -17,7 +17,7 @@ static func draw_compact(desk, pixels: Vector2) -> void:
 	desk.draw_texture_rect_region(texture,picture,Rect2((tex-crop)*.5,crop))
 	desk.draw_rect(Rect2(pane.position,Vector2(pane.size.x,52)),Color("10191bcc"))
 	desk.label(pane.position.x+10,25,"LONE STAR",19,desk.GOLD)
-	desk.label(pane.position.x+10,44,"NIGHT MAIL / %d OF 5"%desk.mail.count() if desk.mail else ("CAMPAIGN  /  FREE EXPLORE" if desk.campaign_entry() else "SELECT A DESTINATION"),12,desk.MILK)
+	desk.label(pane.position.x+10,44,"CAMPAIGN  /  FREE EXPLORE" if desk.campaign_entry() else "SELECT A DESTINATION",12,desk.MILK)
 	var y := picture.end.y+22
 	desk.label(pane.position.x+10,y,stop[2],13,desk.GOLD)
 	desk.label(pane.position.x+10,y+24,stop[3],19)
@@ -25,7 +25,7 @@ static func draw_compact(desk, pixels: Vector2) -> void:
 	desk.draw_multiline_string(desk.NORMAL,Vector2(pane.position.x+10,y+44),stop[4],
 		HORIZONTAL_ALIGNMENT_LEFT,width,14,2,desk.MILK)
 	desk.draw_multiline_string(desk.NORMAL,Vector2(pane.position.x+10,y+80),
-		stop[5] if desk.selected==0 else "Find the amber courier lamp. Press E to read.",
+		desk.tip(),
 		HORIZONTAL_ALIGNMENT_LEFT,width,14,2,desk.MILK)
 	for i in desk.STOPS.size():
 		var rect: Rect2 = g.rows[i]
@@ -35,11 +35,9 @@ static func draw_compact(desk, pixels: Vector2) -> void:
 		var mid := rect.get_center().y+5
 		desk.label(rect.position.x+9,mid,"%02d"%(i+1),13,desk.INK if active else desk.DIM)
 		desk.label(rect.position.x+35,mid,desk.display_stop(i)[1],16,desk.INK if active else desk.MILK)
-		if i>0 and desk.mail and desk.mail.recovered("river_walk" if i==3 else desk.STOPS[i][0]):
-			desk.star(Vector2(rect.end.x-17,rect.get_center().y),7,desk.INK if active else desk.GOLD)
-	if desk.running:
-		draw_compact_button(desk,g.resume,"Resume",desk.hover==-1)
-	var quit_rect: Rect2 = g.quit_running if desk.running else g.quit_initial
+	if desk.can_leave():
+		draw_compact_button(desk,g.resume,"Resume" if desk.running else "Back",desk.hover==-1)
+	var quit_rect: Rect2 = g.quit_running if desk.can_leave() else g.quit_initial
 	draw_compact_button(desk,quit_rect,"Quit now?" if desk.confirming else "Quit",desk.hover==-2)
 	if desk.hint:
 		var banner := Rect2(pane.position,Vector2(pane.size.x,58))
@@ -72,8 +70,6 @@ static func draw_portrait(desk, pixels: Vector2) -> void:
 		var mid := rect.get_center().y+5
 		desk.label(rect.position.x+9,mid,"%02d"%(i+1),13,desk.INK if active else desk.DIM)
 		desk.label(rect.position.x+35,mid,desk.display_stop(i)[1],16,desk.INK if active else desk.MILK)
-		if i>0 and desk.mail and desk.mail.recovered("river_walk" if i==3 else desk.STOPS[i][0]):
-			desk.star(Vector2(rect.end.x-17,rect.get_center().y),7,desk.INK if active else desk.GOLD)
 	# Informational photo/text are optional on short screens; all six
 	# travel rows and both existing footer actions always retain their size.
 	if pane.size.y>=48.0:
@@ -92,14 +88,14 @@ static func draw_portrait(desk, pixels: Vector2) -> void:
 		if pane.end.y-y>=78.0:
 			desk.draw_multiline_string(desk.NORMAL,Vector2(pane.position.x+8,y+55),stop[4],HORIZONTAL_ALIGNMENT_LEFT,pane.size.x-16,14,2,desk.MILK)
 		if pane.end.y-y>=110.0:
-			desk.draw_multiline_string(desk.NORMAL,Vector2(pane.position.x+8,y+88),stop[5] if desk.selected==0 else "Find the amber courier lamp. Press E to read.",HORIZONTAL_ALIGNMENT_LEFT,pane.size.x-16,14,2,desk.MILK)
+			desk.draw_multiline_string(desk.NORMAL,Vector2(pane.position.x+8,y+88),desk.tip(),HORIZONTAL_ALIGNMENT_LEFT,pane.size.x-16,14,2,desk.MILK)
 		if desk.hint:
 			var banner:=Rect2(pane.position,Vector2(pane.size.x,minf(58.0,pane.size.y)))
 			desk.draw_rect(banner,desk.INK)
 			desk.draw_multiline_string(desk.HEAVY,pane.position+Vector2(8,19),desk.hint,HORIZONTAL_ALIGNMENT_LEFT,pane.size.x-16,13,2,desk.GOLD)
-	if desk.running:
-		draw_compact_button(desk,g.resume,"Resume",desk.hover==-1)
-	var quit_rect:Rect2=g.quit_running if desk.running else g.quit_initial
+	if desk.can_leave():
+		draw_compact_button(desk,g.resume,"Resume" if desk.running else "Back",desk.hover==-1)
+	var quit_rect:Rect2=g.quit_running if desk.can_leave() else g.quit_initial
 	draw_compact_button(desk,quit_rect,"Quit now?" if desk.confirming else "Quit",desk.hover==-2)
 
 

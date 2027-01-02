@@ -10,7 +10,7 @@ const LANDINGS := [[-3,.08,11],[-53,0,-52],[54.5,0,-16],[-43,0,28],[-5,0,43],[90
 const IDS := ["","capitol","mission","river_walk","stockyards","dealey"]
 var menu := preload("res://beta/desk.gd").new()
 var game
-var mail := preload("res://beta/dispatch.gd").new()
+var stops := preload("res://beta/stops.gd").new()
 var guide := preload("res://beta/compass.gd").new()
 var wind
 var engine
@@ -90,16 +90,15 @@ func _ready():
 	layer.add_child(class_picker)
 	class_picker.setup()
 	class_picker.chosen.connect(choose_class)
-	add_child(mail)
-	mail.add_child(mail.chime)
-	layer.add_child(mail.ledger)
-	mail.ledger.mail=mail
+	add_child(stops)
 	menu.picked.connect(request_destination)
 	menu.back.connect(resume)
 	menu.resumed.connect(func():
 		continuing = true
 		launch(0))
 	menu.quit_requested.connect(shutdown)
+	if menu.LOADING.touch_loading():
+		get_tree().quit_on_go_back = false
 	auto_quit = get_tree().auto_accept_quit
 	get_tree().auto_accept_quit = false
 	get_window().close_requested.connect(shutdown)
@@ -120,6 +119,16 @@ func _ready():
 		check.run.call_deferred(self,"--beta-capture" in args)
 	elif not beta_demo_mode:
 		launch.call_deferred(0)
+
+
+# Android Back is Escape on the title and travel desk. Front takes over in play.
+func _notification(what: int) -> void:
+	if what==NOTIFICATION_WM_GO_BACK_REQUEST and not is_instance_valid(game):
+		var event := InputEventKey.new()
+		event.keycode = KEY_ESCAPE
+		event.physical_keycode = KEY_ESCAPE
+		event.pressed = true
+		get_viewport().push_input(event)
 
 
 func voice(id, loop):
@@ -221,22 +230,7 @@ func _input(event):
 		if game.news.take(event):
 			get_viewport().set_input_as_handled()
 		return
-	if mail.mail_open:
-		get_viewport().set_input_as_handled()
-		if key in [KEY_LEFT,KEY_RIGHT]:
-			mail.ledger.show_file(mail.ledger.page+(-1 if key==KEY_LEFT else 1))
-			tick.play()
-		elif key in [KEY_ESCAPE,KEY_E,KEY_ENTER,KEY_F3]:
-			mail.close_mail()
-		return
 	if not game or (game.shell and game.shell.opened()) or (game.front and not game.front.state.is_empty()) or game.modal or game.overview.visible or game.corridor.atlas.visible or game.car.bay.screen or game.pad.tab>=0 or game.armory.active or LimboConsole.is_open():
-		return
-	if key==KEY_F3 and not game.car.driving and game.hp>0:
-		get_viewport().set_input_as_handled()
-		mail.ledger.show_file(mail.ledger.page)
-		return
-	if key==KEY_E and mail.read_mail():
-		get_viewport().set_input_as_handled()
 		return
 	if not beta_demo_mode and key in [KEY_F1,KEY_ESCAPE]:
 		return
@@ -261,7 +255,7 @@ func pause():
 	guide.hide()
 	menu.opened=true
 	get_viewport().disable_3d=true
-	menu.hint="WASD  Move    E  Use    R  Reload    H  Eat    B  Build    N  Atlas"
+	menu.hint="" if Front.touch else "WASD  Move    E  Use    R  Reload    H  Eat    B  Build    N  Atlas"
 	menu.queue_redraw()
 
 
@@ -315,9 +309,9 @@ func launch(index):
 	if menu.loading:
 		return
 	if game and (game.car.driving or game.yard.defense.active or game.hp<=0):
-		menu.hint="Resume and exit the truck with E." if game.car.driving else "Finish the raid before traveling."
+		menu.hint=("Resume, then tap EXIT to leave the truck." if Front.touch else "Resume and exit the truck with E.") if game.car.driving else "Finish the raid before traveling."
 		if game.hp<=0:
-			menu.hint="Resume and press F9 to reload or restart."
+			menu.hint="Resume to reload or restart." if Front.touch else "Resume and press F9 to reload or restart."
 		menu.queue_redraw()
 		return
 	if startup:
@@ -368,9 +362,7 @@ func launch(index):
 		scene.lighting.exposure.auto_exposure_scale=.87
 		game=session
 		guide.game=game
-		guide.mail=mail
-		mail.setup(game)
-		menu.mail=mail
+		stops.setup(game)
 		Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	if not menu.running:
 		game.get_parent().set_meta("campaign_opening",opening or (continuing and not first_watch_pending))
@@ -425,7 +417,11 @@ func launch(index):
 		continuing = false
 		game.notify(menu.front_page.welcome(game))
 	else:
-		game.notify("E   Interact     •     B   Build     •     V   Start raid" if not index else menu.STOPS[index][1]+"    /    F1   Travel")
+		var place: String = menu.STOPS[index][1]
+		if Front.touch:
+			game.notify(place)
+		else:
+			game.notify("E   Interact     •     B   Build     •     V   Start raid" if not index else place+"    /    F1   Travel")
 
 
 func halt(reason: String):

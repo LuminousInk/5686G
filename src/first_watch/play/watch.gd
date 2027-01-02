@@ -143,7 +143,7 @@ func back_out() -> void:
 
 
 func visibility() -> void:
-	var covered: bool = busy() or host.menu.opened or host.mail.mail_open
+	var covered: bool = busy() or host.menu.opened
 	var old := legacy()
 	var night: bool = game.convoy.day==1
 	var defending: bool = night and game.yard.defense.active and game.director.label=="raid_prologue"

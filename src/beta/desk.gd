@@ -24,7 +24,6 @@ const DIM = Color("a7b5ac")
 const HEAVY = preload("res://addons/phantom_camera/fonts/Nunito-Black.ttf")
 const NORMAL = preload("res://addons/phantom_camera/fonts/Nunito-Regular.ttf")
 var images := []
-var mail
 var selected := 0
 var opened := true
 var running := false
@@ -76,6 +75,26 @@ func campaign_entry() -> bool:
 	return not running and not loading
 
 
+# From the title a phone has no Escape key, so the desk needs its own way back.
+func can_leave() -> bool:
+	return running or (exploring and LOADING.touch_loading())
+
+
+func leave_caption() -> String:
+	var words := "Resume" if running else "Back to title"
+	return words if LOADING.touch_loading() else "[ ESC ]   "+words
+
+
+# What to look for at the chosen stop, naming only controls this player has.
+func tip() -> String:
+	var touch: bool = LOADING.touch_loading()
+	if touch and selected==0 and not campaign_entry():
+		return "Tap BELL to start a raid when you're ready."
+	if touch and selected==1:
+		return "Look for the star through the shadows."
+	return display_stop(selected)[5]
+
+
 func display_stop(i: int) -> Array:
 	return LOADING.display_stop(STOPS,i,campaign_entry())
 
@@ -84,8 +103,8 @@ func _draw():
 	if not opened:
 		if Front.touch or in_story:
 			return
-		draw_rect(Rect2(20,16,376,28),Color("0d171acc"))
-		label(31,36,"F1   /   TRAVEL       F2   /   TRACK       F3   /   MAIL",14,GOLD)
+		draw_rect(Rect2(20,16,252,28),Color("0d171acc"))
+		label(31,36,"F1   /   TRAVEL       F2   /   TRACK",14,GOLD)
 		return
 	if campaign_entry() and not exploring:
 		front_page.draw()
@@ -115,15 +134,13 @@ func _draw():
 	label(38,141,"LONE STAR",65)
 	label(46,179,"TEXAS    /    FIELD EDITION     +     BETA",15,DIM)
 	draw_line(Vector2(46,203),Vector2(378,203),Color("415051"))
-	label(46,237,"NIGHT MAIL     /     %d OF 5 FOUND"%mail.count() if mail else ("CAMPAIGN  /  FREE EXPLORE" if campaign_entry() else "SELECT A DESTINATION"),15,GOLD)
+	label(46,237,"CAMPAIGN  /  FREE EXPLORE" if campaign_entry() else "SELECT A DESTINATION",15,GOLD)
 	for i in STOPS.size():
 		var y := 254+49*i
 		if selected == i:
 			draw_rect(Rect2(35,y,352,45),GOLD)
 		label(48,y+29,"0%d" % (i+1),15,INK if selected==i else DIM)
 		label(93,y+30,display_stop(i)[1],21,INK if selected==i else MILK)
-		if i>0 and mail and mail.recovered("river_walk" if i==3 else STOPS[i][0]):
-			star(Vector2(321,y+22),9,INK if selected==i else GOLD)
 		if selected == i:
 			label(353,y+29,">",20,INK)
 	if loading:
@@ -133,17 +150,20 @@ func _draw():
 			draw_set_transform(Vector2.ZERO)
 			LOADING.draw_cancel_target(self)
 		return
-	if running:
-		label(46,610,"[ ESC ]   Resume",18,GOLD if hover==-1 else MILK)
-	label(281 if running else 46,610,"Quit now?" if confirming else "Quit",18,GOLD if hover==-2 else DIM)
+	if can_leave():
+		label(46,610,leave_caption(),18,GOLD if hover==-1 else MILK)
+	label(281 if can_leave() else 46,610,"Quit now?" if confirming else "Quit",18,GOLD if hover==-2 else DIM)
 	draw_rect(Rect2(471,465,40,3),GOLD)
 	label(472,499,"0%d    /    %s" % [selected+1,stop[2]],17,GOLD)
 	label(470,555,stop[3],46)
 	label(473,592,stop[4],21,MILK,NORMAL)
-	label(473,620,stop[5] if selected==0 else "Look for the amber courier lamp. Press E to read.",21,MILK,NORMAL)
+	label(473,620,tip(),21,MILK,NORMAL)
 	draw_rect(Rect2(0,660,1280,60),Color("091013"))
-	label(45,697,"ENTER   Travel        W / S   Browse        F11   Fullscreen        F4   Sound "+("off" if muted else "on"),17)
-	label(849,697,"ON FOOT     /     F5   Save      F9   Load",17,GOLD)
+	if LOADING.touch_loading():
+		label(45,697,"Tap a destination to travel",17)
+	else:
+		label(45,697,"ENTER   Travel        W / S   Browse        F11   Fullscreen        F4   Sound "+("off" if muted else "on"),17)
+		label(849,697,"ON FOOT     /     F5   Save      F9   Load",17,GOLD)
 	if hint:
 		draw_rect(Rect2(427,0,853,72),INK)
 		label(471,44,hint,20,GOLD)
@@ -181,7 +201,7 @@ func draw_transit(stop):
 	meter(320,"SECTORS     /     %d objects queued"%entries,sector_count,stage=="Preparing route")
 	meter(390,"CITY BLOCKS",block_count,planning)
 	label(524,470,"Cancelling travel" if cancelled else stage,21,MILK,NORMAL)
-	if not returning and not cancelled:
+	if not returning and not cancelled and not LOADING.touch_loading():
 		label(524,514,"[ ESC ]   Cancel travel",17,GOLD)
 
 
@@ -194,16 +214,16 @@ func cancel_target() -> Rect2:
 func pointer_row(point: Vector2) -> int:
 	var row := -10
 	if TOUCH_GEOMETRY.window_metrics(self).compact:
-		row=TOUCH_GEOMETRY.pointer_row(self,point,running)
+		row=TOUCH_GEOMETRY.pointer_row(self,point,can_leave())
 	else:
 		var pos: Vector2 = (point-(size-Vector2(1280,720)*ratio())*.5)/ratio()
 		if pos.x>=35 and pos.x<387:
 			if pos.y>=254 and pos.y<548:
 				row = int((pos.y-254)/49)
 			elif pos.y>=583 and pos.y<623:
-				if running and pos.x<206:
+				if can_leave() and pos.x<206:
 					row=-1
-				var left := 281 if running else 46
+				var left := 281 if can_leave() else 46
 				if pos.x>=left-8 and pos.x<left+(101 if confirming else 53):
 					row=-2
 	return row
@@ -224,6 +244,7 @@ func pointer_activate(row: int) -> void:
 	if row>=0:
 		picked.emit(row)
 	elif row==-1:
+		exploring = false
 		back.emit()
 	elif row==-2:
 		if running and not confirming:
