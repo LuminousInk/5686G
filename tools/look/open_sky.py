@@ -11,7 +11,7 @@ from PIL import Image
 OUT = sys.argv[1]
 W = int(sys.argv[2])
 # "foul": dust in the air, a low sun and a heavy broken deck. "late": the same hour with less dust, so blue shows through.
-# Default: a clear dry afternoon.
+# "front": behind a cold front, when the air is clean and the light is steel. Default: a clear dry afternoon.
 MOOD = sys.argv[3] if len(sys.argv) > 3 else ""
 FOUL = MOOD in ("foul", "late")
 H = int(round(W / 360 * 94))
@@ -296,6 +296,9 @@ if __name__ == "__main__":
             img = (img * .2 + murk * .8) * .72 * np.clip(l / .11, .35, 1.6) ** .45
         else:
             img = (img * .62 + murk * .38) * np.clip(l / .11, .4, 1.5) ** .22
+    if MOOD == "front":
+        l = (img @ np.array([.25, .55, .20]))[..., None]
+        img = (img * .34 + l * np.array([.95, 1.0, 1.07]) * .66) * np.clip(l / .10, .30, 1.3) ** .40 * .80
     np.save(OUT + ".npy", img.astype(np.float16))
     v = np.log2(1 + 16 * np.maximum(img, 0)) / 5.6
     v = v * 255

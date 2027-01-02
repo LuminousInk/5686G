@@ -18,6 +18,7 @@ var glows := []	# light with no flame of its own: x, z, height, reach, strength
 var smoke := []	# far columns: x, z, width, height
 var rust := 1.
 var streaks := 0.	# rain and smoke down tall concrete
+var upkeep := 0.	# how well paint is looked after
 var ruddy := 1.	# how bright fresh rust is
 var stone := "plaster"	# the map its stones are cut from
 var stone_metres := 1.11
@@ -39,6 +40,7 @@ func build(relief: Callable, maps: Dictionary, packed: PackedScene, also: Packed
 	for mat in [scrap,wreck]:
 		mat.set_shader_parameter("ruddy",ruddy)
 		mat.set_shader_parameter("streaks",streaks)
+		mat.set_shader_parameter("upkeep",upkeep)
 	var ground := func(x: float, z: float) -> float: return relief.call(origin.x+x,origin.z+z)
 	scrap.set_shader_parameter("floor_y",ground.call(level.x,level.y))
 	wreck.set_shader_parameter("floor_y",ground.call(level.x,level.y))
@@ -129,10 +131,7 @@ func stand_for(id: String, packed: PackedScene, slot: Node3D, near: float, far :
 		part.visibility_range_begin = near
 		part.visibility_range_begin_margin = 0.
 	if not meshes.has(id):
-		var kit: Node = packed.instantiate()
-		for source: MeshInstance3D in kit.find_children("*","MeshInstance3D",true,false):
-			meshes[String(source.name)] = source.mesh
-		kit.free()
+		learn(packed)
 	var node := MeshInstance3D.new()
 	node.name = id
 	node.mesh = meshes[id]
@@ -143,6 +142,13 @@ func stand_for(id: String, packed: PackedScene, slot: Node3D, near: float, far :
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node,true)
 	node.global_transform = slot.global_transform.orthonormalized()*Transform3D(Basis(Vector3.UP,deg_to_rad(turn)),Vector3.ZERO)
+
+
+func learn(packed: PackedScene) -> void:
+	var kit: Node = packed.instantiate()
+	for source: MeshInstance3D in kit.find_children("*","MeshInstance3D",true,false):
+		meshes[String(source.name)] = source.mesh
+	kit.free()
 
 
 func block(at: Transform3D, size: Vector3, middle: Vector3) -> void:

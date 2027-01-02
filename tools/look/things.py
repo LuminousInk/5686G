@@ -586,6 +586,236 @@ def parts_sign(seed, w, h, d):
     return p
 
 
+# ---- the exchange and the roadside at Waco
+
+def container(seed, w, h, d, tone="6f3f2c"):
+    """A freight box lying along z: corrugated sides, corner posts, doors with their bars at +z."""
+    p = Piece(seed)
+    r = p.rng
+    a, b = w / 2, d / 2
+    n = int(d / .28)
+    for s in (-1, 1):
+        V, F, T = [], [], []
+        for i in range(n * 4 + 1):
+            z = -b + .1 + (d - .2) * i / (n * 4); x = s * (a - .03 - (.045 if i % 4 in (1, 2) else 0))
+            for y in (.14, h - .12):
+                V.append([x, y, z]); T.append([y, z])
+        for i in range(n * 4):
+            k = i * 2; F += [[k, k + 1, k + 3], [k, k + 3, k + 2]]
+        p.add(V, F, T, tone, PAINT)
+        for y in (.0, h - .13):
+            box(p, .09, .13, d, tone, PAINT, (s * (a - .045), y, 0), None, .01)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            box(p, .14, h, .14, tone, PAINT, (sx * (a - .07), 0, sz * (b - .07)), None, .012)
+            for y in (0, h - .12):
+                box(p, .17, .12, .17, "4b3a30", IRON, (sx * (a - .085), y, sz * (b - .085)), None, .01)
+    box(p, w - .1, .05, d - .1, tone, PAINT, (0, h - .07, 0)); box(p, w - .1, .08, d - .1, "3b3027", WOOD, (0, .06, 0))
+    for z in (-b + .05, b - .06):
+        box(p, w - .24, h - .24, .04, tone, PAINT, (0, .12, z))
+    for y in (0, h - .12):
+        box(p, w, .12, .10, tone, PAINT, (0, y, b - .05), None, .01)
+    for x in (-.32, -.13, .13, .32):
+        x *= w
+        p.tube([(x, .10, b - .018), (x, h - .10, b - .018)], .016, STEEL, IRON, 7)
+        for y in (.25, .5, .78):
+            box(p, .09, .05, .03, STEEL, IRON, (x, y * h, b - .03), None, .004)
+        box(p, .05, .05, .02, STEEL, IRON, (x + .05, h * .38, b - .012)); p.tube([(x, h * .40, b - .012), (x + .22 * (1 if x < 0 else -1), h * .40, b - .010)], .011, STEEL, IRON, 5)
+    box(p, .012, h - .26, .012, "1a1816", RUBBER, (0, .13, b - .036))
+    return p
+
+
+def railcar(seed, w, h, d):
+    """A passenger coach off its wheels' last mile, along z: fluted sides, a clerestory, glass out, one end torn."""
+    p = Piece(seed)
+    r = p.rng
+    a, b = w / 2 - .12, d / 2 - .25
+    floor, sill, head, eave = 1.15, 2.05, 3.0, 3.35
+    G, C = "49594d", "a39c86"
+    nw = 11
+    step = (2 * b - 2.4) / nw
+    for s in (-1, 1):
+        x = s * a
+        box(p, .07, sill - floor, 2 * b, G, PAINT, (x, floor, 0), None, .01); box(p, .07, eave - head, 2 * b, G, PAINT, (x, head, 0), None, .01)
+        for k in range(7):
+            p.tube([(x + s * .035, floor + .10 + k * .11, -b + .1), (x + s * .035, floor + .10 + k * .11, b - .1)], .018, G, PAINT, 5)
+        box(p, .05, .10, 2 * b, C, PAINT, (x + s * .025, sill - .05, 0), None, .01)
+        for i in range(nw + 1):
+            z = -b + 1.2 + i * step
+            box(p, .08, head - sill, .34 if i % 3 else .6, G, PAINT, (x, sill, z), None, .01)
+            if i < nw:
+                m = z + step / 2
+                if r.random() < .30:
+                    box(p, .03, .62 + r.random() * .3, step - .3, "6b563a", WOOD, (x + s * .05, sill + .02, m), rot(X, r.normal() * .05))
+                elif r.random() < .5:
+                    q = np.array([[x, sill, m - .3], [x, sill, m + .5], [x, sill + .45, m + .4], [x, sill + .1, m - .1]]); p.add(q, [[0, 1, 2], [0, 2, 3]], q[:, [2, 1]], "6a7a76", PAINT)
+        box(p, .09, head - sill, 1.2, G, PAINT, (x, sill, s * (b - .6)), None, .01)
+    box(p, 2 * a, .16, 2 * b, "3b3027", WOOD, (0, floor - .1, 0)); box(p, 2 * a - .1, sill, .03, "15130f", RUBBER, (0, floor + .05, 0)); box(p, .5, .42, 2 * b - .4, "3b3430", IRON, (0, floor - .5, 0), None, .03)
+    # roof: rolled sides and a raised middle
+    prof = [(-a - .05, eave - .02), (-a + .02, eave + .18), (-a + .30, eave + .46), (-.72, eave + .66), (-.70, eave + .98), (-.45, eave + 1.10), (.45, eave + 1.10), (.70, eave + .98), (.72, eave + .66), (a - .30, eave + .46), (a - .02, eave + .18), (a + .05, eave - .02)]
+    for (x0, y0), (x1, y1) in zip(prof[:-1], prof[1:]):
+        m = 24
+        V, F, T = [], [], []
+        for i in range(m + 1):
+            z = -b - .1 + (2 * b + .2) * i / m
+            e = .0 if i not in (0, m) else r.normal() * .03
+            V += [[x0, min(y0 + e, h), z], [x1, min(y1 + e, h), z]]; T += [[z, 0], [z, math.hypot(x1 - x0, y1 - y0)]]
+        for i in range(m):
+            if r.random() < .05:
+                continue
+            k = i * 2; F += [[k, k + 1, k + 3], [k, k + 3, k + 2]]
+        p.add(V, F, T, "5a5148", PAINT)
+    for i in range(9):
+        box(p, .36, .10, .36, "4b4742", IRON, (0, min(eave + 1.06, h - .12), -b + 1.4 + i * 2.2), None, .03)
+    # ends: bulkhead, door, buffers, a folded gangway
+    for s in (-1, 1):
+        z = s * b
+        for x0 in (-1, 1):
+            box(p, a - .5, eave - floor, .07, G, PAINT, (x0 * (a + .5) / 2, floor, z), None, .01)
+        box(p, 1.0, .45, .07, G, PAINT, (0, eave - .45, z)); box(p, 2 * a - .25, .24, .05, G, PAINT, (0, eave, z - s * .02)); box(p, 2 * a - .95, .46, .05, G, PAINT, (0, eave + .2, z - s * .02)); box(p, 1.3, 1.02, .05, G, PAINT, (0, eave, z - s * .02))
+        for x0 in (-.56, .56):
+            box(p, .14, eave - floor - .2, .16, "1f1c19", RUBBER, (x0, floor, z + s * .06), None, .03)
+        box(p, .4, .3, .25, "3b3430", IRON, (0, floor - .42, z + s * .10), None, .03)
+        for x0 in (-1, 1):
+            for k in range(3):
+                box(p, .6, .05, .26, "4b3a30", IRON, (x0 * (a - .35), .35 + k * .30, s * (b - .25 - k * .05)))
+            for x1 in (-.3, .3):
+                box(p, .03, .85, .05, "4b3a30", IRON, (x0 * (a - .35) + x1, .33, s * (b - .30)))
+    # trucks
+    for z0 in (-b * .68, b * .68):
+        for sx in (-1, 1):
+            box(p, .12, .34, 2.7, "3b3430", IRON, (sx * .86, .36, z0), None, .04)
+            for z in (-.95, .95):
+                p.lathe([(0, -.07), (.40, -.07), (.43, -.02), (.50, .02), (.50, .05), (.38, .05), (.34, .02), (0, .03)], "4b3a30", IRON, 24, (sx * .74, .50, z0 + z), rot(Z, sx * math.pi / 2))
+                box(p, .14, .26, .26, "4b4742", IRON, (sx * .93, .38, z0 + z), None, .04)
+            for z in (-.25, .25):
+                for k in range(5):
+                    p.lathe([(.07, 0), (.10, .025), (.07, .05)], "4b4742", IRON, 10, (sx * .88, .40 + k * .07, z0 + z))
+        for z in (-.95, .95):
+            p.tube([(-.74, .50, z0 + z), (.74, .50, z0 + z)], .06, "4b3a30", IRON, 8)
+    for z0, L in ((-1.6, 1.6), (1.4, 2.2)):
+        box(p, 1.5, .5, L, "3b3430", PAINT, (0, .45, z0), None, .05)
+    return p
+
+
+def cooler(seed, w, h, d, tone="7a2f24"):
+    """An upright drinks cooler with its shelves behind a frame, the same on both wide sides."""
+    p = Piece(seed)
+    box(p, w, .16, d - .04, "3b3733", PAINT, (0, 0, 0)); box(p, w, .34, d, tone, PAINT, (0, h - .34, 0), None, .03)
+    for s in (-1, 1):
+        box(p, .07, h - .5, d - .02, tone, PAINT, (s * (w / 2 - .035), .16, 0), None, .01)
+        for x in (-1, 1):
+            box(p, .05, h - .52, .03, STEEL, PAINT, (x * (w / 2 - .09), .17, s * (d / 2 - .02)))
+        box(p, w - .2, .05, .03, STEEL, PAINT, (0, .17, s * (d / 2 - .02))); box(p, w - .2, .05, .03, STEEL, PAINT, (0, h - .39, s * (d / 2 - .02)))
+        words(p, "COLD", .17, .008, ENAMEL, PAINT, (0, h - .17, s * d / 2), rot(Y, 0 if s > 0 else math.pi))
+    for k in range(5):
+        y = .18 + k * .30; box(p, w - .15, .018, d - .12, STEEL, IRON, (0, y, 0))
+        for i in range(7):
+            if p.rng.random() < .55:
+                p.put(bottle(k * 9 + i, .08, .24, ["6d8a86", "7a3a2c", "8a8f86"][i % 3], PAINT, .34), (-w * .36 + i * w * .12, y + .018, p.rng.uniform(-.1, .1)))
+    return p
+
+
+def rack(seed, w, h, d):
+    """A turning wire stand, half its stock gone."""
+    p = Piece(seed)
+    for k in range(3):
+        a = k * 2.094
+        p.tube([(0, .10, 0), (math.cos(a) * w * .47, .02, math.sin(a) * w * .47)], .013, STEEL, IRON, 6)
+    p.tube([(0, .06, 0), (0, h, 0)], .016, STEEL, IRON, 8)
+    for k in range(4):
+        y = .30 + k * .32
+        for q in range(4):
+            a = q * math.pi / 2; t = rot(Y, -a); o = np.array([0, y, 0])
+            for z in (w * .18, w * .46):
+                p.tube([o + t @ np.array([-.13, 0, z]), o + t @ np.array([.13, 0, z])], .004, STEEL, IRON, 4)
+            for x in (-.13, 0, .13):
+                p.tube([o + t @ np.array([x, .15, w * .17]), o + t @ np.array([x, 0, w * .18]), o + t @ np.array([x, 0, w * .46]), o + t @ np.array([x, .07, w * .48])], .004, STEEL, IRON, 4)
+            if p.rng.random() < .6:
+                box(p, .20, .19, .035, ["8a7f6a", "6f3f2c", "59665f"][(k + q) % 3], BONE, o + t @ np.array([0, .006, w * .30]), t @ rot(X, -.12))
+    return p
+
+
+def register(seed, w, h, d):
+    """A brass till: curved front, rows of keys, a glass box of numbers, its drawer a little open. Faces +z."""
+    p = Piece(seed)
+    B = "6e5a30"
+    box(p, w, .15, d * .92, B, PAINT, (0, 0, -.02), None, .015); box(p, w * .9, .10, .05, "8a7440", PAINT, (0, .025, d / 2 - .04)); p.lathe([(0, .02), (.02, .01), (.022, 0)], STEEL, IRON, 10, (0, .075, d / 2 - .02), rot(X, math.pi / 2))
+    p.solid(lambda g: np.maximum(np.maximum(np.abs(g[..., 0]) - w * .44, np.hypot(g[..., 1] - .15, g[..., 2] + d * .30) - d * .58), np.maximum(.15 - g[..., 1], -d * .40 - g[..., 2])), (-w / 2, .12, -d / 2), (w / 2, h, d / 2), .022, B, PAINT)
+    box(p, w * .8, .14, .16, B, PAINT, (0, h - .16, -d * .26), None, .02); box(p, w * .7, .09, .01, "1a1816", RUBBER, (0, h - .135, -d * .26 + .08)); box(p, .07, .07, .012, ENAMEL, BONE, (-.06, h - .125, -d * .26 + .085)); box(p, .07, .07, .012, ENAMEL, BONE, (.04, h - .125, -d * .26 + .085))
+    for i in range(6):
+        for j in range(5):
+            a = .55 + j * .17; c = np.array([(i - 2.5) * w * .12, .15 + math.sin(a) * d * .58, -d * .30 + math.cos(a) * d * .58]); u = np.array([0, math.sin(a), math.cos(a)])
+            p.tube([c, c + u * .03], .005, STEEL, IRON, 5); p.lathe([(0, .008), (.014, .006), (.014, 0), (0, 0)], ENAMEL, BONE, 10, c + u * .03, rot(X, math.pi / 2 - a))
+    p.tube([(w * .46, .25, .0), (w * .49, .25, .0), (w * .49, .42, .08)], .010, STEEL, IRON, 6)
+    return p
+
+
+def hand_truck(seed, w, h, d):
+    """Leaning back a little, plate to +z."""
+    p = Piece(seed)
+    t = lambda x, y, z: (x, y, z - .04 - y * .16)
+    for s in (-1, 1):
+        p.tube([t(s * w * .30, .06, d * .22), t(s * w * .30, h * .80, d * .22), t(s * w * .28, h - .04, d * .10), t(s * w * .14, h, d * .02)], .017, "7a2f24", PAINT, 7); tyre(p, (s * w * .40, .13, -d * .22), rot(Z, math.pi / 2), .13, .07)
+    p.tube([t(-w * .14, h, d * .02), t(w * .14, h, d * .02)], .017, "7a2f24", PAINT, 7)
+    for y in (.12, .38, .62, .80):
+        p.tube([t(-w * .30, h * y, d * .22), t(0, h * y, d * .18), t(w * .30, h * y, d * .22)], .012, "7a2f24", PAINT, 6)
+    box(p, w * .76, .012, d * .36, "4b4742", IRON, (0, .02, d * .30)); p.tube([(-w * .40, .13, -d * .22), (w * .40, .13, -d * .22)], .012, STEEL, IRON, 6)
+    for s in (-1, 1):
+        p.tube([(s * w * .30, .13, -d * .22), t(s * w * .30, h * .3, d * .22)], .012, "7a2f24", PAINT, 6)
+    return p
+
+
+def skid_loader(seed, w, h, d):
+    """A small bucket loader, arms along its sides, bucket to +z."""
+    p = Piece(seed)
+    Yel = "a8812e"
+    box(p, w * .56, .62, d * .58, Yel, PAINT, (0, .28, -d * .16), None, .06); box(p, w * .56, .55, d * .22, "3b3733", PAINT, (0, .80, -d * .33), None, .05)
+    for s in (-1, 1):
+        for z in (-d * .30, d * .02):
+            tyre(p, (s * w * .39, .37, z), rot(Z, math.pi / 2), .37, .25); p.lathe([(0, .02), (.10, .02), (.16, .0), (.18, .03)], Yel, PAINT, 14, (s * (w * .39 + .05), .37, z), rot(Z, -s * math.pi / 2))
+        p.tube([(s * w * .33, 1.25, -d * .44), (s * w * .33, 1.22, d * .02), (s * w * .33, .80, d * .22), (s * w * .33, .30, d * .30)], .065, Yel, PAINT, 8); p.tube([(s * w * .30, .75, -d * .30), (s * w * .32, 1.15, -d * .08)], .035, STEEL, IRON, 8)
+        box(p, .10, .60, .30, Yel, PAINT, (s * w * .32, .75, -d * .44), None, .03)
+        for z0, z1 in ((-d * .20, -d * .18), (d * .10, d * .06)):
+            p.tube([(s * w * .25, .9, z0), (s * w * .25, h - .05, z1)], .030, "3b3733", PAINT, 7)
+        for k in range(5):
+            p.tube([(s * w * .25, 1.15, -d * .15 + k * .15), (s * w * .25, h - .1, -d * .15 + k * .15)], .008, "3b3733", IRON, 4)
+    box(p, w * .56, .05, d * .30, "3b3733", PAINT, (0, h - .05, -d * .06), None, .015); box(p, .48, .12, .45, "2a2622", RUBBER, (0, .95, -d * .10), None, .04); box(p, .48, .5, .1, "2a2622", RUBBER, (0, 1.0, -d * .18), None, .04)
+    n = 9
+    q = [(.60, .26), (.45, .24), (.12, .27), (.03, .33), (.03, .49)]
+    for (y0, z0), (y1, z1) in zip(q[:-1], q[1:]):
+        v = np.array([[-w / 2, y0, z0 * d], [w / 2, y0, z0 * d], [w / 2, y1, z1 * d], [-w / 2, y1, z1 * d]]); p.add(v, [[0, 1, 2], [0, 2, 3]], v[:, [0, 1]] + v[:, [2, 2]], "4b4742", IRON)
+    for s in (-1, 1):
+        v = np.array([[s * w / 2, y, z * d] for y, z in q]); p.add(v, [[0, i, i + 1] for i in range(1, 4)], v[:, [2, 1]], "4b4742", IRON)
+    for k in range(n):
+        box(p, .07, .03, .14, "4b4742", IRON, (-w * .45 + k * w * .9 / (n - 1), .02, d * .455), None, .008)
+    return p
+
+
+def bumper(seed, w, h, d):
+    """A car's front bar, off the car and propped on a block, along z."""
+    p = Piece(seed)
+    p.tube([(w * .10, h * .30, -d * .48), (-w * .22, h * .32, -d * .40), (-w * .30, h * .36, 0), (-w * .22, h * .32, d * .40), (w * .10, h * .30, d * .48)], .11, STEEL, PAINT, 10)
+    for s in (-1, 1):
+        box(p, .10, h * .55, .08, STEEL, IRON, (-w * .05, .10, s * d * .22))
+    box(p, .05, h * .42, d * .55, "3b3733", PAINT, (-w * .14, h * .48, 0), rot(X, .05))
+    for k in range(6):
+        box(p, .03, .02, d * .52, STEEL, PAINT, (-w * .18, h * .50 + k * .05, 0), rot(X, .05))
+    crate_ = crate(seed + 1, .42, h * .26, .42); p.put(crate_, (w * .05, 0, -d * .18)); p.put(crate_, (w * .05, 0, d * .22))
+    return p
+
+
+def car_seat(seed, w, h, d):
+    """A front seat out of something, its springs showing."""
+    p = Piece(seed)
+    L = "4b3626"
+    box(p, w * .78, .05, d * .66, "4b4742", IRON, (0, .0, .04)); box(p, w * .76, .20, d * .68, L, SACK, (0, .05, .05), None, .07)
+    box(p, w * .74, h - .24, .16, L, SACK, (0, .18, -d * .22), rot(X, -.22), .06)
+    for i in range(5):
+        x = (i - 2) * w * .13; a = np.linspace(0, 12, 26); p.tube(np.column_stack([x + .025 * np.cos(a), .20 + a * .008, .10 + .025 * np.sin(a)]), .004, STEEL, IRON, 4)
+    return p
+
+
 def sized(w, h, d):
     return "%dx%dx%d" % tuple(round(v * 100) for v in (w, h, d))
 
@@ -598,6 +828,7 @@ THINGS = [
     (cabinet, (.61, 1.65, 1.01)), (cabinet, (.61, 1.65, 1.19)), (cabinet, (.64, 1.65, .98), dict(empty=True)), (barrier, (1.09, 1.36, .27)), (tin, (.52, .24, .11)), (tin, (.16, .15, .16)), (tin, (.20, .27, .20)), (cart, (1.27, .96, .75)), (cart, (1.02, .84, .74), dict(tone=ENAMEL)), (rings, (.60, .60, .17)),
     (camera, (.47, .59, .40)), (jersey_end, (1.47, .80, .62)), (jersey_end, (.60, .80, .62)), (typewriter, (.52, .21, .45)), (phone, (.50, .31, .59)), (lamp, (.44, .31, .27)), (lamp, (.22, .41, .26)), (couch, (2.10, 1.09, 1.12)), (rebar, (1.58, .47, .50)), (ward, (1.16, 1.44, 2.40)), (cup, (.14, .16, .21)), (casings, (1.75, 1.01, 2.60)),
     (bin_, (3.07, 1.95, 1.89)), (basket, (.71, .29, .46)), (forklift, (1.54, 2.25, 3.93)),
+    (container, (2.47476, 2.36716, 6.06921)), (bumper, (.98, .78, 2.68)), (car_seat, (.84, .81, .77)), (skid_loader, (1.82, 2.03, 2.94)), (cooler, (1.03, 2.17, .65)), (rack, (.45, 1.46, .45)), (register, (.60, .62, .62)), (hand_truck, (.59, 1.40, .69)), (railcar, (3.47, 4.56, 21.05)),
 ]
 
 
@@ -606,7 +837,7 @@ def props():
     for i, (make, size, *more) in enumerate(THINGS):
         out[sized(*size)] = lambda make=make, size=size, more=more, i=i: make(i + 3, *size, **(more[0] if more else {}))
     out.update({
-        sized(.39, .58, .39): lambda: cone(1, .39, .58), sized(.17, .27, .13): lambda: bottle(1, .13, .27), sized(.18, .28, .18): lambda: bottle(2, .18, .28, "8a8f86", PAINT, .6), sized(.18, .28, .13): lambda: bottle(3, .13, .28), sized(.20, .53, .20): lambda: bottle(4, .20, .53, "a9a38f", BONE, .42),
+        sized(.39, .58, .39): lambda: cone(1, .39, .58), sized(.12, .39, .12): lambda: bottle(5, .11, .385, '6a3226', PAINT, .30), sized(.17, .27, .13): lambda: bottle(1, .13, .27), sized(.18, .28, .18): lambda: bottle(2, .18, .28, "8a8f86", PAINT, .6), sized(.18, .28, .13): lambda: bottle(3, .13, .28), sized(.20, .53, .20): lambda: bottle(4, .20, .53, "a9a38f", BONE, .42),
         sized(.30, .15, .30): lambda: bowl(1, .30, .15), sized(4.08223, 2.13043, .694): lambda: parts_sign(2, 4.08, 2.13, .69), sized(1.77, .02, 1.77): lambda: mat(1, 1.77, 1.77), sized(3.53, 1.42, 1.03): lambda: bike(4),
         sized(6.71, 1.46, 2.79): lambda: car(3, 6.2, 1.46, 2.3), sized(5.82, 1.36, 2.51): lambda: car(4, 5.7, 1.46, 2.2, "wagon"), sized(5.79, 1.97, 2.61): lambda: car(5, 5.7, 1.95, 2.3, "truck"), sized(2.0, 1.90, 5.20): lambda: car(6, 5.1, 1.55, 1.95, "wagon", "z"),
     })

@@ -214,6 +214,9 @@ func run() -> void:
 				var b: Array = now[id][k]
 				moved += int(a[0]!=b[0] or not a[1].is_equal_approx(b[1]) or not a[2].grow(.07).encloses(b[2]) or not b[2].grow(.07).encloses(a[2]))
 	check(moved==0,"no model moves, changes size or changes its paint (%d)" % moved)
+	var strips: Array = look.ribbons.keys()
+	if look.road:
+		check(not strips.is_empty() and strips.all(func(strip): return strip.material_override.shader==preload("res://world/look/road.gdshader")),"the highway wears the same old asphalt (%d lengths)" % strips.size())
 
 	var space := world.get_world_3d().direct_space_state as PhysicsDirectSpaceState3D
 	var buried := 0
@@ -256,6 +259,8 @@ func run() -> void:
 			print("LOOK differs ",i," ",sky[i]," ",back[i])
 	check(back.slice(0,12)==sky.slice(0,12),"the shared sky, sun and lens are back as they were")
 	check(world.terrain.material.shader_override==soil,"so is the ground")
+	if look.road:
+		check(strips.all(func(strip): return not is_instance_valid(strip) or strip.material_override.shader==preload("res://world/pavement.gdshader")),"so is the highway")
 	check(nights.keys().all(func(lamp): return is_equal_approx(lamp.light_energy,nights[lamp])),"so are the lamps")
 	check(wall.get_shader_parameter("daylight")==0.,"and the skyline")
 	check(eased.size()>0 and not GameSettings.full.has(mine),"nothing of it stays in the graphics settings")
