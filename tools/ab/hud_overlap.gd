@@ -26,6 +26,10 @@ func look(state: String) -> void:
 	await wait(12)
 	var mode := t.mode
 	var was := paused
+	# The controls follow the pause, so hold them as they stand first.
+	var awake := [t.process_mode,game.front.process_mode]
+	t.process_mode = Node.PROCESS_MODE_DISABLED
+	game.front.process_mode = Node.PROCESS_MODE_DISABLED
 	paused = true
 	var layers := []
 	for layer in root.find_children("*","CanvasLayer",true,false):
@@ -55,7 +59,10 @@ func look(state: String) -> void:
 	for layer in layers:
 		layer.visible = true
 	paused = was
-	var names := masks.keys().map(func(l): return "%s/%s" % [l.get_parent().name,l.name])
+	t.process_mode = awake[0]
+	game.front.process_mode = awake[1]
+	var names := masks.keys().map(func(l): return "%s/%s %s" % [l.get_parent().name,l.name,l.get_children().map(func(c): return c.get_script().resource_path.get_file() if c.get_script() else str(c.name)).slice(0,4)])
+	print("OVERLAP pads %s" % [t.pads.map(func(p): return p.text)])
 	print("OVERLAP == %s mode=%s layers=%s" % [state,mode,names])
 	var mine = game.front.get_parent()
 	for a in masks:
