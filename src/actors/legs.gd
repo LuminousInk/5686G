@@ -150,6 +150,52 @@ func steer(dest: Vector3, pace: float) -> bool:
 	return false
 
 
+# The actual ordinary alley diagnostic showed the primary sweep can return
+# a tiny existing-margin contact overlap against an authored solid Town lot.
+# Use the exact live capsule and standard engine recovery, not larger margins
+# or a direct position nudge. Other fights, bodies and colliders are unchanged.
+func primary_alley_wall_contact(hit: KinematicCollision3D) -> bool:
+	if not is_instance_valid(hit) or not ordinary_skirmish_ghoul():
+		return false
+	var arena=body.get_meta("skirmish")
+	if brain.game.director.sites.live.get("alley")!=arena:
+		return false
+	var lot:=hit.get_collider() as StaticBody3D
+	if not is_instance_valid(lot) or lot.get_parent()!=brain.game.town or not is_zero_approx(hit.get_normal().y):
+		return false
+	var known:=false
+	for row in brain.game.town.plan.lots:
+		if str(row.id)==str(lot.name):
+			known=true
+			break
+	if not known:return false
+	var index:=hit.get_collider_shape_index()
+	var owner:=lot.shape_find_owner(index)
+	var solid:=lot.shape_owner_get_owner(owner) as CollisionShape3D
+	if not is_instance_valid(solid) or not solid.shape is BoxShape3D or solid.disabled:
+		return false
+	var capsule:CollisionShape3D=null
+	for child in body.get_children():
+		if child is CollisionShape3D and child.shape is CapsuleShape3D and not child.disabled:
+			capsule=child
+			break
+	if not is_instance_valid(capsule):return false
+	var excludes:Array[RID]=[brain.game.player.get_rid()]
+	for actor in arena.attackers:
+		if is_instance_valid(actor) and actor is CharacterBody3D:excludes.append(actor.get_rid())
+	var query:=PhysicsShapeQueryParameters3D.new()
+	query.shape=capsule.shape
+	query.transform=capsule.global_transform
+	query.collision_mask=body.collision_mask
+	query.exclude=excludes
+	var hits:=body.get_world_3d().direct_space_state.intersect_shape(query,64)
+	if hits.size()>=64:return false
+	for overlap:Dictionary in hits:
+		if overlap.get("collider")==lot and overlap.get("rid")==hit.get_collider_rid() and int(overlap.get("shape",-1))==index:
+			return true
+	return false
+
+
 # A free step that stops at walls and slides along them. Kerbs and rails are stepped over.
 func slide(step: Vector3) -> KinematicCollision3D:
 	step.y = 0
@@ -158,6 +204,11 @@ func slide(step: Vector3) -> KinematicCollision3D:
 	if hit:
 		var rest := hit.get_remainder().slide(hit.get_normal())
 		rest.y = 0
+		# Recover the solver's actual primary wall overlap while the body
+		# remains in the original lifted state. Keep the original margin,
+		# primary hit, tangent remainder and lowering logic.
+		if primary_alley_wall_contact(hit):
+			body.move_and_collide(Vector3.ZERO,false,body.safe_margin,true)
 		body.move_and_collide(rest)
 	body.position.y -= LIFT
 	return hit
