@@ -15,6 +15,8 @@ uniform vec3 was_cast = vec3(1.);
 uniform vec3 was_under = vec3(0.);
 uniform float turn = 1.;
 uniform float stars = 0.;
+uniform float spin = 0.;	// in the morning the same clouds come from the other side, with the sun
+uniform float was_spin = 0.;
 
 // A few thousand of them, where the cloud lets them through.
 vec3 starlight(vec3 way) {
@@ -22,7 +24,7 @@ vec3 starlight(vec3 way) {
 	vec3 cell = floor(at);
 	vec3 h = fract(sin(vec3(dot(cell,vec3(127.1,311.7,74.7)),dot(cell,vec3(269.5,183.3,246.1)),dot(cell,vec3(113.5,271.9,124.6))))*43758.5453);
 	float spot = 1.-smoothstep(.0,.30,length(at-cell-.5-(h-.5)*.4));
-	vec2 from = vec2(atan(way.x,-way.z)/TAU,clamp((90.-degrees(asin(clamp(way.y,-1.,1.))))/94.,.0005,.9995));
+	vec2 from = vec2(atan(way.x,-way.z)/TAU+spin,clamp((90.-degrees(asin(clamp(way.y,-1.,1.))))/94.,.0005,.9995));
 	vec3 c = textureLod(open_sky,from,1.).rgb;
 	float clear = smoothstep(.02,.14,c.b-c.r);
 	return mix(vec3(1.,.86,.72),vec3(.78,.88,1.),h.y)*spot*step(.985,h.x)*(.15+h.z*h.z)*clear*smoothstep(.02,.22,way.y);
@@ -38,9 +40,9 @@ vec3 look(vec3 way, float lod) {
 	float up = degrees(asin(clamp(way.y,-1.,1.)));
 	vec2 at = vec2(atan(way.x,-way.z)/TAU,clamp((90.-up)/94.,.0005,.9995));
 	// The seam behind the map edge must not pick a tiny mipmap.
-	vec3 c = stained(textureLod(open_sky,at,lod).rgb,up,cast,under);
+	vec3 c = stained(textureLod(open_sky,at+vec2(spin,0.),lod).rgb,up,cast,under);
 	if (turn<1.) {
-		c = mix(stained(textureLod(was_sky,at,lod).rgb,up,was_cast,was_under),c,turn);
+		c = mix(stained(textureLod(was_sky,at+vec2(was_spin,0.),lod).rgb,up,was_cast,was_under),c,turn);
 	}
 	return c;
 }

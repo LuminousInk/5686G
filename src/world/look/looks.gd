@@ -37,7 +37,6 @@ func setup(corridor) -> void:
 		place.name = place.sector.capitalize()
 		add_child(place)
 		places[place.sector] = place
-	RenderingServer.global_shader_parameter_set("look_dark",1.)
 	country = Country.new()
 	country.setup(corridor)
 	country.name = "Country"
@@ -52,21 +51,20 @@ func shared_sky() -> Environment:
 	return country.shared if country.bright else world.daylight.environment
 
 
-# The story moves the clock for its one night. A wall or a wreck stays the same thing in the dark: only the light goes round.
-var by := "sun"	# what it is lit by: its own sun, its own moon, or the story
-var dimmed := 1.
+# The story moves the clock: an evening and a night in Act One, and a morning that stays for good after it. A wall or a
+# wreck is the same thing at every hour: only the light goes round.
+var by := "sun"	# afternoon, "dusk", "moon" or "dawn"
 var heard := 16.4	# the clock a moment ago, and for how long it has stood still
 var still := 0
-const LOW := [.52,.32]	# the story's evening is lit for darker ground than the look's: how much of their colour things keep by nightfall
 
 
-# None at half past five and all of it by half past seven. Dawn takes it off again.
-static func nightfall(hour: float) -> float:
-	return smoothstep(17.3,19.6,hour) if hour>12. else 1.-smoothstep(5.6,8.6,hour)
-
-
-func after_dark() -> bool:
-	return is_instance_valid(world.daylight) and absf(world.daylight.current_time-16.4)>.9
+func hour_of(hour: float) -> String:
+	if hour<12.:
+		return "moon" if hour<5.9 else "dawn"
+	if hour>17.3:
+		return "dusk" if hour<18.7 else "moon"
+	# Dawn runs the clock back through the whole afternoon. That sun waits until it has come to rest.
+	return "sun" if by=="sun" or still>=30 else by
 
 
 # Where two places lie close together the nearer one shows, with a few metres' grace so the choice never flickers.
@@ -83,24 +81,15 @@ func update(at: Vector3) -> void:
 		if id!=near and places[id].inside:
 			places[id].leave()
 	var hour: float = world.daylight.current_time if is_instance_valid(world.daylight) else 16.4
-	# By day and deep at night the look lights itself. Sunset, dusk and dawn are the story's own.
 	still = still+1 if absf(hour-heard)<.003 else 0
 	heard = hour
-	var now := "sun" if not after_dark() else ("moon" if nightfall(hour)>.6 else "story")
-	# Dawn runs the clock back through the whole afternoon. The look's own sun waits until it has come to rest.
-	if now=="sun" and by!="sun" and still<30:
-		now = "story"
+	var now := hour_of(hour)
 	if now!=by:
 		by = now
 		for look: Node in places.values()+[country]:
 			if look.inside:
 				look.light_down()
-				if by!="story":
-					look.light_up()
-	var dim := lerpf(1.,LOW[0 if Picture.simple() else 1],nightfall(hour)) if by=="story" else 1.
-	if not is_equal_approx(dim,dimmed):
-		dimmed = dim
-		RenderingServer.global_shader_parameter_set("look_dark",dimmed)
+				look.light_up()
 	for id: String in places:
 		places[id].update(at,id==near)
 	var taken := false

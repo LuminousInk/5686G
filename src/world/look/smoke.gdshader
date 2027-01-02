@@ -1,6 +1,5 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
-global uniform float look_dark;	// the story's night: see looks.gd
 // A column of smoke on one tall card, leaning with the wind. UV runs up the column.
 uniform sampler2D grime : repeat_enable, filter_linear_mipmap;
 uniform vec3 dark : source_color = vec3(.14,.125,.11);
@@ -40,6 +39,5 @@ void fragment() {
 	tone *= .72;
 #endif
 	ALBEDO = tone;
-	ALBEDO *= look_dark;
 	ALPHA = d*thick*(1.-.45*y);
 }

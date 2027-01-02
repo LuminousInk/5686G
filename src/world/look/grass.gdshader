@@ -1,6 +1,5 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley;
-global uniform float look_dark;	// the story's night: see looks.gd
 // Dry grass and weeds on crossed cards. Two plants share the map; each card picks one.
 uniform sampler2D plants : source_color, repeat_disable, filter_linear_mipmap_anisotropic;
 uniform float cut : hint_range(0.,1.) = .38;
@@ -47,7 +46,6 @@ void fragment() {
 	// Keep the clump as full in the distance as it is close up.
 	float a = c.a*(1.+max(0.,lod)*.28);
 	ALBEDO = shown(c.rgb*tone*(.42+.58*smoothstep(1.,.35,UV.y)));
-	ALBEDO *= look_dark;
 	ALPHA = a;
 	ALPHA_SCISSOR_THRESHOLD = cut;
 	NORMAL = normalize((VIEW_MATRIX*MODEL_MATRIX*vec4(upward,0.)).xyz);

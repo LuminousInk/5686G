@@ -1,6 +1,5 @@
 shader_type spatial;
 render_mode cull_disabled;
-global uniform float look_dark;	// the story's night: see looks.gd
 // Limestone beside the road. The blocks are cut with few, flat faces: here each face is broken up by beds, cracks and
 // chips, so that light falls on it as it does on weathered stone.
 uniform sampler2D stone : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -66,7 +65,6 @@ void fragment() {
 	c = mix(c,vec3(dot(c,vec3(.33)))*vec3(1.10,1.,.88),.35);
 #endif
 	ALBEDO = shown(clamp(c,0.,.8));
-	ALBEDO *= look_dark;
 	ROUGHNESS = .94;
 	SPECULAR = .25;
 	NORMAL = normalize(mat3(VIEW_MATRIX)*m);

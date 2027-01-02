@@ -1,5 +1,4 @@
 shader_type spatial;
-global uniform float look_dark;	// the story's night: see looks.gd
 // What is left in the canal: a hand's depth of brown water, a skin of scum and dust drawn out along it, clear only where something stirs.
 uniform sampler2D ripples : repeat_enable, filter_linear_mipmap;
 uniform sampler2D grime : repeat_enable, filter_linear_mipmap;
@@ -25,7 +24,6 @@ void fragment() {
 	vec3 water = mix(vec3(.030,.034,.020),vec3(.085,.066,.036),bank);
 	vec3 skin = mix(vec3(.105,.100,.045),vec3(.165,.135,.085),fine);
 	ALBEDO = shown(mix(water,skin,scum*.85));
-	ALBEDO *= look_dark;
 	NORMAL_MAP = vec3(.5+ripple*.20*(1.-.75*scum),1.);
 	ROUGHNESS = mix(.09,.80,scum);
 	SPECULAR = .42;
