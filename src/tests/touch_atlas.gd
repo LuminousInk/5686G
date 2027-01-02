@@ -115,6 +115,10 @@ func run() -> void:
 	await ticks()
 	check(not atlas.visible and not paused and t.mode=="drive" and not (game.watch and game.watch.pause.visible),"CLOSE goes back to the road and opens nothing else")
 	check(atlas.world.travel("boneyard"),"back to the yard")
+	if game.watch:
+		# On the first night BUILD opens the work orders. The yard map comes at dawn.
+		game.convoy.day = 2
+		game.watch.camp.sync(game.convoy)
 	await ticks(30)
 	game.car.exit_vehicle()
 	await ticks(30)
