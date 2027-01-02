@@ -1,0 +1,38 @@
+name: Claude focused native checks
+on:
+  push:
+    branches: ['review/claude-**']
+permissions:
+  contents: read
+jobs:
+  picture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: s25, size: 2340x1080}
+          - {name: small, size: 1280x720}
+          - {name: fold, size: 2176x1812}
+    name: ${{ matrix.name }}
+    env:
+      LP_NUM_THREADS: '4'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Official Godot 4.6.3 and software graphics
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xauth mesa-vulkan-drivers libvulkan1 libgl1-mesa-dri fonts-dejavu-core >/dev/null
+      - run: timeout 900s godot --headless --path src --import 2>&1 | tail -3
+      - name: Count
+        run: |
+          set -o pipefail
+          export XDG_DATA_HOME="$(mktemp -d)" LONESTAR_FIRST_WATCH=0 LONESTAR_FRONT=1 LONESTAR_TOUCH=1
+          timeout 40m xvfb-run -a -s "-screen 0 2400x2000x24" godot --path src --resolution ${{ matrix.size }} --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 -s "$PWD/tools/ab/hud_overlap.gd" 2>&1 | tee "$RUNNER_TEMP/run.log"
