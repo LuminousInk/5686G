@@ -25,6 +25,21 @@ def rough(g, seed, big=1.):
     return big * (.42 * np.sin(x * .55 + s) * np.sin(z * .43 + s * 2) + .30 * np.sin(y * .9 + z * .31 + s) * np.cos(z * .77 - x * .5) + .16 * np.sin(x * 1.9 + y * 1.3 + s) * np.sin(z * 1.7 + y * .8) + .08 * np.sin(x * 4.1 + z * 3.3) * np.sin(y * 3.7 + s))
 
 
+def boxed(p, v, f, n, colour, kind=STONE):
+    """Add a skin with its picture laid on from the nearest of three sides, each side its own sheet, so the grain never swirls."""
+    face = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
+    axis = np.abs(face).argmax(1)
+    for a in range(3):
+        q = f[axis == a]
+        if not len(q):
+            continue
+        ids, back = np.unique(q, return_inverse=True)
+        V = v[ids]
+        uv = [V[:, [2, 1]], V[:, [0, 2]], V[:, [0, 1]]][a]
+        p.add(V, back.reshape(-1, 3), uv, LIME[0], kind, n=n[ids])
+        p.c[-1][:, :3] = np.clip(colour[ids], 0, 255).astype(int)
+
+
 def mass(seed, side, w=12., h=9., d=28.):
     """A limestone hill cut off by the cave on one side. side is where the cave lies: +1 for +x."""
     p = Piece(seed)
@@ -54,18 +69,16 @@ def mass(seed, side, w=12., h=9., d=28.):
     face = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
     if (face * n[f].mean(1)).sum() < 0:
         n = -n
-    uv = np.column_stack([v[:, 2] * np.abs(n[:, 0]) + v[:, 0] * (1 - np.abs(n[:, 0])), np.where(np.abs(n[:, 1]) > .7, v[:, 2], v[:, 1])])
-    p.add(v, f, uv, LIME[0], STONE, n=n)
     # the cave side is warmer and damp at the foot; ledges hold dark
     rgb = lambda t: np.array([int(t[i:i + 2], 16) for i in (0, 2, 4)], float)
     u = np.clip((v[:, 0] * side - w / 2 + 1.6) / 1.2, 0, 1)[:, None]
     c = rgb(LIME[0]) * (1 - u) + rgb(FLOW[0]) * u
     c *= (.90 + .14 * np.sin(v[:, 1] * 2.3 + seed) * .5 + .10 * np.sin(v[:, 2] * .9 + v[:, 1] * .7))[:, None]
     c *= (1 - .28 * u[:, 0] * np.clip(1 - v[:, 1] / 1.8, 0, 1))[:, None]
-    p.c[-1][:, :3] = np.clip(c, 0, 255).astype(int)
+    boxed(p, v, f, n, c)
     for i in range(22):
-        x, z = -side * r.uniform(-2., 5.5), r.uniform(-.46, .46) * d
-        rock(p, (x, h - .9 + r.normal() * .2, z), r.uniform(.5, 1.6), seed * 17 + i, LIME[i % 3])
+        x, z = -side * r.uniform(-3.5, 4.2), r.uniform(-.40, .40) * d
+        u = x * side; rock(p, (x, h - .75 - 1.1 * max(0, (-u - 1.) / 5.) ** 1.6 - .9 * max(0, (abs(z) - 9.) / 5.) ** 2 + r.normal() * .1, z), r.uniform(.5, 1.5), seed * 17 + i, LIME[i % 3])
     for i in range(14):
         z = r.uniform(-.5, .5) * d; rock(p, (-side * (w / 2 + r.uniform(-.2, .5)), -.3, z), r.uniform(.6, 1.7), seed * 23 + i, LIME[i % 3])
     return p
@@ -111,10 +124,9 @@ def vault(seed, w=12.6, d=23.):
     face = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
     if (face * n[f].mean(1)).sum() < 0:
         n = -n
-    p.add(v, f, np.column_stack([v[:, 2], v[:, 0] + v[:, 1]]), FLOW[0], STONE, n=n)
     down = np.clip(-n[:, 1], 0, 1)[:, None]
     rgb = lambda t: np.array([int(t[i:i + 2], 16) for i in (0, 2, 4)], float)
-    p.c[-1][:, :3] = np.clip((rgb(LIME[0]) * (1 - down) + rgb(FLOW[1]) * down) * (.92 + .12 * np.sin(v[:, 2] * 1.1 + v[:, 0]))[:, None], 0, 255).astype(int)
+    boxed(p, v, f, n, (rgb(LIME[0]) * (1 - down) + rgb(FLOW[1]) * down) * (.92 + .12 * np.sin(v[:, 2] * 1.1 + v[:, 0]))[:, None])
     for i in range(150):
         x, z = r.uniform(-4.4, 4.4), r.uniform(-.46, .46) * d
         if math.hypot(x - hole[0], (z - hole[1]) * .8) < hole[2] + .7:
