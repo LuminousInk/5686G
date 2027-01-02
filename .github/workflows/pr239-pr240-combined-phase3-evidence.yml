@@ -1,0 +1,135 @@
+name: PR239 + PR240 exact combined source genuine Phase3 evidence
+on:
+  push:
+    branches: [evidence/pr239-pr240-combined-phase3-real-r001]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confirm exact public parent and workflow-only tree change
+        run: |
+          set -Eeuo pipefail
+          expected_union_tree=112990713ecc9c22c3ec712484b487547638b01c
+          parent=$(git cat-file -p HEAD | sed -n 's/^parent //p')
+          [[ "$parent" =~ ^[0-9a-f]{40}$ ]]
+          git cat-file -e "${parent}^{commit}" || git fetch --no-tags --depth=1 origin "$parent"
+          test "$(git rev-parse "${parent}^{tree}")" = "$expected_union_tree"
+          test "$(git cat-file -p "$parent" | sed -n 's/^parent //p' | paste -sd, -)" = '3f37f39a12148bf4490853085b16ffa0324d8ee3,4a815110957f34614d911e7f1eb19f86992170a1'
+          test "$(git diff --name-only "$parent" HEAD)" = '.github/workflows/pr239-pr240-combined-phase3-evidence.yml'
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/pr239-pr240-evidence"
+          { git rev-parse HEAD; git rev-parse HEAD^{tree}; git rev-parse "$parent"; git rev-parse "${parent}^{tree}"; git diff --name-only "$parent" HEAD; } > "$RUNNER_TEMP/pr239-pr240-evidence/source-identity.txt"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Rendering dependencies and immutable historical yard
+        run: |
+          set -Eeuo pipefail
+          python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+          historical=78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          git cat-file -e "${historical}^{commit}" || git fetch --no-tags --depth=1 origin "$historical"
+          test "$(git rev-parse "${historical}^{tree}")" = '2c19d1d01327ae1c38f602318e203b4c07284b0a'
+      - name: Install exact Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -Eeuo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          sha256sum godot > "$RUNNER_TEMP/pr239-pr240-evidence/godot-sha256.txt"
+      - name: Real import on public-only exact source
+        run: |
+          set -Eeuo pipefail
+          python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())' > "$RUNNER_TEMP/pr239-pr240-evidence/render-inputs-before.txt"
+          godot --headless --path src --import 2>&1 | tee "$RUNNER_TEMP/pr239-pr240-evidence/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "$RUNNER_TEMP/pr239-pr240-evidence/import.log"; then exit 1; fi
+      - name: Exact canonical merchant native contract witnesses
+        run: |
+          set -Eeuo pipefail
+          out="$RUNNER_TEMP/pr239-pr240-evidence"
+          echo '0cf85ef01aa3d7ee881e26dfd097d3b2fbfaf1e739f517a5785da743d7e9ae9c  src/tests/mabel_atomic_chili_native.gd' | sha256sum -c -
+          echo '2f69352efdf10acecb3fb4079c38ad48019a461d1ca25ff0293644e97eadf72d  src/tests/pilot_rewire_atomic_native.gd' | sha256sum -c -
+          for case in mabel rewire; do
+            if [[ "$case" == mabel ]]; then
+              script=res://tests/mabel_atomic_chili_native.gd
+              marker='MABEL_ATOMIC_NATIVE_RESULT checks=15 failures=0 scope=actual_dialogue_inventory_not_physical_town'
+            else
+              script=res://tests/pilot_rewire_atomic_native.gd
+              marker='PILOT_REWIRE_ATOMIC_NATIVE_RESULT checks=18 failures=0 scope=actual_dialogue_story_inventory_historical_report_fixture'
+            fi
+            for kind in parser native; do
+              profile=$(mktemp -d "$RUNNER_TEMP/pr239-pr240-${case}-${kind}.XXXXXXXX")
+              mkdir -p "$profile"/{home,data,config,cache,runtime}
+              chmod 700 "$profile/runtime"
+              args=()
+              if [[ "$kind" == parser ]]; then args=(--check-only); fi
+              env HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime" \
+                timeout 240s godot --headless --audio-driver Dummy --rendering-method gl_compatibility --path src --fixed-fps 60 "${args[@]}" --script "$script" 2>&1 | tee "$out/$case-$kind.log"
+              python - "$out/$case-$kind.log" <<'PYLOG'
+          import sys
+          lines=open(sys.argv[1]).read().splitlines()
+          allow='WARNING: TAA is only available when using the Forward+ renderer.'
+          assert lines.count(allow)<=1
+          assert not any(any(x in l for x in ('ERROR:','SCRIPT ERROR','Parse Error','FAIL ','HOLD','WARNING:')) and l!=allow for l in lines)
+          PYLOG
+            done
+            test "$(grep -Fxc "$marker" "$out/$case-native.log")" = 1
+          done
+      - name: Genuine full Phase3 renderer captures and original gate
+        env:
+          SKIP_WORLD_CAPTURE: '1'
+          QA_TIMEOUT: '3600s'
+          LP_NUM_THREADS: '4'
+        run: |
+          set -Eeuo pipefail
+          bash tools/render_qa.sh 2>&1 | tee "$RUNNER_TEMP/pr239-pr240-evidence/phase3.log"
+          python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())' > "$RUNNER_TEMP/pr239-pr240-evidence/render-inputs-after.txt"
+          cmp "$RUNNER_TEMP/pr239-pr240-evidence/render-inputs-before.txt" "$RUNNER_TEMP/pr239-pr240-evidence/render-inputs-after.txt"
+          cmp artifacts/phase3/budget_report.json artifacts/phase3_budget.json
+          test "$(git diff --name-only HEAD)" = 'artifacts/phase3_budget.json'
+          python - <<'PYUID'
+          import pathlib, re, subprocess
+          permitted={'src/tests/mabel_atomic_chili_native.gd.uid','src/tests/pilot_rewire_atomic_native.gd.uid'}
+          actual=set(subprocess.check_output(['git','ls-files','--others','--exclude-standard'],text=True).splitlines())
+          assert actual <= permitted, actual-permitted
+          for path in sorted(actual):
+              assert re.fullmatch(rb'uid://[a-z0-9]+\n',pathlib.Path(path).read_bytes()),path
+              print('Observed generated test UID:',path,pathlib.Path(path).read_text().strip())
+          PYUID
+          python tools/check_gameplay_report.py 2>&1 | tee "$RUNNER_TEMP/pr239-pr240-evidence/report-gate.log"
+          sha256sum artifacts/phase3_budget.json > "$RUNNER_TEMP/pr239-pr240-evidence/report-sha256.txt"
+      - name: Original full headless verifier after actual renderer qualification
+        run: |
+          set -Eeuo pipefail
+          bash tools/verify.sh 2>&1 | tee "$RUNNER_TEMP/pr239-pr240-evidence/verify.log"
+          test "$(git diff --name-only HEAD)" = 'artifacts/phase3_budget.json'
+          python - <<'PYUID'
+          import pathlib, re, subprocess
+          permitted={'src/tests/mabel_atomic_chili_native.gd.uid','src/tests/pilot_rewire_atomic_native.gd.uid'}
+          actual=set(subprocess.check_output(['git','ls-files','--others','--exclude-standard'],text=True).splitlines())
+          assert actual <= permitted, actual-permitted
+          for path in sorted(actual):
+              assert re.fullmatch(rb'uid://[a-z0-9]+\n',pathlib.Path(path).read_bytes()),path
+              print('Observed generated test UID:',path,pathlib.Path(path).read_text().strip())
+          PYUID
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr239-pr240-combined-real-proof
+          path: |
+            artifacts/phase3/
+            artifacts/phase3_budget.json
+            ${{ runner.temp }}/pr239-pr240-evidence/
+          if-no-files-found: error
+          retention-days: 2
