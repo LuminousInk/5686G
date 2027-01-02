@@ -60,6 +60,8 @@ func current() -> String:
 		return "front"
 	if game.news.reading():
 		return "page"
+	if game.corridor.atlas.visible:
+		return "atlas"
 	if game.overview.visible:
 		return "map"
 	var page: String = game.hud.screen.current()
@@ -177,11 +179,23 @@ func lay() -> void:
 			pad("E","EXIT",70,-62,38)
 			pad("C","VIEW",165,-62,38)
 			pad("Escape","MENU",260,-62,38)
+			if front.hosted_ui:
+				pad("N","MAP",355,-62,38)
 		"map":
 			pad("Escape","CLOSE",70,-62,44)
 			pad("B","BY HAND",180,-62,44)
 			if not game.yard.defense.active and game.director.ready_to_ring():
 				pad("V","BELL",290,-62,44)
+			if front.hosted_ui:
+				pad("N","TEXAS",400,-62,44)
+		"atlas":
+			var atlas = game.corridor.atlas
+			pad("Escape","CLOSE",70,-62,44)
+			pad("P","STYLE",180,-62,44)
+			pad("Equal","+",70,330,44)
+			pad("Minus","-",70,220,44)
+			if atlas.ready_to_go():
+				pad("T","TRAVEL",95,90,56)
 		"pad":
 			pad("Up","UP",70,430,42)
 			pad("Down","DOWN",70,325,42)
@@ -227,7 +241,8 @@ func key(code: int) -> void:
 	if travel_desk_open():
 		get_viewport().push_input(event)
 		return
-	if game.watch and game.watch.handle(event):
+	# So does the open Texas map, or Back would open the camp's menu over it.
+	if not game.corridor.atlas.visible and game.watch and game.watch.handle(event):
 		return
 	route._unhandled_input(event)
 
