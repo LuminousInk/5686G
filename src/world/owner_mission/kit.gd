@@ -8,8 +8,15 @@ static var iron_material: ShaderMaterial
 static func selected() -> bool:
 	return OS.has_feature("owner_original_mission") or (OS.has_feature("editor") and OS.get_environment("LONESTAR_ORIGINAL_MISSION")=="1")
 
+const ORIGINAL_SLOTS := {
+	"mission_mission_facade_00":"mission_facade",
+	"mission_bell_tower_01":"bell_tower",
+	"mission_cloister_02":"cloister",
+	"mission_cloister_03":"cloister",
+}
+
 static func original_slot(id: String, kind: String) -> bool:
-	return selected() and id.begins_with("mission_") and kind in ["mission_facade","bell_tower","cloister"]
+	return ORIGINAL_SLOTS.has(id) and ORIGINAL_SLOTS[id]==kind
 
 func prepare(id: String,kind: String,size: Vector3,_title: String) -> void:
 	slot = id

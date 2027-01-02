@@ -1,11 +1,10 @@
 extends RefCounted
-const Art = preload("res://world/owner_mission/kit.gd")
 const Site = preload("res://world/owner_mission/site.gd")
 const Ward = preload("res://world/population/votives.gd")
 const Well = preload("res://world/population/court_well.gd")
 
 static func bind_site(world) -> void:
-	if Art.selected():
+	if world.resolver.original_mission_ready:
 		world.sectors.sector_started.connect(dress.bind(world))
 
 static func dress(id: String,_entries: Array,world) -> void:

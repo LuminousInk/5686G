@@ -114,7 +114,7 @@ func read_zone(id: String, output: Dictionary, prepare: Callable) -> void:
 		var tag: String = entry.asset_tag.get_slice(".",1)
 		if path.is_empty() and Civic.supports(tag):
 			var dims: Array = entry.fallback_greybox.size
-			var kit: Civic = OriginalMission.new() if OriginalMission.original_slot(str(entry.get("instance_id",entry.id)),tag) else Civic.new()
+			var kit: Civic = OriginalMission.new() if resolver.original_mission_ready and OriginalMission.original_slot(str(entry.get("instance_id",entry.id)),tag) else Civic.new()
 			kit.prepare(entry.id,tag,Vector3(dims[0],dims[1],dims[2]),entry.fallback_greybox.label)
 			entry.prepared_civic = kit
 		if rooms.has(tag):

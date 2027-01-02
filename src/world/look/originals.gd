@@ -9,7 +9,7 @@ const South = preload("res://world/south/roads.gd")
 
 
 static func owns(world, sector: String) -> bool:
-	if sector=="mission" and preload("res://world/owner_mission/kit.gd").selected():
+	if sector=="mission" and world.resolver.original_mission_ready:
 		return true
 	if sector in ["mission","river_walk"] and world.relief.antone:
 		return true
