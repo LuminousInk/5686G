@@ -56,13 +56,11 @@ func ready_maps() -> bool:
 	return true
 
 
-# by_day: the story has not moved the clock. open: no place is showing its own sky.
-func tend(at: Vector3, by_day: bool, open: bool) -> void:
-	if not on or not by_day or not is_instance_valid(world.daylight) or not is_instance_valid(world.terrain):
-		if not tended.is_empty() or laid!=null or not built.is_empty():
-			untend(on and is_instance_valid(world.terrain))
-		if is_instance_valid(verges) and not verges.is_queued_for_deletion():
-			verges.tend(at)
+# open: no place is showing its own.
+func tend(at: Vector3, open: bool) -> void:
+	if not on or not is_instance_valid(world.daylight) or not is_instance_valid(world.terrain):
+		if not tended.is_empty() or laid!=null or not built.is_empty() or is_instance_valid(verges):
+			untend()
 		return
 	if not asked:
 		asked = true
@@ -395,10 +393,9 @@ func thin() -> void:
 		skins["brush"].set_shader_parameter("reach",LEAFY[world.look.fill])
 
 
-# by_night: the sky and the surfaces go, but a car by the road stays where it is.
-func untend(by_night := false) -> void:
+func untend() -> void:
 	leave()
-	if is_instance_valid(verges) and not by_night:
+	if is_instance_valid(verges):
 		verges.queue_free()
 	for id: int in tended:
 		if not is_instance_valid(tended[id][0]):

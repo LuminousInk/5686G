@@ -173,16 +173,19 @@ func run() -> void:
 	var again: Array = look.verges.find_children("*","MeshInstance3D",true,false).map(func(thing): return [thing.name,thing.global_position.snapped(Vector3.ONE*.01)])
 	check(first==again,"and it lies the same way next time")
 
-	# The night of the story stays as it is.
+	# The night of the story has its own light. Everything that is a thing stays what it was.
 	var clock: float = day.current_time
+	var dressed: int = look.tended.size()
 	day.current_time = 20.
 	await tick(world,at,2)
 	check(walls.shader==preload("res://world/cities/masonry.gdshader") and walls.get_shader_parameter("daylight")==0.,"at night the cities are drawn as before")
-	check(not look.inside and day.environment==sky and look.ribbons.is_empty() and asleep(world),"when the story makes it night, all of it steps aside")
-	check(is_instance_valid(look.verges) and not look.verges.is_queued_for_deletion() and look.verges.stood==things.size(),"but the cars by the road stay where they are")
+	check(not look.bright and day.environment==sky and day.camera_attributes==sun[3],"when the story makes it night, the sky, the sun and the lens are the story's own")
+	check(world.look.shared_sky()==sky,"and the weather goes on in that sky")
+	check(look.inside and not look.ribbons.is_empty() and world.terrain.material.get("_shader_parameters").land==1. and look.tended.size()>=dressed,"the road, the ground and the rocks stay")
+	check(look.verges.stood==things.size(),"and so do the cars beside it")
 	day.current_time = clock
 	await tick(world,at,3)
-	check(look.inside,"and by day it comes back")
+	check(look.inside and look.bright and day.environment!=sky,"and by day its sky comes back")
 
 	# The stops by the road: one of each kind, and the one with a shop in it.
 	var kinds := {}

@@ -45,12 +45,14 @@ func setup(corridor) -> void:
 # The sky every other place uses, even while one is showing its own.
 func shared_sky() -> Environment:
 	for id: String in places:
-		if places[id].inside:
+		if places[id].bright:
 			return places[id].shared
-	return country.shared if country.inside else world.daylight.environment
+	return country.shared if country.bright else world.daylight.environment
 
 
-# The story moves the clock for its one night. Then nobody's sky shows but the night's own.
+# The story moves the clock for its one night. Then nobody's sky shows but the night's own. Everything else of the look
+# stays: a wall or a wreck is the same thing in the dark.
+var dark := false
 func after_dark() -> bool:
 	return is_instance_valid(world.daylight) and absf(world.daylight.current_time-16.4)>.9
 
@@ -68,15 +70,19 @@ func update(at: Vector3) -> void:
 	for id: String in places:
 		if id!=near and places[id].inside:
 			places[id].leave()
-	var dark := after_dark()
-	if dark:
-		leave(true)
+	if dark!=after_dark():
+		dark = not dark
+		for look: Node in places.values()+[country]:
+			if look.inside and dark:
+				look.light_down()
+			elif look.inside:
+				look.light_up()
 	for id: String in places:
-		places[id].update(at,id==near and not dark)
+		places[id].update(at,id==near)
 	var taken := false
 	for id: String in places:
 		taken = taken or places[id].inside
-	country.tend(at,not dark,not taken)
+	country.tend(at,not taken)
 	if lit>0. and by_night==null:
 		skyline(lit)
 	var most := clampi(chosen()-spared,0,2)
@@ -167,9 +173,8 @@ func skyline(day: float) -> void:
 	walls.set_shader_parameter("grime",preload("res://world/look/maps/grime.png"))
 
 
-# dark: the story's night. What stands by the road stays there, only drawn without the look's light.
-func leave(dark := false) -> void:
+func leave() -> void:
 	for id: String in places:
 		places[id].leave()
 	country.leave()
-	country.untend(dark)
+	country.untend()

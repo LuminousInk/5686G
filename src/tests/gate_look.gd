@@ -314,6 +314,17 @@ func run() -> void:
 
 	await tick(world,at,3)
 	check(look.inside,"coming back brings it back")
+	# At night the place is the same place, in the story's own light.
+	var hour: float = world.daylight.current_time
+	var pieces: int = look.held.get_child_count() if is_instance_valid(look.held) else 0
+	world.daylight.current_time = 20.
+	await tick(world,at,3)
+	check(look.inside and world.daylight.environment==look.shared and not look.bright and not world.look.country.bright,"at night its sky steps aside for the story's")
+	check(world.terrain.material==look.soil and (not is_instance_valid(look.held) or look.held.visible and look.held.get_child_count()>=pieces),"and the ground and all that stands on it stay")
+	check(nights.keys().all(func(lamp): return not is_instance_valid(lamp) or is_equal_approx(lamp.light_energy,nights[lamp])),"with the lamps up")
+	world.daylight.current_time = hour
+	await tick(world,at,3)
+	check(look.inside and look.bright,"and the day brings its sky back")
 	# A long way off all it has read is let go. The way back reads it in again, whole.
 	var whole := [look.held.get_child_count(),look.things.size(),look.cards.size(),look.maps.size()]
 	var off := at

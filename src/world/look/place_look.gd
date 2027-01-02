@@ -73,6 +73,7 @@ var shapes: Node3D
 var seen := {}
 var lamps: Array[Light3D] = []
 var inside := false
+var bright := false	# its own sky is up
 var turn := 1.	# how far the sky has come round from the one before; see from_before()
 var was := {}
 var air: ShaderMaterial
@@ -395,7 +396,7 @@ func mount(root: Node3D) -> void:
 	for lamp: Light3D in root.find_children("*","OmniLight3D",true,false)+root.find_children("*","SpotLight3D",true,false):
 		if not lamp in lamps:
 			lamps.append(lamp)
-			if inside:
+			if bright:
 				dim(lamp,true)
 	if last:
 		seen["all"] = true
@@ -631,6 +632,15 @@ func dim(lamp: Light3D, day: bool) -> void:
 
 func enter() -> void:
 	inside = true
+	if not world.look.dark:
+		light_up()
+
+
+# The look's own sky, sun and lens, in place of the game's. The story's night keeps its own.
+func light_up() -> void:
+	if bright:
+		return
+	bright = true
 	var day: Sky3D = world.daylight
 	var light: DirectionalLight3D = day.sun
 	shared = day.environment
@@ -737,11 +747,25 @@ func leave() -> void:
 	if not inside:
 		return
 	inside = false
-	world.look.last = remember()
+	light_down()
 	for id: int in ribbons:
 		if is_instance_valid(ribbons[id][0]):
 			ribbons[id][0].material_override = ribbons[id][1]
 	ribbons.clear()
+	if is_instance_valid(soil):
+		if soil_code!=null:
+			soil.shader_override = soil_code
+		else:
+			world.look.country.streets()
+	soil = null
+
+
+func light_down() -> void:
+	if not bright:
+		return
+	bright = false
+	turn = 1.
+	world.look.last = remember()
 	world.director.motes.mesh = before.motes
 	var day: Sky3D = world.daylight
 	GameSettings.full.erase(day.environment)
@@ -755,12 +779,6 @@ func leave() -> void:
 		if is_instance_valid(lamp):
 			dim(lamp,false)
 	skyline(0.)
-	if is_instance_valid(soil):
-		if soil_code!=null:
-			soil.shader_override = soil_code
-		else:
-			world.look.country.streets()
-	soil = null
 	GameSettings.grade_exterior(world.game)
 
 
@@ -956,7 +974,7 @@ func thin() -> void:
 		for node in dressed.get_children():
 			if node is MultiMeshInstance3D:
 				sparse(node)
-	if inside and not phone:
+	if bright and not phone:
 		var light: DirectionalLight3D = world.daylight.sun
 		var far: float = light.directional_shadow_max_distance
 		if not far in [64.,100.,140.]:
