@@ -1673,8 +1673,8 @@ NEON = 11
 ROUTE = ["2f4a3a", "33503f", "2c4638"]
 
 
-def words(p, text, height, deep, tone, kind, at=(0, 0, 0), turn=None, gone=(), px=28):
-    """Letters cut from sheet, standing on y = 0 and centred on x. Faces +Z. Letters in gone have fallen off. Fewer px, coarser letters."""
+def words(p, text, height, deep, tone, kind, at=(0, 0, 0), turn=None, gone=(), px=28, loose=.02):
+    """Letters cut from sheet, standing on y = 0 and centred on x. Faces +Z. Letters in gone have fallen off. Fewer px, coarser letters. loose: how crooked they hang."""
     from PIL import Image, ImageDraw, ImageFont
     from scipy import ndimage
     font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", px)
@@ -1694,7 +1694,7 @@ def words(p, text, height, deep, tone, kind, at=(0, 0, 0), turn=None, gone=(), p
             vol[:, :, 0] = vol[:, :, 2] = 1.
             v, f, n, _ = measure.marching_cubes(vol, 0., spacing=(k, k, deep))
             v += ((x - full / 2 - 5) * k, -(tall - base) * k, -deep)
-            tilt = p.rng.normal() * .02
+            tilt = p.rng.normal() * loose
             v = (v - (0, 0, 0)) @ rot(Z, tilt).T
             f = f[:, ::-1]
             p.add(v, f, v[:, :2], tone, kind, n=-n if _sign(v, f, n) else n, at=at, turn=turn)

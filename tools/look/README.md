@@ -14,6 +14,7 @@ A near-photoreal pass, one place at a time: the Fort Worth Stockyards gate, held
 | `scrap.py <road.glb> road` | the road gang's pieces: fuel pumps, the beaver, canopies, rigs, motors, the arena's stands and tyre walls, shop fronts, and Cutter Rawls |
 | `dome.py <dome.glb>` | the RobCo arena: broken stands by height, blast furnaces, war rigs, rig bays, the sign, the scoreboard, the fallen show robot, roof ribs and slabs |
 | `mart.py <mart.glb>` | the Super-Duper Mart: storefront, parking deck, roof with a corner down, shelves, tills, coolers, the roadside sign |
+| `fab.py <fab.glb>` | the Wattz Mega-Fab: the factory, the executive dome, loading bays, billboard, gatehouse, the heap of taken things, and the staff |
 | `span.py <span.glb>` | Waco Bridge: riveted truss bays, rails, piers, guard houses, blast walls, the inspection gantry, the paladin, a carrier, the listening mast |
 | `airbase.py <airbase.glb>` | Connally field: ribbed hangars, the radar, the carrier, a field car, a suit on its stand, a dead transport aircraft, a fuel trailer |
 | `dam.py <dam.glb>` | Belton Dam: four blocks of one poured wall, the weir, gates and footbridge, the pump room, a riveted main, loose rock, a boat, driftwood, beds and wired charges |

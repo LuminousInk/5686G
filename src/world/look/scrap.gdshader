@@ -2,7 +2,8 @@ shader_type spatial;
 render_mode cull_disabled;
 // Everything in scrap.glb, and the game's own trucks when they are wrecks. UV is metres, u along the grain.
 // COLOR is the paint, its alpha (times 15) what it is on: 1 bare iron, 2 painted iron, 3 timber, 4 rubber, 5 bone,
-// 6 hung cloth, 7 stone, 8 wire, 9 sacking, 10 slag and poured metal, 11 neon, 12 ground burnt to glass.
+// 6 hung cloth, 7 stone, 8 wire, 9 sacking, 10 slag and poured metal, 11 neon, 12 ground burnt to glass,
+// 13 a washed window with a lit room behind it, 14 a neon sign somebody looks after.
 uniform sampler2D metal : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D metal_n : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D wood : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -83,7 +84,9 @@ void fragment() {
 		red = mix(red,m.rgb,(1.-mn.a)*.7)*(.75+.5*drift.g);
 		if (kind==2) {
 			float hold = wreck ? mix(1.,smoothstep(.34,.56,drift.r*.5+broad.g*.35+mn.a*.18),rust) : mix(mn.a*smoothstep(.24,.50,drift.b+mn.a*.22),1.,min(upkeep,1.)*smoothstep(.10,.30,drift.b+mn.a*.10+max(upkeep-1.,0.)*.2));
-			vec3 coat = m.rgb/.56*mix(paint,vec3(dot(paint,vec3(.33)))*vec3(1.1,1.,.88),wreck ? .55 : .22)*(wreck ? .62 : 1.);
+			// Washed every night, enamel is one colour from edge to edge.
+			vec3 body = mix(m.rgb,vec3(.55),clamp(upkeep-1.,0.,1.)*.8);
+			vec3 coat = body/.56*mix(paint,vec3(dot(paint,vec3(.33)))*vec3(1.1,1.,.88),wreck ? .55 : .22)*(wreck ? .62 : 1.);
 			colour = mix(red,coat,hold);
 			rough = mix(.92,mn.b,hold);
 		} else {
@@ -124,6 +127,57 @@ void fragment() {
 #endif
 		rough = .3;
 		silt = 0.;
+	} else if (kind==14) {
+		// The whole sign hums, and now and then it drops out together for a blink.
+		float beat = floor(TIME*14.);
+		float on = .90+.10*sin(TIME*23.+self_id*9.);
+		on *= step(.93,fract(sin(floor(TIME*.31+self_id*7.)*51.3)*437.5))>0. ? step(.45,fract(sin(beat*91.7)*437.5)) : 1.;
+		colour = paint*.25;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+		EMISSION = pow(paint,vec3(.45))*on;
+#else
+		EMISSION = paint*on*2.4;
+#endif
+		rough = .3;
+		silt = 0.;
+	} else if (kind==13) {
+		// Rooms four metres wide and a storey high, drawn where the eye's line through the pane meets their walls.
+		colour = vec3(.010,.014,.016);
+		vec3 lit = paint*.16;
+		if (abs(n0.y)<.3) {
+			vec3 into = normalize(world-CAMERA_POSITION_WORLD);
+			vec3 side = normalize(cross(vec3(0.,1.,0.),n0));
+			vec3 d = vec3(dot(into,side),into.y,max(-dot(into,n0),.02));
+			vec2 cell = vec2(dot(world,side)/4.,local.y/3.2);
+			float room = fract(sin(dot(floor(cell),vec2(12.99,78.23))+self_id*40.)*437.58);
+			vec2 at = (fract(cell)-.5)*vec2(4.,3.2);
+			vec3 t = vec3((2.-at.x*sign(d.x))/max(abs(d.x),.001),(1.6-at.y*sign(d.y))/max(abs(d.y),.001),4.5/d.z);
+			float near = min(t.x,min(t.y,t.z));
+			vec3 hit = vec3(at,0.)+d*near;
+			float deep = clamp(hit.z/4.5,0.,1.);
+			float shade = .62-.20*deep;
+			if (near==t.y) {
+				// Tubes along the ceiling, and their gleam on a waxed floor.
+				float strip = smoothstep(.34,.24,abs(abs(hit.x)-.9))*step(.3,fract(hit.z*.45));
+				shade = d.y>0. ? .45+2.2*strip : .34+.35*strip*(1.-deep);
+			} else {
+				// A bench and its cabinets along the walls, and the machines on it.
+				float run = near==t.z ? hit.x : hit.z;
+				float unit = fract(sin(floor(run*1.6+room*9.)*17.3)*437.5);
+				float height = -.75+.9*unit*step(.35,unit);
+				shade *= hit.y<height ? .28+.25*unit : 1.;
+				shade += step(.72,unit)*smoothstep(.05,.03,abs(hit.y-height+.22))*.9;
+			}
+			lit = paint*shade*(room<.14 ? .07 : 1.)*(room>.92 ? step(.3,fract(sin(floor(TIME*9.+room*60.)*91.7)*437.5)) : 1.);
+		}
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+		EMISSION = pow(clamp(lit*.9,0.,1.),vec3(1./2.2))*.62;
+#else
+		EMISSION = lit*.55;
+#endif
+		rough = .05;
+		gloss = .85;
+		silt = .12;
 	} else if (kind==6 || kind==9) {
 		vec2 thread = uv*(kind==9 ? 190. : 620.);
 		float close_up = 1.-smoothstep(1.,kind==9 ? 9. : 5.,length(VERTEX));
