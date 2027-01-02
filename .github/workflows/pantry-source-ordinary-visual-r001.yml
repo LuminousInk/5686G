@@ -1,0 +1,124 @@
+name: Pantry ordinary public source graphics proof (held)
+on:
+  push:
+    branches: [review/pantry-ordinary-source-visual-r001]
+    paths: [.github/workflows/pantry-source-ordinary-visual-r001.yml]
+permissions:
+  contents: read
+jobs:
+  public-pantry-visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: qa
+      - uses: actions/checkout@v4
+        with:
+          ref: 811194652da54ce0d537306c6ef26684ff6904e0
+          persist-credentials: false
+          path: source
+      - name: Verify exact public source and detached QA inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C source rev-parse HEAD)" = 811194652da54ce0d537306c6ef26684ff6904e0
+          test "$(git -C source rev-parse HEAD^{tree})" = 9ae4dc63b6d23b4f7857fe73449d8a6d84ec7ce5
+          cd qa/tools/qa/pantry-ordinary-source-visual-r001
+          printf '%s\n' \
+            '276108ca0967a6c5546e5472733e0788b048072ffbef173bbe605006150db73a  workshop-pantry-candidate-held-r002.gd' \
+            '4ed63b1dd1d49954739cdee9a0a579cb824d938b066727fb50dea7dcb79a7f82  pantry_ordinary_visual_held_r002.gd' \
+            '21e247593bae83b919ad4ffd929024db877482ccb123cd68825451243abb683c  compare-pantry-public-frames.py' | sha256sum -c -
+          cd "$GITHUB_WORKSPACE/source"
+          printf '%s\n' \
+            '4d79757d4aa1372280c3523625b688b0cffb7986ac3b4223d469ce6016a53db8  src/first_watch/stage/workshop.gd' \
+            '3fbb76f3961c833979185717c04fc67e625b8855a6de3c7d76d57a4eb8af0894  src/tests/supply_locker.gd' \
+            'bb0707bf78ef20a362391ee5c4815d1efe78f15d801c1ae5265a51fdceb1c62f  tools/first_watch/first_fifteen.gd' \
+            'a1f4361db764645fe18fae5d6d1917f0ad73119e8aca8d5c163079eab2a45712  tools/first_watch/observe.gd' | sha256sum -c -
+          test -z "$(git status --porcelain --untracked-files=no)"
+          test ! -e src/owner_preview/intro/afterworld-lone-star-director-cut.ogv
+          test ! -e src/owner_preview/intro/gemini-convoy-opening-20s-r001.ogv
+      - name: Install actual hosted software GL and exact Godot
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri mesa-utils fonts-dejavu-core python3-venv
+          python3 -m venv "$RUNNER_TEMP/pantry-python"
+          "$RUNNER_TEMP/pantry-python/bin/python" -m pip install Pillow==13.0.0
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo 'f64d4ed19fc9df9440321653fcc80df8c6e365ba7b6de0a29e2cfa9fa71bfeb3  godot' | sha256sum -c -
+      - name: Actual ordinary public source player route and pantry frames
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          LP_NUM_THREADS: '2'
+        run: |
+          set -euo pipefail
+          G="$RUNNER_TEMP/godot"
+          P="$GITHUB_WORKSPACE/source/src"
+          Q="$GITHUB_WORKSPACE/qa/tools/qa/pantry-ordinary-source-visual-r001"
+          R="$RUNNER_TEMP/pantry-proof"
+          T="$P/first_watch/stage/workshop.gd"
+          TEMP="$P/tests/pantry_visual_held_r001"
+          ORIGINAL=4d79757d4aa1372280c3523625b688b0cffb7986ac3b4223d469ce6016a53db8
+          CANDIDATE=276108ca0967a6c5546e5472733e0788b048072ffbef173bbe605006150db73a
+          mkdir -m700 "$R" "$RUNNER_TEMP/pantry-import"
+          mkdir -p "$RUNNER_TEMP/pantry-import"/{home,data,config,cache}
+          test ! -e "$TEMP"
+          cp "$T" "$RUNNER_TEMP/workshop-original.gd"
+          restore() {
+            rc=$?
+            trap - EXIT
+            set +e
+            current="$(sha256sum "$T"|cut -d' ' -f1)"
+            if [[ "$current" == "$CANDIDATE" ]];then cp "$RUNNER_TEMP/workshop-original.gd" "$T";
+            elif [[ "$current" != "$ORIGINAL" ]];then echo 'Unknown source; not overwriting';exit 9;fi
+            if [[ -d "$TEMP" ]];then
+              rm -f "$TEMP/observe.gd" "$TEMP/first_fifteen.gd" "$TEMP/pantry.gd"
+              rmdir "$TEMP" || exit 9
+            fi
+            test "$(sha256sum "$T"|cut -d' ' -f1)" = "$ORIGINAL" || exit 9
+            git -C source diff --exit-code HEAD -- || exit 9
+            exit "$rc"
+          }
+          trap restore EXIT
+          timeout 20s xvfb-run -a glxinfo -B >"$R/glx.log" 2>&1
+          grep -qi llvmpipe "$R/glx.log"
+          HOME="$RUNNER_TEMP/pantry-import/home" XDG_DATA_HOME="$RUNNER_TEMP/pantry-import/data" XDG_CONFIG_HOME="$RUNNER_TEMP/pantry-import/config" XDG_CACHE_HOME="$RUNNER_TEMP/pantry-import/cache" timeout --kill-after=5s 300s "$G" --headless --audio-driver Dummy --rendering-method gl_compatibility --path "$P" --editor --import >"$R/import.log" 2>&1
+          git -C source diff --exit-code HEAD --
+          if grep -E 'SCRIPT ERROR|Parse Error|ERROR:|HELD ' "$R/import.log"; then exit 1; fi
+          if grep -h 'WARNING:' "$R/import.log" | grep -vFx -e 'WARNING: TAA is only available when using the Forward+ renderer.'; then exit 1; fi
+          (cd "$P" && find .godot -type f -print0 | sort -z | xargs -0 sha256sum) >"$RUNNER_TEMP/pantry-cache-before.sha256"
+          mkdir "$TEMP"
+          cp source/tools/first_watch/observe.gd "$TEMP/observe.gd"
+          cp source/tools/first_watch/first_fifteen.gd "$TEMP/first_fifteen.gd"
+          cp "$Q/pantry_ordinary_visual_held_r002.gd" "$TEMP/pantry.gd"
+          cp "$Q/workshop-pantry-candidate-held-r002.gd" "$T"
+          test "$(sha256sum "$T"|cut -d' ' -f1)" = "$CANDIDATE"
+          export WATCH_RUN="$R" WATCH_MODE=continuous HOME="$R/home" XDG_DATA_HOME="$R/data" XDG_CONFIG_HOME="$R/config" XDG_CACHE_HOME="$R/cache"
+          export LONESTAR_FRONT=1 LONESTAR_FIRST_WATCH=1 LONESTAR_CONVOY_INTRO=0 LONESTAR_GEMINI_CONVOY_INTRO=0 LONESTAR_PRIVATE_RECORDED_AUDIO=0
+          mkdir -p "$HOME" "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          timeout --kill-after=5s 60s "$G" --headless --audio-driver Dummy --rendering-method gl_compatibility --path "$P" --check-only --script res://tests/pantry_visual_held_r001/pantry.gd >"$R/parser.log" 2>&1
+          timeout --kill-after=5s 420s xvfb-run -a -s '-screen 0 1366x800x24' "$G" --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1280x720 --path "$P" --script res://tests/pantry_visual_held_r001/pantry.gd >"$R/native.log" 2>&1
+          grep -qi llvmpipe "$R/native.log"
+          if grep -E 'SCRIPT ERROR|Parse Error|ERROR:|HELD ' "$R/"{parser,native}.log; then exit 1; fi
+          # Known hosted software adapter capability warnings only; leave actual logs intact.
+          if grep -h 'WARNING:' "$R/"{parser,native}.log | grep -vFx -e 'WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.' -e 'WARNING: TAA is only available when using the Forward+ renderer.'; then exit 1; fi
+          (cd "$P" && find .godot -type f -print0 | sort -z | xargs -0 sha256sum) >"$RUNNER_TEMP/pantry-cache-after.sha256"
+          cmp "$RUNNER_TEMP/pantry-cache-before.sha256" "$RUNNER_TEMP/pantry-cache-after.sha256"
+          "$RUNNER_TEMP/pantry-python/bin/python" "$Q/compare-pantry-public-frames.py" "$R"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pantry-ordinary-public-source-visual-proof
+          path: |
+            ${{ runner.temp }}/pantry-proof/*.png
+            ${{ runner.temp }}/pantry-proof/*.log
+            ${{ runner.temp }}/pantry-proof/trace.txt
+            ${{ runner.temp }}/pantry-proof/comparison.json
+          retention-days: 7
