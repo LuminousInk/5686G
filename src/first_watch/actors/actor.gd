@@ -148,7 +148,11 @@ func _material(key: String, look: Dictionary) -> Material:
 
 func pose(id: String, blend := .2, offset := 0.0) -> void:
 	var clip: String = stance.clip(anim,id) if stance else id
-	if action == id or not anim.has_animation(clip):
+	if not anim.has_animation(clip):
+		return
+	if action == id:
+		if offset > 0. and anim.current_animation == clip:
+			anim.seek(offset, true)
 		return
 	var snap := action.is_empty()
 	action = id
@@ -234,7 +238,7 @@ func _process(delta: float) -> void:
 		# Keep the already-authored face's baseline and available morph headroom.
 		concern += minf(.22,maxf(0.,1.-concern))*cue.x
 		soft = clampf(warmth+cue.y*.20,0.,1.)
-	_morph("Concern",concern)
+	_morph("Concern",clampf(concern,0.,1.))
 	_morph("Soft",soft)
 	jaw = lerpf(jaw,talking,1.-exp(-delta*33.))
 	_morph("Jaw",jaw)
