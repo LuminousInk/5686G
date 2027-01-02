@@ -20,7 +20,24 @@ else
 - What do I do about the ones in cars? [if story.at("act1_ranch_scout","road") or story.has("gang_freed")] => cars
 - Can you get No. 6 moving, with the tanker on? [if story.at("act1_timetable","last_call") or story.at("act1_timetable","send")] => engine
 - Will you be here at 4:10? [if story.at("act1_timetable","last_call") or story.at("act1_timetable","hold")] => stand
+- Hollis heard a northern station. Can we search along your road? [if story.can("inez_pilar_road")] => inez_north_road
+- Where do we look for Inez up north? [if story.has("inez_north_road") and not story.has("inez_comanche_contacted")] => inez_road_again
 - Leave => END
+
+~ inez_north_road
+Pilar: Nuk-ee’s in Hillsboro. The Comanches threw us the tow chain, remember? While we look for fuel and rubber, ask Cutter if his riders saw our convoy going north.
+Pilar: I won't change our supply order behind your back. You choose the destination at the camp record. This is another reason to make the trip.
+- Put the Hillsboro search on the record. => inez_road_record
+- Let me deal with the camp first. => END
+
+~ inez_road_record
+do story.apply("inez_pilar_road")
+Pilar: Ask about the convoy, not her name, unless you trust who you're talking to. We'll keep looking either way.
+=> END
+
+~ inez_road_again
+Pilar: Cutter Rawls at Nuk-ee’s, Hillsboro. It's a road to check, not news of Inez.
+=> END
 
 ~ truck
 Pilar: You can take her. Everyone takes her. I'd just like her back with the same number of corners.

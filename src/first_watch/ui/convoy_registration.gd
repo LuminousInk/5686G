@@ -5,6 +5,16 @@ const Flag = preload("res://first_watch/ui/colors.gd")
 const Cast = preload("res://first_watch/story/roster.gd")
 const Orders = preload("res://first_watch/play/commission.gd")
 const DIALS := ["mark","flag","pattern"]
+# Compact, actionable faction briefs. Keep the original voiced lead/story
+# and all route IDs unchanged; this is the deputy selection preview only.
+const DEPUTY_BRIEFS := {
+	"ticket":"Stockyards: track the ledger",
+	"vance":"Mission: trace the blood list",
+	"pilar":"Hillsboro: parts for the rig",
+	"deacon":"Capitol: trace missing patrol",
+	"lyle":"Wattz: trace the live signal",
+	"nettie":"Canyon Dam: food and the girl"
+}
 const EFFECTS := {
 	"healing":"+%d HP from food",
 	"damage":"+%d weapon damage",
@@ -150,7 +160,7 @@ static func deputies(ui, p: Vector2) -> void:
 	ui._head(right.grow_individual(0,-215,0,0),heading)
 	ui.ink(Rect2(right.position+Vector2(0,269),Vector2(right.size.x,45)),total,ui.BODY,28,ui.IVORY)
 	ui.draw_rect(Rect2(right.position+Vector2(0,328),Vector2(right.size.x,1)),Color(ui.lime,.54))
-	ui.ink(Rect2(right.position+Vector2(0,339),Vector2(right.size.x,32)),"Lead   /   "+Cast.CLAIMS[selected][3],ui.BODY,22,ui.gold)
+	ui.ink(Rect2(right.position+Vector2(0,339),Vector2(right.size.x,32)),"Lead   /   "+DEPUTY_BRIEFS[selected],ui.BODY,22,ui.gold)
 	ui.ink(Rect2(right.position+Vector2(0,373),Vector2(right.size.x,30)),"All six routes stay open.",ui.BODY,20,ui.dim)
 
 
@@ -295,5 +305,5 @@ static func compact_deputies(ui) -> void:
 	var who: Dictionary = ConvoyState.CREW[selected]
 	_line(ui,324.,who.name+"   /   "+who.role,ui.gold)
 	_line(ui,355.,"Total   /   "+effect(who,ConvoyState.bonuses(ui.draft)),ui.lime)
-	_line(ui,397.,"Lead   /   "+Cast.CLAIMS[selected][3],ui.gold)
+	_line(ui,397.,"Lead   /   "+DEPUTY_BRIEFS[selected],ui.gold)
 	_line(ui,428.,"All six routes stay open.",ui.BONE)
