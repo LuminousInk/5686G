@@ -1,4 +1,11 @@
 ~ start
+if story.has("met_teel") and story.can_ask_inez_teel()
+	Teel: You came back. I wasn't expecting anyone.
+	- Did the people who took Ruth ever write Inez Rios's name? => inez_revisit
+	- I just wanted to check on you. => greeting
+=> greeting
+
+~ greeting
 if story.has("teel_double") and story.has("convoy_home")
 	Teel: She's home. I gave her the socks. I'm still writing to them. I've told them you have a moat.
 	=> END
@@ -35,6 +42,7 @@ Teel: I know. I listen for it. I sit here at the time I wrote down and I listen.
 
 ~ where
 Teel: Milepost 9, up the interstate. They've got people breaking up the wrecks for iron. She'll be counting them. She always counted things.
+- Did the people who took Ruth ever write Inez Rios's name? [if story.can_ask_inez_teel()] => inez_first
 - [Silver Tongue] Then stop writing what's true. Write what I tell you. [if story.perk("silver_tongue")] => turn
 - [Religious] Look at me. Breathe. You can still help her, but not by telling them the truth. [if story.was("medic")] => turn
 - [Soldiers] I'm going up there with a rifle. You could make that easier, or harder. [if story.was("gunhand")] => turn
@@ -60,3 +68,15 @@ Teel: Tell whoever you have to. I'll be here. It's running a little late.
 do story.hear("teel_told")
 Teel: Yes. Well. You know where to find me. That was rather the point of the bench.
 => END
+
+~ inez_first
+Teel: They only wrote that she's well. Ruth is the only name I can put there. They never sent me the prisoners' list.
+Teel: Find the camp, if you can. I won't tell you Inez is there just because I want Ruth to come home.
+do story.mark("inez_teel_checked")
+=> where
+
+~ inez_revisit
+Teel: They only wrote that she's well. Ruth is the only name I could put at Milepost 9. They never sent me the prisoners' list.
+Teel: I'm sorry. I don't know where Inez is.
+do story.mark("inez_teel_checked")
+=> greeting

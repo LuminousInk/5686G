@@ -7,7 +7,13 @@ const MANIFEST := ROOT + "recorded-library.json"
 const ALLOWED := [
 	"step.concrete","step.wood","step.metal","step.gravel","step.sand",
 	"step.plank","step.ballast","body.land","wind.yard","ambience.wind","ambience.night",
-	"pickup","caps","work.hammer","paper","ui.tick","ui.click","ui.confirm","ui.error"
+	"pickup","caps","work.hammer","paper","ui.tick","ui.click","ui.confirm","ui.error",
+	# Original CC0 short metal recording already inside the exact owner bank.
+	"impact.metal","siren.raid","bell.big",
+	# Existing original mechanical switch and robot contact recordings.
+	"speaker.click","robot.step",
+	# Original owner vehicle contact recordings; not the sedan engine start.
+	"vehicle.door","vehicle.crash"
 ]
 static var checked := false
 static var recordings := {}
