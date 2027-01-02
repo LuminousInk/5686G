@@ -23,6 +23,7 @@ var _mabel_purchase_ok := false
 var _mabel_water_ok := false
 var _lottie_recovery := 0
 var _cass_spares_ok := false
+var _blackland_provisions_ok := false
 
 
 # Dialogue vocabulary. Short names, because writers type them.
@@ -184,6 +185,27 @@ func can_report_rusk_alley() -> bool:
 func report_rusk_alley() -> void:
 	if can_report_rusk_alley() and mark("rusk_alley_thanks"):
 		like("temple",1)
+
+
+# When the actual House Special partnership is resolved, Blackland's
+# working cold room gives Mabel a real local bulk-food price.
+const BLACKLAND_PROVISIONS := {"caps":-8,"food":3}
+
+
+func can_buy_blackland_provisions() -> bool:
+	return has("abernathy_partner") and game.bag.accepts(BLACKLAND_PROVISIONS)
+
+
+func buy_blackland_provisions() -> void:
+	_blackland_provisions_ok = can_buy_blackland_provisions() and game.bag.exchange(BLACKLAND_PROVISIONS)
+	if _blackland_provisions_ok:
+		game.notify("-8 Caps   ·   +3 Food")
+	else:
+		game.notify("No sale")
+
+
+func blackland_provisions_succeeded() -> bool:
+	return _blackland_provisions_ok
 
 
 # Dialogue and notices refer to the same controls that are actually visible.
