@@ -153,7 +153,7 @@ func streets() -> void:
 
 # ---- small stops with no look of their own: a wash, a salvage yard, a mast beyond the fence
 
-const NOT_MINE := ["eden","river_walk"]	# these have art of their own
+const NOT_MINE := ["eden"]	# this has art of its own
 
 func adopt() -> void:
 	for id: String in world.sectors.loaded:
