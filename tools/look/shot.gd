@@ -10,7 +10,12 @@ const PLACES := {
 	"capitol":{
 		"front":[Vector3(13,-3.8,3356),Vector3(8,8,3289),42.],
 		"walk":[Vector3(6,-5.3,3338),Vector3(-4,-2,3300),65.],
-		"line":[Vector3(20,-5.3,3343),Vector3(-10,-6,3331),60.]}}
+		"line":[Vector3(20,-5.3,3343),Vector3(-10,-6,3331),60.]},
+	"mission":{
+		"front":[Vector3(-765,-1.5,7577),Vector3(-769,4.5,7519),45.],
+		"yard":[Vector3(-764,-2.8,7552),Vector3(-775,-1.5,7528),65.],
+		"clinic":[Vector3(-769,-2.8,7541),Vector3(-779,-3.3,7532),62.],
+		"door":[Vector3(-771,-2.8,7537),Vector3(-770.5,2.,7519),62.]}}
 var VIEWS := {}
 var look
 var camera := Camera3D.new()
@@ -30,6 +35,8 @@ func frames(n: int) -> void:
 
 func shoot(tag: String) -> void:
 	var views := OS.get_environment("VIEWS")
+	# A conversation or a fight at the door stops the clock, and the ground's mesh with it.
+	paused = false
 	for id: String in (VIEWS.keys() if views.is_empty() else Array(views.split(","))):
 		camera.position = VIEWS[id][0]
 		camera.look_at(VIEWS[id][1])

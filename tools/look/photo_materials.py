@@ -335,9 +335,56 @@ def granite():
     save("granite", np.clip(c, .004, 1), h, M, .010, .66 + .12 * runs + .04 * fine + .2 * (1 - face), runs)
 
 
+def limestone():
+    """Rubble and dressed limestone in rough courses, with lime plaster left in patches. 3.2 m. Cover is the plaster."""
+    M, H = 3.2, 11
+    y, x = np.meshgrid(np.arange(N) / N, np.arange(N) / N, indexing="ij")
+    broad, mid, fine = noise(2.5, 1, 14), noise(1.9, 5, 120), noise(1.1, 60)
+    wob = noise(2.1, 2, 50) * .0022
+    edges = np.concatenate([[0], np.cumsum(rng.uniform(.6, 1.4, H))]); edges /= edges[-1]
+    yy = (y + wob) % 1
+    row = np.clip(np.searchsorted(edges, yy, side="right") - 1, 0, H - 1)
+    dv = np.minimum(yy - edges[row], edges[row + 1] - yy) * M
+    du, pid = np.zeros_like(x), np.zeros_like(x)
+    for r in range(H):
+        k = rng.integers(6, 11)
+        cut = np.concatenate([[0], np.cumsum(rng.uniform(.5, 1.6, k))]); cut /= cut[-1]
+        xx = (x + noise(2.1, 2, 50)[0:1] * .0 + wob * 1.3 + rng.random()) % 1
+        c = np.clip(np.searchsorted(cut, xx, side="right") - 1, 0, k - 1)
+        here = row == r
+        du[here] = (np.minimum(xx - cut[c], cut[c + 1] - xx) * M)[here]
+        pid[here] = (r * 20 + c)[here]
+    pid = pid.astype(int)
+    off = np.minimum(du, dv) - np.maximum(0, mid - .2) * .006 - np.maximum(0, fine) * .0012
+    # Rounded stones in wide, raked joints.
+    face = step(.002, .026, off)
+    face = face ** .6
+    each, hue = rng.random(H * 20)[pid], rng.random(H * 20)[pid]
+    pale, honey, grey = np.array([.60, .505, .375]), np.array([.53, .385, .235]), np.array([.43, .39, .33])
+    c = mix(pale, honey, step(.35, .95, hue))
+    c = mix(c, grey, step(.72, .95, each) * .8)
+    c = c * (.80 + .32 * each + .07 * mid + .05 * fine)[..., None]
+    pits = step(1.15, 2.2, noise(.9, 25, 500)) * face
+    h = face * (.50 + .16 * each + .035 * mid + .02 * fine) + (1 - face) * .22 - pits * .10
+    mortar = np.array([.46, .395, .30]) * (1 + .10 * fine + .08 * mid)[..., None]
+    c = mix(mortar, c, step(.25, .6, face))
+    lay = broad * .8 + mid * .45
+    lime = step(.95, 1.02, lay + .05 * fine)
+    rim = np.clip(blur(lime, 5) * 2, 0, 1) * (1 - lime)
+    c = mix(c, c * .62, rim * .6)
+    c = mix(c, np.array([.66, .60, .495]) * (1 + .05 * mid + .03 * fine)[..., None], lime)
+    h = np.maximum(h, lime * (.80 + .02 * mid + .01 * fine))
+    runs = step(.4, 2., noise(1.4, 1, 300, (14, 1)) + .4 * broad)
+    c = mix(c, c * np.array([.50, .46, .41]), runs * .55)
+    moss = step(1.0, 2.2, noise(2.0, 3, 200) + (.5 - h))
+    c = mix(c, np.array([.20, .185, .13]), moss * .35)
+    c *= (1 - .62 * hollow(h, 7))[..., None]
+    save("limestone", np.clip(c, .004, 1), h, M, .045, .90 - .05 * lime + .02 * fine, lime)
+
+
 if __name__ == "__main__":
     import os
     os.makedirs(OUT, exist_ok=True)
-    for make in (brick, plaster, iron, asphalt, earth, timber, granite):
+    for make in (brick, plaster, iron, asphalt, earth, timber, granite, limestone):
         if len(sys.argv) < 4 or make.__name__ in sys.argv[3:]:
             make()

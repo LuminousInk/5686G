@@ -8,6 +8,7 @@ uniform sampler2D metal_n : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D wood : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D wood_n : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D stone : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform float stone_metres = 1.11;
 uniform sampler2D stone_n : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D grime : repeat_enable, filter_linear_mipmap;
 uniform sampler2D atlas : source_color, filter_linear;
@@ -119,8 +120,8 @@ void fragment() {
 		gloss = .12;
 		if (kind==6) { BACKLIGHT = shown(colour*.5); }
 	} else {
-		vec4 s = texture(stone,uv*.9);
-		vec4 sn = texture(stone_n,uv*.9);
+		vec4 s = texture(stone,uv/stone_metres);
+		vec4 sn = texture(stone_n,uv/stone_metres);
 		s.rgb = real(s.rgb);
 		colour = mix(paint,s.rgb,.35)*(.62+.35*drift.g+.25*s.a);
 		bump = (sn.rg-.5)*2.4;

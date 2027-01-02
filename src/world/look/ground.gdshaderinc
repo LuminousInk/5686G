@@ -5,6 +5,7 @@ uniform sampler2D gate_soil_n : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D gate_grime : repeat_enable, filter_linear_mipmap;
 uniform float gate_half = 9.;
 uniform float gate_cars = 1.;
+uniform float gate_wash = 1.;
 uniform vec4 gate_area = vec4(-2614.,-5923.,110.,170.);
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 // The phone renderer lights in display space: read maps to real light, work there, hand back display values.
@@ -41,7 +42,7 @@ vec3 shown(vec3 c) { return c; }
 			e = mix(e,texture(gate_soil,p2*1.03),swap);
 			en = mix(en,texture(gate_soil_n,p2*1.03),swap);
 #endif
-			r.rgb = real(r.rgb);
+			r.rgb = real(r.rgb)*gate_wash;
 			e.rgb = real(e.rgb);
 			// Shoulders wander; stones of the road stand clear of the silt last.
 			float side = abs(from.x+(wide.r-.5)*4.*gate_cars)-gate_half-(mid.g-.5)*(1.+2.*gate_cars);

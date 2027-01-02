@@ -11,6 +11,22 @@ uniform bool boxed = true;
 uniform bool drum;
 uniform float metres = 3.2;
 uniform bool ashlar;
+// What the coursed stone is: its mean colour in the map, what sawn trim of it looks like, and how badly it was shelled.
+uniform vec3 stone_mean = vec3(.33,.20,.15);
+uniform vec3 trim_dark = vec3(.47,.275,.215);
+uniform vec3 trim_light = vec3(.55,.40,.315);
+uniform vec3 stone_wash = vec3(1.16,.97,.95);
+uniform vec3 fresh = vec3(.56,.40,.31);
+uniform float shelled = .42;
+// How far the sun has bleached the cloth.
+uniform float faded = .70;
+// Where a place has no gilding, the same number means oak boards.
+uniform bool oak;
+// Where a place has no glass, the same number means an open arch. Behind it is a passage that is only drawn: back wall, floor, shade.
+uniform bool open_arch;
+uniform float inside_floor = 0.;
+uniform sampler2D wood : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D wood_n : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float soot = 1.;
 varying vec3 world;
 varying vec3 axis;
@@ -92,7 +108,25 @@ void fragment() {
 	vec3 in_from = size*.5-abs(local);
 	float off = max(min(in_from.x,in_from.y),min(max(in_from.x,in_from.y),in_from.z));
 	float px = fwidth(off)+.00001;
-	if (kind==2) {
+	if (kind==2 && open_arch) {
+		vec3 dir = normalize(world-CAMERA_POSITION_WORLD);
+		float back = 2.9/max(dot(-n0,dir),.06);
+		float down = dir.y<-.005 ? (inside_floor-world.y)/dir.y : 999.;
+		bool on_floor = down>0. && down<back;
+		float t = min(on_floor ? down : back,14.);
+		vec3 hit = world+dir*t;
+		vec3 across = normalize(cross(vec3(0.,1.,0.),n0));
+		vec2 there = on_floor ? hit.xz : vec2(dot(hit,across),-hit.y);
+		vec4 p = texture(skin,there/metres);
+		p.rgb = real(p.rgb)*(on_floor ? vec3(.62,.54,.44) : vec3(.85));
+		// Light comes in at the arch and is spent on the way back; it gathers near the floor.
+		float lit = exp(-t*.26)*mix(.62,.26,smoothstep(0.,4.5,hit.y-inside_floor));
+		lit *= on_floor ? 1. : .55+.45*smoothstep(0.,1.2,hit.y-inside_floor);
+		colour = p.rgb*lit*(.7+.6*texture(grime,there*.21).g);
+		rough = 1.;
+		gloss = 0.;
+		bump = vec3(0.,0.,1.);
+	} else if (kind==2) {
 		// Window: panes of old glass, each set at its own small angle, some gone.
 		vec2 pane = uv/vec2(.68,.58);
 		vec2 cell = floor(pane);
@@ -133,7 +167,7 @@ void fragment() {
 		vec2 weave = uv*vec2(900.,900.);
 		float close_up = 1.-smoothstep(1.,7.,far);
 		float fold = texture(grime,at*vec2(.9,.16)).r;
-		colour = mix(paint,vec3(dot(paint,vec3(.33)))*vec3(1.25,1.12,.92),.70)*(.34+.50*fold)*(.55+.6*drift.g);
+		colour = mix(paint,vec3(dot(paint,vec3(.33)))*vec3(1.25,1.12,.92),faded)*(.34+.50*fold)*(.55+.6*drift.g);
 		colour *= 1.-close_up*.18*(.5+.5*sin(weave.x)*sin(weave.y));
 		rough = .96;
 		gloss = .15;
@@ -155,6 +189,16 @@ void fragment() {
 		rough = .96;
 		gloss = .15;
 		bump = vec3((texture(grime,at*1.9).rg-.5)*.7,1.);
+	} else if (kind==6 && oak) {
+		// Old oak, oiled once: boards run with the longer side.
+		vec2 along_it = size.y>max(size.x,size.z) ? at.yx : at;
+		vec4 w = texture(wood,along_it/2.);
+		w.rgb = real(w.rgb);
+		colour = w.rgb*vec3(.62,.50,.42)*(.6+.6*drift.g);
+		rough = .86;
+		gloss = .3;
+		bump = vec3((texture(wood_n,along_it/2.).rg-.5)*1.5,1.);
+		if (size.y>max(size.x,size.z)) { bump.xy = bump.yx; }
 	} else if (kind==6) {
 		float left_on = smoothstep(.22,.50,drift.r+.25*(texture(grime,uv*1.7).g-.5));
 		colour = mix(vec3(.10,.062,.036),vec3(.62,.38,.12),left_on)*(.7+.5*drift.g);
@@ -168,9 +212,9 @@ void fragment() {
 		// Lighter and darker stones of the kit stay lighter and darker; big blocks show their courses, trim is one stone.
 		float light = dot(paint,vec3(.30,.50,.20));
 		bool trim_stone = min(size.y,max(size.x,size.z))<.75 || drum;
-		vec3 sawn = mix(vec3(.47,.275,.215),vec3(.55,.40,.315),smoothstep(.25,.60,light))*(.80+.40*texture(grime,uv*.9).g);
-		vec3 speck = p.rgb/vec3(.33,.20,.15);
-		colour = trim_stone ? sawn*mix(1.,dot(speck,vec3(.33)),.35) : p.rgb*vec3(1.16,.97,.95)*mix(.85,1.30,smoothstep(.12,.55,light));
+		vec3 sawn = mix(trim_dark,trim_light,smoothstep(.25,.60,light))*(.80+.40*texture(grime,uv*.9).g);
+		vec3 speck = p.rgb/stone_mean;
+		colour = trim_stone ? sawn*mix(1.,dot(speck,vec3(.33)),.35) : p.rgb*stone_wash*mix(.85,1.30,smoothstep(.12,.55,light));
 		bump = vec3((pn.rg-.5)*(trim_stone ? .6 : 2.),1.);
 		rough = pn.b;
 		gloss = .45;
@@ -185,10 +229,10 @@ void fragment() {
 				float r = mix(.07,.42,pow(hash(id+6.),3.));
 				vec2 from = (fract(grid)-heart)*3.1;
 				float rim = length(from)*(1.+.55*(texture(grime,uv*.55+.2*float(i)).r-.5)*2.)/r;
-				if (pick<.42 && rim<2.4) {
+				if (pick<shelled && rim<2.4) {
 					float pit = 1.-smoothstep(.55,1.,rim);
 					float broke = 1.-smoothstep(.95,1.45,rim);
-					colour = mix(colour,vec3(.56,.40,.31)*(.75+.5*texture(grime,uv*2.3).g),broke*.85);
+					colour = mix(colour,fresh*(.75+.5*texture(grime,uv*2.3).g),broke*.85);
 					colour = mix(colour,vec3(.055,.045,.040),pit*.85);
 					colour *= 1.-.45*smoothstep(2.4,1.2,rim)*(1.-broke);
 					bump.xy += from/max(length(from),.001)*(-1.6)*broke*(1.-pit*.6);
