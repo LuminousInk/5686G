@@ -311,8 +311,11 @@ func _compact_detail(r: Rect2) -> void:
 				copy = _truck_location_copy()
 			else:
 				copy = Posts.JOBS[selected][2]+"\n"
-				for key in ConvoyState.COSTS[selected]:
-					copy += "%s: %d / %d\n"%[CampLedger.NAMES[key],ledger.count(key),ConvoyState.COSTS[selected][key]]
+				var quoted := ledger.cost_for(selected)
+				for key in quoted:
+					copy += "%s: %d / %d\n"%[CampLedger.NAMES[key],ledger.count(key),quoted[key]]
+				if not ledger.aid_savings(selected).is_empty() and selected not in state.fixed:
+					copy += "Faction material aid included.\n"
 				copy += ledger.requirement(selected)
 		3:
 			if size.x>=480. and size.x<=760. and size.y>=320. and size.y<430. and size.x>=size.y:
