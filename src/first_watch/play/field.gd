@@ -129,7 +129,7 @@ func remember() -> void:
 		"",{"remember":"Leave the bullet in her cup","back":"Keep it"})
 
 
-func trade(message := "", first := "") -> void:
+func trade(message := "", first := "", detail := "") -> void:
 	w.freeze()
 	# Extra route lot gets its own existing compact dispatch, not a ninth
 	# row on small landscape screens. Browsing opens the original seven lots.
@@ -142,7 +142,10 @@ func trade(message := "", first := "") -> void:
 		offer.ordinary_supplies = "Browse regular supplies"
 		offer.back = "Done"
 		var copy: String = message if message else "Your visited route opened a paid supply line. " + CampLedger.describe(route_price)
-		note.open("trade","Quartermaster    /    Faction supply",w.ledger.faction_lot_label(),copy,"%d caps held" % game.bag.count("caps"),offer,first)
+		var balance := "%d caps held" % game.bag.count("caps")
+		if not detail.is_empty():
+			balance += "   /   "+detail
+		note.open("trade","Quartermaster    /    Faction supply",w.ledger.faction_lot_label(),copy,balance,offer,first)
 		return
 	var options := {}
 	for id in CampLedger.TRADES:
@@ -152,19 +155,43 @@ func trade(message := "", first := "") -> void:
 		options["buy:"+id] = "%s@%d caps    /    %d held" % [CampLedger.describe(price),caps,w.ledger.count(id)]
 	options.back = "Done"
 	var text := message if message else "One lot per press. The crew shares the supplies."
-	note.open("trade","Quartermaster    /    Yard store","%d caps" % game.bag.count("caps"),text,"",options,first)
+	note.open("trade","Quartermaster    /    Yard store","%d caps" % game.bag.count("caps"),text,detail,options,first)
+
+# Explain a refused whole lot from the exact same quoted deltas the ledger
+# validates. Never alter counts, charge a partial lot or play a success cue.
+func trade_shortage(price: Dictionary) -> String:
+	var caps_short := maxi(0,-int(price.get("caps",0))-game.bag.count("caps"))
+	if caps_short>0:
+		return "Need %d more caps" % caps_short
+	var overflow := {}
+	for item: String in price:
+		if int(price[item])<=0:
+			continue
+		var room: int = 0
+		if item=="fuel":
+			room=999-game.convoy.fuel
+		elif game.bag.catalog.has(item):
+			room=game.bag.limit(item)-game.bag.count(item)
+		else:
+			continue
+		var extra := int(price[item])-maxi(0,room)
+		if extra>0:
+			overflow[item]=extra
+	return "Need room: "+CampLedger.describe(overflow) if not overflow.is_empty() else ""
+
 
 func _buy(id: String) -> void:
-	if w.ledger.quote(id).is_empty():
+	var price: Dictionary = w.ledger.quote(id)
+	if price.is_empty():
 		trade("That supply line isn't available.")
 		return
 	if w.ledger.buy(id):
 		w.cue("trade")
 		w.checkpoint()
-		trade(CampLedger.describe(w.ledger.quote(id),true),"buy:"+id)
+		trade(CampLedger.describe(price,true),"buy:"+id)
 	else:
-		var broke: bool = game.bag.count("caps") < -w.ledger.quote(id).caps
-		trade("Not enough caps." if broke else "No room for that lot.","buy:"+id)
+		var broke: bool = game.bag.count("caps") < -price.caps
+		trade("Not enough caps." if broke else "No room for that lot.","buy:"+id,trade_shortage(price))
 
 
 # The selected crew's own clue gets a return-to-camp response. Nothing is
@@ -197,7 +224,8 @@ func homecoming() -> void:
 	options.homecoming_record = "Keep the report and continue"
 	options.back = "Later"
 	w.freeze()
-	note.open("homecoming","Campfire    /    Back from the road",Cast.CLAIMS[route][0],HOMECOMING[route],"",options)
+	var sponsor: String = Crew[route].name
+	note.open("homecoming","Campfire    /    "+sponsor,Cast.CLAIMS[route][0],HOMECOMING[route],Cast.CLAIMS[route][1],options)
 
 
 func accept_homecoming(action: String) -> void:
@@ -247,7 +275,9 @@ func show_fire() -> void:
 			copy += "\nGate clear. Talk to Deacon, repair equipment or end the watch when you’re ready."
 		options.routes = "See all leads    /    %d of 6 heard" % state.heard.size()
 	if homecoming_due():
-		options.homecoming = "Share the road discovery"
+		options.homecoming = "Report to "+String(Crew[state.route].name)
+	if state.day>1 and state.visited:
+		options.routes = "Explore the other faction leads"
 	options.trade = "Trade supplies"
 	options.back = "Keep exploring"
 	note.open("fire","Campfire    /    Day %d" % state.day,name_tag,copy,summary,options)

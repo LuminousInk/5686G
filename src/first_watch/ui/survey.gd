@@ -141,8 +141,9 @@ func quote(r: Rect2) -> void:
 	var note: Dictionary = w.book.leads[selected]
 	var clue: Array = Cast.CLAIMS[selected]
 	var found := selected in state.heard
-	header(p,wid,clue[0] if found else Crew[selected].name,lime)
-	if not found:
+	var independent := state.can_follow_other_lead(selected)
+	header(p,wid,clue[0] if found or independent else Crew[selected].name,lime)
+	if not found and not independent:
 		ink(Rect2(p+Vector2(0,60),Vector2(wid,44)),Crew[selected].role,LABEL,30,gold)
 		paragraph(Rect2(p+Vector2(0,112),Vector2(wid,108)),Cast.PITCH[selected],BODY,26,BONE)
 		var location := "Ask for their lead tonight." if state.first_night() else "This lead went cold at dawn."
@@ -150,14 +151,17 @@ func quote(r: Rect2) -> void:
 		return
 	ink(Rect2(p+Vector2(0,65),Vector2(wid,42)),clue[1],LABEL,31,gold)
 	ink(Rect2(p+Vector2(0,110),Vector2(wid,31)),clue[2].to_upper()+"    /    "+clue[3].to_upper(),TYPE,18,dim)
-	var copy: String = note.arrival if state.visited and state.route==selected else note.pitch
+	var copy: String = note.arrival if state.visited and state.route==selected else note.pitch if found else Cast.PITCH[selected]
 	paragraph(Rect2(p+Vector2(0,156),Vector2(wid,141)),copy,BODY,25,BONE)
-	var brief := "NEXT RUN CARGO" if selected==state.route else "PLANNED CARGO" if state.first_night() else "ROUTE NOT CHOSEN"
+	var brief := "INDEPENDENT LEAD / BEARING ONLY" if independent else "NEXT RUN CARGO" if selected==state.route else "PLANNED CARGO" if state.first_night() else "ROUTE NOT CHOSEN"
 	ink(Rect2(p+Vector2(0,326),Vector2(wid,33)),brief,TYPE,18,dim)
 	ink(Rect2(p+Vector2(0,360),Vector2(wid,42)),_route_cargo(selected),BODY,25,lime)
 
 
 func _route_cargo(id: String) -> String:
+	if state.can_follow_other_lead(id):
+		var place: String = Crew[id].place
+		return "Beacon recorded / No supply change" if place in w.game.progress.beacons else "Explore / No supply change"
 	if state.day>1 and id!=state.route:
 		return "Route not chosen at dawn."
 	var cargo := ledger.haul_for(id)
