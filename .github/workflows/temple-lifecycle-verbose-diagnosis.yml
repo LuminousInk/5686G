@@ -1,0 +1,284 @@
+name: Temple ordinary teardown verbose diagnosis and independent recovery mechanism only
+on:
+  push:
+    branches: [evidence/temple-public-fallback-wall-motion-lifecycle-verbose-diagnosis-r001]
+permissions:
+  contents: read
+jobs:
+  lifecycle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exact one-parent wall-motion source successor and evidence-only files
+        run: |
+          set -Eeuo pipefail
+          parent=$(git cat-file -p HEAD | sed -n 's/^parent //p')
+          [[ "$parent" =~ ^[0-9a-f]{40}$ ]]
+          git cat-file -e "${parent}^{commit}" || git fetch --no-tags --depth=1 origin "$parent"
+          test "$parent" = d4135796122b3ba29077451e10bad50400bbf282
+          test "$(git rev-parse "${parent}^{tree}")" = '1c63b55a76a1547af702aef158e0981dea5108dc'
+          test "$(git cat-file -p "$parent" | sed -n 's/^parent //p' | paste -sd, -)" = 'ea1817142b8f83dd836727367ac640a45dc81410'
+          prior=ea1817142b8f83dd836727367ac640a45dc81410
+          git cat-file -e "${prior}^{commit}" || git fetch --no-tags --depth=1 origin "$prior"
+          test "$(git diff --name-only "$prior" "$parent")" = 'src/actors/legs.gd'
+          test "$(git rev-parse "$prior":src/actors/legs.gd)" = '86de338e43e852ebb87415d9092be0c6e6efa8c8'
+          expected=$(printf '%s\n' .github/temple-alleyevidence/exact-five-baseline-pins.json .github/temple-alleyevidence/exact-six-test-source-pins.json .github/temple-alleyevidence/legs-recovery-trigger-overlay.gd .github/temple-alleyevidence/sidecar_guard.py .github/temple-alleyevidence/source-parent-audit.json .github/temple-alleyevidence/verify-exact-baseline-negative.py .github/temple-alleyevidence/verify-public-fallback-motion-sight.py .github/temple-alleyevidence/verify-public-fallback-native.py .github/temple-alleyevidence/verify-recovery-trigger-trace.py .github/workflows/temple-lifecycle-verbose-diagnosis.yml)
+          test "$(git diff --name-only "$parent" HEAD)" = "$expected"
+          test -z "$(git status --porcelain)"
+          echo '7a5e09bb4b66b6d8956c6f3555d509091b6e0a58fec97b96bbad961a81514ac8  artifacts/phase3_budget.json' | sha256sum -c -
+          echo '8ab001888abc8f06e58543baac6df1ceed2096b75d99d4ba2328e49157d4e686  .github/temple-alleyevidence/sidecar_guard.py' | sha256sum -c -
+          echo 'c81d86fd551a0c169414c2af0ea09b9a7c198f7ef5c1259a479f8acc4d8d963b  .github/temple-alleyevidence/source-parent-audit.json' | sha256sum -c -
+          echo 'a58510b1fe15301d757231a6be3730d775abee0c86152123555692aeb6943d22  .github/temple-alleyevidence/exact-six-test-source-pins.json' | sha256sum -c -
+          echo '74599d07098c8cdf8fc4bfe9d0b7007651088227655fcd35b368434310f07fc6  .github/temple-alleyevidence/verify-public-fallback-native.py' | sha256sum -c -
+          echo '849349f7c1aad6c212e954f540afd984afc4f1ba5b5114967e476edbbe378ae3  .github/temple-alleyevidence/exact-five-baseline-pins.json' | sha256sum -c -
+          echo 'c2d6b499c4398770f4bedb4ef6d7f3d95f194e3f594c799e999b45e6eb8f9e10  .github/temple-alleyevidence/verify-exact-baseline-negative.py' | sha256sum -c -
+          echo 'e3ddf0f37363fa1c0fef11edb40717eff9955f7fafde6a7fa223ec07455387ca  .github/temple-alleyevidence/verify-public-fallback-motion-sight.py' | sha256sum -c -
+          echo '18c565eb2bab5776c9c41e1be7e9b5097416487bb1468011e6c6528469ca81e6  .github/temple-alleyevidence/legs-recovery-trigger-overlay.gd' | sha256sum -c -
+          echo 'dc195a8eec52390c14fffe85cdc90be2071450bdf2826aed8740aec0914bf5cf  .github/temple-alleyevidence/verify-recovery-trigger-trace.py' | sha256sum -c -
+          test "$(git rev-parse HEAD:src/actors/brain.gd)" = '8d333b579ebef76ef8568ae034f15cb2628096dc'
+          test "$(git rev-parse HEAD:src/actors/legs.gd)" = '41d6a60e64ab43c9ba8e9a78111a03714235cf16'
+          test "$(git rev-parse HEAD:src/actors/senses.gd)" = '9c12bd5f54d3b8b5c251610067af4626f6f62a25'
+          test "$(git rev-parse HEAD:src/tests/temple_triage_public_fallback_wall_motion_sight_native.gd)" = '5cf647046ef837c200ffa8c4cd9cd013b3fd1c7f'
+          test "$(git rev-parse HEAD:src/story/sites.gd)" = '45f5791553cba95db00d15af59afb2ab509fbccc'
+          test "$(git rev-parse HEAD:src/world/garden.gd)" = '3064e9f8824ef59e021ca8f2cdd2b8ce551fdf92'
+          test "$(git rev-parse HEAD:src/first_watch/ui/subtitles.gd)" = '59ef019561519ac9ed7ac95d4cfafcadcb3530fe'
+          test "$(git rev-parse HEAD:src/tests/temple_triage_public_fallback_native.gd)" = '50761bcb9e1232c3f19c5434cd98f2a99b7a5d57'
+          test -z "$(git ls-tree -r --name-only HEAD -- src/archive/temple/)"
+          mkdir -p "$RUNNER_TEMP/temple-alleyevidence" 
+          { git rev-parse HEAD; git rev-parse HEAD^{tree}; git rev-parse "$parent"; git rev-parse "${parent}^{tree}"; git diff --name-only "$parent" HEAD; } > "$RUNNER_TEMP/temple-alleyevidence/source-identity.txt"
+          python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())' > "$RUNNER_TEMP/temple-alleyevidence/render-inputs-before.txt"
+          ! grep -Fx '2b93ef0e150a026d50a2c52f80eecd3808803260b3f1db610bab0db97e598232' "$RUNNER_TEMP/temple-alleyevidence/render-inputs-before.txt"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Renderer dependencies and immutable historical yard
+        run: |
+          set -Eeuo pipefail
+          python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+          historical=78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          git cat-file -e "${historical}^{commit}" || git fetch --no-tags --depth=1 origin "$historical"
+          test "$(git rev-parse "${historical}^{tree}")" = '2c19d1d01327ae1c38f602318e203b4c07284b0a'
+      - name: Install exact Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -Eeuo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          sha256sum godot > "$RUNNER_TEMP/temple-alleyevidence/godot-sha256.txt"
+      - name: Strict real import and exact generated metadata baseline
+        run: |
+          set -Eeuo pipefail
+          out="$RUNNER_TEMP/temple-alleyevidence"
+          godot --headless --path src --import 2>&1 | tee "$out/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "$out/import.log"; then exit 1; fi
+          python .github/temple-alleyevidence/sidecar_guard.py capture "$out/actual-sidecar-baseline.json" --audit .github/temple-alleyevidence/source-parent-audit.json --initial-two .github/temple-alleyevidence/exact-six-test-source-pins.json --expected-dirty none --stage after-import
+          python - "$out/actual-sidecar-baseline.json" <<'PYGUARD'
+          import json,sys
+          audit=json.load(open('.github/temple-alleyevidence/source-parent-audit.json'))
+          assert audit['status']=='ACTUAL_OFFICIAL_FAILED_EXTRA_GUARD_SOURCE_PARENT_AUDIT' and audit['run_id']==53252688866 and audit['job_id']==164913377068 and audit['verified_union_tree']=='112990713ecc9c22c3ec712484b487547638b01c' and audit['all_source_parents_verified'] is True
+          required={r['sidecar'] for r in audit['rows']}; assert len(required)==len(audit['rows'])==213
+          new={r['sidecar'] for r in json.load(open('.github/temple-alleyevidence/exact-six-test-source-pins.json'))};assert len(new)==6 and not required&new
+          base=json.load(open(sys.argv[1]));actual=set(base['rows']);assert actual==required|new,(sorted(required|new-actual),sorted(actual-required-new))
+          print('Exact current generated parent closure',len(actual))
+          PYGUARD
+      - name: Actual ordinary exact lifecycle witness with verbose leak diagnostics
+        run: |
+          set -Eeuo pipefail
+          out="$RUNNER_TEMP/temple-alleyevidence"
+          case="$out/clinic";mkdir "$case"
+          echo '499df3f9092e8dc6e02b19e2b5b854e4fc076c4f3bef411c2b698763c4e206f9  src/gameplay/town.gd' | sha256sum -c -
+          echo 'aacfaf5d13fab5c761d01f9d495bf7648ba9859bb10ac6010990133713910262  src/tests/first_watch_inez.gd' | sha256sum -c -
+          echo '11737422526c7d1dce3055b46cc5d1c3d4cfe4cfa1d1684f2de9f6927a5fc099  src/gameplay/town_streets.gd' | sha256sum -c -
+          echo '501b6c62403168fee556f06a2befb00fa89a61452a45b84a49e0dee3f5faaefd  src/gameplay/skirmish.gd' | sha256sum -c -
+          echo '360a4afa3e87359f3e1d49460a2a41548dae7bbc955828a33ddf74be5bc177a3  content/towns/temple.json' | sha256sum -c -
+          echo '486c40f0ff96030f0829c1857edcc3682b4de6b51cc6ccc363b0ccd5345c1eb9  src/story/sites.gd' | sha256sum -c -
+          echo 'e2cf049c379a90e6ca26aea4b788416cce9be31bae81573454c6195210120ac3  src/tests/temple_triage_public_fallback_native.gd' | sha256sum -c -
+          for key in $(env|cut -d= -f1|grep '^LONESTAR_'||true);do unset "$key";done
+          for kind in parser native;do
+            profile="$case/$kind-profile";mkdir -p "$profile"/{home,data,config,cache,runtime};chmod 700 "$profile/runtime"
+            extra=(--verbose);limit=1100;if [[ "$kind" == parser ]];then extra=(--check-only);limit=90;fi
+            set +e
+            env HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime" LONESTAR_INEZ=gate LONESTAR_TRIAGE_OUTCOME=clinic LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_CONVOY_INTRO=0 LONESTAR_FIRST_WATCH_DEFENSE=0 LONESTAR_GHOUL_CITY_CC0_R001=0 LONESTAR_DEBUG_WORLD=0 timeout -k 5s "${limit}s" godot --headless --audio-driver Dummy --rendering-method gl_compatibility --path src --fixed-fps 60 "${extra[@]}" --script res://tests/temple_triage_public_fallback_native.gd > "$case/$kind.log" 2>&1
+            rc=$?;set -e;echo "$rc" > "$case/$kind.exit";cat "$case/$kind.log"
+            test "$rc" = 0
+          done
+          # Same original strict gate. Capture actual verbose diagnostics and exact source/cache before applying it.
+          python .github/temple-alleyevidence/sidecar_guard.py verify "$out/actual-sidecar-baseline.json" --audit .github/temple-alleyevidence/source-parent-audit.json --initial-two .github/temple-alleyevidence/exact-six-test-source-pins.json --expected-dirty none --stage after-verifier 2>&1 | tee "$out/sidecar-after-native.log"
+          python .github/temple-alleyevidence/verify-public-fallback-native.py "$case" clinic | tee "$case/actual-native-receipt.json"
+          save=$(find "$case/native-profile/data" -name first-watch.v1.json -type f);test -f "$save";cp "$save" "$case/actual-disposable-campaign.json"
+
+          echo "DIAGNOSIS ONLY: original ordinary run clean on repeat, previous actual R005 warning remains failure; intermittent ownership unidentified" | tee "$case/diagnosis-scope.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: temple-ordinary-lifecycle-verbose-actual-proof
+          path: |
+            ${{ runner.temp }}/temple-alleyevidence/
+            !${{ runner.temp }}/temple-alleyevidence/clinic/parser-profile/**
+            !${{ runner.temp }}/temple-alleyevidence/clinic/native-profile/**
+          if-no-files-found: error
+          retention-days: 2
+  trigger:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exact one-parent wall-motion source successor and evidence-only files
+        run: |
+          set -Eeuo pipefail
+          parent=$(git cat-file -p HEAD | sed -n 's/^parent //p')
+          [[ "$parent" =~ ^[0-9a-f]{40}$ ]]
+          git cat-file -e "${parent}^{commit}" || git fetch --no-tags --depth=1 origin "$parent"
+          test "$parent" = d4135796122b3ba29077451e10bad50400bbf282
+          test "$(git rev-parse "${parent}^{tree}")" = '1c63b55a76a1547af702aef158e0981dea5108dc'
+          test "$(git cat-file -p "$parent" | sed -n 's/^parent //p' | paste -sd, -)" = 'ea1817142b8f83dd836727367ac640a45dc81410'
+          prior=ea1817142b8f83dd836727367ac640a45dc81410
+          git cat-file -e "${prior}^{commit}" || git fetch --no-tags --depth=1 origin "$prior"
+          test "$(git diff --name-only "$prior" "$parent")" = 'src/actors/legs.gd'
+          test "$(git rev-parse "$prior":src/actors/legs.gd)" = '86de338e43e852ebb87415d9092be0c6e6efa8c8'
+          expected=$(printf '%s\n' .github/temple-alleyevidence/exact-five-baseline-pins.json .github/temple-alleyevidence/exact-six-test-source-pins.json .github/temple-alleyevidence/legs-recovery-trigger-overlay.gd .github/temple-alleyevidence/sidecar_guard.py .github/temple-alleyevidence/source-parent-audit.json .github/temple-alleyevidence/verify-exact-baseline-negative.py .github/temple-alleyevidence/verify-public-fallback-motion-sight.py .github/temple-alleyevidence/verify-public-fallback-native.py .github/temple-alleyevidence/verify-recovery-trigger-trace.py .github/workflows/temple-lifecycle-verbose-diagnosis.yml)
+          test "$(git diff --name-only "$parent" HEAD)" = "$expected"
+          test -z "$(git status --porcelain)"
+          echo '7a5e09bb4b66b6d8956c6f3555d509091b6e0a58fec97b96bbad961a81514ac8  artifacts/phase3_budget.json' | sha256sum -c -
+          echo '8ab001888abc8f06e58543baac6df1ceed2096b75d99d4ba2328e49157d4e686  .github/temple-alleyevidence/sidecar_guard.py' | sha256sum -c -
+          echo 'c81d86fd551a0c169414c2af0ea09b9a7c198f7ef5c1259a479f8acc4d8d963b  .github/temple-alleyevidence/source-parent-audit.json' | sha256sum -c -
+          echo 'a58510b1fe15301d757231a6be3730d775abee0c86152123555692aeb6943d22  .github/temple-alleyevidence/exact-six-test-source-pins.json' | sha256sum -c -
+          echo '74599d07098c8cdf8fc4bfe9d0b7007651088227655fcd35b368434310f07fc6  .github/temple-alleyevidence/verify-public-fallback-native.py' | sha256sum -c -
+          echo '849349f7c1aad6c212e954f540afd984afc4f1ba5b5114967e476edbbe378ae3  .github/temple-alleyevidence/exact-five-baseline-pins.json' | sha256sum -c -
+          echo 'c2d6b499c4398770f4bedb4ef6d7f3d95f194e3f594c799e999b45e6eb8f9e10  .github/temple-alleyevidence/verify-exact-baseline-negative.py' | sha256sum -c -
+          echo 'e3ddf0f37363fa1c0fef11edb40717eff9955f7fafde6a7fa223ec07455387ca  .github/temple-alleyevidence/verify-public-fallback-motion-sight.py' | sha256sum -c -
+          echo '18c565eb2bab5776c9c41e1be7e9b5097416487bb1468011e6c6528469ca81e6  .github/temple-alleyevidence/legs-recovery-trigger-overlay.gd' | sha256sum -c -
+          echo 'dc195a8eec52390c14fffe85cdc90be2071450bdf2826aed8740aec0914bf5cf  .github/temple-alleyevidence/verify-recovery-trigger-trace.py' | sha256sum -c -
+          test "$(git rev-parse HEAD:src/actors/brain.gd)" = '8d333b579ebef76ef8568ae034f15cb2628096dc'
+          test "$(git rev-parse HEAD:src/actors/legs.gd)" = '41d6a60e64ab43c9ba8e9a78111a03714235cf16'
+          test "$(git rev-parse HEAD:src/actors/senses.gd)" = '9c12bd5f54d3b8b5c251610067af4626f6f62a25'
+          test "$(git rev-parse HEAD:src/tests/temple_triage_public_fallback_wall_motion_sight_native.gd)" = '5cf647046ef837c200ffa8c4cd9cd013b3fd1c7f'
+          test "$(git rev-parse HEAD:src/story/sites.gd)" = '45f5791553cba95db00d15af59afb2ab509fbccc'
+          test "$(git rev-parse HEAD:src/world/garden.gd)" = '3064e9f8824ef59e021ca8f2cdd2b8ce551fdf92'
+          test "$(git rev-parse HEAD:src/first_watch/ui/subtitles.gd)" = '59ef019561519ac9ed7ac95d4cfafcadcb3530fe'
+          test "$(git rev-parse HEAD:src/tests/temple_triage_public_fallback_native.gd)" = '50761bcb9e1232c3f19c5434cd98f2a99b7a5d57'
+          test -z "$(git ls-tree -r --name-only HEAD -- src/archive/temple/)"
+          mkdir -p "$RUNNER_TEMP/temple-alleyevidence" 
+          { git rev-parse HEAD; git rev-parse HEAD^{tree}; git rev-parse "$parent"; git rev-parse "${parent}^{tree}"; git diff --name-only "$parent" HEAD; } > "$RUNNER_TEMP/temple-alleyevidence/source-identity.txt"
+          python -c 'import sys;sys.path.insert(0,"tools");import evidence;print(evidence.inputs())' > "$RUNNER_TEMP/temple-alleyevidence/render-inputs-before.txt"
+          ! grep -Fx '2b93ef0e150a026d50a2c52f80eecd3808803260b3f1db610bab0db97e598232' "$RUNNER_TEMP/temple-alleyevidence/render-inputs-before.txt"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Renderer dependencies and immutable historical yard
+        run: |
+          set -Eeuo pipefail
+          python -m pip install Pillow==13.0.0 jsonschema==4.26.0
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1 fonts-dejavu-core
+          historical=78d634ecd9887ad9ed42f1be9f46d531130d88ac
+          git cat-file -e "${historical}^{commit}" || git fetch --no-tags --depth=1 origin "$historical"
+          test "$(git rev-parse "${historical}^{tree}")" = '2c19d1d01327ae1c38f602318e203b4c07284b0a'
+      - name: Install exact Godot 4.6.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -Eeuo pipefail
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          sha256sum godot > "$RUNNER_TEMP/temple-alleyevidence/godot-sha256.txt"
+      - name: Strict real import and exact generated metadata baseline
+        run: |
+          set -Eeuo pipefail
+          out="$RUNNER_TEMP/temple-alleyevidence"
+          godot --headless --path src --import 2>&1 | tee "$out/import.log"
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error' "$out/import.log"; then exit 1; fi
+          python .github/temple-alleyevidence/sidecar_guard.py capture "$out/actual-sidecar-baseline.json" --audit .github/temple-alleyevidence/source-parent-audit.json --initial-two .github/temple-alleyevidence/exact-six-test-source-pins.json --expected-dirty none --stage after-import
+          python - "$out/actual-sidecar-baseline.json" <<'PYGUARD'
+          import json,sys
+          audit=json.load(open('.github/temple-alleyevidence/source-parent-audit.json'))
+          assert audit['status']=='ACTUAL_OFFICIAL_FAILED_EXTRA_GUARD_SOURCE_PARENT_AUDIT' and audit['run_id']==53252688866 and audit['job_id']==164913377068 and audit['verified_union_tree']=='112990713ecc9c22c3ec712484b487547638b01c' and audit['all_source_parents_verified'] is True
+          required={r['sidecar'] for r in audit['rows']}; assert len(required)==len(audit['rows'])==213
+          new={r['sidecar'] for r in json.load(open('.github/temple-alleyevidence/exact-six-test-source-pins.json'))};assert len(new)==6 and not required&new
+          base=json.load(open(sys.argv[1]));actual=set(base['rows']);assert actual==required|new,(sorted(required|new-actual),sorted(actual-required-new))
+          print('Exact current generated parent closure',len(actual))
+          PYGUARD
+      - name: Actual independent standard recovery trigger diagnosis (not release)
+        run: |
+          set -Eeuo pipefail
+          out="$RUNNER_TEMP/temple-alleyevidence";work="$RUNNER_TEMP/temple-recovery-trigger-worktree"
+          support="$PWD/.github/temple-alleyevidence";case="$out/recovery-trigger";mkdir "$case"
+          production=$(git cat-file -p HEAD | sed -n 's/^parent //p')
+          [[ "$production" =~ ^[0-9a-f]{40}$ ]]
+          git cat-file -e "${production}^{commit}" || git fetch --no-tags --depth=1 origin "$production"
+          test "$(git rev-parse "${production}^{tree}")" = '1c63b55a76a1547af702aef158e0981dea5108dc'
+          git worktree add --detach "$work" "$production"
+          cd "$work";test "$(git rev-parse HEAD)" = "$production";test -z "$(git status --porcelain)"
+          echo 'd2ef998330b2fede9c22beaa476abe9d973b90e7099bf496d31eb9f61fe8868e  src/actors/legs.gd' | sha256sum -c -
+          cp "$support/legs-recovery-trigger-overlay.gd" src/actors/legs.gd
+          echo '18c565eb2bab5776c9c41e1be7e9b5097416487bb1468011e6c6528469ca81e6  src/actors/legs.gd' | sha256sum -c -
+          git add -- src/actors/legs.gd
+          test "$(git diff --cached --name-only)" = 'src/actors/legs.gd'
+          # Ephemeral local-only tracked commit allows exact metadata guard. Never push or change any reference in the published source.
+          git -c user.name='Lone Star CI evidence' -c user.email='ci-evidence@users.noreply.github.com' -c commit.gpgsign=false commit -m 'CI temporary isolated recovery trigger observation'
+          diag=$(git rev-parse HEAD)
+          test "$(git rev-parse HEAD^{tree})" = '6c8569f11e082fff875020727e23972e8d322cd2'
+          test "$(git cat-file -p "$diag" | sed -n 's/^parent //p')" = "$production"
+          test "$(git diff --name-only "$production" "$diag")" = 'src/actors/legs.gd'
+          test -z "$(git status --porcelain)"
+          { printf 'LOCAL ONLY\n';git rev-parse HEAD;git rev-parse HEAD^{tree};printf '%s\n' "$production";git diff --name-only "$production" "$diag"; } > "$case/actual-source-identity.txt"
+          echo '499df3f9092e8dc6e02b19e2b5b854e4fc076c4f3bef411c2b698763c4e206f9  src/gameplay/town.gd' | sha256sum -c -
+          echo 'aacfaf5d13fab5c761d01f9d495bf7648ba9859bb10ac6010990133713910262  src/tests/first_watch_inez.gd' | sha256sum -c -
+          echo '11737422526c7d1dce3055b46cc5d1c3d4cfe4cfa1d1684f2de9f6927a5fc099  src/gameplay/town_streets.gd' | sha256sum -c -
+          echo '501b6c62403168fee556f06a2befb00fa89a61452a45b84a49e0dee3f5faaefd  src/gameplay/skirmish.gd' | sha256sum -c -
+          echo '360a4afa3e87359f3e1d49460a2a41548dae7bbc955828a33ddf74be5bc177a3  content/towns/temple.json' | sha256sum -c -
+          echo '486c40f0ff96030f0829c1857edcc3682b4de6b51cc6ccc363b0ccd5345c1eb9  src/story/sites.gd' | sha256sum -c -
+          echo '9731cbdd900eb41d8d9a33dd3211863d96a1d8fc985e7a8544f89cc6702b18fb  src/actors/brain.gd' | sha256sum -c -
+          echo '14621dc8da349eaa245462692ff7766b3c7a8e5a429b88b16e8b7499eb54f195  src/actors/senses.gd' | sha256sum -c -
+          echo '124dbf9a4e7330a46330998ebe1d5b68832426e14d267f00dfd44ed6545e5886  src/tests/temple_triage_public_fallback_wall_motion_sight_native.gd' | sha256sum -c -
+          for key in $(env|cut -d= -f1|grep '^LONESTAR_'||true);do unset "$key";done
+          profile="$case/import-profile";mkdir -p "$profile"/{home,data,config,cache,runtime};chmod 700 "$profile/runtime"
+          env HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime" godot --headless --path src --import > "$case/import.log" 2>&1
+          if grep -E 'SCRIPT ERROR|ERROR:|Parse Error|WARNING:' "$case/import.log"; then exit 1; fi
+          python "$support/sidecar_guard.py" capture "$case/trigger-sidecar.json" --audit "$support/source-parent-audit.json" --initial-two "$support/exact-six-test-source-pins.json" --expected-dirty none --stage after-import
+          python - "$case/trigger-sidecar.json" "$support/source-parent-audit.json" "$support/exact-six-test-source-pins.json" <<'PYTRIGGER'
+          import json,sys
+          a,b,c=map(lambda x:json.load(open(x)),sys.argv[1:])
+          assert len(a['rows'])==219 and set(a['rows'])=={x['sidecar'] for x in b['rows']+c}
+          PYTRIGGER
+          for kind in parser native;do
+            profile="$case/$kind-profile";mkdir -p "$profile"/{home,data,config,cache,runtime};chmod 700 "$profile/runtime"
+            extra=();limit=1100;diagnostic=1;if [[ "$kind" == parser ]];then extra=(--check-only);limit=90;diagnostic=0;fi
+            set +e
+            env HOME="$profile/home" XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" XDG_CACHE_HOME="$profile/cache" XDG_RUNTIME_DIR="$profile/runtime" LONESTAR_GHOUL_WALL_DIAG="$diagnostic" LONESTAR_INEZ=gate LONESTAR_TRIAGE_OUTCOME=clinic LONESTAR_FIRST_WATCH=1 LONESTAR_FRONT=1 LONESTAR_CONVOY_INTRO=0 LONESTAR_FIRST_WATCH_DEFENSE=0 LONESTAR_GHOUL_CITY_CC0_R001=0 LONESTAR_DEBUG_WORLD=0 timeout -k 5s "${limit}s" godot --headless --audio-driver Dummy --rendering-method gl_compatibility --path src --fixed-fps 60 "${extra[@]}" --script res://tests/temple_triage_public_fallback_wall_motion_sight_native.gd > "$case/$kind.log" 2>&1
+            rc=$?;set -e;echo "$rc" > "$case/$kind.exit";cat "$case/$kind.log";test "$rc" = 0
+          done
+          python "$support/sidecar_guard.py" verify "$case/trigger-sidecar.json" --audit "$support/source-parent-audit.json" --initial-two "$support/exact-six-test-source-pins.json" --expected-dirty none --stage after-verifier | tee "$case/metadata-after-native.log"
+          python "$support/verify-public-fallback-motion-sight.py" "$case" clinic | tee "$case/actual-native-receipt.json"
+          python "$support/verify-recovery-trigger-trace.py" "$case" | tee "$case/actual-recovery-trigger-receipt.json"
+          save=$(find "$case/native-profile/data" -name first-watch.v1.json -type f);test -f "$save";cp "$save" "$case/actual-disposable-campaign.json"
+          test "$(git rev-parse HEAD)" = "$diag"
+          cd - >/dev/null
+          test "$(git rev-parse HEAD:src/actors/legs.gd)" = '41d6a60e64ab43c9ba8e9a78111a03714235cf16'
+          python "$support/sidecar_guard.py" verify "$out/actual-sidecar-baseline.json" --audit "$support/source-parent-audit.json" --initial-two "$support/exact-six-test-source-pins.json" --expected-dirty none --stage after-verifier | tee "$out/source-after-trigger-isolation.log"
+          echo "DIAGNOSIS ONLY: mechanism witnessed in instrumented isolated source; no production qualification or report" | tee "$case/diagnosis-scope.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: temple-recovery-trigger-actual-proof-no-release
+          path: |
+            ${{ runner.temp }}/temple-alleyevidence/
+            !${{ runner.temp }}/temple-alleyevidence/recovery-trigger/import-profile/**
+            !${{ runner.temp }}/temple-alleyevidence/recovery-trigger/parser-profile/**
+            !${{ runner.temp }}/temple-alleyevidence/recovery-trigger/native-profile/**
+          if-no-files-found: error
+          retention-days: 2
