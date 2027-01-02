@@ -30,6 +30,10 @@ func capture() -> void:
 	var world = game.corridor
 	game.hud.hide()
 	world.set_physics_process(false)
+	if not OS.get_environment("QA_TRACE").is_empty():
+		var ok := await route(camera,game,OS.get_environment("QA_TRACE"))
+		quit(0 if ok else 1)
+		return
 	# Atlas X, Z and road index. Negative indices use the two original
 	# camera stations on I-35. Other shots stand on the closest baked lane.
 	var sites := [[304,-5264,-1],[936,-11704,-1],[-1344,-10752,6],
@@ -52,21 +56,47 @@ func capture() -> void:
 				p.y += world.relief.grade(p.x,p.z)
 			camera.position = world.position+p
 			camera.look_at(world.position+target)
-			game.player.position = camera.position
-			world.refresh(camera.position)
-			world.director.update(camera.position,5)
-			RenderingServer.render_loop_enabled = false
-			if not load(get_script().resource_path.get_base_dir().path_join("capture_load.gd")).settle(world):
-				quit(1)
-				return
-			RenderingServer.render_loop_enabled = true
-			for i in 4:
-				await process_frame
-			await RenderingServer.frame_post_draw
 			var path := folder+"/"+str(int(-site.z))+str(view[0])+".png"
-			if root.get_texture().get_image().save_png(path)!=OK:
-				push_error("Cannot write "+path)
+			if not await save_view(camera,game,path):
 				quit(1)
 				return
-			print(path)
 	quit()
+
+
+# Reuse one unmodified main trace for both builds. Fixed height, bearing
+# and FOV show the approach in survey lighting, without gait or HUD.
+func route(camera: Camera3D, game, trace: String) -> bool:
+	var rows := FileAccess.get_file_as_string(trace).strip_edges().split("\n")
+	if rows.size()!=3600:
+		push_error("Expected a full shoulder.tsv")
+		return false
+	camera.fov = 78.
+	camera.rotation = Vector3(-.081,atan2(.99061,-.136719),0.)
+	for tick in [0,120,640,2450,3230,3500]:
+		var row := rows[tick].split("\t")
+		if row.size()!=6 or int(row[0])!=tick or row[5]!="1":
+			return false
+		camera.position = Vector3(float(row[1]),float(row[2])+FPSController.EYE,float(row[3]))
+		print("SURVEY ",tick," ",camera.global_transform)
+		if not await save_view(camera,game,folder.path_join("route_%d.png"%tick)):
+			return false
+	return true
+
+
+func save_view(camera: Camera3D, game, path: String) -> bool:
+	var world = game.corridor
+	game.player.position = camera.position
+	world.refresh(camera.position)
+	world.director.update(camera.position,5)
+	RenderingServer.render_loop_enabled = false
+	if not load(get_script().resource_path.get_base_dir().path_join("capture_load.gd")).settle(world):
+		return false
+	RenderingServer.render_loop_enabled = true
+	for i in 4:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	if root.get_texture().get_image().save_png(path)!=OK:
+		push_error("Cannot write "+path)
+		return false
+	print(path)
+	return true

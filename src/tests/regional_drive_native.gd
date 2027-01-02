@@ -8,6 +8,13 @@ const RUNS := [
 ]
 
 
+# Use the same initial RNG stream in both builds. The cavern nest can
+# damage the truck on I-35. Keep all encounters and the hull check live.
+func _initialize() -> void:
+	seed(5686)
+	super()
+
+
 func traverse(lane, start: float, length: float) -> bool:
 	var world = game.corridor
 	var curve: Curve3D = lane.curve
@@ -25,11 +32,17 @@ func traverse(lane, start: float, length: float) -> bool:
 		await physics_frame
 	var worst := 0.
 	var hull: int = car.hp
+	if hull!=car.max_hull():
+		return check(false,"damage during set-down")
 	for tick in 2400:
 		var p: Vector3 = (car.position-world.position)*Vector3(1,0,1)
 		var along := curve.get_closest_offset(p)
 		worst = maxf(worst,p.distance_to(curve.sample_baked(along)))
 		if not p.is_finite() or worst>lane.half-1. or car.hp!=hull or not car.driving:
+			for id in world.encounters.threats:
+				for enemy in world.encounters.threats[id]:
+					if is_instance_valid(enemy):
+						print("REGIONAL_ENCOUNTER ",id," range=",car.position.distance_to(enemy.position)," cooldown=",enemy.get_node("Brain").cooldown)
 			return check(false,"drive %s at %s cross-track %.2f hull %s -> %s" % [lane.name,p,worst,hull,car.hp])
 		if along>=start+length:
 			print("REGIONAL_DRIVE ",lane.name," start=",start," metres=",along-start," cross_track=",worst," hull=",hull)
@@ -41,9 +54,15 @@ func traverse(lane, start: float, length: float) -> bool:
 	return check(false,"stalled on "+str(lane.name))
 
 
+func contact(severity: float, _way: Vector3, struck: Node) -> void:
+	print("REGIONAL_IMPACT at=",car.position-game.corridor.position," pace=",car.pace()," severity=",severity," body=",struck)
+
+
 # Inherit the stock campaign's New, registration and repair path. Use
 # the actual Drive prompt before handing the pedals to the road probe.
 func drive() -> void:
+	print("REGIONAL_SEED ",game.progress.corridor_seed)
+	car.crashed.connect(contact)
 	var start: Vector3 = car.global_position
 	var nose: Vector3 = car.global_basis.z
 	game.player.global_position = start-nose*5.0+Vector3.UP*.03
