@@ -15,6 +15,7 @@ else
 ~ hub
 - Patch me up. [if story.hurt()] => patch
 - What do you need? [if story.can("triage_accept")] => offer
+- The Ashen Rose visit is on the log. What should we do for the clinic first? [if story.mission_clinic_plan_offer()] => mission_clinic_plan
 - I've got your case. [if story.can("triage_give")] => case
 - [Religious] I can sew. Put me to work. [if story.was("medic") and not story.has("sewed")] => sew
 - How many have you lost? => lost
@@ -72,8 +73,11 @@ Vance: Is it sealed? It is. You carried it past Cass Wheelock without selling it
 - Not yet. Something's come up. => END
 
 ~ give
-do story.apply("triage_give")
-Vance: Forty sulfa. Morphine. The lollipops, even. I'm going to need a minute, and I'm going to call it inventory.
+do story.handoff_triage_case("triage_give")
+if story.triage_handoff_succeeded()
+	Vance: Forty sulfa. Morphine. The lollipops, even. I'm going to need a minute, and I'm going to call it inventory.
+else
+	Vance: No handoff. I need the case here and room for fifteen caps.
 => END
 
 ~ sew
@@ -97,3 +101,27 @@ else
 	Vance: I've got boiled sheets and a loud voice. We'll manage. We always say that.
 Vance: If you go down out there, I'll come and get you. Once. I'm not made of sheets.
 => hub
+
+~ mission_clinic_plan
+Vance: Those vials at Mission San José carry the same labels as my list. I still don't know who copied it. What I do know is we need clean water and a stocked clinic before we take anyone farther south.
+if story.mission_clinic_case_available()
+	Vance: The case I packed is behind the Temple drugstore. We can go after that now.
+if story.mission_clinic_water_available()
+	Vance: The Mission supply agreement helps our yard water still. Building it is still our work.
+Vance: San Saba is a road I want to ask about, not a transfer I've arranged.
+- Clinic first. Put the medical case on my record. [if story.mission_clinic_case_available()] => mission_clinic_case
+- Water first. Show me the aided water still work order. [if story.mission_clinic_water_available()] => mission_clinic_water
+- Let me think about it. => END
+
+~ mission_clinic_case
+do story.choose_mission_clinic_case()
+if story.at("side_triage","fetch")
+	Vance: Temple drugstore, around back. Watch the alley. I ran for a reason.
+else
+	Vance: Bring it here if you still mean to stock this clinic. Cass has her own offer.
+=> END
+
+~ mission_clinic_water
+do story.choose_mission_clinic_water()
+Vance: The work order's in the yard. Check the actual materials before you build. I need water, not a promise on paper.
+=> END

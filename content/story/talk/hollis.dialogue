@@ -13,6 +13,12 @@ else
 - The mast's live. [if story.can("air_news")] => choose
 - Ever hear anything out there? => hear
 - Mara sent me. Have you heard anything up north? [if story.can("inez_radio_record")] => inez_radio
+- Can we keep listening for her? [if story.can("inez_relay_offer")] => inez_relay_offer
+- Where do I find the four boards? [if story.at("side_inez_relay","relay") and not story.has("has_crystal") and story.carry("circuitry") < 4] => inez_board_help
+- The yard mast is live. Where should I look? [if story.can("inez_relay_record")] => inez_relay_record
+- The Dealer found a punched waybill. Could the station be tied to it? [if story.can_follow_inez_depot()] => inez_depot_crosscheck
+- I asked Teel about the prisoners. [if story.has("inez_teel_checked") and story.has("met_teel") and not story.has("inez_temple_crosscheck")] => inez_teel_report
+- Where did you suggest I ask? [if story.has("inez_hillsboro_lead")] => inez_relay_again
 - Leave => END
 
 ~ hear
@@ -62,4 +68,71 @@ else
 ~ inez_log
 do story.apply("inez_radio_record")
 Hollis: A direction, not an address. I've heard nothing that proves she's alive. I'll keep listening.
+=> END
+
+~ inez_relay_offer
+if story.has("mast_live")
+	Hollis: Your yard mast is already singing. No more boards. Let's listen for anything that carries north.
+elif story.has("has_crystal")
+	Hollis: You have my crystal. Fit it in the mast beside the yard's water tower. Come back when it hums.
+else
+	Hollis: We'll need the yard mast. Four circuit boards for my transmitter and you'll get the crystal. Same mast by your water tower.
+- I'll get the mast working. => inez_relay_accept
+- Not yet. => END
+
+~ inez_relay_accept
+if story.can("air_accept")
+	do story.apply("air_accept")
+do story.apply("inez_relay_offer")
+if story.has("mast_live")
+	Hollis: You're already on the air. Ask me where the signal takes us.
+elif story.has("has_crystal")
+	Hollis: Fit the crystal and come back. No extra charge.
+else
+	Hollis: Bring the four boards here. You'll only pay once, for the transmitter.
+Hollis: No promises. A radio's a way to ask, not a way to know.
+=> END
+
+~ inez_relay_record
+Hollis: Now we can keep listening. I still haven't got an address. Pilar knows the road to Nuk-ee’s, Hillsboro. Speak to her first, then ask the Comanches about northern convoy traffic and those counts.
+if story.has("inez_gate")
+	Hollis: I'll keep her name off the open air.
+else
+	Hollis: Keep her name between you and your doctor. Ask about the traffic, not her.
+- Record Hillsboro as the next place to ask. => inez_relay_log
+- Not yet. => END
+
+~ inez_relay_log
+do story.apply("inez_relay_record")
+Hollis: It's somewhere to ask. That isn't proof she's there.
+=> END
+
+~ inez_relay_again
+Hollis: Ask Pilar how to reach Nuk-ee’s, Hillsboro, then ask the Comanches about the northern convoy traffic. No confirmed word of her yet.
+=> END
+
+
+~ inez_board_help
+Hollis: Those old breakers and the pump in your yard might have salvage left. Ask at your campfire about buying boards if you've already stripped them.
+Hollis: Keep what your people need. I can wait. Four boards here, all at once, and I'll give you the crystal.
+=> END
+
+~ inez_depot_crosscheck
+Hollis: The station counts iron and people. That paper sounds like a better place to start than my guesses. I don't know if the two are connected.
+if story.at("act1_brazos_rumors","trail")
+	Hollis: The depot keeps its own ledger. Cass at the Wildflower carries their orders. Check the paper or ask her who wrote it.
+else
+	Hollis: You know whose punch it is. Ask the clerk at the bus stop what he knows about the people taken north.
+- I'll follow the freight papers first. => inez_depot_track
+- Keep the radio search on the record for now. => END
+
+~ inez_depot_track
+do story.follow_inez_depot()
+Hollis: I'll keep an ear on the station while you do the walking.
+=> END
+
+~ inez_teel_report
+Hollis: Ruth at Milepost 9. That's a place and a person, at least. It still doesn't place Inez there.
+Hollis: Keep the names separate. We can look for both. Find Jo Baca when she reaches the yard and check what her scout's register says.
+do story.mark("inez_temple_crosscheck")
 => END

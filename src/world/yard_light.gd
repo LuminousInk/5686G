@@ -13,7 +13,11 @@ static func set_day(zone: Node3D, dressing: Node3D) -> void:
 	rig.sun.light_color = Color("ffc78a")
 	rig.sun.light_volumetric_fog_energy = .9
 	rig.sun.shadow_normal_bias = 1.4
-	if DisplayServer.get_name()!="headless":
+	# Packaged phone Front applies its selected simple-renderer atlas in the
+	# same setup transaction. Keep the existing project atlas (2048) until
+	# that final choice instead of allocating a transient desktop 4096 atlas.
+	var phone_front_owns_atlas := OS.has_feature("mobile") and OS.has_feature("beta") and RenderingServer.get_current_rendering_method()!="forward_plus"
+	if DisplayServer.get_name()!="headless" and not phone_front_owns_atlas:
 		RenderingServer.directional_shadow_atlas_set_size(4096,true)
 	# The open sky lights the shade. Real-time bounce on top of baked bounce only cost memory.
 	env.sdfgi_enabled = false

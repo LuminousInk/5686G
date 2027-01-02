@@ -20,6 +20,9 @@ var fitting: MeshInstance3D
 var rest := Vector3.ZERO
 var seating: Tween
 var dust: CPUParticles3D
+var pantry_fabric: ShaderMaterial
+var defense_ready_sign: Node3D
+var defense_held_sign: Node3D
 
 
 func build(kit: Kit, base) -> void:
@@ -78,16 +81,156 @@ func _bind(zone: String, body: Node) -> void:
 
 func _locker(body: StaticBody3D) -> void:
 	body.set_meta("camp","locker")
+	# Visual-only open pantry, existing 1 x 1.8 x .6 m body/shape remains.
+	# The optional original locker mount is an exact known scene path only.
 	var root := k.pivot(body,"RationChest",Vector3.ZERO,PI)
-	# The original collider spans the whole locker about its center.
-	for sign_x in [-1.,1.]:
-		var panel := Vector3(.242*sign_x,0,.311)
-		k.block(root,panel,Vector3(.46,1.73,.042),k.GREEN,.38,.013)
-		for i in 6:
-			k.block(root,panel+Vector3(0,.49+.041*i,.025),Vector3(.27,.018,.022),k.IRON,.45,.006)
-		k.block(root,panel+Vector3(-.155*sign_x,.03,.037),Vector3(.036,.211,.06),k.STEEL,.69,.01)
-		k.words(root,panel+Vector3(0,.317,.027),"WATER" if sign_x<0 else "RATIONS",.062)
+	for child in body.get_children():
+		if child is MeshInstance3D and child.name==&"Mesh":
+			child.hide()
+		elif child is Node3D and child.scene_file_path=="res://archive/prop/locker.gltf":
+			child.hide()
+	# Full-sized reclaimed open shelves make the solid original footprint legible.
+	for side in [-1.,1.]:
+		for z in [-.245,.245]:
+			k.block(root,Vector3(.46*side,0,z),Vector3(.068,1.76,.065),"6c5841",.1,.009)
+	for y in [-.83,-.405,.065,.84]:
+		k.block(root,Vector3(0,y,0),Vector3(.94,.055,.54),"746449",0.,.008)
+		for z in [-.273,.273]:
+			k.block(root,Vector3(0,y,z),Vector3(.94,.067,.025),"483d2d",0.,.006)
+	# Real open silhouette, not another closed locker; all visual nodes only.
+	for z in [-.245,.245]:
+		k.block(root,Vector3(0,.67,z),Vector3(.93,.038,.035),"80705b",.12,.006)
+	# One pressed steel 20-L-style water can, visible cap and open grip.
+	var can := k.pivot(root,"WaterJerrycan",Vector3(-.225,.094,0),-.035)
+	var shell := k.block(can,Vector3(0,.263,0),Vector3(.385,.51,.245),"536450",.46,.039)
+	shell.name="PressedCan"
+	_pantry_can_finish(shell)
+	k.block(can,Vector3(0,.027,0),Vector3(.358,.032,.219),"354437",.47,.011)
+	k.block(can,Vector3(0,.506,0),Vector3(.338,.028,.208),"78816a",.55,.01)
+	for x in [-.118,.118]:
+		k.block(can,Vector3(x,.562,0),Vector3(.037,.094,.064),"495749",.48,.015)
+	k.block(can,Vector3(0,.618,0),Vector3(.273,.038,.078),"65725b",.48,.015)
+	k.tube(can,Vector3(.141,.505,0),Vector3(.141,.56,0),.039,"39423b",.76)
+	k.tube(can,Vector3(.141,.558,0),Vector3(.141,.58,0),.046,"818273",.64)
+	for side in [-1.,1.]:
+		var z: float = .119*float(side)
+		for slope in [-1.,1.]:
+			var rib := k.block(can,Vector3(0,.254,z),Vector3(.365,.035,.018),"66745e",.48,.007)
+			rib.rotation.z=slope*.86
+		# Deliberately irregular chipped paint at pressed corners, not an automatic texture claim.
+		for i in 5:
+			var x := -.15+.075*i
+			k.block(can,Vector3(x,.055+.009*sin(float(i)*2.1),.129*side),Vector3(.025+.009*float(i%2),.012,.003),"94816c",.44,.001)
+		# Individual imperfect letter baselines/angles give a hand-painted mark.
+		var paint := k.pivot(can,"WaterPaintFront" if side>0 else "WaterPaintBack",Vector3(0,.366,.133*side),0. if side>0 else PI)
+		var letters := ["W","A","T","E","R"]
+		for i in letters.size():
+			var glyph := k.words(paint,Vector3((float(i)-2.)*.057,[.001,-.007,.005,-.002,.003][i],0),letters[i],.069,"e1dbc0")
+			glyph.rotation.z=[-.09,.045,-.035,.075,-.065][i]
+	# Real fabric packages with tapered, bulged and corrugated sewn edges.
+	_pantry_sack(root,Vector3(.235,.094,-.06),.34,.39,.31,-.12,"CORN GRITS")
+	_pantry_sack(root,Vector3(-.22,-.375,-.025),.37,.4,.38,.1,"CORN GRITS")
+	_pantry_sack(root,Vector3(.22,-.375,.015),.34,.36,.37,-.17,"CORN GRITS")
+	_pantry_sack(root,Vector3(-.22,-.8,0),.38,.36,.38,-.08,"CORN GRITS")
+	# Open shallow tray, paper liner and individually recognizable dark dried strips.
+	var tray := k.pivot(root,"BighornerJerky",Vector3(.225,-.76,0))
+	k.block(tray,Vector3(0,.033,0),Vector3(.39,.055,.42),"8c6142",0.,.012)
+	for z in [-.2,.2]:
+		k.block(tray,Vector3(0,.081,z),Vector3(.39,.094,.028),"69452c",0.,.005)
+	for x in [-.183,.183]:
+		k.block(tray,Vector3(x,.081,0),Vector3(.028,.094,.394),"69452c",0.,.005)
+	k.block(tray,Vector3(0,.069,0),Vector3(.338,.012,.36),"c0a079",0.,.003)
+	for i in 7:
+		var x := -.127+.041*i
+		var strip := k.block(tray,Vector3(x,.113+.011*float(i%3),-.019+.025*sin(float(i)*1.4)),Vector3(.034+.008*float(i%2),.034,.239+.023*float(i%3)),["603526","814a30","713c27"][i%3],0.,.013)
+		strip.rotation.y=.12*sin(float(i)*1.9)
+		k.block(tray,strip.position+Vector3(0,.015,0),Vector3(.012,.007,.16),"ae7146",0.,.003)
+	for side in [-1.,1.]:
+		var mark := k.pivot(tray,"JerkyTagFront" if side>0 else "JerkyTagBack",Vector3(0,.083,.217*side),0. if side>0 else PI)
+		k.words(mark,Vector3(0,.017,0),"BIGHORNER",.035,"eee0bd")
+		k.words(mark,Vector3(0,-.021,0),"JERKY",.036,"eee0bd")
 	k.lantern(root,Vector3(.207,.9,0),1.1)
+
+
+func _pantry_can_finish(part: MeshInstance3D) -> void:
+	# Existing exact authenticated iron normal/ORM only, no new atlas or shared mutation.
+	var normal_path := "res://rendering/materials/iron_normal.png"
+	var orm_path := "res://rendering/materials/iron_orm.png"
+	# Exact raw inputs and imported targets are sealed at release build time.
+	# Imported PNG aliases in a normal exported package need not ship raw bytes.
+	if OS.has_feature("editor") or FileAccess.file_exists(normal_path) or FileAccess.file_exists(orm_path):
+		if FileAccess.get_sha256(normal_path)!="df222229fc06f60637239a8ba6948ba85daaafb7abc9786e57825da8120b6754" or FileAccess.get_sha256(orm_path)!="87817b9fd8d5ba8cb81616f9302b2d11d000a31ac0f05d92dc41ce4398a23f60":
+			return
+	if not ResourceLoader.exists(normal_path,"Texture2D") or not ResourceLoader.exists(orm_path,"Texture2D"):
+		return
+	var normal := ResourceLoader.load(normal_path,"Texture2D") as Texture2D
+	var orm := ResourceLoader.load(orm_path,"Texture2D") as Texture2D
+	if normal==null or orm==null or normal.get_size()!=Vector2(1024,1024) or orm.get_size()!=Vector2(1024,1024):
+		return
+	var skin := part.material_override.duplicate() as StandardMaterial3D
+	skin.normal_enabled=true
+	skin.normal_texture=normal
+	skin.normal_scale=.36
+	skin.roughness=1.
+	skin.roughness_texture=orm
+	skin.roughness_texture_channel=BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	skin.ao_enabled=true
+	skin.ao_texture=orm
+	skin.ao_texture_channel=BaseMaterial3D.TEXTURE_CHANNEL_RED
+	skin.uv1_triplanar=true
+	skin.uv1_scale=Vector3.ONE
+	part.material_override=skin
+
+
+func _pantry_sack(root: Node3D, at: Vector3, width: float, height: float, depth: float, yaw: float, text: String) -> void:
+	var bag := k.pivot(root,"CornGritsSack",at,yaw)
+	# Closed 12-sided loft through measured bulge/taper rings; corrugation
+	# breaks the perfect cylinder and narrow top is tied like a fabric sack.
+	var surf := SurfaceTool.new()
+	surf.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rings := [Vector2(.0,.69),Vector2(.09,.93),Vector2(.38,1.),Vector2(.69,.92),Vector2(.86,.64),Vector2(.96,.29),Vector2(1.,.22)]
+	var points: Array[Vector3] = []
+	for r in rings.size():
+		for i in 12:
+			var angle := TAU*float(i)/12.
+			var bulge := 1.+.044*cos(angle*4.+float(r)*.61)+.027*sin(angle*5.-float(r)*1.2)
+			points.append(Vector3(cos(angle)*width*.5*rings[r].y*bulge,height*rings[r].x,sin(angle)*depth*.5*rings[r].y*bulge))
+	for r in rings.size()-1:
+		for i in 12:
+			var j := (i+1)%12
+			# The wrapped side still has the original vertices. Give its last
+			# edge U=1 instead of jumping back to zero across the final quad.
+			var ids := [r*12+i,r*12+j,(r+1)*12+i,r*12+j,(r+1)*12+j,(r+1)*12+i]
+			var us := [i,i+1,i,i+1,i+1,i]
+			for corner in ids.size():
+				var idx: int = ids[corner]
+				surf.set_uv(Vector2(float(us[corner])/12.,float(floori(float(idx)/12.))/float(rings.size()-1)))
+				surf.add_vertex(points[idx])
+	for i in 12:
+		var j := (i+1)%12
+		for v in [Vector3.ZERO,points[j],points[i],Vector3.UP*height,points[72+i],points[72+j]]:
+			surf.set_uv(Vector2(.5,.5))
+			surf.add_vertex(v)
+	surf.generate_normals()
+	# Reuse the actual existing ward canvas finish and grain. Filled sacks
+	# do not flap like the tent: lift=0 preserves exact authored geometry.
+	# The four sacks share one material, with no new image or shader asset.
+	if pantry_fabric==null:
+		pantry_fabric = ShaderMaterial.new()
+		pantry_fabric.shader = preload("res://first_watch/stage/canvas.gdshader")
+		pantry_fabric.set_shader_parameter("grain",preload("res://first_watch/art/enamel.webp"))
+		pantry_fabric.set_shader_parameter("cloth",Color("a79876"))
+		pantry_fabric.set_shader_parameter("lift",0.0)
+		pantry_fabric.set_shader_parameter("seams",1.0)
+	var sack := k.mount(bag,surf.commit(),Vector3.ZERO,pantry_fabric)
+	sack.name="BulgedFabric"
+	k.tube(bag,Vector3.UP*height*.91,Vector3.UP*height*.95,width*.145,"6f5a3d",0.,1.)
+	for side in [-1.,1.]:
+		var seam := k.pivot(bag,"SackMarkFront" if side>0 else "SackMarkBack",Vector3(0,height*.47,depth*.515*side),0. if side>0 else PI)
+		k.words(seam,Vector3(0,.04,0),text.get_slice(" ",0),.049,"514534")
+		k.words(seam,Vector3(0,-.018,0),text.get_slice(" ",1),.049,"514534")
+		for i in 5:
+			k.block(seam,Vector3(-width*.29,-.07+.026*i,0),Vector3(.012,.009,.006),"746247",0.,.001)
 
 
 func placard(root: Node3D, at: Vector3, text: String, wide := .561) -> void:
@@ -179,6 +322,14 @@ func _wall(root: Node3D) -> void:
 	fittings.defense = k.block(root,Vector3(0,.53,.207),Vector3(1.95,.143,.086),k.GREEN,.42)
 	fittings.defense.rotation.z = .38
 	k.lantern(root,Vector3(.91,1.114,0),1.31)
+	# Readable in-world completion state, on the real timber barricade.
+	# Signs are visual-only, on its existing built root and within its
+	# original outline. No new collision or placement.
+	defense_ready_sign = k.pivot(root,"WatchReady",Vector3(-.40,.91,.26))
+	placard(defense_ready_sign,Vector3.ZERO,"WATCH READY",.80)
+	defense_held_sign = k.pivot(root,"WatchHeld",Vector3(-.40,.91,.26))
+	placard(defense_held_sign,Vector3.ZERO,"SCOUTS HELD",.80)
+	defense_held_sign.hide()
 	collision.defense = k.solid(root,Vector3(0,.541,.046),Vector3(2.22,1.1,.298),"defense")
 
 
@@ -286,6 +437,13 @@ func sync(record: ConvoyState) -> void:
 		progress[id].visible = id in record.fixed
 		tags[id].visible = id not in record.fixed
 		collision[id].collision_layer = 1 if id in record.fixed else 0
+	# Existing Day Four mechanic: only an already-built defense avoids
+	# the Ironhide scout fight. If that actual fight was owed, never show
+	# the successful preparation sign just because the wall was built later.
+	if is_instance_valid(defense_ready_sign) and is_instance_valid(defense_held_sign):
+		var held_watch: bool = "defense" in record.fixed and record.day>=4 and camp.game!=null and not camp.game.story.has("watch_scouts")
+		defense_ready_sign.visible = "defense" in record.fixed and not held_watch
+		defense_held_sign.visible = held_watch
 	for id in bins:
 		bins[id].visible = id not in record.found
 		if id in collision:

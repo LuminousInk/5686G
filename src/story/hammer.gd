@@ -56,8 +56,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	var t := clock/BEAT
 	# A slow lift, a quick fall, and a moment's rest on the nail.
 	var up := smoothstep(0,.55,t) if t<.62 else 1-pow((t-.62)/.16,2) if t<.78 else 0.0
-	if t>=.78 and not fell and body.visible and body.game.score:
-		body.game.score.bank.at("work.hammer",body.global_position+Vector3.UP,-6)
+	var struck := t>=.78 and not fell
 	fell = t>=.78
 	var bones := get_skeleton()
 	var chain := [bones.find_bone("RightUpperArm"),bones.find_bone("RightLowerArm"),bones.find_bone("RightHand")]
@@ -76,3 +75,9 @@ func _process_modification_with_delta(delta: float) -> void:
 	var side := Vector3.RIGHT
 	var shaft := fore.rotated(side,-1.05).normalized()
 	held.transform = Transform3D(Basis(side,shaft,side.cross(shaft)).orthonormalized(),wrist+fore*.07)
+	# The actual head of the visible hammer, after its current bone pose is
+	# set, owns the contact. Keep this close enough to hear the real worker.
+	if struck and is_instance_valid(body) and body.is_visible_in_tree() and is_instance_valid(held) and held.is_inside_tree() and not body.get_tree().paused and is_instance_valid(body.game.score) and is_instance_valid(body.game.player):
+		var point := held.to_global(Vector3(0,.27,0))
+		if point.is_finite() and point.distance_squared_to(body.game.player.global_position)<=16.0*16.0:
+			body.game.score.bank.at("work.hammer",point,-6)
