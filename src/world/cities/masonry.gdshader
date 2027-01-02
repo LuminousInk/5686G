@@ -1,4 +1,6 @@
 shader_type spatial;
+// Full daylight (world/look): lit windows and the green glow fade, walls darken a little.
+uniform float daylight : hint_range(0.,1.) = 0.;
 uniform sampler2D concrete : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D bricks : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D stone_n : hint_normal, repeat_enable, filter_linear_mipmap;
@@ -53,10 +55,11 @@ void fragment() {
 		tint = mix(tint,pane_tint+grain*.039,glass);
 		lit = glass*step(.966,state)*(.6+drip);
 	}
-	ALBEDO = tint*mix(vec3(.69),vec3(.34,.48,.27),hot);
+	ALBEDO = tint*mix(mix(vec3(.69),vec3(.34,.48,.27),hot),mix(vec3(.52),vec3(.40,.44,.34),hot),daylight);
 	EMISSION = hot*vec3(.006,.022,.002)*(.4+grain.g+soot);
 	EMISSION += mix(vec3(.85,.33,.076),vec3(.19,.93,.063),hot)*lit;
 	if(COLOR.a<.2) EMISSION = COLOR.rgb*2.8;
+	EMISSION *= 1.-.93*daylight;
 	NORMAL_MAP = texture(stone_n,uv*.22).rgb;
 	NORMAL_MAP_DEPTH = .7*(1.-glass);
 	ROUGHNESS = mix(.73+grain.b*.23,.25,glass);

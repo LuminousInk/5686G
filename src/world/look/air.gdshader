@@ -1,0 +1,34 @@
+shader_type sky;
+// The sky baked by tools/look/open_sky.py, with a live sun and dry ground below the horizon.
+uniform sampler2D open_sky : repeat_enable, filter_linear_mipmap;
+uniform vec3 sun_colour = vec3(.78,.59,.38);
+uniform vec3 ground : source_color = vec3(.46,.36,.27);
+uniform float phone_power = 1.75;
+
+vec3 look(vec3 way, float lod) {
+	float up = degrees(asin(clamp(way.y,-1.,1.)));
+	vec2 at = vec2(atan(way.x,-way.z)/TAU,clamp((90.-up)/94.,.0005,.9995));
+	// The seam behind the map edge must not pick a tiny mipmap.
+	vec3 v = textureLod(open_sky,at,lod).rgb;
+	return (exp2(v*5.6)-1.)/16.;
+}
+
+void sky() {
+	vec3 c = look(EYEDIR,AT_CUBEMAP_PASS ? 3. : 0.);
+	vec3 soil = ground*.5;
+	vec3 far = look(normalize(vec3(EYEDIR.x,.012,EYEDIR.z)),2.);
+	c = mix(c,mix(far*.82,soil*.55,smoothstep(0.,-.22,EYEDIR.y)),smoothstep(.004,-.012,EYEDIR.y));
+	if (!AT_CUBEMAP_PASS && LIGHT0_ENABLED) {
+		float edge = acos(clamp(dot(EYEDIR,LIGHT0_DIRECTION),-1.,1.));
+		c += sun_colour*60.*smoothstep(.0050,.0040,edge)*step(0.,EYEDIR.y);
+	}
+	// Break the last 8-bit steps of the map.
+	c *= 1.+(fract(52.9829*fract(dot(FRAGCOORD.xy,vec2(.06711,.00584))))-.5)*.022;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// Display space on phones, with the brightest cloud eased under white.
+	c *= phone_power;
+	COLOR = pow(c/(1.+c*.22),vec3(1./2.2));
+#else
+	COLOR = c;
+#endif
+}

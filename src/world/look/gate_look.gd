@@ -1,0 +1,428 @@
+extends Node
+# One place, drawn as near to a photograph as the kit allows: the Fort Worth Stockyards.
+# Surfaces change once, when the sector mounts. Sky, sun and camera change on the way in and go back on the way out.
+# It never moves, adds or swaps a model. Turn it all off with the project setting below.
+
+const SETTING := "lone_star/look/stockyards"
+const SECTOR := "stockyards"
+const GATE := Vector2(-2614,-5923)
+const LOAD := 700.
+const ENTER := 300.
+const LEAVE := 360.
+const DIR := "res://world/look/maps/"
+# Where the sun stands in the baked sky (tools/look/open_sky.py), and its colour through that air.
+const SUN_AT := Vector3(-.68,.40,.62)
+const SUN := Vector3(.8385,.6863,.4967)
+const MAPS := ["brick_a","brick_n","plaster_a","plaster_n","iron_a","iron_n","asphalt_a","asphalt_n","earth_a","earth_n","sky"]
+# What each paint in the kit is on. See surface.gdshader: 1 iron, 2 glass, 3 cloth, 4 enamel sign, 8 masonry.
+const IRON := ["49362d","993c24","242325","b87b43","c44a35","282b2b","c2a686"]
+const CLOTH := ["75ffc9","7ae6ff","ff7751","ba4334","daac62","417e76"]
+const BLOCKY := ["star","round","calotte","roof","drum","bough"]
+
+static var on: bool = ProjectSettings.get_setting(SETTING,true)
+var world
+var phone := Picture.simple()
+var asked := false
+var maps := {}
+var skins := {}
+var mounted: Node3D
+var seen := {}
+var lamps: Array[Light3D] = []
+var inside := false
+var shared: Environment
+var before := {}
+var soil: Object
+var soil_code: Shader
+var dressed: Node3D
+var sowing := 0
+var cards: Array[Transform3D] = []
+var stones: Array[Transform3D] = []
+var rng := RandomNumberGenerator.new()
+var patches := FastNoiseLite.new()
+
+
+func setup(corridor) -> void:
+	world = corridor
+
+
+# The sky every other place uses, even while this one is showing its own.
+func shared_sky() -> Environment:
+	return shared if inside else world.daylight.environment
+
+
+func update(at: Vector3) -> void:
+	if not on:
+		return
+	var far := Vector2(at.x,at.z).distance_to(GATE)
+	if far<LOAD and not asked:
+		asked = true
+		for id: String in MAPS:
+			ResourceLoader.load_threaded_request(path(id),"Texture2D")
+	if not asked or not ready_maps():
+		return
+	if world.sectors.loaded.has(SECTOR):
+		mount(world.sectors.loaded[SECTOR])
+	if not inside and far<ENTER and is_instance_valid(world.daylight) and is_instance_valid(mounted):
+		enter()
+	elif inside and far>LEAVE:
+		leave()
+	if inside:
+		ground()
+		if dressed==null and seen.has("all"):
+			dress()
+
+
+func path(id: String) -> String:
+	return DIR+("phone/" if phone else "")+id+".webp"
+
+
+func ready_maps() -> bool:
+	if maps.size()==MAPS.size():
+		return true
+	for id: String in MAPS:
+		if maps.has(id):
+			continue
+		if ResourceLoader.load_threaded_get_status(path(id))==ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return false
+		maps[id] = ResourceLoader.load_threaded_get(path(id))
+		if maps[id]==null:
+			push_error("Missing look map "+path(id))
+			on = false
+			return false
+	return maps.size()==MAPS.size()
+
+
+# ---- surfaces
+
+func skin(style: String) -> Material:
+	if skins.has(style):
+		return skins[style]
+	var mat: Material
+	if style=="sprig":
+		mat = ShaderMaterial.new()
+		mat.shader = preload("res://world/look/grass.gdshader")
+		mat.set_shader_parameter("plants",preload("res://world/look/maps/grass.png"))
+	elif style in ["lamp","beacon"]:
+		# By day a bulb is glass with a faint thread in it.
+		mat = StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo = true
+		mat.albedo_color = Color(.55,.52,.47)
+		mat.roughness = .12
+		mat.emission_enabled = true
+		mat.emission = Color(1.,.72,.40)
+		mat.emission_energy_multiplier = .22
+	else:
+		var fired := style=="brick"
+		mat = ShaderMaterial.new()
+		mat.shader = preload("res://world/look/surface.gdshader")
+		mat.set_shader_parameter("brick",fired)
+		mat.set_shader_parameter("metres",2.44 if fired else 3.2)
+		mat.set_shader_parameter("boxed",not style in BLOCKY)
+		mat.set_shader_parameter("drum",style=="drum")
+		mat.set_shader_parameter("skin",maps["brick_a" if fired else "plaster_a"])
+		mat.set_shader_parameter("skin_n",maps["brick_n" if fired else "plaster_n"])
+		mat.set_shader_parameter("metal",maps.iron_a)
+		mat.set_shader_parameter("metal_n",maps.iron_n)
+		mat.set_shader_parameter("grime",preload("res://world/look/maps/grime.png"))
+	skins[style] = mat
+	return mat
+
+
+static func paint_on(tone: String, size: Vector3) -> int:
+	# The same dark paint is used on posts and on window panes. Panes are the tall, wide ones.
+	if tone=="242325" and size.y>3.3 and maxf(size.x,size.z)>2.5:
+		return 2
+	if tone=="e8c898" and size.x>9. and size.y>1.9 and size.y<2.3:
+		return 4
+	if tone in IRON:
+		return 1
+	return 3 if tone in CLOTH else 8
+
+
+func mount(root: Node3D) -> void:
+	if mounted!=root:
+		mounted = root
+		seen.clear()
+		lamps.clear()
+		dressed = null
+		sowing = 0
+		cards.clear()
+		stones.clear()
+	elif seen.has("all"):
+		return
+	if Engine.get_physics_frames()%4!=0 and not world.sectors.budget.travel:
+		return
+	var last: bool = not world.sectors.building.has(SECTOR) and world.sectors.pending==null and world.sectors.steps.is_empty()
+	const Civic = preload("res://world/civic.gd")
+	var room := 200 if world.sectors.budget.travel else 5
+	for group: MultiMeshInstance3D in root.find_children("*","MultiMeshInstance3D",true,false):
+		if seen.has(group):
+			continue
+		if room==0:
+			return
+		room -= 1
+		seen[group] = true
+		for style: String in Civic.materials:
+			if group.material_override==Civic.materials[style]:
+				repaint(group,style)
+				break
+	for lamp: Light3D in root.find_children("*","OmniLight3D",true,false)+root.find_children("*","SpotLight3D",true,false):
+		if not lamp in lamps:
+			lamps.append(lamp)
+			if inside:
+				dim(lamp,true)
+	if last:
+		seen["all"] = true
+
+
+func repaint(group: MultiMeshInstance3D, style: String) -> void:
+	var rows := group.multimesh
+	group.material_override = skin(style)
+	if style in ["brick","sprig","lamp","beacon"]:
+		return
+	for i in rows.instance_count:
+		var tint := rows.get_instance_color(i)
+		tint.a = paint_on(tint.to_html(false),rows.get_instance_transform(i).basis.get_scale())/8.
+		rows.set_instance_color(i,tint)
+	if style=="drum":
+		# Sixteen sides read as a drum only from far off.
+		var round_drum := CylinderMesh.new()
+		round_drum.height = 1
+		round_drum.radial_segments = 32 if phone else 48
+		round_drum.rings = 0
+		rows.mesh = round_drum
+
+
+func dim(lamp: Light3D, day: bool) -> void:
+	if day:
+		lamp.set_meta("night",lamp.light_energy)
+		lamp.light_energy *= .12
+	elif lamp.has_meta("night"):
+		lamp.light_energy = lamp.get_meta("night")
+		lamp.remove_meta("night")
+
+
+# ---- sky, sun and camera
+
+func enter() -> void:
+	inside = true
+	var day: Sky3D = world.daylight
+	var sun: DirectionalLight3D = day.sun
+	shared = day.environment
+	before = {"eye":day.camera_attributes,"runs":[day.is_processing(),day.tod.is_processing()],"sun":{}}
+	for key in ["light_color","light_energy","transform","light_angular_distance","directional_shadow_max_distance","shadow_normal_bias","shadow_bias","directional_shadow_blend_splits"]:
+		before.sun[key] = sun.get(key)
+	day.set_process(false)
+	day.tod.set_process(false)
+	day.environment = picture(shared)
+	day.camera_attributes = null
+	sun.light_color = Color(1.,SUN.y/SUN.x,SUN.z/SUN.x).linear_to_srgb()
+	sun.light_energy = SUN.x*1.75
+	sun.global_basis = Basis.looking_at(-SUN_AT.normalized())
+	sun.light_angular_distance = .53
+	if phone:
+		sun.light_color = Color(1.,.90,.78)
+		sun.light_energy = .62
+	else:
+		sun.directional_shadow_max_distance = 140
+		sun.directional_shadow_blend_splits = true
+		sun.shadow_normal_bias = 1.
+		sun.shadow_bias = .04
+	for lamp in lamps:
+		if is_instance_valid(lamp):
+			dim(lamp,true)
+	skyline(1.)
+	GameSettings.grade_exterior(world.game)
+
+
+func leave() -> void:
+	if not inside:
+		return
+	inside = false
+	var day: Sky3D = world.daylight
+	GameSettings.full.erase(day.environment)
+	day.environment = shared
+	day.camera_attributes = before.eye
+	for key: String in before.sun:
+		day.sun.set(key,before.sun[key])
+	day.set_process(before.runs[0])
+	day.tod.set_process(before.runs[1])
+	for lamp in lamps:
+		if is_instance_valid(lamp):
+			dim(lamp,false)
+	skyline(0.)
+	if is_instance_valid(soil):
+		soil.shader_override = soil_code
+	soil = null
+	GameSettings.grade_exterior(world.game)
+
+
+func picture(from: Environment) -> Environment:
+	var e: Environment = from.duplicate()
+	var air := ShaderMaterial.new()
+	air.shader = preload("res://world/look/air.gdshader")
+	air.set_shader_parameter("open_sky",maps.sky)
+	air.set_shader_parameter("sun_colour",SUN)
+	var dome := Sky.new()
+	dome.sky_material = air
+	dome.radiance_size = Sky.RADIANCE_SIZE_128 if phone else Sky.RADIANCE_SIZE_256
+	# It never moves, so filter it once and well.
+	dome.process_mode = Sky.PROCESS_MODE_QUALITY
+	e.sky = dome
+	e.background_mode = Environment.BG_SKY
+	e.background_energy_multiplier = 1.
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	e.ambient_light_color = Color.WHITE
+	e.ambient_light_sky_contribution = 1.
+	e.ambient_light_energy = 1.
+	e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	e.tonemap_mode = Environment.TONE_MAPPER_AGX
+	e.tonemap_exposure = 1.75
+	e.adjustment_enabled = true
+	e.adjustment_brightness = 1.
+	e.adjustment_contrast = 1.18
+	e.adjustment_saturation = 1.08
+	e.fog_enabled = true
+	e.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	e.fog_density = .0016
+	e.fog_aerial_perspective = .95
+	e.fog_sky_affect = 0.
+	e.fog_light_color = Color(.62,.64,.66)
+	e.fog_light_energy = .35
+	e.fog_sun_scatter = .15
+	e.volumetric_fog_enabled = false
+	if phone:
+		# Light adds up in display space there, so these are the same light written another way.
+		e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+		e.tonemap_exposure = 1.
+		e.adjustment_contrast = 1.06
+		e.adjustment_saturation = 1.
+		e.fog_light_energy = .62
+	e.ssr_enabled = false
+	e.ssao_enabled = not phone
+	e.ssao_radius = 1.6
+	e.ssao_intensity = 2.2
+	e.ssao_power = 1.4
+	e.ssao_light_affect = .05
+	e.ssil_enabled = not phone
+	e.ssil_radius = 6.
+	e.ssil_intensity = 1.
+	e.glow_enabled = not phone
+	e.glow_intensity = .35
+	e.glow_bloom = 0.
+	e.glow_hdr_threshold = 1.1
+	e.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	return e
+
+
+func skyline(day: float) -> void:
+	world.cities.kit.material.set_shader_parameter("daylight",day)
+
+
+# ---- ground
+
+func ground() -> void:
+	if not is_instance_valid(world.terrain) or world.terrain.material==soil:
+		return
+	soil = world.terrain.material
+	soil_code = soil.shader_override
+	var piece := FileAccess.get_file_as_string("res://world/look/ground.gdshaderinc").split("//---")
+	var made := Shader.new()
+	made.code = soil_code.code.replace("void vertex() {",piece[0]+"\nvoid vertex() {").replace("// Repack final normal",piece[1]+"\n// Repack final normal")
+	soil.shader_override = made
+	for pair in [["gate_road","asphalt_a"],["gate_road_n","asphalt_n"],["gate_soil","earth_a"],["gate_soil_n","earth_n"]]:
+		soil.set_shader_param(pair[0],maps[pair[1]])
+	soil.set_shader_param("gate_grime",preload("res://world/look/maps/grime.png"))
+
+
+# Dry grass and small stones where wheels and feet do not go. A few hundred tries a tick.
+func dress() -> void:
+	if sowing==0:
+		rng.seed = 35
+		patches.seed = 9
+		patches.frequency = .11
+	var space: PhysicsDirectSpaceState3D = world.get_world_3d().direct_space_state
+	for k in (250 if not world.sectors.budget.travel else 3000):
+		if sowing>=15000:
+			break
+		sowing += 1
+		var from := Vector2(rng.randf_range(-36,36),rng.randf_range(-42,30))
+		var edge := smoothstep(7.5,11.5,absf(from.x))
+		# Plants keep to the lee of walls, posts and planters, and to drifts of soil.
+		var lee := 0.
+		for corner: Vector2 in [Vector2(-14,11),Vector2(14,11),Vector2(-17,2),Vector2(17,2),Vector2(-17,19),Vector2(17,19)]:
+			lee = maxf(lee,smoothstep(5.,1.2,(from-corner).length()))
+		var at := GATE+from
+		var patch := smoothstep(.05,.45,patches.get_noise_2d(at.x,at.y))
+		var grassy := rng.randf()<edge*(.05+.75*patch)*.20+lee*.22+.004
+		if not grassy and rng.randf()<(.85 if phone else .62):
+			continue
+		var y: float = world.relief.grade(at.x-world.position.x,at.y-world.position.z)
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x,y+6.,at.y),Vector3(at.x,y-.6,at.y)))
+		if not hit.is_empty() and not hit.collider is Terrain3D:
+			continue
+		if not hit.is_empty():
+			y = hit.position.y
+		if grassy:
+			var tall := lerpf(.10,.85,pow(rng.randf(),2.2))*(.5+.5*maxf(patch,lee))
+			for card in (2 if phone else 3):
+				var turned := Basis(Vector3.UP,rng.randf()*PI).scaled_local(Vector3(tall*rng.randf_range(1.1,1.7),tall*rng.randf_range(.8,1.1),1))
+				cards.append(Transform3D(turned,Vector3(at.x+rng.randfn()*.07,y+tall*.44,at.y+rng.randfn()*.07)))
+		elif rng.randf()<.12+.88*edge:
+			var r := pow(rng.randf(),5.)*.085+.008
+			var rolled := Basis.from_euler(Vector3(rng.randf(),rng.randf(),rng.randf())*TAU).scaled_local(Vector3(r,r*rng.randf_range(.5,.8),r*rng.randf_range(.7,1.1)))
+			stones.append(Transform3D(rolled,Vector3(at.x,y+r*.2,at.y)))
+	if sowing<15000:
+		return
+	dressed = Node3D.new()
+	dressed.name = "GateDressing"
+	mounted.add_child(dressed)
+	dressed.global_transform = Transform3D.IDENTITY
+	scatter("Grass",cards,QuadMesh.new(),skin("sprig"),110.)
+	var gravel := StandardMaterial3D.new()
+	gravel.albedo_texture = maps.earth_a
+	gravel.albedo_color = Color(1.25,1.2,1.15)
+	gravel.uv1_triplanar = true
+	gravel.uv1_world_triplanar = true
+	gravel.uv1_scale = Vector3.ONE*.9
+	gravel.roughness = .95
+	scatter("Stones",stones,pebble(),gravel,60.)
+
+
+func scatter(title: String, rows: Array[Transform3D], mesh: Mesh, mat: Material, reach: float) -> void:
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = mesh
+	batch.instance_count = rows.size()
+	var middle := Transform3D(Basis.IDENTITY,Vector3(GATE.x,0,GATE.y))
+	for i in rows.size():
+		batch.set_instance_transform(i,middle.affine_inverse()*rows[i])
+	var node := MultiMeshInstance3D.new()
+	node.name = title
+	node.multimesh = batch
+	node.material_override = mat
+	node.visibility_range_end = reach
+	node.visibility_range_end_margin = 12.
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if phone else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	dressed.add_child(node)
+	node.transform = middle
+
+
+func pebble() -> ArrayMesh:
+	var ball := SphereMesh.new()
+	ball.radius = 1.
+	ball.height = 2.
+	ball.radial_segments = 9 if not phone else 6
+	ball.rings = 5 if not phone else 3
+	var parts := ball.get_mesh_arrays()
+	var points: PackedVector3Array = parts[Mesh.ARRAY_VERTEX]
+	var lumps := FastNoiseLite.new()
+	lumps.frequency = .9
+	for i in points.size():
+		points[i] *= 1.+lumps.get_noise_3dv(points[i]*1.3)*.75
+	parts[Mesh.ARRAY_VERTEX] = points
+	var tool := SurfaceTool.new()
+	tool.create_from_arrays(parts)
+	tool.deindex()
+	tool.generate_normals()
+	return tool.commit()

@@ -65,7 +65,8 @@ func update(at: Vector3, dt: float) -> void:
 		motes.emitting = false
 		return
 	ambient.volume_db = move_toward(ambient.volume_db,-16,dt*12)
-	var env: Environment = world.daylight.environment
+	# While a place has its own light, keep easing the shared sky it will hand back.
+	var env: Environment = world.look.shared_sky()
 	var dust := Color(CLIMATES[current][0])
 	# Warm dust near the road, cooler scattered skylight over the far skyline.
 	var prairie := current=="blacktop"
