@@ -27,7 +27,7 @@ func _init() -> void:
 	spills = SPILLS
 	rust = 1.
 	ruddy = .55
-	streaks = 1.
+	streaks = .6
 	tall = ["sign","fence_a","fence_b","cask_a","cask_b","transformer","pylon"]
 	shady = ["sign","fence_a","fence_b","cask_a","cask_b","transformer","pylon","tower_a","tower_b","dome_a","dome_b","rubble_a"]
 	flat = ["rubble_b"]

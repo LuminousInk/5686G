@@ -24,6 +24,7 @@ func _init() -> void:
 	wash = .9
 	spread = Vector2(150,210)
 	lane = Vector2(-8,3.5)
+	road = true
 	sow = Rect2(-75,-60,150,105)
 	works_kit = "res://world/look/maps/reactor.glb"
 

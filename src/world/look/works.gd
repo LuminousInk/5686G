@@ -88,7 +88,7 @@ func lay(id: String, rows: Array[Transform3D], mesh: Mesh) -> void:
 		node.mesh = mesh
 		node.material_override = scrap
 		node.transform = at
-		node.lod_bias = 1. if id in ["colours","standard"] or id.begins_with("tyre") else (.22 if phone else .6)
+		node.lod_bias = 1. if id in ["colours","standard","sign"] or id.begins_with("tyre") else (.22 if phone else .6)
 		node.visibility_range_end = (110. if phone else 150.) if id in tall else (50. if phone else 85.)
 		if id in flat or phone and not id in shady:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

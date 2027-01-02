@@ -52,7 +52,12 @@ const PLACES := {
 		"odessa":[Vector3(1441,-38.6,6987),Vector3(1439,-39.2,6981),48.],
 		"door":[Vector3(1446,-40.19,6992),Vector3(1438,-39.7,6979),62.],
 		"field":[Vector3(1444,-39.43,7050),Vector3(1410,-31.,7055),68.],
-		"tanker":[Vector3(1436,-39.8,7008),Vector3(1424,-40.8,6996),65.]}}
+		"tanker":[Vector3(1436,-39.8,7008),Vector3(1424,-40.8,6996),65.]},
+	"comanche_peak":{
+		"main":[Vector3(-3160,6.69,-3644),Vector3(-3172,15.9,-3730),75.],
+		"dome":[Vector3(-3172,3.07,-3678),Vector3(-3135,11,-3714),75.],
+		"towers":[Vector3(-3178,1.81,-3722),Vector3(-3135,24,-3765),80.],
+		"lake":[Vector3(-3168,7.1,-3792),Vector3(-3190,6,-3820),70.]}}
 var VIEWS := {}
 var look
 var camera := Camera3D.new()
