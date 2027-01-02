@@ -77,18 +77,27 @@ func _draw() -> void:
 		var gap := 8.
 		var cell := (width-gap*(columns-1))/float(columns)
 		var answer_px: int = 25+Prefs.options.text*3
+		var rows := ceili(float(answers.size())/float(columns))
+		var heights: Array[float] = []
 		if compact_layout:
 			answer_px = [17,19,21][Prefs.options.text] if size.x>size.y and size.y<380. else [19,21,23][Prefs.options.text]
-			for key in answers:
-				var lines := _wrapped(String(answers[key]),BODY,answer_px,maxf(24.,cell-77.))
-				row = maxf(row,ceilf(lines.size()*answer_px*1.15+10.))
-		var rows := ceili(float(answers.size())/float(columns))
-		y -= rows*(row+6.)
+			var choice_plan := _compact_choice_plan(cell,columns,answer_px,row)
+			answer_px = choice_plan.px
+			heights = choice_plan.heights
+		else:
+			for line_index in rows:
+				heights.append(row)
+		y -= _choice_height(heights)
+		var offsets: Array[float] = []
+		var offset := 0.
+		for height: float in heights:
+			offsets.append(offset)
+			offset += height+6.
 		for key in answers:
 			var i := answers.keys().find(key)
 			var column := i % columns
 			var line_index := floori(float(i)/float(columns))
-			_answer(Rect2(cx-width*.5+column*(cell+gap),y+line_index*(row+6.),cell,row),key,i,answer_px)
+			_answer(Rect2(cx-width*.5+column*(cell+gap),y+offsets[line_index],cell,heights[line_index]),key,i,answer_px)
 		y -= 13.
 	elif cue:
 		y -= 45
@@ -138,6 +147,55 @@ func _wrapped(text: String, face: Font, px: int, width: float) -> PackedStringAr
 	if row:
 		lines.append(row)
 	return lines
+
+
+# Real font wrapping and whole button geometry. Keep the old uniform
+# layout whenever it fits; narrow landscape only gets per-row heights.
+func _choice_height(heights: Array[float]) -> float:
+	var total := 0.
+	for height: float in heights:
+		total += height+6.
+	return total
+
+
+func _compact_caption_minimum() -> float:
+	if words.is_empty():
+		return 0.
+	var measure := maxf(40.,minf(size.x-56.,824.))
+	return ceilf(16.*1.18)*_wrapped(words,BODY,16,measure).size()+(30. if speaker else 9.)+10.
+
+
+func _compact_measured_rows(cell: float, columns: int, px: int, minimum: float) -> Array[float]:
+	var heights: Array[float] = []
+	for i in ceili(float(answers.size())/float(columns)):
+		heights.append(minimum)
+	for i in answers.size():
+		var line_index := floori(float(i)/float(columns))
+		var lines := _wrapped(String(answers[answers.keys()[i]]),BODY,px,maxf(24.,cell-77.))
+		heights[line_index] = maxf(heights[line_index],ceilf(lines.size()*px*1.15+10.))
+	return heights
+
+
+func _compact_choice_plan(cell: float, columns: int, px: int, minimum: float) -> Dictionary:
+	var measured := _compact_measured_rows(cell,columns,px,minimum)
+	var row := minimum
+	for h: float in measured:
+		row = maxf(row,h)
+	var uniform: Array[float] = []
+	for i in measured.size():
+		uniform.append(row)
+	# Bottom inset, gap above answer rows, and same minimum caption padding
+	# used by _caption_compact. Do not hide or renumber any existing response.
+	var budget := size.y-21.-13.-6.-_compact_caption_minimum()
+	if _choice_height(uniform)<=budget:
+		return {"px":px,"heights":uniform,"fallback":false}
+	# Per-pair rows avoid making every short answer as tall as the longest.
+	# Preserve the requested type size if possible, then reduce no lower
+	# than the existing compact caption's 16px floor.
+	while _choice_height(measured)>budget and px>16:
+		px -= 1
+		measured = _compact_measured_rows(cell,columns,px,minimum)
+	return {"px":px,"heights":measured,"fallback":true}
 
 
 func _caption_compact(cx: float, y: float) -> void:
