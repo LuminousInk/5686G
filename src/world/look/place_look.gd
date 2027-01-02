@@ -74,7 +74,7 @@ var seen := {}
 var lamps: Array[Light3D] = []
 var inside := false
 var bright := false	# its own sky is up
-var shine := []	# its sun or its moon: colour, strength, where it stands
+var shown := []	# its sun or its moon as it is this moment: colour, strength, where it stands
 const MOONLIGHT := Color(.66,.77,1.)
 const MOON := [.20,.30]	# how strong it is, on phones and on desktop
 const NIGHT_AIR := [Vector3(.040,.053,.086),Vector3(.092,.122,.190)]
@@ -676,19 +676,20 @@ func light_up() -> void:
 				dim(lamp,true)
 	skyline(0. if moon else 1.)
 	GameSettings.grade_exterior(world.game)
-	shine = [light.light_color,light.light_energy,light.global_basis]
+	shown = [light.light_color,light.light_energy,light.global_basis]
 	from_before()
 
 
-# The story turns its clock a little at a time, and each turn puts the game's own sun back.
+# The story turns its clock a little in every frame, and each turn puts the game's own sun back. This answers it, last
+# thing before the frame is drawn.
 func keep_sun() -> void:
 	var day: Sky3D = world.daylight
 	day.environment.ambient_light_energy = 1.
-	if turn<1. or is_equal_approx(day.sun.light_energy,shine[1]) and day.sun.global_basis.is_equal_approx(shine[2]):
+	if is_equal_approx(day.sun.light_energy,shown[1]) and day.sun.global_basis.is_equal_approx(shown[2]) and day.sun.light_color.is_equal_approx(shown[0]):
 		return
-	day.sun.light_color = shine[0]
-	day.sun.light_energy = shine[1]
-	day.sun.global_basis = shine[2]
+	day.sun.light_color = shown[0]
+	day.sun.light_energy = shown[1]
+	day.sun.global_basis = shown[2]
 
 
 # Driving from one sky into the next, the light comes round in a few seconds instead of in one frame.
@@ -724,6 +725,7 @@ func ease_in() -> void:
 	light.light_color = was.sun[0].lerp(was.to_sun[0],t)
 	light.light_energy = lerpf(was.sun[1],was.to_sun[1],t)
 	light.global_basis = Basis(was.sun[2].slerp(was.to_sun[2],t))
+	shown = [light.light_color,light.light_energy,light.global_basis]
 	# Each new sky is filtered for its light again, so it moves in steps.
 	if turn>=1. or floori(turn*(20. if not phone else 6.))!=before_now or turn<=step*1.5:
 		air.set_shader_parameter("turn",t)

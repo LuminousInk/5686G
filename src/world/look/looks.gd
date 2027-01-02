@@ -25,6 +25,7 @@ var ready_made: Array[ShaderMaterial] = []
 
 func setup(corridor) -> void:
 	world = corridor
+	process_priority = 100	# after hours.gd, which turns the story's clock
 	for shader: Shader in SHADERS:
 		var mat := ShaderMaterial.new()
 		mat.shader = shader
@@ -54,6 +55,8 @@ func shared_sky() -> Environment:
 # The story moves the clock for its one night. A wall or a wreck stays the same thing in the dark: only the light goes round.
 var by := "sun"	# what it is lit by: its own sun, its own moon, or the story
 var dimmed := 1.
+var heard := 16.4	# the clock a moment ago, and for how long it has stood still
+var still := 0
 const LOW := [.52,.32]	# the story's evening is lit for darker ground than the look's: how much of their colour things keep by nightfall
 
 
@@ -81,7 +84,12 @@ func update(at: Vector3) -> void:
 			places[id].leave()
 	var hour: float = world.daylight.current_time if is_instance_valid(world.daylight) else 16.4
 	# By day and deep at night the look lights itself. Sunset, dusk and dawn are the story's own.
+	still = still+1 if absf(hour-heard)<.003 else 0
+	heard = hour
 	var now := "sun" if not after_dark() else ("moon" if nightfall(hour)>.6 else "story")
+	# Dawn runs the clock back through the whole afternoon. The look's own sun waits until it has come to rest.
+	if now=="sun" and by!="sun" and still<30:
+		now = "story"
 	if now!=by:
 		by = now
 		for look: Node in places.values()+[country]:
@@ -99,9 +107,7 @@ func update(at: Vector3) -> void:
 	for id: String in places:
 		taken = taken or places[id].inside
 	country.tend(at,not taken)
-	for look: Node in places.values()+[country]:
-		if look.bright:
-			look.keep_sun()
+	keep_sun()
 	if lit>0. and by_night==null:
 		skyline(lit)
 	var most := clampi(chosen()-spared,0,2)
@@ -121,7 +127,18 @@ func chosen() -> int:
 
 
 # The game picks a level in its first seconds at the yard and never looks again. This goes on looking.
+func keep_sun() -> void:
+	if not is_instance_valid(world.daylight):
+		return
+	for id: String in places:
+		if places[id].bright:
+			places[id].keep_sun()
+	if country.bright:
+		country.keep_sun()
+
+
 func _process(delta: float) -> void:
+	keep_sun()
 	var showing: bool = country.inside or places.values().any(func(place) -> bool: return place.inside)
 	if not showing or get_tree().paused or DisplayServer.get_name()=="headless" or not ProjectSettings.get_setting("lone_star/look/watch",true):
 		watch.time = 0.
