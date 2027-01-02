@@ -16,18 +16,42 @@ else
 
 ~ good
 if story.carry("caps") >= 4
-	Mabel: Chili. Four caps. Don't ask what kind, because I'll tell you.
-	- Four caps. => eat
-	- Tell me what kind. => kind
-	- No thanks. => END
+	if story.can_buy_mabel_food()
+		Mabel: Chili. Four caps. Don't ask what kind, because I'll tell you.
+		- Four caps. => eat
+		- Tell me what kind. => kind
+		- Could I have a cup of water? [if story.can_claim_mabel_water()] => water
+		- No thanks. => END
+	else
+		Mabel: Your pack's full. Make some room first.
+		- Could I have a cup of water? [if story.can_claim_mabel_water()] => water
+		- Leave => END
 else
-	Mabel: Water. It's free if you don't look at it.
-	=> END
+	if story.can_claim_mabel_water()
+		Mabel: Water. It's free if you don't look at it.
+		- Thank you. I'll take the water. => water
+		- No thanks. => END
+	elif story.has("mabel_water_once")
+		Mabel: I already poured you a cup. You’re welcome to a seat.
+		=> END
+	else
+		Mabel: I can spare a cup when you've room to carry it.
+		=> END
+
+~ water
+do story.claim_mabel_water()
+if story.mabel_water_succeeded()
+	Mabel: Take it. Travelling on empty doesn't get you far.
+else
+	Mabel: Come back if you still need a cup and can carry it.
+=> END
 
 ~ eat
-do story.give("caps",-4)
-do story.give("food",1)
-Mabel: There. That's the best thing that'll happen to you on this street.
+do story.buy_mabel_food()
+if story.mabel_purchase_succeeded()
+	Mabel: There. That's the best thing that'll happen to you on this street.
+else
+	Mabel: No sale. Make some room or come back with four caps.
 => END
 
 ~ kind

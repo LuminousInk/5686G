@@ -35,6 +35,30 @@ func apply(id: String) -> bool:
 	return _apply_edge(id)
 
 
+# Read-only quote and fresh ephemeral result; never a new save flag.
+var _pilot_rewire_ok := false
+
+
+func pilot_rewire_price() -> int:
+	return 3 if perk("junkyard_mechanic") else 6
+
+
+func can_pay_pilot_rewire(quoted: int) -> bool:
+	return can("pilot_rewire") and quoted==pilot_rewire_price() and game.bag.accepts({"caps":30,"circuitry":-quoted})
+
+
+func commit_pilot_rewire(quoted: int) -> void:
+	_pilot_rewire_ok = false
+	if not can_pay_pilot_rewire(quoted):
+		game.notify("No rewire · Check circuitry or room for 30 caps")
+		return
+	_pilot_rewire_ok = _apply_edge("pilot_rewire")
+
+
+func pilot_rewire_succeeded() -> bool:
+	return _pilot_rewire_ok
+
+
 # Ordinary quest processing is unchanged. Only the exact already-paid
 # First Watch Randy edge may omit its matching camp-ledger debit.
 func _apply_edge(id: String, ledger_paid_randy := false, engine_report := false) -> bool:
@@ -54,11 +78,24 @@ func _apply_edge(id: String, ledger_paid_randy := false, engine_report := false)
 			return false
 		edge = edge.duplicate(true)
 		edge.erase("cost") # The same exact cost was already committed atomically by CampLedger.
+	var pilot_cost := 0
+	if id=="pilot_rewire":
+		var cost = edge.get("cost",{})
+		if quest!="act1_pilot_light" or edge.from!="report" or edge.to!="both_running" or not SaveManager.exact(cost,["circuitry"]) or not SaveManager.integer(cost.circuitry,3,3) or not SaveManager.integer(edge.reward.caps,30,30) or not edge.get("items",{}).is_empty():
+			return false
+		pilot_cost = pilot_rewire_price()
+		if not game.bag.accepts({"caps":30,"circuitry":-pilot_cost}):
+			game.notify("No rewire · Check circuitry or room for 30 caps")
+			return false
+		# QuestEngine advances this exact edge only after one combined exchange.
+		# Keep its original metadata for save replay, but do not debit twice in settle.
+		edge = edge.duplicate(true)
+		edge.erase("cost")
 	for need in edge.get("cost",{}):
 		if game.bag.count(need)<int(edge.cost[need]):
 			return false
 	var caps_before: int = game.bag.count("caps")
-	if not quests[quest].advance(id,game.bag):
+	if not quests[quest].advance(id,game.bag,pilot_cost):
 		game.notify("Pockets full")
 		return false
 	order.append(id)
@@ -173,6 +210,18 @@ func trackable(quest: String) -> bool:
 
 
 func objective(quest: String) -> String:
+	if quest=="side_inez_prisoner_records" and at(quest,"witness"):
+		if has("gang_freed"):
+			return "Find Ruth Teel in the yard and ask about Inez." if has("convoy_home") else "Leave the freed Milepost 9 gang to walk home, then find Ruth Teel in the yard."
+		if at("act1_ranch_scout","locked"):
+			return "Follow First Watch through the 9:15 raid so Palo Pinto scout Jo Baca arrives."
+		return objective("act1_ranch_scout")
+	if quest=="side_inez_relay" and at(quest,"relay"):
+		if has("mast_live"):
+			return "Dead Air mast is live. Return to Hollis in Temple for Inez's next lead."
+		if has("has_crystal"):
+			return "Fit Hollis's crystal to the Dead Air mast by the yard water tower."
+		return "Dead Air: bring Hollis 4 circuitry for the transmitter, then fit his crystal."
 	if quest=="act1_pilot_light" and at(quest,"inspect"):
 		return "Ask Randy in Engine Bay 3 to inspect No. 6." if engine_diagnostic_ready() else "Repair Mr. Handy Randy (3 circuitry)."
 	return String(quests[quest].objectives[quests[quest].stage])
@@ -222,6 +271,15 @@ func active_guidance() -> Dictionary:
 			return {}
 	var next := guide(quest)
 	var now := {"quest":quest,"guided_quest":next,"stage":quests[next].stage,"title":specs[next].title,"objective":objective(next),"at":stage_of(next).get("at",[]).duplicate()}
+	# The existing Dead Air repair advances this same Inez lead. Follow the
+	# actual next action rather than sending the player back to Hollis too early.
+	if next=="side_inez_relay" and now.stage=="relay":
+		now.at = ["mast"] if has("has_crystal") and not has("mast_live") else ["hollis"]
+	if next=="side_inez_prisoner_records" and now.stage=="witness":
+		if has("gang_freed"):
+			now.at = ["ruth"] if has("convoy_home") else ["gate"]
+		else:
+			now.at = stage_of("act1_ranch_scout").get("at",[]).duplicate()
 	return game.director.opening.task(now) if is_instance_valid(game.director) else now
 
 

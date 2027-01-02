@@ -7,6 +7,8 @@ var learned := false
 # What each line and the glass last showed. Nothing is laid out or drawn again until it differs.
 var shown := {}
 var drawn := []
+var walk_prompt_cache_key := []
+var walk_prompt_cache_width: float = 0.
 # Answers that need the world searched: refreshed a few times a second, in turn.
 var beat := 0
 var target = null
@@ -124,7 +126,7 @@ func update_info(game, turn := -1) -> void:
 	art.heat = float(art.drive[2]) if driving and not art.drive.is_empty() else -1.0
 	if alert.is_empty() and seen and game.targets.has(seen):
 		var record: Dictionary = game.enemies[seen.get_meta("enemy")]
-		alert = record.name
+		alert = "SIDESTEP - LUNGE" if not driving and imminent_ghoul_lunge(game,seen) else record.name
 		art.foe = float(seen.get_meta("hp"))/record.max_hp
 	# A target reads in red between the brackets; assault status stays above the view.
 	var low: bool = art.foe>=0 and not compact
@@ -161,6 +163,8 @@ func update_info(game, turn := -1) -> void:
 	elif line and not building:
 		line = "E) "+line
 	var wide := minf(620*unit,size.x-edge*2)
+	if clear and not building and not driving:
+		wide = walk_prompt_width(game,size,line,points,wide)
 	if building and clear and game.yard.bar.short_landscape():
 		# Keep the hint above the compact bar and left of the top touch pads.
 		var bar = game.yard.bar
@@ -205,6 +209,73 @@ func top_buttons(game, size: Vector2) -> Rect2:
 		if hit.get_center().y<size.y*.2 and hit.position.x>size.x*.3:
 			row = row.merge(hit) if row.has_area() else hit
 	return row
+
+
+# Fit the walking interaction text between real touch controls without moving
+# hit targets or changing the action. At 1280x720 the original 620px prompt
+# reaches x950 while LOAD extends left of x915 and down to y442; the prompt
+# begins at y432. Use the same actual rendered pad outline bounds as notices.
+func walk_prompt_width(game, size: Vector2, text: String, points: int, original: float) -> float:
+	if not Front.touch or size.x<size.y or text.is_empty() or not game.front or not is_instance_valid(game.front.thumbs):
+		return original
+	var thumbs = game.front.thumbs
+	if not thumbs.is_visible_in_tree() or thumbs.mode!="walk":
+		return original
+	var to_local: Transform2D=art.get_global_transform_with_canvas().affine_inverse()*thumbs.get_global_transform_with_canvas()
+	var hits:Array[Rect2]=[]
+	for pad in thumbs.pads:
+		var radius:float=pad.r*1.18
+		hits.append(to_local*Rect2(pad.at-Vector2.ONE*radius,Vector2.ONE*radius*2.))
+	var display:String=Thumbs.plain(text).replace("   ·   ","\n")
+	var key:Array=[size,display,points,original,hits]
+	if key==walk_prompt_cache_key:
+		return walk_prompt_cache_width
+	walk_prompt_cache_key=key
+	walk_prompt_cache_width=_fit_walk_prompt(size,display,points,original,hits)
+	return walk_prompt_cache_width
+
+func _fit_walk_prompt(size:Vector2, display:String, points:int, original:float, hits:Array[Rect2]) -> float:
+	var center:float=size.x*.5
+	var top:float=size.y*.6
+	var width:float=original
+	var outline:float=7.
+	# A narrower wrap can make the footprint taller; re-evaluate the actual
+	# pad intersections until the available centered lane stops changing.
+	for _pass in range(3):
+		var tall:float=HudArt.font().get_multiline_string_size(display,HORIZONTAL_ALIGNMENT_CENTER,width,points).y
+		var area:=Rect2(center-width*.5,top,width,tall).grow(outline)
+		var half:float=width*.5
+		for hit:Rect2 in hits:
+			if not area.intersects(hit):
+				continue
+			if hit.position.x>=center:
+				half=minf(half,hit.position.x-center-outline-4.)
+			elif hit.end.x<=center:
+				half=minf(half,center-hit.end.x-outline-4.)
+			else:
+				return original
+		var fitted:float=floorf(half*2.)
+		if fitted<160.:
+			return original
+		if fitted>=width:
+			return width
+		width=fitted
+	return width
+
+
+# Use the existing target status rather than a floating marker or another
+# mobile panel. The real visible aimed ghoul owns this warning only while
+# its committed coil is aimed at the player, not before/after it.
+static func imminent_ghoul_lunge(game, seen: Node3D) -> bool:
+	if game.watch==null or not game.convoy.active() or game.convoy.day>2 or game.hp<=0:
+		return false
+	if seen.get_meta("enemy","") not in ["ghoul","ghoul_hardened"] or seen.position.distance_squared_to(game.player.position)>49.0:
+		return false
+	var brain = seen.get_node_or_null("Brain")
+	if not is_instance_valid(brain) or not brain.ploy or not brain.eyes:
+		return false
+	# Ghoul.COIL is phase 0, before SPRING or SPRAWL. Other ploys are excluded.
+	return brain.ploy.step==0 and brain.ploy.left>0 and brain.stagger==0 and not brain.legs.airborne() and brain.eyes.sees and brain.eyes.prey==game.player
 
 
 # Preserve the current top status row and every actual touch hit target.
@@ -280,6 +351,15 @@ func threats(game) -> Array:
 
 
 func status(game) -> String:
+	# The ordinary director otherwise leaves the status empty outside the
+	# aim target. Keep the actual first-night gate objective readable.
+	if game.watch!=null and game.convoy.day==1 and game.yard.defense.active and game.director.label=="raid_prologue":
+		var defense = game.yard.defense
+		var remaining: int = defense.arrival.rows.size()
+		for actor in defense.attackers:
+			if is_instance_valid(actor) and game.targets.has(actor):
+				remaining += 1
+		return "GATE: %d LEFT" % remaining
 	if game.yard.defense.active and not game.director.acting:
 		var count: Array = game.yard.defense.counts()
 		return "WEST %d  SOUTH %d  EAST %d" % [count[1],count[2],count[0]]

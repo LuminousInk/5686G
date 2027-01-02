@@ -9,10 +9,28 @@ elif story.has("has_dispatch_book")
 else
 	Lottie: Still nine rooms.
 - Anyone staying? => staying
+- Can I catch my breath here? [if story.hurt()] => recovery
 - Our quartermaster says you're holding a room for somebody. [if story.can("six_hear") and story.has("heard_room_six")] => six
 - Who's in Room Six? [if story.can("six_hear") and story.has("asked_lottie") and not story.has("heard_room_six")] => six
 - About Mr. Oakes's bill. [if story.can("six_pay") or story.can("six_argue")] => bill
 - Leave => END
+
+~ recovery
+if story.can_buy_lottie_recovery()
+	Lottie: Three caps for a clean chair and a fresh bandage. It'll help a little. I don't pretend to be a doctor.
+	- Three caps, please. => recovery_pay
+	- No thanks. => END
+else
+	Lottie: Come back with three caps when you need a rest.
+	=> END
+
+~ recovery_pay
+do story.buy_lottie_recovery()
+if story.lottie_recovery_succeeded()
+	Lottie: There. Take care on the way out, the floor's no better than the roof.
+else
+	Lottie: No charge. Come back when you need the chair.
+=> END
 
 ~ staying
 do story.mark("asked_lottie")
