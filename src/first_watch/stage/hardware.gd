@@ -20,8 +20,10 @@ const LENS := "ffbd60"
 const KIT := "res://first_watch/kit/"
 const FACE := preload("res://first_watch/art/barlow-condensed-700.ttf")
 const CONTACT = preload("res://first_watch/stage/contact.gdshader")
+const JOINED = preload("res://first_watch/stage/joined.gdshader")
 var surfaces := {}
 var cuts := {}
+var paint: ShaderMaterial
 
 
 func pivot(parent: Node, title: String, at := Vector3.ZERO, yaw := 0.) -> Node3D:
@@ -139,6 +141,73 @@ func ball(parent: Node, at: Vector3, span: Vector3, color: String, metal := .0, 
 	var thing := mount(parent,cuts.round,at,finish(color,metal,glow),glow<=0)
 	thing.scale = span
 	return thing
+
+
+# Joins the plain pieces under a fixed fitting into one mesh. Each block and
+# tube is otherwise drawn by itself, again for the sun, and six times more for
+# the campfire. Glowing, named, hidden and imported pieces stay as they are,
+# and so does anything in loose, along with what hangs from it.
+func weld(root: Node3D, loose := []) -> MeshInstance3D:
+	var parts: Array[MeshInstance3D] = []
+	_plain(root,loose,parts)
+	if parts.size()<2:
+		return null
+	var points := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var red_green := PackedVector2Array()
+	var blue_metal := PackedVector2Array()
+	var order := PackedInt32Array()
+	for part in parts:
+		var at := Transform3D.IDENTITY
+		var node: Node3D = part
+		while node!=root:
+			at = node.transform*at
+			node = node.get_parent()
+		var face := Transform3D(at.basis.inverse().transposed(),Vector3.ZERO)
+		var cut: Array = part.mesh.surface_get_arrays(0)
+		var first := points.size()
+		points.append_array(at*(cut[Mesh.ARRAY_VERTEX] as PackedVector3Array))
+		for n in face*(cut[Mesh.ARRAY_NORMAL] as PackedVector3Array):
+			normals.append(n.normalized())
+		for i in cut[Mesh.ARRAY_INDEX]:
+			order.append(first+i)
+		var coat: StandardMaterial3D = part.material_override
+		var tint := coat.albedo_color
+		var rg := PackedVector2Array()
+		rg.resize(points.size()-first)
+		rg.fill(Vector2(tint.r,tint.g))
+		red_green.append_array(rg)
+		rg.fill(Vector2(tint.b,coat.metallic))
+		blue_metal.append_array(rg)
+		part.get_parent().remove_child(part)
+		part.queue_free()
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = red_green
+	arrays[Mesh.ARRAY_TEX_UV2] = blue_metal
+	arrays[Mesh.ARRAY_INDEX] = order
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	if not paint:
+		paint = ShaderMaterial.new()
+		paint.shader = JOINED
+	var whole := mount(root,mesh,Vector3.ZERO,paint)
+	whole.name = "Joined"
+	return whole
+
+
+func _plain(node: Node, loose: Array, parts: Array[MeshInstance3D]) -> void:
+	for child in node.get_children():
+		if child in loose or child.scene_file_path or not child is Node3D or not child.visible:
+			continue
+		if child is MeshInstance3D and child.get_child_count()==0 and child.name.begins_with("@") \
+				and child.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+			var coat = child.material_override
+			if coat is StandardMaterial3D and surfaces.values().has(coat) and not coat.emission_enabled:
+				parts.append(child)
+		_plain(child,loose,parts)
 
 
 func solid(parent: Node, at: Vector3, span: Vector3, post := "", yaw := 0.) -> StaticBody3D:

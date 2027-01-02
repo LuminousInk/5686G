@@ -16,9 +16,11 @@ func lay_out(kit: Kit, camp) -> void:
 	drink = mug(chair,Vector3(.218,.457,-.018),"6")
 	k.block(chair,Vector3(-.191,.48,.018),Vector3(.221,.052,.219),k.OVERALL,0,.024)
 	k.tube(chair,Vector3(-.197,.514,.036),Vector3(-.197,.52,.036),.039,k.TRIM,.73)
+	k.weld(chair)
 	var net: Node3D = camp.people.nettie
 	var bench_root := k.pivot(net,"Perch",Vector3(0,0,-.189))
 	bench(bench_root)
+	k.weld(bench_root)
 	cook = camp.station(camp,"nettie")
 	for i in 7:
 		var x := .36-.067*(i%4)
@@ -28,6 +30,7 @@ func lay_out(kit: Kit, camp) -> void:
 		k.tube(cook,p+Vector3.UP*.079,p+Vector3.UP*.082,.082,k.OVERALL,.42,1.03)
 	k.prop(cook,"case",Vector3(-.912,.007,-.032),.227,.84)
 	k.lantern(cook,Vector3(-.936,.351,-.027),.96)
+	k.weld(cook)
 	book = k.pivot(camp,"Book",camp.xy("ticket")+Vector3(-.674,.013,.577),-.4)
 	k.prop(book,"case",Vector3.ZERO,.024)
 	k.block(book,Vector3(-.073,.418,0),Vector3(.26,.036,.361),k.LEATHER,.0,.009)
@@ -35,6 +38,7 @@ func lay_out(kit: Kit, camp) -> void:
 	for i in 7:
 		k.block(book,Vector3(-.09,.45,.111-i*.035),Vector3(.138,.001,.005),k.IRON)
 	k.lantern(book,Vector3(.187,.417,-.093),1.25)
+	k.weld(book)
 	k.solid(book,Vector3(0,.196,0),Vector3(.607,.401,.474),"ticket")
 	_lights(camp)
 
@@ -57,7 +61,7 @@ func _lights(camp) -> void:
 		k.ball(bulbs,p-Vector3.UP*.121,Vector3(.079,.106,.079),"ffd788",.0,3.6 if i not in [2,5] else .86)
 	var post: Vector3 = camp.xy("deacon")+Vector3(.617,0,.033)
 	k.tube(camp,post,post+Vector3.UP*1.91,.038,k.OAK)
-	k.lantern(camp,post+Vector3.UP*1.956,1.95)
+	k.weld(k.lantern(camp,post+Vector3.UP*1.956,1.95))
 	k.lamp(bulbs,camp.xy("ticket")+Vector3(.2,2.56,-1.22),"ffd7a0",1.41,3.88)
 	k.lamp(bulbs,camp.xy("ticket")+Vector3(-1.19,2.37,1.68),"9dbbff",3.2,4.94)
 	k.lamp(camp,camp.xy("lyle")+Vector3(1.19,2.01,-.14),"ffa467",2.02,4.1)
