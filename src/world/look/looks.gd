@@ -51,16 +51,17 @@ func shared_sky() -> Environment:
 	return country.shared if country.bright else world.daylight.environment
 
 
-# The story moves the clock for its one night. Then nobody's sky shows but the night's own. Everything else of the look
-# stays: a wall or a wreck is the same thing in the dark.
-var dark := false
-var night := 0.
-const NIGHT := [.52,.32]	# how much of their daylight colour things keep in the dark, on phones and on desktop
+# The story moves the clock for its one night. A wall or a wreck stays the same thing in the dark: only the light goes round.
+var by := "sun"	# what it is lit by: its own sun, its own moon, or the story
+var dimmed := 1.
+const LOW := [.52,.32]	# the story's evening is lit for darker ground than the look's: how much of their colour things keep by nightfall
 
 
 # None at half past five and all of it by half past seven. Dawn takes it off again.
 static func nightfall(hour: float) -> float:
 	return smoothstep(17.3,19.6,hour) if hour>12. else 1.-smoothstep(5.6,8.6,hour)
+
+
 func after_dark() -> bool:
 	return is_instance_valid(world.daylight) and absf(world.daylight.current_time-16.4)>.9
 
@@ -78,24 +79,29 @@ func update(at: Vector3) -> void:
 	for id: String in places:
 		if id!=near and places[id].inside:
 			places[id].leave()
-	var deep := nightfall(world.daylight.current_time if is_instance_valid(world.daylight) else 16.4)
-	if not is_equal_approx(deep,night):
-		night = deep
-		# The story's night is lit for darker ground than the look's own day.
-		RenderingServer.global_shader_parameter_set("look_dark",lerpf(1.,NIGHT[0 if Picture.simple() else 1],night))
-	if dark!=after_dark():
-		dark = not dark
+	var hour: float = world.daylight.current_time if is_instance_valid(world.daylight) else 16.4
+	# By day and deep at night the look lights itself. Sunset, dusk and dawn are the story's own.
+	var now := "sun" if not after_dark() else ("moon" if nightfall(hour)>.6 else "story")
+	if now!=by:
+		by = now
 		for look: Node in places.values()+[country]:
-			if look.inside and dark:
+			if look.inside:
 				look.light_down()
-			elif look.inside:
-				look.light_up()
+				if by!="story":
+					look.light_up()
+	var dim := lerpf(1.,LOW[0 if Picture.simple() else 1],nightfall(hour)) if by=="story" else 1.
+	if not is_equal_approx(dim,dimmed):
+		dimmed = dim
+		RenderingServer.global_shader_parameter_set("look_dark",dimmed)
 	for id: String in places:
 		places[id].update(at,id==near)
 	var taken := false
 	for id: String in places:
 		taken = taken or places[id].inside
 	country.tend(at,not taken)
+	for look: Node in places.values()+[country]:
+		if look.bright:
+			look.keep_sun()
 	if lit>0. and by_night==null:
 		skyline(lit)
 	var most := clampi(chosen()-spared,0,2)
@@ -162,6 +168,7 @@ func skyline(day: float) -> void:
 	lit = day
 	var walls: ShaderMaterial = world.cities.kit.material
 	walls.set_shader_parameter("daylight",day)
+	walls.set_shader_parameter("moonlight",1. if by=="moon" else 0.)
 	if day<=0.:
 		if by_night!=null:
 			walls.shader = by_night

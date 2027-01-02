@@ -14,6 +14,19 @@ uniform float below = .82;	// how bright the far haze is under the horizon
 uniform vec3 was_cast = vec3(1.);
 uniform vec3 was_under = vec3(0.);
 uniform float turn = 1.;
+uniform float stars = 0.;
+
+// A few thousand of them, where the cloud lets them through.
+vec3 starlight(vec3 way) {
+	vec3 at = way*190.;
+	vec3 cell = floor(at);
+	vec3 h = fract(sin(vec3(dot(cell,vec3(127.1,311.7,74.7)),dot(cell,vec3(269.5,183.3,246.1)),dot(cell,vec3(113.5,271.9,124.6))))*43758.5453);
+	float spot = 1.-smoothstep(.0,.30,length(at-cell-.5-(h-.5)*.4));
+	vec2 from = vec2(atan(way.x,-way.z)/TAU,clamp((90.-degrees(asin(clamp(way.y,-1.,1.))))/94.,.0005,.9995));
+	vec3 c = textureLod(open_sky,from,1.).rgb;
+	float clear = smoothstep(.02,.14,c.b-c.r);
+	return mix(vec3(1.,.86,.72),vec3(.78,.88,1.),h.y)*spot*step(.985,h.x)*(.15+h.z*h.z)*clear*smoothstep(.02,.22,way.y);
+}
 
 vec3 stained(vec3 v, float up, vec3 tint, vec3 low) {
 	vec3 c = (exp2(v*5.6)-1.)/16.;
@@ -38,6 +51,7 @@ void sky() {
 	vec3 soil = ground*.5;
 	vec3 far = look(normalize(vec3(EYEDIR.x,.012,EYEDIR.z)),2.);
 	c = mix(c,mix(far*below,soil*.55,smoothstep(0.,-.22,EYEDIR.y)),smoothstep(.004,-.012,EYEDIR.y));
+	if (stars>0. && !AT_CUBEMAP_PASS) c += starlight(EYEDIR)*stars*.35;
 	if (!AT_CUBEMAP_PASS && LIGHT0_ENABLED) {
 		float edge = acos(clamp(dot(EYEDIR,LIGHT0_DIRECTION),-1.,1.));
 		c += sun_colour*60.*smoothstep(.0050,.0040,edge)*step(0.,EYEDIR.y);
