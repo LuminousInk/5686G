@@ -118,6 +118,7 @@ func _ready() -> void:
 	fixtures = Fixtures.new(self)
 	add_child(fixtures)
 	add_child(Sets.new(self))
+	TownMarks.spread(town)
 	director = Director.new(self)
 	add_child(director)
 	score = Score.new(self)
