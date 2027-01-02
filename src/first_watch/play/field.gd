@@ -92,7 +92,11 @@ func project(id: String) -> void:
 	note.open("project","Work order   /   Brazos Boneyard",Posts.JOBS[id][0],Posts.JOBS[id][2],data,options)
 
 
-func fix(id: String) -> void:
+func fix(id: String, delegated_by := "") -> void:
+	# The actual appointed deputy and matching commission are captured by
+	# the accepted dialogue. Only use the attribution for that real job.
+	var deputy: String = str(game.convoy.profile.get("deputy",""))
+	var credited: bool = delegated_by==deputy and {"deacon":"defense","pilar":"truck"}.get(deputy,"")==id and game.convoy.first_night()
 	# Capture the real work order position before completion moves or hides the station.
 	var work_site: Variant = w.camp.aim_at(id) if w.camp.posts.has(id) else null
 	if not w.ledger.complete(id):
@@ -106,7 +110,10 @@ func fix(id: String) -> void:
 	if id=="randy":
 		w.notice("Randy awake   /   -%d circuitry   /   Reactor unlocked" % ConvoyState.COSTS[id].circuitry)
 	else:
-		w.notice(Posts.label(id)+" ready"+("   /   Parked in the east bay" if id=="truck" else ""))
+		var title := Posts.label(id)+" ready"
+		if credited:
+			title = Crew[deputy].name+" finished: "+Posts.label(id)
+		w.notice(title+("   /   Parked in the east bay" if id=="truck" else ""))
 	w.back_out()
 	w.checkpoint()
 
@@ -203,7 +210,10 @@ func accept_homecoming(action: String) -> void:
 	if not action in ["homecoming_aid","homecoming_trade","homecoming_record"]:
 		return
 	# Only an explicit real return interaction acknowledges the report.
-	game.story.mark("first_watch_homecoming_"+game.convoy.route)
+	if game.story.mark("first_watch_homecoming_"+game.convoy.route):
+		# A real one-time report enters the record. The existing original
+		# paper/log cue distinguishes this from a completed physical build.
+		w.cue("log")
 	if action=="homecoming_aid":
 		game.convoy.tracked = job
 		w.notice("Tracking   /   "+Posts.label(job))

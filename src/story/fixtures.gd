@@ -7,6 +7,10 @@ const Stock = preload("res://world/south/stock.gd")
 var game
 var rows := []
 var here := {}
+# The same authored one-use radio box remains visible after the crystal
+# fits. It is not an interaction target unless its original conditions hold.
+var radio_display: StaticBody3D
+var radio_labels: Array[Label3D] = []
 
 
 func _init(session) -> void:
@@ -23,6 +27,9 @@ func _ready() -> void:
 func refresh() -> void:
 	for row in rows:
 		var due: bool = row.get("if",[]).all(game.story.has) and not row.get("unless",[]).any(game.story.has)
+		if row.id=="radio_mast":
+			refresh_radio_display(row,due)
+			continue
 		if row.get("hidden",false) or due==here.has(row.id):
 			continue
 		if due:
@@ -30,6 +37,54 @@ func refresh() -> void:
 		else:
 			here[row.id].queue_free()
 			here.erase(row.id)
+
+
+# The real existing Dead Air box is present when the actual job is underway,
+# remains visible once the accepted mast repair commits, and disappears
+# again if an earlier checkpoint is restored. No new interactive fixture.
+func refresh_radio_display(row: Dictionary, due: bool) -> void:
+	var live: bool = game.story.has("mast_live")
+	var waiting: bool = game.story.at("side_dead_air","parts")
+	if row.get("hidden",false) or not (due or live or waiting):
+		here.erase(row.id)
+		if is_instance_valid(radio_display):
+			radio_display.collision_layer = 0
+			radio_display.hide()
+			radio_display.queue_free()
+		radio_display = null
+		radio_labels.clear()
+		return
+	if not is_instance_valid(radio_display):
+		radio_display = raise(row)
+		# Mount read-only status text onto both faces of this same original
+		# utility-box envelope. Existing model/paint/collision shape stay intact.
+		for side: float in [-1.0,1.0]:
+			var label := Label3D.new()
+			label.name = "RadioStatusRear" if side<0.0 else "RadioStatusFront"
+			label.position = Vector3(0,float(row.size[1])*.76,side*(float(row.size[2])*.5+.014))
+			label.rotation.y = PI if side<0.0 else 0.0
+			label.font_size = 32
+			label.pixel_size = .0018
+			label.outline_size = 3
+			label.double_sided = false
+			label.shaded = false
+			label.visibility_range_end = 12.0
+			radio_display.add_child(label)
+			radio_labels.append(label)
+	# The original use-box is interactive only when originally due. A
+	# powered/unpowered scenery box never blocks movement or reticle rays.
+	if due:
+		radio_display.collision_layer = 1
+		radio_display.set_meta("fixture",row.id)
+		here[row.id] = radio_display
+	else:
+		radio_display.collision_layer = 0
+		if radio_display.has_meta("fixture"):
+			radio_display.remove_meta("fixture")
+		here.erase(row.id)
+	for label: Label3D in radio_labels:
+		label.text = "RADIO MAST\nRELAY LIVE" if live else "RADIO MAST\nFIT CRYSTAL" if due else "RADIO MAST\nNO CRYSTAL"
+		label.modulate = Color("8dffb0") if live else Color("ffca80") if due else Color("c1a58d")
 
 
 # Lets go of a thing that is about to move by itself.

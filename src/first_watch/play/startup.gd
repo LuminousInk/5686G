@@ -138,6 +138,12 @@ func cue(kind: String) -> void:
 		var gain := (-6.0 if Prefs.options.cues==1 else 0.0) - (8.0 if kind=="tray" else 0.0)
 		host.game.score.bank.play(recording,gain)
 		return
+	# The extraction, contact and stitch poses have no authenticated
+	# dedicated recordings in the current bank. A UI click is not a
+	# surgical sound. Let the physical action and caption stand on their
+	# own; Watch still owns the existing lift haptic.
+	if kind in ["touch","lift","stitch"]:
+		return
 	# Recorded transaction feedback is owned by Watch. When unavailable,
 	# its accepted action still deserves the already existing success tick.
 	var cue_kind: String = "success" if kind in ["salvage","trade","repair","build"] else kind

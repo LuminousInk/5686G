@@ -13,7 +13,7 @@ const USES := {
 	"circuitry":"Optics, turrets and vehicle guns.","rubber":"Receivers, compensators and repairs."
 }
 const HELP := {"sensitivity":"How far the view turns for each move of the mouse.","motion":"Steps, landings and leaning move the view. Aim is never affected.","fov":"Wider shows more at the edges. Aiming still narrows it.",
-	"master":"Everything at once.","sfx":"Weapons, vehicles, footsteps and menus.","music":"Score.","radio":"Broadcasts and signals.",
+	"master":"Everything at once.","sfx":"Weapons, vehicles, footsteps and menus.","music":"Score.","radio":"Broadcast volume, separate from receiver power.","radio_receiver":"Toggle receiver power. No playable station recordings are installed.",
 	"window":"Borderless switches between windows faster.","vsync":"Stops tearing. Costs a little response.",
 	"quality":"Low turns off reflections, bounced light and fog.","fsr":"Draws a smaller picture and rebuilds it. Faster on most cards.",
 	"fsr_scale":"Share of the full picture that FSR 2 starts from.",
@@ -204,7 +204,30 @@ static func quests(game, cursor: int) -> Dictionary:
 			if pinned and not game.yard.defense.active and not game.director.fighting and game.director.due()=="raid_prologue":
 				lead = "Ring the yard bell when ready to defend the gate."
 	return {"rows":rows,"keys":[] if game.story.finished(pick) else [["Enter","Follow"]],"detail":{"title":"Outcome" if game.story.finished(pick) else "Objective",
-		"lead":lead,"stats":[],"text":"\n\n".join(log)}}
+		"lead":lead,"stats":radio_readout(game,pick),"text":"\n\n".join(log)}}
+
+
+# The wrist tube and the flat Field Pad already share these exact rows.
+# Show the real relay preparation while a related quest is selected; no
+# invented signal, remote action, extra marker or automatic cargo payment.
+static func radio_readout(game, pick: String) -> Array:
+	if pick not in ["side_dead_air","side_inez_relay"] or game.story.finished(pick):
+		return []
+	if game.story.has("mast_live"):
+		return [["Yard mast","LIVE",1]]
+	if game.story.has("has_crystal"):
+		return [["Crystal","READY TO FIT",1]]
+	if not game.story.at("side_dead_air","parts"):
+		return []
+	var dead_air: QuestEngine = game.story.quests.get("side_dead_air")
+	if not dead_air or not dead_air.transitions.has("air_parts"):
+		return []
+	var edge: Dictionary = dead_air.transitions.air_parts
+	var needed: int = int(edge.get("cost",{}).get("circuitry",0))
+	if needed<=0:
+		return []
+	var have: int = game.bag.count("circuitry")
+	return [["Circuitry","%d / %d"%[have,needed],1 if have>=needed else 2]]
 
 
 # Quests the player has been given, open ones first.
@@ -248,6 +271,27 @@ static func bench(game, cursor: int) -> Dictionary:
 		"stats":[[change[0],result,1]]+([] if has else price(game,arm.MODS[pick])),"text":"Already on this weapon." if has else "Parts carried / needed."}}
 
 
+# Read the real receiver preference and existing story decisions. No audio
+# is named as playing: this current package has no authenticated broadcast
+# recording, and selecting a story format is not itself a waveform.
+static func receiver_status(game) -> String:
+	if GameSettings.value("radio_receiver")<=0.0:
+		return "RADIO OFF"
+	if GameSettings.value("radio")<=0.0:
+		return "RADIO MUTED"
+	if is_instance_valid(game.story) and game.story.has("radio_news"):
+		return "NEWS / NO AUDIO"
+	if is_instance_valid(game.story) and game.story.has("radio_music"):
+		return "MUSIC / NO AUDIO"
+	if is_instance_valid(game.story) and game.story.has("mast_live"):
+		return "MAST LIVE / NO SIGNAL"
+	return "RADIO / NO SIGNAL"
+
+
+static func receiver_action() -> Array:
+	return ["H","Radio on" if GameSettings.value("radio_receiver")<=0.0 else "Radio off"]
+
+
 static func bay(game, kind: String, cursor: int) -> Dictionary:
 	var car = game.car
 	var rows := []
@@ -256,9 +300,9 @@ static func bay(game, kind: String, cursor: int) -> Dictionary:
 		for id in game.bag.catalog:
 			rows.append(row(label(id),"%d | %d" % [game.bag.count(id),car.trunk.count(id)],game.bag.count(id)+car.trunk.count(id)==0))
 		var id: String = game.bag.catalog.keys()[cursor]
-		page.keys = [["F","Store"],["G","Take"],["R","Repair"],["Esc","Leave"]]
+		page.keys = [["F","Store"],["G","Take"],["R","Repair"],receiver_action(),["Esc","Leave"]]
 		if Front.touch:page.keys = [["Up","Previous"],["Down","Next"]]+page.keys
-		page.detail = {"title":label(id),"stats":[["Pack",str(game.bag.count(id))],["Trunk",str(car.trunk.count(id))],["Hull","%d / %d" % [car.hp,car.max_hull()]]],"text":"Repair uses 2 metal and 1 rubber."}
+		page.detail = {"title":label(id),"lead":receiver_status(game),"stats":[["Pack",str(game.bag.count(id))],["Trunk",str(car.trunk.count(id))],["Hull","%d / %d" % [car.hp,car.max_hull()]]],"text":"Repair uses 2 metal and 1 rubber."}
 		return page
 	for id in car.mods:
 		var fitted: bool = car.mounts[car.mods[id].slot]==id
@@ -266,12 +310,12 @@ static func bay(game, kind: String, cursor: int) -> Dictionary:
 		rows.append(row(label(id),"",not ready and not fitted,fitted))
 	var pick: String = car.mods.keys()[cursor]
 	var spec: Dictionary = car.mods[pick]
-	page.keys = [["Enter","Fit"],["X","Clear"],["R","Repair"],["Esc","Leave"]]
+	page.keys = [["Enter","Fit"],["X","Clear"],["R","Repair"],receiver_action(),["Esc","Leave"]]
 	if not car.bay.owner_offer.is_empty():
 		page.keys.insert(3,["V",str(car.bay.owner_offer.label)])
 	elif not Front.touch and OS.get_environment("LONESTAR_OWNER_FLEET")=="1" and OS.get_environment("LONESTAR_OWNER_FLEET_CAMPAIGN_TEST")=="1" and not OS.get_environment("LONESTAR_OWNER_FLEET_VARIANT").is_empty() and game.watch!=null and game.convoy.active() and ("truck" in game.convoy.fixed) and car.owner_variant_marker.is_empty():
 		page.keys.insert(3,["V","Owner vehicle"])
 	if Front.touch:page.keys = [["Up","Previous"],["Down","Next"]]+page.keys
-	page.detail = {"title":label(pick),"stats":[["Slot",label(spec.slot)],["Damage",str(int(spec.damage))],["Hull","%d / %d" % [car.hp,car.max_hull()]]]+price(game,spec.cost),
+	page.detail = {"title":label(pick),"lead":receiver_status(game),"stats":[["Slot",label(spec.slot)],["Damage",str(int(spec.damage))],["Hull","%d / %d" % [car.hp,car.max_hull()]]]+price(game,spec.cost),
 		"text":"Repair uses 2 metal and 1 rubber." if car.bay.near() else "Park the truck within seven metres of the terminal."}
 	return page

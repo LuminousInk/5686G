@@ -209,6 +209,62 @@ func trackable(quest: String) -> bool:
 	return quests.has(quest) and (live(quest) or offered(quest))
 
 
+# This lead follows the actual shared bag and one-time camp salvage.
+# It does not reserve, grant or buy supplies.
+# The intercepted radio count and the real Temple freight paper are
+# separate evidence. Follow the already-open investigation on request only.
+func can_follow_inez_depot() -> bool:
+	return has("inez_radio_lead") and has("dealer_intel_heard") and (at("act1_brazos_rumors","trail") or at("act1_brazos_rumors","teel"))
+
+
+func follow_inez_depot() -> void:
+	if not can_follow_inez_depot():
+		return
+	tracked = "act1_brazos_rumors"
+	game.news.quest(specs[tracked].title,objective(tracked),false)
+
+
+func can_ask_inez_teel() -> bool:
+	return has("inez_radio_lead") and has("knows_teel") and not has("inez_teel_checked")
+
+
+func inez_relay_supply() -> Dictionary:
+	if not at("side_inez_relay","relay") or has("has_crystal") or has("mast_live"):
+		return {}
+	var count := carry("circuitry")
+	if count>=4:
+		return {}
+	var watch = game.watch
+	if not is_instance_valid(watch) or not game.convoy.active() or game.convoy.day<2:
+		return {}
+	var camp = watch.camp
+	if not is_instance_valid(camp) or not camp.is_inside_tree():
+		return {}
+	var missing := 4-count
+	for id in ["breaker","drain"]:
+		if not camp.posts.has(id) or not camp.usable(id):
+			continue
+		var load_up: Dictionary = ConvoyState.FINDS[id].duplicate()
+		var fuel: int = load_up.get("fuel",0)
+		load_up.erase("fuel")
+		if game.convoy.fuel+fuel>999 or not game.bag.accepts(load_up):
+			continue
+		var name_tag := "breaker box between Lyle and the pickup" if id=="breaker" else "siphon pump beside the scout car"
+		return {"id":"inez_supply_"+id,"objective":"Dead Air: %d/4 circuitry. Salvage the %s (+%d), then bring four boards to Hollis." % [count,name_tag,load_up.circuitry]}
+	if not is_instance_valid(watch.ledger):
+		return {}
+	var price: Dictionary = watch.ledger.quote("circuitry")
+	var lots := ceili(float(missing)/2.0)
+	if camp.posts.has("fire") and camp.usable("fire") and not price.is_empty():
+		var total := {}
+		for key in price:
+			total[key] = int(price[key])*lots
+		if game.bag.accepts(total):
+			var menu := "Trade supplies, Browse regular supplies" if watch.ledger.faction_lot_ready() else "Trade supplies"
+			return {"id":"inez_supply_fire","objective":"Dead Air: %d/4 circuitry. Campfire: %s, then %d circuitry (%d caps per lot)." % [count,menu,int(price.circuitry),-int(price.caps)]}
+	return {"id":"","objective":"Dead Air: %d/4 circuitry. Collect or trade for %d more boards, then return to Hollis. Keep the supplies needed for the crew." % [count,missing]}
+
+
 func objective(quest: String) -> String:
 	if quest=="side_inez_prisoner_records" and at(quest,"witness"):
 		if has("gang_freed"):
@@ -221,6 +277,9 @@ func objective(quest: String) -> String:
 			return "Dead Air mast is live. Return to Hollis in Temple for Inez's next lead."
 		if has("has_crystal"):
 			return "Fit Hollis's crystal to the Dead Air mast by the yard water tower."
+		var supply := inez_relay_supply()
+		if not supply.is_empty():
+			return supply.objective
 		return "Dead Air: bring Hollis 4 circuitry for the transmitter, then fit his crystal."
 	if quest=="act1_pilot_light" and at(quest,"inspect"):
 		return "Ask Randy in Engine Bay 3 to inspect No. 6." if engine_diagnostic_ready() else "Repair Mr. Handy Randy (3 circuitry)."
@@ -275,6 +334,9 @@ func active_guidance() -> Dictionary:
 	# actual next action rather than sending the player back to Hollis too early.
 	if next=="side_inez_relay" and now.stage=="relay":
 		now.at = ["mast"] if has("has_crystal") and not has("mast_live") else ["hollis"]
+		var supply := inez_relay_supply()
+		if not supply.is_empty():
+			now.at = [supply.id] if not String(supply.id).is_empty() else []
 	if next=="side_inez_prisoner_records" and now.stage=="witness":
 		if has("gang_freed"):
 			now.at = ["ruth"] if has("convoy_home") else ["gate"]
@@ -310,6 +372,12 @@ func locate(id: String):
 	if parts.size()>1 and has(parts[1]):
 		return null
 	id = parts[0]
+	if id.begins_with("inez_supply_"):
+		# Only resolve the presently viable post.
+		var supply := inez_relay_supply()
+		if supply.get("id","")!=id:
+			return null
+		return game.watch.camp.aim_at(id.trim_prefix("inez_supply_"))
 	if id.begins_with("gate_"):
 		return game.director.opening.locate(id)
 	# The sign at the edge of the first plot, not the wreckage in the middle of it.

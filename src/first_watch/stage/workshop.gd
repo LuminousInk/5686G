@@ -20,6 +20,7 @@ var fitting: MeshInstance3D
 var rest := Vector3.ZERO
 var seating: Tween
 var dust: CPUParticles3D
+var pantry_fabric: ShaderMaterial
 var defense_ready_sign: Node3D
 var defense_held_sign: Node3D
 
@@ -155,10 +156,15 @@ func _pantry_can_finish(part: MeshInstance3D) -> void:
 	# Existing exact authenticated iron normal/ORM only, no new atlas or shared mutation.
 	var normal_path := "res://rendering/materials/iron_normal.png"
 	var orm_path := "res://rendering/materials/iron_orm.png"
-	if FileAccess.get_sha256(normal_path)!="df222229fc06f60637239a8ba6948ba85daaafb7abc9786e57825da8120b6754" or FileAccess.get_sha256(orm_path)!="87817b9fd8d5ba8cb81616f9302b2d11d000a31ac0f05d92dc41ce4398a23f60":
+	# Exact raw inputs and imported targets are sealed at release build time.
+	# Imported PNG aliases in a normal exported package need not ship raw bytes.
+	if OS.has_feature("editor") or FileAccess.file_exists(normal_path) or FileAccess.file_exists(orm_path):
+		if FileAccess.get_sha256(normal_path)!="df222229fc06f60637239a8ba6948ba85daaafb7abc9786e57825da8120b6754" or FileAccess.get_sha256(orm_path)!="87817b9fd8d5ba8cb81616f9302b2d11d000a31ac0f05d92dc41ce4398a23f60":
+			return
+	if not ResourceLoader.exists(normal_path,"Texture2D") or not ResourceLoader.exists(orm_path,"Texture2D"):
 		return
-	var normal := load(normal_path) as Texture2D
-	var orm := load(orm_path) as Texture2D
+	var normal := ResourceLoader.load(normal_path,"Texture2D") as Texture2D
+	var orm := ResourceLoader.load(orm_path,"Texture2D") as Texture2D
 	if normal==null or orm==null or normal.get_size()!=Vector2(1024,1024) or orm.get_size()!=Vector2(1024,1024):
 		return
 	var skin := part.material_override.duplicate() as StandardMaterial3D
@@ -192,8 +198,13 @@ func _pantry_sack(root: Node3D, at: Vector3, width: float, height: float, depth:
 	for r in rings.size()-1:
 		for i in 12:
 			var j := (i+1)%12
-			for idx in [r*12+i,r*12+j,(r+1)*12+i,r*12+j,(r+1)*12+j,(r+1)*12+i]:
-				surf.set_uv(Vector2(float(idx%12)/12.,float(floori(float(idx)/12.))/float(rings.size()-1)))
+			# The wrapped side still has the original vertices. Give its last
+			# edge U=1 instead of jumping back to zero across the final quad.
+			var ids := [r*12+i,r*12+j,(r+1)*12+i,r*12+j,(r+1)*12+j,(r+1)*12+i]
+			var us := [i,i+1,i,i+1,i+1,i]
+			for corner in ids.size():
+				var idx: int = ids[corner]
+				surf.set_uv(Vector2(float(us[corner])/12.,float(floori(float(idx)/12.))/float(rings.size()-1)))
 				surf.add_vertex(points[idx])
 	for i in 12:
 		var j := (i+1)%12
@@ -201,9 +212,17 @@ func _pantry_sack(root: Node3D, at: Vector3, width: float, height: float, depth:
 			surf.set_uv(Vector2(.5,.5))
 			surf.add_vertex(v)
 	surf.generate_normals()
-	var fabric := k.finish("a79876").duplicate() as StandardMaterial3D
-	fabric.roughness=.94
-	var sack := k.mount(bag,surf.commit(),Vector3.ZERO,fabric)
+	# Reuse the actual existing ward canvas finish and grain. Filled sacks
+	# do not flap like the tent: lift=0 preserves exact authored geometry.
+	# The four sacks share one material, with no new image or shader asset.
+	if pantry_fabric==null:
+		pantry_fabric = ShaderMaterial.new()
+		pantry_fabric.shader = preload("res://first_watch/stage/canvas.gdshader")
+		pantry_fabric.set_shader_parameter("grain",preload("res://first_watch/art/enamel.webp"))
+		pantry_fabric.set_shader_parameter("cloth",Color("a79876"))
+		pantry_fabric.set_shader_parameter("lift",0.0)
+		pantry_fabric.set_shader_parameter("seams",1.0)
+	var sack := k.mount(bag,surf.commit(),Vector3.ZERO,pantry_fabric)
 	sack.name="BulgedFabric"
 	k.tube(bag,Vector3.UP*height*.91,Vector3.UP*height*.95,width*.145,"6f5a3d",0.,1.)
 	for side in [-1.,1.]:

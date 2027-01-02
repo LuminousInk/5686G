@@ -3,6 +3,7 @@ extends Node
 
 # What the yard sounds like: recorded cues for the game's own events, voices for the hostiles, feet on the ground,
 # and music that follows the act. Everything here is optional. Without the recordings the synthesised cues still play.
+const WatchPrefs = preload("res://first_watch/ui/preferences.gd")
 const GUNS := {"ember":"shot.laser","rattler":"shot.rifle","sundog":"shot.shotgun","arcwell":"shot.laser_small","zenith":"shot.heavy"}
 const CUES := {"combat.enemy_shot":"shot.rifle","combat.turret_spinup":"robot.servo","trade.cap":"caps","build.snap":"work.hammer","locomotive.no6.steam_hiss":"steam.hiss","combat.reload":"gun.reload"}
 const FEEL := {"steel":"impact.sheet","blast":"explosion.small","dry":"gun.empty","mag":"gun.reload","metal":"impact.metal","tin":"impact.sheet","dirt":"impact.dirt","stone":"impact.brick","brick":"impact.brick",
@@ -204,11 +205,7 @@ func event(id: String) -> void:
 			elif able("pickup"):
 				bank.play("pickup")
 		"quest:air_mast":
-			# The existing Dead Air repair accepted: a real switch, not invented speech.
-			if is_instance_valid(game.watch) and game.convoy.active():
-				game.watch.cue("radio")
-			elif able("speaker.click"):
-				bank.play("speaker.click")
+			dead_air_contact()
 		"quest:inez_radio_record","quest:inez_relay_record":
 			# Written clues are logged only after their real story edges commit.
 			if is_instance_valid(game.watch) and game.convoy.active():
@@ -216,6 +213,23 @@ func event(id: String) -> void:
 			elif able("paper"):
 				bank.play("paper")
 	faction_reward(id)
+
+
+# The accepted Dead Air repair fires before Fixtures' deferred refresh
+# removes the used crystal box. Put the original mechanical switch at
+# that actual body, not at an invented transmitter coordinate or the ear.
+func dead_air_contact() -> void:
+	var watch_active: bool = is_instance_valid(game.watch) and game.convoy.active()
+	if watch_active and not WatchPrefs.options.cues:
+		return
+	var mast: Node3D = game.fixtures.here.get("radio_mast") if is_instance_valid(game.fixtures) else null
+	if able("speaker.click") and is_instance_valid(mast) and mast.is_inside_tree() and mast.get_meta("fixture","")=="radio_mast" and mast.global_position.is_finite():
+		var gain := -6.0 if watch_active and WatchPrefs.options.cues==1 else 0.0
+		bank.at("speaker.click",mast.global_position+Vector3.UP*.75,gain)
+	elif watch_active:
+		game.watch.cue("radio")
+	elif able("speaker.click"):
+		bank.play("speaker.click")
 
 
 # A real accepted quest edge has already applied the authored standing delta.
