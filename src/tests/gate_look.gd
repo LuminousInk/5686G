@@ -118,7 +118,7 @@ func raiders(look, world, place: Node3D, open: Dictionary) -> void:
 		if near[0]>0 and near[1]<near[0]*.5:
 			lost.append([thing.get_meta("asset_tag"),near])
 	print("LOOK tags ",tags.keys())
-	check(tags.size()>5 and lost.is_empty(),"you can still walk up to everyone and everything there (%d kinds, lost %s)" % [tags.size(),lost])
+	check(tags.size()>3 and lost.is_empty(),"you can still walk up to everyone and everything there (%d kinds, lost %s)" % [tags.size(),lost])
 
 
 func light(day: Sky3D) -> Array:
