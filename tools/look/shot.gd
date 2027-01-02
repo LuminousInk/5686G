@@ -15,6 +15,7 @@ const PLACES := {
 		"front":[Vector3(-765,-1.5,7577),Vector3(-769,4.5,7519),45.],
 		"yard":[Vector3(-764,-2.8,7552),Vector3(-775,-1.5,7528),65.],
 		"clinic":[Vector3(-769,-2.8,7541),Vector3(-779,-3.3,7532),62.],
+		"sister":[Vector3(-770.9,-2.9,7539.2),Vector3(-772,-3.5,7536),45.],
 		"door":[Vector3(-771,-2.8,7537),Vector3(-770.5,2.,7519),62.]}}
 var VIEWS := {}
 var look

@@ -1295,7 +1295,7 @@ def superior(seed=1):
     for side in (-1, 1):
         n, m = 6, 30
         u, v = np.meshgrid(np.linspace(-1, 1, n + 1), np.linspace(0, 1, m + 1))
-        y = 1.43 - v * 1.19
+        y = 1.235 - v * .995
         r0 = np.where(y > 1.05, np.interp(y, [1.05, 1.16, 1.36, 1.43], [.155, .165, .160, .132]), np.interp(y, [.2, .6, 1.05], [.265, .215, .148]))
         z = side * (r0 + .012 + .010 * np.sin(u * 5 + v * 7) * v) - side * .018 * u ** 2
         if side < 0:
@@ -1330,7 +1330,7 @@ def superior(seed=1):
     p.solid(lambda g: np.maximum(np.abs(ell(g, (0, 1.634, -.014), (.082, .30, .102))) - .006, np.abs(g[..., 1] - 1.634) - .021) + .03 * (g[..., 2] > .0), (-.10, 1.60, -.14), (.10, 1.67, .02), .006, "15120f", RUBBER)
     # boots
     for s in (-1, 1):
-        p.solid(lambda g, s=s: np.maximum(ell(g, (.10 * s, .035, -.235), (.050, .060, .120)), -g[..., 1]), (.10 * s - .07, -.01, -.38), (.10 * s + .07, .11, -.09), .012, "2a211a", RUBBER)
+        p.solid(lambda g, s=s: np.maximum(ell(g, (.10 * s, .035, -.235), (.050, .060, .120)), -g[..., 1]), (.10 * s - .07, -.01, -.38), (.10 * s + .07, .11, -.09), .012, "1d1713", RUBBER)
     return p
 
 
