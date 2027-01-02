@@ -12,7 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: north, script: 'drive_north', watch: '0', touch: '', args: ''}
+          - {name: odds640, script: 'raid_odds', watch: '0', touch: '', args: '-- raid_640'}
+          - {name: odds915, script: 'raid_odds', watch: '0', touch: '', args: '-- raid_915'}
+          - {name: odds410, script: 'raid_odds', watch: '0', touch: '', args: '-- raid_410'}
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
