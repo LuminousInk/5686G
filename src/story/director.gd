@@ -259,14 +259,23 @@ func over() -> void:
 func finale() -> void:
 	var how: String = {"hold":"held","send":"sent","talk":"relieved"}.get(game.story.quests["act1_timetable"].stage,"held")
 	game.story.fire("raid_410")
+	# The win counts from here. Until the last page is turned, a load still owes the player the ending.
+	game.story.mark("ending_unread")
+	if game.front or (game.watch!=null and game.convoy.active()):
+		game.saves.checkpoint()
+	if how=="sent":
+		await Departure.begin(game).gone
+		sync_tanker()
+	ending()
+
+
+func ending() -> void:
 	var pages := []
 	for row in words.ending:
 		if row.get("if",[]).all(game.story.has) and not row.get("unless",[]).any(game.story.has):
 			pages.append(row)
-	if how=="sent":
-		await Departure.begin(game).gone
-		sync_tanker()
 	game.news.show_pages(pages,func():
+		game.story.marks.erase("ending_unread")
 		game.saves.checkpoint()
 		game.notify("Act One complete   ·   The yard is yours. Ring the bell when you want a fight"))
 
@@ -335,3 +344,5 @@ func resume() -> void:
 			opening_armed = true
 		else:
 			later(2,func(): insist("raid_prologue"))
+	elif game.story.has("ending_unread"):
+		later(1.5,ending)
