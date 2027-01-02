@@ -2,6 +2,7 @@
 python3 tools/look/scrap.py src/world/look/maps/scrap.glb        (the Stockyards)
 python3 tools/look/scrap.py src/world/look/maps/fort.glb fort   (the Rangers' Capitol)
 python3 tools/look/scrap.py src/world/look/maps/convent.glb convent   (Mission San José)
+python3 tools/look/scrap.py src/world/look/maps/horde.glb horde   (Dealey Crater)
 One mesh per piece, in metres, origin on the ground. UV runs in metres (u along the grain).
 Vertex colour is the paint; its alpha says what the piece is made of (times 15, see scrap.gdshader):
 1 bare rusted iron, 2 painted iron, 3 timber, 4 rubber, 5 bone, 6 hung cloth, 7 stone and brick, 8 wire, 9 sacking.
@@ -1341,10 +1342,330 @@ CONVENT = {
     "fire_drum": lambda: fire_drum(2), "rubble_b": lambda: rubble(9, 1.0, 18), "bags": lambda: bags(3, 5), "stores": lambda: stores(15),
 }
 
+# ---- the Horde's pieces: ship's plate, slag, ladles, chain
+
+SLAG = 10
+PLATE = ["4a4039", "5b4436", "3b3835", "6a4630", "50473f"]
+
+
+def slab(p, w, h, t, at, turn, tone, studs=True):
+    """A thick torch-cut plate with a bead of weld and a row of studs."""
+    r = p.rng
+    n = 14
+    x = np.linspace(-w / 2, w / 2, n + 1)
+    top, low = h / 2 + np.convolve(r.normal(0, .035, n + 1), [.25, .5, .25], "same"), -h / 2 + np.convolve(r.normal(0, .03, n + 1), [.25, .5, .25], "same")
+    for s in (-1, 1):
+        m = 6
+        v, uv, f = [], [], []
+        for j in range(m + 1):
+            y = low + (top - low) * j / m
+            v.append(np.column_stack([x, y, np.full(n + 1, s * t / 2) + .012 * np.sin(x * 3 + j * 1.7 + at[0])])); uv.append(np.column_stack([y, x]) + at[0] * .7)
+        for j in range(m):
+            for i in range(n):
+                a = j * (n + 1) + i
+                f += [[a, a + 1, a + n + 2], [a, a + n + 2, a + n + 1]] if s > 0 else [[a, a + n + 2, a + 1], [a, a + n + 1, a + n + 2]]
+        p.add(np.vstack(v), f, np.vstack(uv), tone, IRON if r.random() < .28 else PAINT, at=at, turn=turn)
+    for edge, up in ((top, 1), (low, -1)):
+        v = np.vstack([np.column_stack([x, edge, np.full(n + 1, t / 2)]), np.column_stack([x, edge, np.full(n + 1, -t / 2)])])
+        f = [[i, i + 1, i + n + 2] for i in range(n)] + [[i, i + n + 2, i + n + 1] for i in range(n)]
+        p.add(v, f if up > 0 else [q[::-1] for q in f], v[:, [0, 2]] * 2, "7a4a2c", IRON, at=at, turn=turn)
+    for s in (-1, 1):
+        y = np.linspace(-h / 2, h / 2, 2)
+        v = np.array([[s * w / 2, q, z] for q in y for z in (-t / 2, t / 2)])
+        p.add(v, [[0, 2, 1], [1, 2, 3]] if s > 0 else [[0, 1, 2], [1, 3, 2]], v[:, [2, 1]] * 2, "7a4a2c", IRON, at=at, turn=turn)
+    if studs:
+        for i in range(max(2, int(w / .32))):
+            for q in (-1, 1):
+                c = np.array([-w / 2 + .12 + i * (w - .24) / max(1, int(w / .32) - 1), q * (h / 2 - .11), t / 2])
+                p.lathe([(.040, 0), (.034, .016), (0, .026)], "5c4a3e", IRON, 8, np.asarray(at) + turn @ c, turn @ rot(X, math.pi / 2))
+
+
+def bulwark(seed, w=5.2, h=3.7):
+    """The Horde's barricade: overlapped ship's plate raked back on beams, ram spikes, chain. Faces +Z."""
+    p = Piece(seed)
+    r = p.rng
+    lean = rot(X, -.16)
+    for x in (-w / 2 + .3, -.9, .9, w / 2 - .3):
+        p.bar((.30, h + .5, .05), "3f342d", IRON, (x, h / 2, -.52), lean, steps=3); p.bar((.05, h + .5, .30), "3f342d", IRON, (x, h / 2, -.52), lean, steps=3)
+        p.bar((.24, 3.6, .24), "4a3a30", IRON, (x, 1.25, -1.55), rot(X, .78), steps=3)
+    x = -w / 2
+    k = 0
+    while x < w / 2 - .5:
+        sw = r.uniform(1.1, 1.9)
+        for y in (.95, 2.55):
+            sh = r.uniform(1.6, 2.1)
+            slab(p, sw, sh, .05, (min(x + sw / 2, w / 2 - sw * .42), y + r.normal() * .1, .10 - .16 * y + .055 * ((k + (y > 2)) % 2)), lean @ rot(Z, r.normal() * .05), PLATE[r.integers(5)])
+        x += sw * .84; k += 1
+    slab(p, 1.25, .85, .05, (r.uniform(-1, 1), 1.9, .0), lean @ rot(Z, .24), "7a3a22")
+    for i in range(6):
+        sx = -w / 2 + .5 + i * (w - 1) / 5
+        y = r.uniform(.9, 1.7)
+        a, b = np.array([sx, y, .0]), np.array([sx + r.normal() * .1, y + r.uniform(.25, .6), r.uniform(1.0, 1.6)])
+        t = np.linspace(0, 1, 5)
+        p.tube(a + np.outer(t, b - a), .062, "57483d", IRON, 8, taper=[1, 1, .85, .5, .05])
+    for i in range(7):
+        sx = -w / 2 + .3 + i * (w - .6) / 6
+        p.tube([(sx, h - .3, -.55), (sx + r.normal() * .15, h + r.uniform(.3, 1.0), -.55 + r.uniform(-.1, .25))], .045, "4a3a30", IRON, 6, taper=[1, .06])
+    for i in range(3):
+        a = np.array([r.uniform(-w * .45, -.2), r.uniform(2.3, 3.2), -.18]); b = np.array([r.uniform(.2, w * .45), r.uniform(2.3, 3.2), -.18]); q = np.linspace(0, 1, 7)
+        pts = a + np.outer(q, b - a); pts[:, 1] -= .55 * 4 * q * (1 - q); pts[:, 2] += .18 * (3.2 - pts[:, 1]) + .10
+        for c, d in zip(pts[:-1], pts[1:]):
+            links(p, c, d, .075, "453a33")
+    p.put(cow(seed + 2), (r.uniform(-.8, .8), 2.75, -.12), rot(X, -.1), 1.7)
+    return p
+
+
+def slag(seed, R=2.4, H=1.15):
+    """Tipped from a ladle while it still ran: dark crust, and fire in the cracks."""
+    p = Piece(seed)
+    r = p.rng
+    a = r.random(6) * 6
+
+    def field(g):
+        d = np.hypot(g[..., 0], g[..., 2]); th = np.arctan2(g[..., 2], g[..., 0])
+        edge = R * (1 + .16 * np.sin(3 * th + a[0]) + .10 * np.sin(7 * th + a[1]))
+        top = H * np.clip(1 - d / edge, 0, 1) ** .75 * (1 + .25 * np.sin(g[..., 0] * 3.1 + a[2]) * np.sin(g[..., 2] * 3.7 + a[3]))
+        lump = .07 * np.sin(g[..., 0] * 9 + a[4]) * np.sin(g[..., 2] * 8 + a[5]) + .035 * np.sin(g[..., 0] * 21) * np.sin(g[..., 2] * 23 + g[..., 1] * 9)
+        return (g[..., 1] - top - lump * (top > .03)) * .6
+
+    p.solid(field, (-R * 1.3, -.06, -R * 1.3), (R * 1.3, H * 1.5, R * 1.3), .085, "ff7a1e", SLAG, uvs=.5)
+    for i in range(12):
+        t = r.random() * 6
+        rock(p, (math.cos(t) * R * r.uniform(.8, 1.25), .06, math.sin(t) * R * r.uniform(.8, 1.25)), r.uniform(.18, .55, 3), seed * 70 + i, "3a332e")
+    return p
+
+
+def molten(p, r0, at, turn=None):
+    q = np.linspace(0, 2 * math.pi, 33)[:-1]
+    v = np.vstack([[0, 0, 0], np.column_stack([np.cos(q) * r0 * .5, np.zeros(32), np.sin(q) * r0 * .5]), np.column_stack([np.cos(q) * r0, np.zeros(32), np.sin(q) * r0])])
+    f = [[0, (i + 1) % 32 + 1, i + 1] for i in range(32)] + [t for i in range(32) for t in ([i + 1, (i + 1) % 32 + 1, (i + 1) % 32 + 33], [i + 1, (i + 1) % 32 + 33, i + 33])]
+    p.add(v, f, v[:, [0, 2]] * .5, "ffd070", SLAG, at=at, turn=turn)
+
+
+def ladle(seed):
+    """A pouring ladle on its trunnions, full."""
+    p = Piece(seed)
+    prof = [(0, 0), (.80, 0), (.86, .05), (.98, 1.45), (1.06, 1.45), (1.08, 1.58), (.98, 1.60), (.92, 1.45), (.82, .30)]
+    p.lathe(prof, "453a33", IRON, 36, (0, 1.0, 0), rot(X, .10), dent=.02)
+    for y in (.45, 1.05):
+        p.lathe([(.90 + .06 * y, y - .06), (.97 + .06 * y, y - .06), (.97 + .06 * y, y + .06), (.90 + .06 * y, y + .06)], "5b4436", IRON, 36, (0, 1.0, 0), rot(X, .10))
+    molten(p, .92, (0, 2.38, -.13), rot(X, .0))
+    for s in (-1, 1):
+        p.tube([(s * .9, 2.0, 0), (s * 1.45, 2.0, 0)], .11, "57483d", IRON, 12)
+        for z in (-.75, .75):
+            p.bar((.20, 2.5, .20), "3f342d", IRON, (s * 1.32, 1.05, z * .55), rot(X, -.34 * np.sign(z)), steps=3)
+        p.bar((.24, 2.2, .24), "3f342d", IRON, (s * 1.32, .12, 0), rot(X, math.pi / 2), steps=3)
+    t = np.linspace(0, 1, 14)
+    p.tube(np.column_stack([.0 * t, 2.55 - 2.45 * t ** 1.8, .98 + .55 * t]), .07, "ffd070", SLAG, 8, taper=1 - .35 * t)
+    return p
+
+
+def moulds(seed, n=6):
+    """Ingot moulds in a row, the last ones still bright."""
+    p = Piece(seed)
+    for i in range(n):
+        x = (i - (n - 1) / 2) * .62
+        for a, b, c, d in ((.06, .34, 1.5, -.25), (.06, .34, 1.5, .25)):
+            p.bar((a, c, b), "4a3a30", IRON, (x + d, .19, 0), rot(X, math.pi / 2), steps=3)
+        for z in (-.74, .74):
+            p.bar((.50, .34, .06), "4a3a30", IRON, (x, .17, z), steps=2)
+        v = np.array([[x - .22, .27, -.71], [x + .22, .27, -.71], [x + .22, .27, .71], [x - .22, .27, .71]])
+        p.add(v, [[0, 2, 1], [0, 3, 2]], v[:, [0, 2]] * .5, ["40201a", "6a2a14", "a8451a", "ff7a1e", "ffa03c", "ffd070"][min(i, 5)], SLAG)
+    return p
+
+
+def mouth(seed, w=4.4, h=3.6):
+    """A furnace mouth: a ring of plate round the fire, bars across it, slag run down its lip. Faces +Z."""
+    p = Piece(seed)
+    r = p.rng
+    q = np.linspace(0, math.pi, 19)
+    edge = lambda k: [(w / 2 * k, 0)] + [(math.cos(a) * w / 2 * k, h - w / 2 + math.sin(a) * w / 2 * k) for a in q] + [(-w / 2 * k, 0)]
+    a, b = np.array(edge(1.)), np.array(edge(1.26))
+    for z0, z1, u, v in ((.42, .42, a, b), (.42, -.2, b, b), (.42, -.5, a, a)):
+        V = np.vstack([np.column_stack([u, np.full(len(u), z0)]), np.column_stack([v, np.full(len(v), z1)])]); n = len(u)
+        f = [t for i in range(n - 1) for t in ([i, i + 1, i + n + 1], [i, i + n + 1, i + n])]
+        p.add(V, f if u is v and v is a else [t[::-1] for t in f], V[:, :2] * .7, "4a4039", PAINT)
+    for i in range(13):
+        k = i * (len(a) - 1) / 12
+        c = (a[int(k)] + b[int(k)]) / 2
+        p.lathe([(.07, 0), (.06, .03), (0, .05)], "5c4a3e", IRON, 8, (c[0], c[1], .42), rot(X, math.pi / 2))
+    g = 12
+    u, v = np.meshgrid(np.linspace(-1, 1, g + 1), np.linspace(0, 1, g + 1))
+    top = h - w / 2 + np.sqrt(np.maximum(0, 1 - u ** 2)) * w / 2
+    V = np.column_stack([(u * w / 2).ravel(), (v * top).ravel(), (-.45 + .12 * np.sin(u * 7) * np.sin(v * 9)).ravel()])
+    p.add(V, [[j * (g + 1) + i + t for t in tri] for j in range(g) for i in range(g) for tri in ((0, 1, g + 2), (0, g + 2, g + 1))], V[:, :2] * .4, "ffc060", SLAG)
+    for i in range(7):
+        x = -w / 2 + (i + .7) * w / 7.4
+        y = h - w / 2 + math.sqrt(max(0, 1 - (2 * x / w) ** 2)) * w / 2
+        p.tube([(x, -.05, .1), (x + r.normal() * .05, y * .5, .13 + r.normal() * .03), (x, y + .05, .1)], .055, "2c2623", IRON, 8)
+    p.bar((.12, w + .3, .12), "2c2623", IRON, (0, h * .46, .2), rot(Z, math.pi / 2), steps=5, warp=.01)
+    t = np.linspace(0, 1, 12)
+    for x, R in ((-.9, .26), (.3, .34), (1.1, .2)):
+        p.tube(np.column_stack([x + .1 * np.sin(t * 5), .28 * (1 - t) ** 2 + .05, .2 + 2.4 * t * R * 2.4]), R * .5, "ff7a1e", SLAG, 9, taper=1.15 - .7 * t)
+    return p
+
+
+def gantry(seed, w=6.4, h=6.2):
+    """An A-frame hoist with chain, hooks and somebody's engine."""
+    p = Piece(seed)
+    r = p.rng
+    for s in (-1, 1):
+        for z in (-1, 1):
+            p.bar((.22, h + .35, .22), "4f3d31", IRON, (s * w / 2, h / 2, z * .78), rot(X, -.25 * z), steps=5, warp=.01)
+        for y in (1.4, 3.2):
+            p.bar((.12, 2.7 - y * .5, .12), "5b4436", IRON, (s * w / 2, y, 0), rot(X, math.pi / 2), steps=2)
+    p.bar((.18, w + 1.2, .42), "4f3d31", IRON, (0, h, 0), rot(Z, math.pi / 2), steps=7, warp=.012)
+    for x, L in ((-1.7, 2.1), (-1.45, 2.1), (.3, 3.4), (1.9, 1.5)):
+        links(p, (x, h - .2, 0), (x + r.normal() * .03, h - .2 - L, 0), .10, "453a33")
+    t = np.linspace(0, 4.3, 14)
+    p.tube(np.column_stack([.3 + .17 * np.cos(t) - .17, h - 3.75 - .2 * np.sin(t), np.zeros(14)]), .034, "51443b", IRON, 8, taper=np.linspace(1, .15, 14))
+    p.bar((.75, .62, .9), "4a4039", IRON, (-1.57, h - 2.65, 0), rot(Y, .3) @ rot(Z, .08), steps=2)
+    for i in range(4):
+        p.tube([(-1.85 + .18 * i, h - 2.35, .45), (-1.95 + .18 * i, h - 2.5, .72), (-1.95 + .18 * i, h - 2.95, .75)], .035, "5f4030", IRON, 7)
+    for i in range(5):
+        p.tube([(-w / 2 - .3 + i * w / 5, h + .2, 0), (-w / 2 - .3 + i * w / 5 + r.normal() * .2, h + r.uniform(.6, 1.2), r.normal() * .1)], .04, "4a3a30", IRON, 6, taper=[1, .06])
+    return p
+
+
+def totem(seed, h=5.4):
+    """The Horde's mark: an axle, a saw blade, plates and who was in the way."""
+    p = Piece(seed)
+    r = p.rng
+    p.tube([(0, -.2, 0), (.02, h * .5, 0), (0, h, 0)], .095, "453a33", IRON, 10)
+    q = np.linspace(0, 2 * math.pi, 73)[:-1]
+    R = np.where(np.arange(72) % 3 == 0, .98, .80)
+    for s in (-1, 1):
+        v = np.vstack([[0, 0, 0], np.column_stack([np.cos(q) * R, np.sin(q) * R, np.zeros(72)])])
+        f = [[0, i + 1, (i + 1) % 72 + 1][::s] for i in range(72)]
+        p.add(v, f, v[:, :2], "6a4630", IRON, at=(0, h - .5, .06 * s + .09), n=np.tile([0, 0, float(s)], (73, 1)))
+    p.put(man(seed + 1), (0, h - .48, .22), rot(X, -.05), 2.1)
+    for s in (-1, 1):
+        slab(p, .95, .5, .04, (s * .55, h - 1.95, .1), rot(Z, .22 * s), PLATE[seed % 5], False)
+        links(p, (s * .8, h - 2.1, .12), (s * .85, h - 3.1, .12), .07)
+        p.put(man(seed + 3 + s), (s * .85, h - 3.22, .12), rot(Y, r.normal()), 1.15)
+    rag(p, (0, h - 2.2, .13), .9, 1.9, "3a2a20", None, seed, .9)
+    for i in range(6):
+        rock(p, (r.normal() * .5, .1, r.normal() * .5), r.uniform(.3, .6, 3), seed * 20 + i, "4a423a")
+    return p
+
+
+def glass(seed):
+    """Ground the bomb melted: thin curled sheets of green-black glass."""
+    p = Piece(seed)
+    r = p.rng
+    for i in range(16):
+        rock(p, (r.normal() * 1.3, r.uniform(.0, .12), r.normal() * 1.3), (r.uniform(.3, 1.1), r.uniform(.05, .22), r.uniform(.3, .9)), seed * 30 + i, ["1d2a20", "26352a", "172019"][i % 3], rot((1, 0, .4), r.normal() * .35) @ rot(Y, r.random() * 6))
+    return p
+
+
+def brute(seed, lord=False):
+    """One of the Horde: 2.3 m of green muscle in ship's plate. Faces -Z like the kit's people. The Overlord is bigger and carries the hammer."""
+    p = Piece(seed)
+    r = p.rng
+    k = 1.14 if lord else 1.0
+    skin = ["6b6a4a", "736d50", "625f47"][seed % 3]
+    mir = lambda g: np.stack([np.abs(g[..., 0]), g[..., 1], g[..., 2]], -1)
+    a = r.random(4) * 6
+    grip = np.array([-.52, .98, -.34]), np.array([.50, .86, -.20])
+
+    def flesh(g):
+        m = mir(g)
+        d = ell(m, (0, 1.36, .02), (.34, .36, .23))                                   # barrel
+        d = blend(d, ell(m, (.19, 1.55, -.10), (.19, .13, .13)), .06)                  # chest
+        d = blend(d, ell(m, (.20, 1.74, .06), (.20, .13, .15)), .08)                   # trapezius
+        d = blend(d, ell(m, (.06, 1.18, -.13), (.13, .17, .08)), .05)                  # belly
+        d = blend(d, ell(m, (0, 1.00, .02), (.25, .17, .19)), .07)
+        d = blend(d, ell(m, (.43, 1.66, .02), (.155, .155, .155)), .05)                # shoulder
+        d = blend(d, limb(m, (.15, .98, .0), (.215, .52, -.03), .150, .105), .05)      # thigh, shin
+        d = blend(d, limb(m, (.215, .52, -.03), (.225, .12, .03), .108, .075), .04)
+        d = blend(d, ell(m, (.222, .40, .05), (.085, .15, .085)), .04)
+        for s, h in ((-1, grip[0]), (1, grip[1])):
+            sh, el = np.array([s * .45, 1.60, .02]), np.array([s * .60, 1.22, .06])
+            d = blend(d, limb(g, sh, el, .125, .098), .05)
+            d = blend(d, ell(g, sh * .5 + el * .5 + np.array([0, .0, -.05]), (.095, .15, .095)), .04)
+            d = blend(d, limb(g, el, h, .108, .070), .04)
+            d = blend(d, ell(g, h, (.088, .078, .088)), .03)
+        return d + .006 * np.sin(g[..., 0] * 23 + a[0]) * np.sin(g[..., 1] * 19 + a[1]) * np.sin(g[..., 2] * 21 + a[2])
+
+    def head(g):
+        m = mir(g)
+        d = ell(m, (0, 1.985, -.09), (.108, .135, .135))
+        d = blend(d, ell(m, (0, 1.885, -.155), (.095, .072, .085)), .04)               # jaw
+        d = blend(d, ell(m, (.045, 2.020, -.205), (.060, .020, .030)), .015)           # brow
+        d = blend(d, ell(m, (.062, 1.965, -.180), (.032, .026, .030)), .02)
+        d = blend(d, ell(m, (0, 1.965, -.222), (.026, .034, .026)), .012)              # broken nose
+        d = carve(d, ell(m, (.046, 1.990, -.222), (.024, .014, .026)), .006)
+        d = blend(d, limb(m, (0, 1.90, .02), (.05, 1.74, .05), .115, .15), .05)
+        d = carve(d, ell(m, (0, 1.895, -.235), (.060, .010, .030)), .006)              # mouth
+        d = blend(d, ell(m, (.112, 1.975, -.06), (.014, .036, .026)), .008)
+        return d
+
+    q = Piece(seed)
+    q.solid(flesh, (-.86, .0, -.55), (.86, 1.98, .42), .036, skin, SACK, uvs=.05)
+    q.solid(head, (-.24, 1.66, -.32), (.24, 2.16, .24), .0145, skin, SACK, uvs=.05)
+    for s in (-1, 1):
+        q.lathe([(0, -.011), (.011, 0), (0, .011)], "d8a040", RUBBER, 8, (s * .046, 1.990, -.212))
+        for i in range(3):
+            q.tube([(s * (.014 + .018 * i), 1.888, -.226), (s * (.016 + .018 * i), 1.912 + .006 * (i == 1), -.236)], .0055, "b9a878", BONE, 5, taper=[1, .3])
+    # plate: chest, back, one shoulder, thighs, shins, all on straps
+    for y, w, h, z, t in ((1.52, .62, .34, -.285, .18), (1.24, .50, .24, -.262, -.10)):
+        slab(q, w, h, .030, (0, y, z), rot(Y, math.pi) @ rot(X, -t) @ rot(Z, r.normal() * .05), PLATE[r.integers(5)])
+    slab(q, .66, .66, .030, (0, 1.50, .285), rot(X, -.12) @ rot(Z, r.normal() * .05), PLATE[r.integers(5)])
+    sides = (-1, 1) if lord else (1 if seed % 2 else -1,)
+    for s in sides:
+        for j in range(3):
+            q.solid(lambda g, s=s, j=j: np.maximum(ell(g, (s * (.455 + .035 * j), 1.70 - .085 * j, .02), (.205 - .01 * j, .175, .205 - .01 * j)), (1.655 - .085 * j) - g[..., 1]), (s * .48 - .28, 1.40, -.24), (s * .48 + .28, 1.90, .26), .026, PLATE[(seed + j) % 5], IRON)
+        for j in range(3):
+            q.tube([(s * (.42 + .08 * j), 1.84 - .03 * j, .02), (s * (.47 + .13 * j), 2.06 - .05 * j, .03)], .030, "57483d", IRON, 8, taper=[1, .05])
+    for s in (-1, 1):
+        slab(q, .24, .34, .025, (s * .20, .76, -.155), rot(Y, math.pi - s * .2) @ rot(X, .08), PLATE[r.integers(5)])
+        slab(q, .19, .34, .025, (s * .225, .34, -.118), rot(Y, math.pi - s * .15), PLATE[r.integers(5)])
+        q.solid(lambda g, s=s: np.maximum(ell(g, (s * .228, .03, -.07), (.105, .125, .190)), .005 - g[..., 1]), (s * .228 - .13, -.02, -.30), (s * .228 + .13, .18, .16), .024, "2a221b", RUBBER)
+    q.lathe([(.265, .97), (.285, .97), (.285, 1.07), (.265, 1.07)], "2f241b", RUBBER, 32, (0, 0, .01), np.diag([1., 1., .82]))
+    rag(q, (0, 1.0, -.215), .34, .52, "4a3a2b", rot(Y, math.pi), seed, .9); rag(q, (0, 1.0, .235), .40, .58, "4a3a2b", None, seed + 1, .9)
+    links(q, (-.30, 1.72, -.24), (.26, 1.06, -.285), .060, "453a33")
+    q.put(man(seed + 9), (-.20, .98, -.265), rot(Y, math.pi) @ rot(X, .1), 1.0)
+    # what it holds
+    d = grip[1] - grip[0]; u = d / np.linalg.norm(d)
+    if lord:
+        e0, e1 = grip[0] - u * .55, grip[1] + u * .42
+        q.tube([e0, grip[0], grip[1], e1], .030, "4f3d31", IRON, 10)
+        t = aim(u)
+        q.bar((.34, .30, .58), "4a4039", IRON, e0, t, steps=3, bevel=.02); q.bar((.37, .06, .61), "5b4436", IRON, e0 + u * .09, t); q.bar((.37, .06, .61), "5b4436", IRON, e0 - u * .09, t)
+        # a crown of valve stems
+        for i in range(9):
+            b = math.pi * (i / 8 - .5) * 1.5
+            c = np.array([math.sin(b) * .118, 2.075, -.085 - math.cos(b) * .125])
+            q.tube([c, c + np.array([math.sin(b) * .035, .13 + .03 * (i % 2), -math.cos(b) * .03])], .0135, "7a6a3a", PAINT, 7, taper=[1, .5])
+        q.lathe([(.124, 0), (.134, 0), (.134, .045), (.124, .045)], "7a6a3a", PAINT, 28, (0, 2.055, -.085), np.diag([1., 1., 1.08]))
+    else:
+        e0, e1 = grip[0] - u * .60, grip[1] + u * .16
+        q.tube([e0 + u * .35, grip[0], grip[1], e1], .026, ["4f3d31", "5b4633"][seed % 2], IRON if seed % 2 else WOOD, 9)
+        t = aim(u)
+        if seed % 2:
+            slab(q, .30, .72, .018, e0 + t @ np.array([.07, .05, 0]), t, "6b6258", False)
+        else:
+            q.lathe([(0, -.16), (.11, -.14), (.13, 0), (.11, .14), (0, .16)], "4a4039", IRON, 14, e0 + u * .12, t)
+            for i in range(10):
+                b = i * 2.4; o = t @ np.array([math.cos(b), .25 * math.sin(i * 1.7), math.sin(b)])
+                q.tube([e0 + u * .12 + o * .10, e0 + u * .12 + o * .22], .018, "57483d", IRON, 6, taper=[1, .05])
+    p.put(q, (0, 0, 0), np.eye(3), k)
+    return p
+
+
+HORDE = {
+    "brute_a": lambda: brute(1), "brute_b": lambda: brute(2), "brute_c": lambda: brute(3), "overlord": lambda: brute(4, True),
+    "bulwark_a": lambda: bulwark(3), "bulwark_b": lambda: bulwark(8), "slag_a": lambda: slag(4), "slag_b": lambda: slag(9, 1.5, .7), "ladle": lambda: ladle(5), "moulds": lambda: moulds(6),
+    "gantry": lambda: gantry(7), "mouth": lambda: mouth(13), "totem_a": lambda: totem(2), "totem_b": lambda: totem(11, 4.4), "glass": lambda: glass(12), "hedgehog": lambda: hedgehog(5), "cage": lambda: cage(4), "chains": lambda: chains(6),
+    "fire_drum": lambda: fire_drum(2), "rubble_a": lambda: rubble(7), "rubble_b": lambda: rubble(9, 1.0, 18), "drums": lambda: drums(4), "pike": lambda: pike(3), "bones": lambda: bones(5, 6),
+}
+
 if __name__ == "__main__":
     kit = PIECES
     if "fort" in sys.argv[2:]:
         kit, BAGS[:] = FORT, ["a08e68", "93825f", "ab9a74"]
+    if "horde" in sys.argv[2:]:
+        kit = HORDE
     if "convent" in sys.argv[2:]:
         kit, BAGS[:] = CONVENT, ["a08e68", "93825f", "ab9a74"]
     save(OUT, {k: make() for k, make in kit.items()})

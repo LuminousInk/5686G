@@ -3,6 +3,9 @@ shader_type sky;
 uniform sampler2D open_sky : repeat_enable, filter_linear_mipmap;
 uniform vec3 sun_colour = vec3(.78,.59,.38);
 uniform vec3 ground : source_color = vec3(.46,.36,.27);
+// A place may stain the same clouds: cast is the colour of the air, and under is the light fires throw up at the horizon.
+uniform vec3 cast = vec3(1.);
+uniform vec3 under = vec3(0.);
 uniform float phone_power = 1.75;
 
 vec3 look(vec3 way, float lod) {
@@ -10,7 +13,9 @@ vec3 look(vec3 way, float lod) {
 	vec2 at = vec2(atan(way.x,-way.z)/TAU,clamp((90.-up)/94.,.0005,.9995));
 	// The seam behind the map edge must not pick a tiny mipmap.
 	vec3 v = textureLod(open_sky,at,lod).rgb;
-	return (exp2(v*5.6)-1.)/16.;
+	vec3 c = (exp2(v*5.6)-1.)/16.;
+	c = mix(c,vec3(dot(c,vec3(.3,.55,.15))),step(.001,abs(cast.r-1.)))*cast;
+	return c+under*exp(-max(up,0.)*.085)*(.6+.8*v.g);
 }
 
 void sky() {

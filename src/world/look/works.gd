@@ -14,8 +14,10 @@ var daubs := []	# cell, x, height, z, turn, size, paint, tilt
 var spills := []	# on the ground: cell, x, z, turn, size, paint
 var wrecks := []	# truck, x, z, turn, height, lean, and whether it burns
 var fires := []	# x, z, height, size, smoke, sparks
+var glows := []	# light with no flame of its own: x, z, height, reach, strength
 var smoke := []	# far columns: x, z, width, height
 var rust := 1.
+var ruddy := 1.	# how bright fresh rust is
 var stone := "plaster"	# the map its stones are cut from
 var stone_metres := 1.11
 # ----
@@ -32,6 +34,8 @@ func build(relief: Callable, maps: Dictionary, packed: PackedScene) -> void:
 	wreck = coat(maps)
 	wreck.set_shader_parameter("wreck",true)
 	wreck.set_shader_parameter("rust",rust)
+	for mat in [scrap,wreck]:
+		mat.set_shader_parameter("ruddy",ruddy)
 	var ground := func(x: float, z: float) -> float: return relief.call(origin.x+x,origin.z+z)
 	scrap.set_shader_parameter("floor_y",ground.call(level.x,level.y))
 	wreck.set_shader_parameter("floor_y",ground.call(level.x,level.y))
@@ -53,6 +57,8 @@ func build(relief: Callable, maps: Dictionary, packed: PackedScene) -> void:
 		paint(maps.daub,ground)
 	for f: Array in fires:
 		burn(Vector3(f[0],ground.call(f[0],f[1])+f[2],f[1]),f[3],f[4],f[5])
+	for g: Array in glows:
+		glow(Vector3(g[0],ground.call(g[0],g[1])+g[2],g[1]),g[3],g[4])
 	for spot: Array in smoke:
 		plume(Vector3(spot[0],ground.call(spot[0],spot[1]),spot[1]),Vector2(spot[2],spot[3]),spot[4])
 
@@ -91,14 +97,20 @@ func stand_in(id: String, packed: PackedScene, person: Node3D) -> void:
 		facing = group.global_basis
 	var kit: Node = packed.instantiate()
 	var source: MeshInstance3D = kit.find_child(id,true,false)
-	var node := MeshInstance3D.new()
-	node.name = id.capitalize()
-	node.mesh = source.mesh
-	node.material_override = scrap
-	node.lod_bias = 2. if phone else 3.
-	node.visibility_range_end = 70. if phone else 110.
-	add_child(node)
-	node.global_transform = Transform3D(facing.orthonormalized(),person.global_position)
+	# Close up, the figure is drawn whole, from a copy without the importer's coarser levels: those lose the face first.
+	var whole := ArrayMesh.new()
+	for i in source.mesh.get_surface_count():
+		whole.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,source.mesh.surface_get_arrays(i))
+	for far in [false,true]:
+		var node := MeshInstance3D.new()
+		node.name = id.capitalize()+("Far" if far else "")
+		node.mesh = source.mesh if far else whole
+		node.material_override = scrap
+		node.lod_bias = 2.
+		node.visibility_range_begin = 24. if far else 0.
+		node.visibility_range_end = (70. if phone else 110.) if far else 24.
+		add_child(node)
+		node.global_transform = Transform3D(facing.orthonormalized(),person.global_position)
 	kit.free()
 
 
@@ -189,18 +201,22 @@ func burn(at: Vector3, size: Vector2, reek: float, sparky: bool) -> void:
 		plume(at+Vector3(0,.7,0),Vector2(size.x*1.55,size.y*4.4),reek)
 	if sparky:
 		sparks(at)
-	var glow := OmniLight3D.new()
-	glow.position = at+Vector3(0,.55,0)
-	glow.light_color = Color(1.,.55,.25)
-	glow.omni_range = 6.
-	glow.light_energy = .55 if phone else 1.1
-	glow.shadow_enabled = false
-	glow.distance_fade_enabled = true
-	glow.distance_fade_begin = 45.
-	glow.distance_fade_length = 15.
-	glow.set_meta("bright",glow.light_energy)
-	add_child(glow)
-	flames.append(glow)
+	glow(at+Vector3(0,.55,0),6.,1.1)
+
+
+func glow(at: Vector3, reach: float, strength: float) -> void:
+	var lamp := OmniLight3D.new()
+	lamp.position = at
+	lamp.light_color = Color(1.,.55,.25)
+	lamp.omni_range = reach
+	lamp.light_energy = strength*(.5 if phone else 1.)
+	lamp.shadow_enabled = false
+	lamp.distance_fade_enabled = true
+	lamp.distance_fade_begin = 45.+reach
+	lamp.distance_fade_length = 15.
+	lamp.set_meta("bright",lamp.light_energy)
+	add_child(lamp)
+	flames.append(lamp)
 
 
 func sparks(at: Vector3) -> void:

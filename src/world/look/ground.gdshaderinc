@@ -6,6 +6,7 @@ uniform sampler2D gate_grime : repeat_enable, filter_linear_mipmap;
 uniform float gate_half = 9.;
 uniform float gate_cars = 1.;
 uniform float gate_wash = 1.;
+uniform vec3 gate_burn = vec3(1.);
 uniform vec4 gate_area = vec4(-2614.,-5923.,110.,170.);
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 // The phone renderer lights in display space: read maps to real light, work there, hand back display values.
@@ -52,9 +53,9 @@ vec3 shown(vec3 c) { return c; }
 			float lane = gate_cars*smoothstep(.62,.18,abs(abs(abs(across)-3.1)-.85));
 			float blown = smoothstep(.50,1.02,mid.r*.34+wide.b*.34+(.5-r.a)*.9+smoothstep(-5.,0.,side)*.42-lane*.20)*(1.-soil);
 			vec3 road = mix(r.rgb*1.55,vec3(dot(r.rgb,vec3(.33)))*vec3(1.66,1.60,1.50),.35);
-			vec3 dirt = e.rgb*vec3(.92,.90,.88);
+			vec3 dirt = e.rgb*vec3(.92,.90,.88)*gate_burn;
 			vec3 c = mix(road,dirt,soil);
-			c = mix(c,vec3(.262,.204,.143)*(.80+.4*e.a),blown*.62);
+			c = mix(c,vec3(.262,.204,.143)*gate_burn*(.80+.4*e.a),blown*.62);
 			// Oil down the middle of each lane, tyre rubber in the wheel lines.
 			float oil = gate_cars*smoothstep(.9,.1,abs(abs(across)-3.1))*smoothstep(.35,.75,mid.b)*(1.-soil);
 			c *= 1.-.26*oil-.10*lane*(1.-soil);

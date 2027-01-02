@@ -25,6 +25,8 @@ var sky_map := "sky"
 var sun_at := Vector3(-.68,.24,.62)
 var sun := Vector3(.80,.53,.29)
 var phone_sun := [Color(1.,.90,.78),.62]
+var cast := Vector3.ONE	# the colour of the air over the clouds
+var under := Vector3.ZERO	# what fires throw up at the horizon
 var exposure := 2.05
 var saturation := .90
 var phone_power := 1.75
@@ -33,8 +35,11 @@ var masonry := ["plaster",3.2]
 var soot := 1.
 var lush := 1.
 var oak := false	# doors and shutters of it, where paint_on says 6
+var plated := false	# big iron is riveted plate
 var open_arch := false	# dark panels are open arches, where paint_on says 2
 var faded := .70	# how far the sun has bleached the kit's cloth
+var bare := false	# models with flat paint and no map of their own get surfaces too
+var burn := Vector3.ONE	# what fire has done to the soil
 var wash := 1.	# how bright the way is beside the map it is laid with
 var works_kit := "res://world/look/maps/scrap.glb"
 # Ground: map for the way through, half its width, and whether cars use it.
@@ -88,7 +93,10 @@ func shelter() -> Array:
 
 
 func relief(x: float, z: float) -> float:
-	return world.relief.grade(x-world.position.x,z-world.position.z)
+	var y: float = world.relief.grade(x-world.position.x,z-world.position.z)
+	# What you stand on is the eight-metre mesh. In a crater the survey's own curve runs up to a metre off it.
+	var hit: Dictionary = world.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x,y+6.,z),Vector3(x,y-3.,z)))
+	return hit.position.y if not hit.is_empty() and hit.collider is Terrain3D else y
 
 
 func update(at: Vector3) -> void:
@@ -181,6 +189,7 @@ func skin(style: String) -> Material:
 				mat.set_shader_parameter(part,STONE[masonry[0]][part])
 		mat.set_shader_parameter("faded",faded)
 		mat.set_shader_parameter("oak",oak)
+		mat.set_shader_parameter("plated",plated)
 		mat.set_shader_parameter("open_arch",open_arch)
 		if open_arch:
 			mat.set_shader_parameter("inside_floor",world.relief.grade(middle.x-world.position.x,middle.y-world.position.z))
@@ -237,6 +246,11 @@ func mount(root: Node3D) -> void:
 			if group.material_override==Civic.materials[style]:
 				repaint(group,style)
 				break
+	if bare:
+		for part: MeshInstance3D in root.find_children("*","MeshInstance3D",true,false):
+			if not seen.has(part):
+				seen[part] = true
+				weather(part)
 	for lamp: Light3D in root.find_children("*","OmniLight3D",true,false)+root.find_children("*","SpotLight3D",true,false):
 		if not lamp in lamps:
 			lamps.append(lamp)
@@ -244,6 +258,31 @@ func mount(root: Node3D) -> void:
 				dim(lamp,true)
 	if last:
 		seen["all"] = true
+
+
+# A model that stands outside the shared kit: flat paint becomes worn iron, or masonry where it is as big as a wall.
+func weather(part: MeshInstance3D) -> void:
+	if part.mesh==null:
+		return
+	var box := part.mesh.get_aabb()
+	for i in part.mesh.get_surface_count():
+		var flat := part.get_active_material(i) as StandardMaterial3D
+		if flat==null or flat.albedo_texture!=null or flat.emission_enabled or flat.transparency!=BaseMaterial3D.TRANSPARENCY_DISABLED or flat.shading_mode==BaseMaterial3D.SHADING_MODE_UNSHADED:
+			continue
+		var key := "%s %s %s" % [flat.albedo_color.to_html(false),box,part.mesh is BoxMesh]
+		if not skins.has(key):
+			var mat: ShaderMaterial = skin("loose").duplicate()
+			mat.set_shader_parameter("loose",true)
+			mat.set_shader_parameter("loose_paint",Vector3(flat.albedo_color.r,flat.albedo_color.g,flat.albedo_color.b))
+			mat.set_shader_parameter("loose_kind",8 if box.size[box.size.max_axis_index()]>6. and box.size[box.size.min_axis_index()]>.35 else 1)
+			mat.set_shader_parameter("loose_size",box.size)
+			mat.set_shader_parameter("loose_heart",box.get_center())
+			mat.set_shader_parameter("boxed",part.mesh is BoxMesh)
+			skins[key] = mat
+		if part.material_override!=null:
+			part.material_override = skins[key]
+			return
+		part.set_surface_override_material(i,skins[key])
 
 
 func repaint(group: MultiMeshInstance3D, style: String) -> void:
@@ -414,6 +453,8 @@ func picture(from: Environment) -> Environment:
 	air.set_shader_parameter("open_sky",maps[sky_map])
 	air.set_shader_parameter("sun_colour",sun)
 	air.set_shader_parameter("phone_power",phone_power)
+	air.set_shader_parameter("cast",cast)
+	air.set_shader_parameter("under",under)
 	var dome := Sky.new()
 	dome.sky_material = air
 	dome.radiance_size = Sky.RADIANCE_SIZE_128 if phone else Sky.RADIANCE_SIZE_256
@@ -486,6 +527,7 @@ func ground() -> void:
 	soil.set_shader_param("gate_area",Vector4(middle.x,middle.y,110,170))
 	soil.set_shader_param("gate_half",way[1])
 	soil.set_shader_param("gate_wash",wash)
+	soil.set_shader_param("gate_burn",burn)
 	soil.set_shader_param("gate_cars",way[2])
 	soil.set_shader_param("gate_grime",preload("res://world/look/maps/grime.png"))
 

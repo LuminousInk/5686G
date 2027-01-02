@@ -22,12 +22,20 @@ uniform float shelled = .42;
 uniform float faded = .70;
 // Where a place has no gilding, the same number means oak boards.
 uniform bool oak;
+// Big iron is ship's plate: seams, weld and studs every few metres.
+uniform bool plated;
 // Where a place has no glass, the same number means an open arch. Behind it is a passage that is only drawn: back wall, floor, shade.
 uniform bool open_arch;
 uniform float inside_floor = 0.;
 uniform sampler2D wood : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D wood_n : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float soot = 1.;
+// A model of its own, outside the kit's shared boxes: its paint, what that is on, and the box round it.
+uniform bool loose;
+uniform vec3 loose_paint;
+uniform int loose_kind = 1;
+uniform vec3 loose_size = vec3(1.);
+uniform vec3 loose_heart = vec3(0.);
 varying vec3 world;
 varying vec3 axis;
 varying vec3 local;
@@ -59,6 +67,12 @@ void vertex() {
 	sides = mat3(normalize(MODEL_MATRIX[0].xyz),normalize(MODEL_MATRIX[1].xyz),normalize(MODEL_MATRIX[2].xyz));
 	self_id = hash(floor(MODEL_MATRIX[3].xz*7.)+MODEL_MATRIX[3].y*3.);
 	kind = brick ? 0 : int(round(COLOR.a*8.));
+	if (loose) {
+		COLOR = vec4(loose_paint,1.);
+		kind = loose_kind;
+		local = (VERTEX-loose_heart)*size;
+		size *= loose_size;
+	}
 }
 
 void fragment() {
@@ -162,6 +176,28 @@ void fragment() {
 		rough = mix(.90,mn.b,held);
 		gloss = .45;
 		bump = vec3((mn.rg-.5)*2.,1.);
+		if (plated && min(max(size.x,size.z),size.y)>1.4 && a.y<.6) {
+			vec2 grid = uv/vec2(2.6,1.7);
+			grid.x += .5*mod(floor(grid.y),2.);
+			vec2 cell = floor(grid);
+			vec2 in_plate = (fract(grid)-.5)*vec2(2.6,1.7);
+			vec2 rim = vec2(1.3,.85)-abs(in_plate);
+			float seam = min(rim.x,rim.y);
+			float id = hash(cell+self_id*11.);
+			// No two plates came off the same hull.
+			colour *= mix(.62,1.02,id);
+			colour = mix(colour,vec3(.150,.062,.030)*(.6+.7*drift.r),smoothstep(.55,.95,hash(cell+4.7))*.7);
+			float bead = 1.-smoothstep(.012,.030,seam);
+			colour = mix(colour,vec3(.060,.040,.030),bead*.8);
+			bump.xy += sign(in_plate)*(rim.x<rim.y ? vec2(1.,0.) : vec2(0.,1.))*bead*.9;
+			vec2 stud = vec2(mod(in_plate.x+50.,.26)-.13,mod(in_plate.y+50.,.26)-.13);
+			float ring = step(.05,seam)*step(seam,.15);
+			vec2 from = rim.x<rim.y ? vec2(rim.x-.10,stud.y) : vec2(stud.x,rim.y-.10);
+			float head = ring*(1.-smoothstep(.024,.032,length(from)));
+			bump.xy += head*from*26.;
+			colour *= 1.-.45*ring*smoothstep(.060,.030,length(from))*(1.-head);
+			colour *= 1.-.35*smoothstep(.10,.0,rim.y)*step(0.,in_plate.y);
+		}
 	} else if (kind==3) {
 		// Faded cloth.
 		vec2 weave = uv*vec2(900.,900.);
