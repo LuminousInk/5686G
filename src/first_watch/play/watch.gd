@@ -300,8 +300,9 @@ func _arrival() -> void:
 	var radius := WATTZ_ARRIVAL_RADIUS if route=="lyle" else 108.0
 	if game.player.global_position.distance_squared_to(destination())>radius*radius:
 		return
-	# Do not discover the punch card before the streamed receiving site exists.
-	if route=="lyle" and (not game.corridor.sectors.loaded.has("wattz") or game.corridor.sectors.building.has("wattz")):
+	# Do not record a lead before its own streamed sector has published.
+	var place: String = ConvoyState.CREW[route].place
+	if not game.corridor.sectors.loaded.has(place) or game.corridor.sectors.building.has(place):
 		return
 	state.visited = true
 	state.tracked = ""
