@@ -265,6 +265,12 @@ func mount(root: Node3D) -> void:
 			if not seen.has(part):
 				seen[part] = true
 				weather(part)
+		for sign: Label3D in root.find_children("*","Label3D",true,false):
+			if not seen.has(sign):
+				# Lettering on a wall is old paint in the same light as the wall.
+				seen[sign] = true
+				sign.shaded = true
+				sign.modulate *= Color(.60,.52,.40)
 	for lamp: Light3D in root.find_children("*","OmniLight3D",true,false)+root.find_children("*","SpotLight3D",true,false):
 		if not lamp in lamps:
 			lamps.append(lamp)
