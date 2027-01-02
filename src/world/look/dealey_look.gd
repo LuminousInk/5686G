@@ -24,10 +24,16 @@ func _init() -> void:
 	sow = Rect2(-52,-44,104,92)
 	wanted.append_array(["plaster_a","plaster_n","daub"])
 	works_kit = "res://world/look/maps/horde.glb"
+	also_kit = "res://world/look/maps/rooms.glb"
+	burning = true
 
 
 func shelter() -> Array:
 	return [Vector2(-20,-8),Vector2(20,-8),Vector2(-20,20),Vector2(20,20)]
+
+
+func decks() -> Array:
+	return [deck_of("corporate_vault",Vector2(9.4,9.4),Vector2(5.5,8.),["payroll.","prop.north","prop.waco"])].filter(func(deck): return not deck.is_empty())
 
 
 func hold() -> Node3D:
@@ -35,6 +41,7 @@ func hold() -> Node3D:
 	works.build(relief,maps,kit)
 	mounted.add_child(works)
 	works.global_transform = Transform3D(Basis.IDENTITY,works.origin)
+	furnish(works,"corporate_vault")
 	var guard := ["brute_a","brute_b","brute_c"]
 	var n := 0
 	for person: Node in mounted.get_children():

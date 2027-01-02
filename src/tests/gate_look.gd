@@ -59,7 +59,8 @@ func reach(world, deck := {}) -> Dictionary:
 	body.shape.radius = .35
 	body.shape.height = 1.5
 	var out := {}
-	var todo: Array[Vector2i] = [Vector2i(((deck.start if not deck.is_empty() else FROM+Vector2(33,87))-FROM)*2.)]
+	var from: Vector2 = deck.area.position if not deck.is_empty() else FROM
+	var todo: Array[Vector2i] = [Vector2i(((deck.start if not deck.is_empty() else FROM+Vector2(33,87))-from)*2.)]
 	out[todo[0]] = true
 	while not todo.is_empty():
 		var c: Vector2i = todo.pop_back()
@@ -67,7 +68,7 @@ func reach(world, deck := {}) -> Dictionary:
 			var n: Vector2i = c+step
 			if out.has(n) or n.x<0 or n.y<0 or n.x>=CELLS.x or n.y>=CELLS.y:
 				continue
-			var at := FROM+Vector2(n)*.5
+			var at := from+Vector2(n)*.5
 			if not deck.is_empty() and not deck.area.has_point(at):
 				continue
 			var under: float = deck.y if not deck.is_empty() else world.relief.grade(at.x-world.position.x,at.y-world.position.z)
@@ -104,10 +105,10 @@ func raiders(look, world, place: Node3D, open: Dictionary, upstairs: Array) -> v
 	var decks: Array = look.decks()
 	for i in decks.size():
 		var left := reach(world,decks[i])
-		check(upstairs[i].size()>500 and left.size()>upstairs[i].size()*.7,"so can the floor inside (%d of %d)" % [left.size(),upstairs[i].size()])
+		check(upstairs[i].size()>500 and left.size()>upstairs[i].size()*decks[i].get("share",.7),"so can the floor inside (%d of %d)" % [left.size(),upstairs[i].size()])
 		var barred := []
 		for thing: Vector3 in decks[i].things:
-			var c := Vector2i(((Vector2(thing.x,thing.z)-FROM)*2.).round())
+			var c := Vector2i(((Vector2(thing.x,thing.z)-decks[i].area.position)*2.).round())
 			var close := false
 			for dx in range(-3,4):
 				for dz in range(-3,4):
@@ -193,7 +194,8 @@ func run() -> void:
 	var wall: ShaderMaterial = world.cities.kit.material
 	var nights := {}
 	for lamp: Light3D in place.find_children("*","OmniLight3D",true,false)+place.find_children("*","SpotLight3D",true,false):
-		nights[lamp] = lamp.light_energy
+		if not (look.burning and lamp.get_parent().name==&"PermanentShell"):
+			nights[lamp] = lamp.light_energy
 
 	look.on = true
 	var longest := 0

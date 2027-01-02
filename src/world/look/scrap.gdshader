@@ -16,6 +16,7 @@ uniform sampler2D atlas : source_color, filter_linear;
 uniform bool wreck;
 uniform float rust = 1.;
 uniform float streaks = 0.;
+uniform float dust = 1.;	// how much of it lies about: less under a roof
 uniform float upkeep = 0.;	// how well the people here look after their paint: 1 is a fair job, 2 the best
 uniform float ruddy = 1.;	// how bright fresh rust is here
 uniform float floor_y = -12.;
@@ -243,8 +244,8 @@ void fragment() {
 	float low = smoothstep(1.3,.05,above+(drift.r-.5)*.9)*(kind==4 ? .45 : 1.);
 	colour = mix(colour,colour*.45+vec3(.070,.046,.026),low*.60);
 	float top = smoothstep(.50,.95,n0.y)*(.35+.65*smoothstep(.3,.7,drift.g));
-	colour = mix(colour,vec3(.245,.178,.112)*(.8+.35*drift.b),top*silt*(kind==8 ? 0. : .8));
-	rough = mix(rough,.96,top*.8);
+	colour = mix(colour,vec3(.245,.178,.112)*(.8+.35*drift.b),top*silt*dust*(kind==8 ? 0. : .8));
+	rough = mix(rough,.96,top*.8*dust);
 	bump *= 1.-.5*top;
 	vec3 n = normalize(n0+along*bump.x*.9+up*bump.y*.9);
 	NORMAL = normalize((VIEW_MATRIX*vec4(n,0.)).xyz);

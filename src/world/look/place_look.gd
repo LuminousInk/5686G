@@ -45,6 +45,7 @@ var open_arch := false	# dark panels are open arches, where paint_on says 2
 var faded := .70	# how far the sun has bleached the kit's cloth
 var bare := false	# models with flat paint and no map of their own get surfaces too
 var burn := Vector3.ONE	# what fire has done to the soil
+var burning := false	# the lights in its rooms are still on
 var wash := 1.	# how bright the way is beside the map it is laid with
 var works_kit := "res://world/look/maps/scrap.glb"
 var also_kit := ""	# a second kit, for a place whose people have built elsewhere too
@@ -113,6 +114,36 @@ func decks() -> Array:
 # The works with nothing but the big shapes in it, for a place with a neighbour that looks straight at it.
 func outline() -> Node3D:
 	return null
+
+
+# The furniture of a room whose bare shell came with the game.
+func furnish(works: Node3D, id: String) -> void:
+	var room := room_of(id)
+	if room!=null:
+		var inside_it := preload("res://world/look/room_works.gd").new()
+		inside_it.furnish(room,id,maps,also)
+		works.add_child(inside_it)
+		inside_it.global_transform = Transform3D(Basis.IDENTITY,inside_it.origin)
+
+
+func room_of(id: String) -> Node3D:
+	for node: Node in world.sectors.loaded[sector].get_children():
+		if node is Marker3D and id in node.name and node.has_node("PermanentShell/FloorCenter"):
+			return node
+	return null
+
+
+# The floor of that room, for the test that walks it.
+func deck_of(id: String, half: Vector2, door: Vector2, tags: Array) -> Dictionary:
+	var room := room_of(id)
+	if room==null:
+		return {}
+	var at: Vector3 = room.get_node("PermanentShell/FloorCenter").global_position
+	var things := []
+	for slot: Node in world.sectors.loaded[sector].get_children():
+		if slot is Node3D and tags.any(func(tag): return slot.get_meta("asset_tag","").begins_with(tag)) and absf(slot.global_position.x-at.x)<half.x and absf(slot.global_position.z-at.z)<half.y:
+			things.append(slot.global_position)
+	return {"y":at.y,"start":Vector2(at.x,at.z)+door,"area":Rect2(Vector2(at.x,at.z)-half,half*2.),"things":things,"share":.55}
 
 
 func bare_works(script: GDScript) -> Node3D:
@@ -568,6 +599,8 @@ func leaf_ball() -> ArrayMesh:
 
 
 func dim(lamp: Light3D, day: bool) -> void:
+	if burning and lamp.get_parent().name==&"PermanentShell":
+		return
 	if day:
 		lamp.set_meta("night",lamp.light_energy)
 		lamp.light_energy *= .12

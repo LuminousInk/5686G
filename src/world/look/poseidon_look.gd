@@ -28,10 +28,16 @@ func _init() -> void:
 	sow = Rect2(-100,-70,130,170)
 	wanted.append_array(["plaster_a","plaster_n"])
 	works_kit = "res://world/look/maps/plant.glb"
+	also_kit = "res://world/look/maps/rooms.glb"
+	burning = true
 
 
 func shelter() -> Array:
 	return [Vector2(-12,-18),Vector2(6,-18),Vector2(-20,-8),Vector2(-7,2),Vector2(-60,3),Vector2(-46,3),Vector2(-13,-38),Vector2(-29,-38)]
+
+
+func decks() -> Array:
+	return [deck_of("reactor_control",Vector2(6.4,5.9),Vector2(0,5.),["prop.reactor_control"])].filter(func(deck): return not deck.is_empty())
 
 
 func hold() -> Node3D:
@@ -39,6 +45,7 @@ func hold() -> Node3D:
 	works.build(relief,maps,kit)
 	mounted.add_child(works)
 	works.global_transform = Transform3D(Basis.IDENTITY,works.origin)
+	furnish(works,"reactor_control")
 	var halls := ["hall_w","hall_s","hall_a","hall_b","hall_c"]
 	var flares := {"11":["flare_a",51.],"12":["flare_b",43.],"13":["flare_c",47.]}
 	for slot: Node in mounted.get_children():
