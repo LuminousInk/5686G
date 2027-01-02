@@ -29,6 +29,7 @@ jobs:
           - {name: gruene-look, script: 'gate_look', watch: '0', touch: '', args: '', place: 'gruene'}
           - {name: cavern-look, script: 'gate_look', watch: '0', touch: '', args: '', place: 'cavern'}
           - {name: carswell-look, script: 'gate_look', watch: '0', touch: '', args: '', place: 'carswell'}
+          - {name: country-look, script: 'country_look', watch: '0', touch: '', args: '', place: ''}
           - {name: touch-watch, script: 'touch_play', watch: '1', touch: '1', args: ''}
     name: ${{ matrix.name }}
     steps:
