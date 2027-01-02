@@ -10,6 +10,7 @@ var solid := {}	# what a body runs into: piece -> [size, middle]
 var tall := []	# shows from down the road
 var shady := []	# throws a shadow on phones too
 var flat := []	# never throws one
+var crisp := []	# keeps its full shape from further off: lettering
 var daubs := []	# cell, x, height, z, turn, size, paint, tilt
 var spills := []	# on the ground: cell, x, z, turn, size, paint
 var wrecks := []	# truck, x, z, turn, height, lean, and whether it burns
@@ -88,7 +89,7 @@ func lay(id: String, rows: Array[Transform3D], mesh: Mesh) -> void:
 		node.mesh = mesh
 		node.material_override = scrap
 		node.transform = at
-		node.lod_bias = 1. if id in ["colours","standard","sign"] or id.begins_with("tyre") else (.22 if phone else .6)
+		node.lod_bias = 1. if id in ["colours","standard","sign"] or id in crisp or id.begins_with("tyre") else (.22 if phone else .6)
 		node.visibility_range_end = (110. if phone else 150.) if id in tall else (50. if phone else 85.)
 		if id in flat or phone and not id in shady:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

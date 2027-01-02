@@ -45,6 +45,7 @@ func _init() -> void:
 	wrecks = [["pickup",2.,26.6,64.,0.,Vector3.ZERO,false],["hauler",-32.,31.,-20.,0.,Vector3.ZERO,false],["pickup",-10.6,33.4,110.,0.,Vector3.ZERO,false]]
 	tall = ["vault","board","booth","leaf"]
 	shady = ["mass_w","mass_e","vault","frame","board","booth","leaf"]
+	crisp = ["board"]
 	flat = ["rubble_b","trash_a","trash_b","fungus_a","fungus_b"]
 
 
