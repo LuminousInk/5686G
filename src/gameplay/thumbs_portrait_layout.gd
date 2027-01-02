@@ -2,9 +2,10 @@ extends RefCounted
 # Pure presentation-only reflow. Action IDs, labels, order and dispatch survive.
 const TOP={
  "walk":{"Escape":0,"Tab":1,"B":2,"H":3,"I":4},
- "drive":{"E":0,"C":1,"Escape":2},
+ "drive":{"E":0,"C":1,"Escape":2,"N":3},
  "build":{"B":0,"Z":1,"T":2,"PageDown":3,"PageUp":4},
- "map":{"Escape":0,"B":1},
+ "map":{"Escape":0,"B":1,"N":2},
+ "atlas":{"Escape":0,"P":1,"Minus":2,"Equal":3,"T":4},
  "pad":{"Tab":0}
 }
 const GRID={
