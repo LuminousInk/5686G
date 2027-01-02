@@ -5,7 +5,7 @@ extends RefCounted
 # witness tests the whole window, including the outer interpolation ring.
 const WINDOWS := [
 	[Vector2(936,-11704),Vector2(128,192),5.2,31],
-	[Vector2(1040,-11296),Vector2(128,184),4.8,47],
+	[Vector2(1040,-11296),Vector2(80,184),4.8,47],
 	[Vector2(912,-10648),Vector2(80,112),5.6,51],
 	[Vector2(320,-5744),Vector2(144,208),12.8,67],
 	[Vector2(304,-5264),Vector2(144,192),15.2,73],
