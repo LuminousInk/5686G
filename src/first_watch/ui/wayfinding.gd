@@ -91,7 +91,11 @@ func update(delta: float) -> void:
 	if position_3d.is_finite():
 		position_3d = Vector3.INF
 	if pin and Prefs.options.guidance and not game.car.driving:
-		if record.day>1 and pin==record.route:
+		var other := ConvoyState.other_lead_id(pin)
+		if record.can_follow_other_lead(other):
+			position_3d = w.other_lead_destination(other)
+			directional_only = true
+		elif record.day>1 and pin==record.route:
 			position_3d = w.destination()
 		elif pin=="truck" and w.camp.truck_locatable():
 			# The repaired truck is no longer a camp work order. This is a
@@ -138,11 +142,13 @@ func _draw() -> void:
 	var recovery := not fault.is_empty() and _checkpoint_fault(physical)
 	var focused: String = action if record.day==1 else w.game.hud.action
 	# Speaking to the route sponsor at camp does not reach their destination.
-	var local := record.day==1 or pin!=record.route
+	var other := ConvoyState.other_lead_id(pin)
+	var independent := record.can_follow_other_lead(other)
+	var local := not independent and (record.day==1 or pin!=record.route)
 	var reached := local and not focused.is_empty() and pin!="" and focused==Posts.action(pin,record.active())
 	var goal := guidance_hint if appearance<=0. or record.tracked else ""
 	if record.day>1 and position_3d.is_finite():
-		goal = Cast.CLAIMS[pin][1] if not local and pin in ConvoyState.CREW else Posts.label(pin)
+		goal = Cast.CLAIMS[other][1] if independent else Cast.CLAIMS[pin][1] if not local and pin in ConvoyState.CREW else Posts.label(pin)
 	# The record confirms a new pin for a few seconds. Attach that feedback
 	# to the objective, keeping the original notice when guidance is disabled.
 	var confirmation := ""
@@ -151,6 +157,8 @@ func _draw() -> void:
 			confirmation = "Tracking"
 		elif report=="On the road    /    "+goal:
 			confirmation = "On the road"
+		elif independent and report=="Exploring   /   "+goal:
+			confirmation = "Exploring"
 	_feedback(record,reached,recovery,not confirmation.is_empty())
 	if not reached:
 		if confirmation:

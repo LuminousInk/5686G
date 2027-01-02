@@ -293,6 +293,18 @@ func destination() -> Vector3:
 	return game.corridor.sectors.location(place,WATTZ_APPROACH if route=="lyle" else [0.,1.6,0.])
 
 
+# Resolve only a real other faction's authored sector; this never changes
+# the selected route, visit flags, discovery beacons or material aid.
+func other_lead_destination(id: String) -> Vector3:
+	if not game.convoy.can_follow_other_lead(id):
+		return Vector3.INF
+	var place: String = ConvoyState.CREW[id].place
+	var stream = game.corridor.sectors
+	if not stream.catalog.has(place) or not stream.centers.has(place):
+		return Vector3.INF
+	return stream.location(place,WATTZ_APPROACH if id=="lyle" else [0.,1.6,0.])
+
+
 func _arrival() -> void:
 	var state: ConvoyState = game.convoy
 	if state.day<2 or state.visited or game.car.driving or game.yard.defense.active or not ConvoyState.CREW.has(state.route):
@@ -317,7 +329,10 @@ func _arrival() -> void:
 	var project: String = ledger.supported_job()
 	if not project.is_empty() and project not in state.fixed:
 		discovery += "\nFaction material aid: "+Posts.label(project)+"."
-	note.open("arrival",data[0],data[3],discovery,data[1],{"back":"Record in the log"})
+	var sponsor: String = ConvoyState.CREW[route].name
+	# This is a local road discovery, not a live radio call. The next report
+	# is the ordinary campfire interaction already available after arrival.
+	note.open("arrival",data[0],data[3],discovery, data[1]+"\nCampfire report: "+sponsor,{"back":"Record in the log"})
 	checkpoint()
 
 
