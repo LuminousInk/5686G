@@ -14,6 +14,7 @@ jobs:
         include:
           - {name: native-suite, script: 'run_all', watch: '0', touch: '', args: ''}
           - {name: gate-look, script: 'gate_look', watch: '0', touch: '', args: ''}
+          - {name: capitol-look, script: 'gate_look', watch: '0', touch: '', args: '', place: 'capitol'}
           - {name: touch-watch, script: 'touch_play', watch: '1', touch: '1', args: ''}
     name: ${{ matrix.name }}
     steps:
@@ -42,7 +43,7 @@ jobs:
             export ROUNDHOUSE_TEST_SAVE="$(mktemp)"
             cmd=(godot --headless --path src --script res://tests/run_all.gd)
           elif [ -n "${{ matrix.script }}" ]; then
-            export LONESTAR_FRONT=1 LONESTAR_TOUCH=${{ matrix.touch }}
+            export LOOK_PLACE=${{ matrix.place || 'stockyards' }} LONESTAR_FRONT=1 LONESTAR_TOUCH=${{ matrix.touch }}
             cmd+=(-s res://tests/${{ matrix.script }}.gd)
           fi
           timeout 1500s "${cmd[@]}" ${{ matrix.args }} 2>&1 | tee "$RUNNER_TEMP/run.log"
