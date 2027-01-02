@@ -218,7 +218,7 @@ func run() -> void:
 				var b: Array = now[id][k]
 				moved += int(a[0]!=b[0] or not a[1].is_equal_approx(b[1]) or not a[2].grow(.07).encloses(b[2]) or not b[2].grow(.07).encloses(a[2]))
 	check(moved==0,"no model moves, changes size or changes its paint (%d)" % moved)
-	var strips: Array = look.ribbons.keys()
+	var strips: Array = look.ribbons.values().map(func(row): return row[0])
 	if look.road:
 		check(not strips.is_empty() and strips.all(func(strip): return strip.material_override.shader==preload("res://world/look/road.gdshader")),"the highway wears the same old asphalt (%d lengths)" % strips.size())
 
