@@ -1,0 +1,86 @@
+name: Pantry detached exact source-method graphical proof
+on:
+  push:
+    branches: [review/pantry-detached-source-visual-r001]
+    paths: [.github/workflows/pantry-detached-source-visual-r001.yml]
+permissions:
+  contents: read
+jobs:
+  graphical-source-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: qa
+      - uses: actions/checkout@v4
+        with:
+          ref: 811194652da54ce0d537306c6ef26684ff6904e0
+          persist-credentials: false
+          path: source
+      - name: Admit exact source and detached method input
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C source rev-parse HEAD)" = 811194652da54ce0d537306c6ef26684ff6904e0
+          test "$(git -C source rev-parse HEAD^{tree})" = 9ae4dc63b6d23b4f7857fe73449d8a6d84ec7ce5
+          cd qa/tools/qa/pantry-detached-source-visual-r001
+          printf '%s\n' \
+            "7f8a83b1346e101c22ffc651d3219913a97bee2ddbc6df4cb443e27ab5a3f1fe  stage.py" \
+            "249b64c7d6a7dfaa5779af21566ea18844999db9ef1707857db9384040c4c8d4  visual.gd" \
+            "bb98b74918a3ec5981696ec979cff7f2c7a60e3a0d09cae83dc45266c1cab339  compare.py" \
+            "46e96078e12100fbd331b7e0355586f057a1c28776ee9652c09ae4c0acfdb128  public-inputs.json" \
+            '276108ca0967a6c5546e5472733e0788b048072ffbef173bbe605006150db73a  workshop-pantry-candidate-held-r002.gd' | sha256sum -c -
+          python3 stage.py "$GITHUB_WORKSPACE/source" "$RUNNER_TEMP/pantry-project"
+      - name: Install actual hosted software GL and exact Godot
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri mesa-utils fonts-dejavu-core python3-venv
+          python3 -m venv "$RUNNER_TEMP/pantry-python"
+          "$RUNNER_TEMP/pantry-python/bin/python" -m pip install Pillow==13.0.0
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo 'f64d4ed19fc9df9440321653fcc80df8c6e365ba7b6de0a29e2cfa9fa71bfeb3  godot' | sha256sum -c -
+      - name: Real matched fixed-camera source method pixels
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          LP_NUM_THREADS: '2'
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/pantry-project"
+          G="$RUNNER_TEMP/godot"
+          R="$RUNNER_TEMP/pantry-proof"
+          export PANTRY_RENDER_OUTPUT="$R"
+          mkdir -m700 "$R"
+          export HOME="$RUNNER_TEMP/pantry-home" XDG_DATA_HOME="$RUNNER_TEMP/pantry-data" XDG_CONFIG_HOME="$RUNNER_TEMP/pantry-config" XDG_CACHE_HOME="$RUNNER_TEMP/pantry-cache"
+          mkdir -p "$HOME" "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          (cd "$P" && printf '%s\n' '21013e7ba329e8a50b8af5190528e4058203bbfba78320a67ec6cea5089b0a7b  first_watch/stage/hardware.gd.uid' 'd03a968e72a4ed8c87bad891d52e28dea25f97a70d2ba7743b333b0a15d31ca7  first_watch/stage/contact.gdshader.uid' | sha256sum -c -)
+          (cd "$P" && find . -type f ! -path './.godot/*' ! -name '*.uid' -print0 | sort -z | xargs -0 sha256sum) >"$RUNNER_TEMP/source-before.sha256"
+          timeout --kill-after=5s 90s "$G" --headless --audio-driver Dummy --rendering-method gl_compatibility --path "$P" --editor --import >"$R/import.log" 2>&1
+          timeout --kill-after=5s 45s "$G" --headless --audio-driver Dummy --rendering-method gl_compatibility --path "$P" --check-only --script res://visual.gd >"$R/parser.log" 2>&1
+          timeout 20s xvfb-run -a glxinfo -B >"$R/glx.log" 2>&1
+          grep -qi llvmpipe "$R/glx.log"
+          timeout --kill-after=5s 120s xvfb-run -a -s '-screen 0 1366x800x24' "$G" --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1280x720 --path "$P" --script res://visual.gd >"$R/native.log" 2>&1
+          grep -qi llvmpipe "$R/native.log"
+          if grep -E 'SCRIPT ERROR|Parse Error|ERROR:|PANTRY_DETACHED_HOLD' "$R/"{import,parser,native}.log; then exit 1; fi
+          if grep -h 'WARNING:' "$R/"{import,parser,native}.log | grep -vFx -e 'WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.'; then exit 1; fi
+          (cd "$P" && find . -type f ! -path './.godot/*' ! -name '*.uid' -print0 | sort -z | xargs -0 sha256sum) >"$RUNNER_TEMP/source-after.sha256"
+          cmp "$RUNNER_TEMP/source-before.sha256" "$RUNNER_TEMP/source-after.sha256"
+          (cd "$P" && printf '%s\n' '21013e7ba329e8a50b8af5190528e4058203bbfba78320a67ec6cea5089b0a7b  first_watch/stage/hardware.gd.uid' 'd03a968e72a4ed8c87bad891d52e28dea25f97a70d2ba7743b333b0a15d31ca7  first_watch/stage/contact.gdshader.uid' | sha256sum -c -)
+          "$RUNNER_TEMP/pantry-python/bin/python" qa/tools/qa/pantry-detached-source-visual-r001/compare.py "$R"
+          git -C source diff --exit-code HEAD --
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pantry-detached-exact-source-visual-proof
+          path: |
+            ${{ runner.temp }}/pantry-proof/*.png
+            ${{ runner.temp }}/pantry-proof/*.log
+            ${{ runner.temp }}/pantry-proof/comparison.json
+          retention-days: 7

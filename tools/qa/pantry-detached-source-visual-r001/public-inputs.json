@@ -1,0 +1,16 @@
+{
+  "src/first_watch/stage/hardware.gd": "a5ae955cea0112d7e6d001e5b6a9679ec685565bd1133dd336df39472a1d3aa7",
+  "src/first_watch/stage/hardware.gd.uid": "21013e7ba329e8a50b8af5190528e4058203bbfba78320a67ec6cea5089b0a7b",
+  "src/first_watch/stage/contact.gdshader": "7446c3998371f20e4d91e6c08b07c294cbe963271acf77e8a7e495afd7d5357a",
+  "src/first_watch/stage/contact.gdshader.uid": "d03a968e72a4ed8c87bad891d52e28dea25f97a70d2ba7743b333b0a15d31ca7",
+  "src/first_watch/art/barlow-condensed-700.ttf": "5e6376fcf1be8f41ebe7ddf6dac6cad0e5e57c3c16a31d503faf76aeb111396c",
+  "src/first_watch/art/barlow-condensed-700.ttf.import": "aedde9338aa56ab286fc2c1bee465247b332e15a78aea4a7446207c800602d9c",
+  "src/rendering/materials/iron_normal.png": "df222229fc06f60637239a8ba6948ba85daaafb7abc9786e57825da8120b6754",
+  "src/rendering/materials/iron_normal.png.import": "538fb5e2e10dd4da67681f3cbfd4e95e476ebcbf80fd9e0e27f3e23b3773442d",
+  "src/rendering/materials/iron_orm.png": "87817b9fd8d5ba8cb81616f9302b2d11d000a31ac0f05d92dc41ce4398a23f60",
+  "src/rendering/materials/iron_orm.png.import": "ecb4831f9640ae393235d2f478c5a22eeda12c92ff3a36ac2da9685e613ae6b0",
+  "src/runtime_loader.gd": "0b15dfaf42f0f610811f00dd5953f1449249623941b0ba62a9f1906b9b7dd6bb",
+  "src/first_watch/stage/workshop.gd": "4d79757d4aa1372280c3523625b688b0cffb7986ac3b4223d469ce6016a53db8",
+  "content/zones/roundhouse_greybox.json": "2490890cdd022dfd91fa707f60654d4076b0c4a8af04370d35a4bcb5857a84f4",
+  "src/gameplay/fps_controller.gd": "bcb8026a2603af499a45e8f6fbb15159dd122e33566561cd9b348b42c8bc5214"
+}
