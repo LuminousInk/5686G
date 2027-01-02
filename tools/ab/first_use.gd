@@ -78,8 +78,13 @@ func run() -> void:
 	if OS.get_environment("FIRST_WARM")=="1":
 		paused = true
 		var from := Time.get_ticks_msec()
+		var steps := []
+		var mark := func(): steps.append(Time.get_ticks_msec()-from)
+		RenderingServer.frame_post_draw.connect(mark)
 		var drawn: int = await load("res://beta/first_frames.gd").warm(game)
 		print("FIRST loading page held %d ms longer, %d frames" % [Time.get_ticks_msec()-from,drawn])
+		RenderingServer.frame_post_draw.disconnect(mark)
+		print("FIRST loading frames done at ",steps)
 		paused = false
 	root.disable_3d = false
 	var opening := await frames(12)

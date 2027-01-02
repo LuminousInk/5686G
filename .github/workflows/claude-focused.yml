@@ -55,9 +55,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: phone-warm0, method: gl_compatibility, driver: opengl3, touch: '1', warm: '0'}
           - {name: phone-warm1, method: gl_compatibility, driver: opengl3, touch: '1', warm: '1'}
-          - {name: desktop-warm0, method: forward_plus, driver: vulkan, touch: '', warm: '0'}
           - {name: desktop-warm1, method: forward_plus, driver: vulkan, touch: '', warm: '1'}
     name: ${{ matrix.name }}
     env:
@@ -80,7 +78,7 @@ jobs:
           set -o pipefail
           export XDG_DATA_HOME="$(mktemp -d)" VK_DRIVER_FILES="$(ls /usr/share/vulkan/icd.d/lvp*.json | head -1)" LONESTAR_FIRST_WATCH=0 LONESTAR_FRONT=1 LONESTAR_TOUCH=${{ matrix.touch }}
           export FIRST_WARM=${{ matrix.warm }}
-          for what in map lamp shot again; do
+          for what in map lamp spot shot wheel again; do
             export FIRST_WHAT=$what
             if [ $what != again ]; then export XDG_DATA_HOME="$(mktemp -d)" XDG_CACHE_HOME="$(mktemp -d)"; else echo "FIRST second launch, same shader cache"; export FIRST_WHAT=shot; fi
             timeout 12m xvfb-run -a -s "-screen 0 640x360x24" godot --path src --resolution 640x360 --audio-driver Dummy --rendering-method ${{ matrix.method }} --rendering-driver ${{ matrix.driver }} -s "$PWD/tools/ab/first_use.gd" 2>&1 | tee -a "$RUNNER_TEMP/run.log"
