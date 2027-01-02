@@ -37,7 +37,7 @@ func models(root: Node3D) -> Dictionary:
 			continue
 		# The Capitol swaps its flat sandbags for real ones in the same place.
 		# Some people are drawn again, where they stand.
-		if "sandbag_wall" in str(root.get_path_to(node)) or node is GeometryInstance3D and ["mother_superia","ironhide","hephaestus","cutter_rawls","demolitionist"].any(func(who): return who in str(root.get_path_to(node))):
+		if "sandbag_wall" in str(root.get_path_to(node)) or node is GeometryInstance3D and ["mother_superia","ironhide","hephaestus","cutter_rawls","demolitionist","odessa"].any(func(who): return who in str(root.get_path_to(node))):
 			continue
 		out[node.get_instance_id()] = [node.global_transform,node.visible]
 		if node is MultiMeshInstance3D:
@@ -159,6 +159,11 @@ func run() -> void:
 	settle(world)
 	var place: Node3D = world.sectors.loaded[look.sector]
 	await tick(world,at,20)
+	# The refinery puts its own detail on, piece by piece, for a second or two after the sector is up.
+	for i in 1500:
+		if not place.find_children("*","",true,false).any(func(node): return node.get_script()==preload("res://interiors/refinery.gd") and node.is_processing()):
+			break
+		await process_frame
 	check(not look.inside and look.mounted==null and not look.asked,"switched off, it does nothing at all")
 	var were := models(place)
 	var open := reach(world)

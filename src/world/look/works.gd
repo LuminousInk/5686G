@@ -130,6 +130,10 @@ func stand_for(id: String, packed: PackedScene, slot: Node3D, near: float, far :
 	for part: GeometryInstance3D in slot.find_children("*","GeometryInstance3D",true,false):
 		part.visibility_range_begin = near
 		part.visibility_range_begin_margin = 0.
+	# Some blocks get their detail later, piece by piece (interiors/refinery.gd). That is for far off too.
+	slot.get_node("VisualRoot").child_entered_tree.connect(func(part: Node) -> void:
+		if part is GeometryInstance3D:
+			part.visibility_range_begin = near)
 	if not meshes.has(id):
 		learn(packed)
 	var node := MeshInstance3D.new()
