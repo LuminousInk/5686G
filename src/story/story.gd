@@ -35,6 +35,30 @@ func apply(id: String) -> bool:
 	return _apply_edge(id)
 
 
+# Read-only quote and fresh ephemeral result; never a new save flag.
+var _pilot_rewire_ok := false
+
+
+func pilot_rewire_price() -> int:
+	return 3 if perk("junkyard_mechanic") else 6
+
+
+func can_pay_pilot_rewire(quoted: int) -> bool:
+	return can("pilot_rewire") and quoted==pilot_rewire_price() and game.bag.accepts({"caps":30,"circuitry":-quoted})
+
+
+func commit_pilot_rewire(quoted: int) -> void:
+	_pilot_rewire_ok = false
+	if not can_pay_pilot_rewire(quoted):
+		game.notify("No rewire · Check circuitry or room for 30 caps")
+		return
+	_pilot_rewire_ok = _apply_edge("pilot_rewire")
+
+
+func pilot_rewire_succeeded() -> bool:
+	return _pilot_rewire_ok
+
+
 # Ordinary quest processing is unchanged. Only the exact already-paid
 # First Watch Randy edge may omit its matching camp-ledger debit.
 func _apply_edge(id: String, ledger_paid_randy := false, engine_report := false) -> bool:
@@ -54,11 +78,24 @@ func _apply_edge(id: String, ledger_paid_randy := false, engine_report := false)
 			return false
 		edge = edge.duplicate(true)
 		edge.erase("cost") # The same exact cost was already committed atomically by CampLedger.
+	var pilot_cost := 0
+	if id=="pilot_rewire":
+		var cost = edge.get("cost",{})
+		if quest!="act1_pilot_light" or edge.from!="report" or edge.to!="both_running" or not SaveManager.exact(cost,["circuitry"]) or not SaveManager.integer(cost.circuitry,3,3) or not SaveManager.integer(edge.reward.caps,30,30) or not edge.get("items",{}).is_empty():
+			return false
+		pilot_cost = pilot_rewire_price()
+		if not game.bag.accepts({"caps":30,"circuitry":-pilot_cost}):
+			game.notify("No rewire · Check circuitry or room for 30 caps")
+			return false
+		# QuestEngine advances this exact edge only after one combined exchange.
+		# Keep its original metadata for save replay, but do not debit twice in settle.
+		edge = edge.duplicate(true)
+		edge.erase("cost")
 	for need in edge.get("cost",{}):
 		if game.bag.count(need)<int(edge.cost[need]):
 			return false
 	var caps_before: int = game.bag.count("caps")
-	if not quests[quest].advance(id,game.bag):
+	if not quests[quest].advance(id,game.bag,pilot_cost):
 		game.notify("Pockets full")
 		return false
 	order.append(id)
