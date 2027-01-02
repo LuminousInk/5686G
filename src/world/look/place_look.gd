@@ -867,8 +867,8 @@ func sparse(node: MultiMeshInstance3D) -> void:
 # unless the shadow starts a little further off.
 func shade(light: DirectionalLight3D) -> void:
 	light.directional_shadow_max_distance = [64.,100.,140.][world.look.fill]
-	light.shadow_normal_bias = [2.6,1.8,1.5][world.look.fill]
-	light.shadow_bias = [.10,.07,.06][world.look.fill]
+	light.shadow_normal_bias = [2.6,1.5,1.][world.look.fill]
+	light.shadow_bias = [.10,.06,.04][world.look.fill]
 
 
 # The player picked another level, or the machine turned out slow.
