@@ -162,7 +162,7 @@ def shopfront(seed):
             box(p, 6.4 / 11 - .012, top - 4.3, .05, RED[i % 3], PAINT, (x, 4.3, z + .46 + r.normal() * .003), None, .01)
         box(p, 6.4 / 11, top - 4.5, .10, POUR[0], STONE, (x, 4.3, z + .05), None, .01)
     box(p, 6.5, .30, 1.0, CREAM[0], PAINT, (0, 4.05, z + .25), None, .04)
-    words(p, "MART", 2.0, .12, "c2b797", PAINT, (0, 5.15, z + .62), None, ())
+    words(p, "MART", 1.62, .12, "d8cfb2", PAINT, (0, 5.25, z + .72), None, ())
     # a burst over the name: long and short rays round a ball
     c = np.array([0, 9.0, z + .66])
     for k in range(16):
