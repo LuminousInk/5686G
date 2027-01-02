@@ -46,7 +46,13 @@ const PLACES := {
 		"main":[Vector3(-400,-11.05,133),Vector3(-403,-15.,92),68.],
 		"pump":[Vector3(-412,-12.44,126),Vector3(-429,-16.6,112),65.],
 		"weir":[Vector3(-401,-15.14,104),Vector3(-403.5,-16.,91),72.],
-		"crest":[Vector3(-380,-11.4,118),Vector3(-416,-17.,92),65.]}}
+		"crest":[Vector3(-380,-11.4,118),Vector3(-416,-17.,92),65.]},
+	"poseidon":{
+		"main":[Vector3(1446,-40.73,7024),Vector3(1405,-31.,6945),68.],
+		"odessa":[Vector3(1441,-38.6,6987),Vector3(1439,-39.2,6981),48.],
+		"door":[Vector3(1446,-40.19,6992),Vector3(1438,-39.7,6979),62.],
+		"field":[Vector3(1444,-39.43,7050),Vector3(1410,-31.,7055),68.],
+		"tanker":[Vector3(1436,-39.8,7008),Vector3(1424,-40.8,6996),65.]}}
 var VIEWS := {}
 var look
 var camera := Camera3D.new()
