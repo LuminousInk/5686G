@@ -22,67 +22,39 @@ func shot() -> PackedByteArray:
 	return image.get_data()
 
 
+# Where the ink of a label really is, not the box it was given.
+func ink(label: Label) -> Rect2:
+	var font := label.get_theme_font("font")
+	var points := label.get_theme_font_size("font_size")
+	var span := font.get_multiline_string_size(label.text,HORIZONTAL_ALIGNMENT_LEFT,label.size.x if label.autowrap_mode else -1.0,points)
+	var box := label.get_global_transform_with_canvas()*Rect2(Vector2.ZERO,label.size)
+	var spare := maxf(0,label.size.x-span.x)
+	var shift := 0.0 if label.horizontal_alignment==HORIZONTAL_ALIGNMENT_LEFT else spare*.5 if label.horizontal_alignment==HORIZONTAL_ALIGNMENT_CENTER else spare
+	return Rect2(box.position+Vector2(shift,0),Vector2(minf(span.x,label.size.x),span.y))
+
+
 func look(state: String) -> void:
 	await wait(12)
-	var mode := t.mode
-	var was := paused
-	# The controls follow the pause, so hold them as they stand first.
-	var awake := [t.process_mode,game.front.process_mode]
-	t.process_mode = Node.PROCESS_MODE_DISABLED
-	game.front.process_mode = Node.PROCESS_MODE_DISABLED
-	paused = true
-	var layers := []
-	for layer in root.find_children("*","CanvasLayer",true,false):
-		if layer.visible:
-			layers.append(layer)
-	for layer in layers:
-		layer.visible = false
-	var blank := await shot()
-	var wide: int = root.size.x
-	var masks := {}
-	for layer in layers:
-		layer.visible = true
-		if layer==game.front.get_parent():
-			game.front.self_modulate.a = 1
-		var data := await shot()
-		layer.visible = false
-		var mask := PackedByteArray()
-		mask.resize(data.size()/3)
-		var count := 0
-		for i in mask.size():
-			var k := i*3
-			if absi(data[k]-blank[k])+absi(data[k+1]-blank[k+1])+absi(data[k+2]-blank[k+2])>36:
-				mask[i] = 1
-				count += 1
-		if count>40:
-			masks[layer] = mask
-	for layer in layers:
-		layer.visible = true
-	paused = was
-	t.process_mode = awake[0]
-	game.front.process_mode = awake[1]
-	var names := masks.keys().map(func(l): return "%s/%s %s" % [l.get_parent().name,l.name,l.get_children().map(func(c): return c.get_script().resource_path.get_file() if c.get_script() else str(c.name)).slice(0,4)])
-	print("OVERLAP pads %s" % [t.pads.map(func(p): return p.text)])
-	print("OVERLAP == %s mode=%s layers=%s" % [state,mode,names])
-	var mine = game.front.get_parent()
-	for a in masks:
-		for b in masks:
-			if a.get_index()>=b.get_index() and a.get_parent()==b.get_parent() or a==b or a.layer>b.layer or (a.layer==b.layer and a.get_instance_id()>b.get_instance_id()):
-				continue
-			var hit := Rect2()
-			var n := 0
-			var pads := {}
-			for i in masks[a].size():
-				if masks[a][i] and masks[b][i]:
-					var at := Vector2(i%wide,i/wide)
-					hit = Rect2(at,Vector2.ZERO) if n==0 else hit.expand(at)
-					n += 1
-					if mine in [a,b] and n%7==0:
-						for p in t.pads:
-							if (t.get_global_transform_with_canvas()*p.at).distance_to(at*root.get_visible_rect().size/Vector2(root.size))<p.r*1.05:
-								pads[p.text] = pads.get(p.text,0)+7
-			if n>60:
-				print("OVERLAP %s: %d px between %s and %s in %s, pads %s" % [state,n,a.get_parent().name+"/"+a.name,b.get_parent().name+"/"+b.name,hit,pads])
+	var glass := root.get_visible_rect()
+	print("OVERLAP == %s mode=%s pads=%s" % [state,t.mode,t.pads.map(func(p): return p.text)])
+	var inks := {}
+	for label: Label in root.find_children("*","Label",true,false):
+		if not label.is_visible_in_tree() or label.text.strip_edges().is_empty() or label.modulate.a<.1:
+			continue
+		inks[label] = ink(label)
+		if not glass.grow(1).encloses(inks[label]):
+			print("OVERLAP %s: off the glass %s \"%s\"" % [state,inks[label],label.text.left(40).replace("\n"," / ")])
+	var at := t.get_global_transform_with_canvas()
+	for label in inks:
+		for p in t.pads:
+			var c: Vector2 = at*p.at
+			var box: Rect2 = inks[label].grow(-2)
+			var gap: float = c.distance_to(c.clamp(box.position,box.end))
+			if gap<p.r:
+				print("OVERLAP %s: \"%s\" %s runs %.0f under %s at %s r=%.0f" % [state,label.text.left(40).replace("\n"," / "),box,p.r-gap,p.text,c,p.r])
+		for other in inks:
+			if label.get_instance_id()<other.get_instance_id() and inks[label].grow(-3).intersects(inks[other].grow(-3)) and not label.is_ancestor_of(other):
+				print("OVERLAP %s: \"%s\" %s crosses \"%s\" %s" % [state,label.text.left(30).replace("\n"," / "),inks[label],other.text.left(30).replace("\n"," / "),inks[other]])
 
 
 func words() -> void:
