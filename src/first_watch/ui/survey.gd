@@ -170,13 +170,16 @@ func order(r: Rect2) -> void:
 	header(p,wid,Posts.label(selected),lime)
 	paragraph(Rect2(p+Vector2(0,70),Vector2(wid,126)),Posts.JOBS[selected][2],BODY,24,BONE)
 	var at := 204.
-	for key in ConvoyState.COSTS[selected]:
+	var quoted := ledger.cost_for(selected)
+	for key in quoted:
 		var held := ledger.count(key)
-		var cost: int = ConvoyState.COSTS[selected][key]
+		var cost: int = quoted[key]
 		pair(p+Vector2(0,at),wid,CampLedger.NAMES[key].capitalize(),"%d / %d" % [held,cost],held<cost)
 		at += 42.
 	var need: String = ledger.requirement(selected)
 	var ready := "Ready to wake Randy on site" if selected=="randy" else "Ready to build on site"
+	if not ledger.aid_savings(selected).is_empty() and selected not in state.fixed:
+		ready = "Faction aid included · Ready on site"
 	ink(Rect2(p+Vector2(0,363),Vector2(wid,39)),need if need else ready,BODY,24,gold if need else lime)
 
 

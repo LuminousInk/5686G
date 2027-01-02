@@ -50,7 +50,7 @@ static func action(id: String, active: bool) -> String:
 static func nearest(id: String, ledger: CampLedger, eye: Vector3, camp) -> String:
 	if id=="reactor" and "randy" not in ledger.record.fixed:
 		return "randy"
-	var missing := ledger.missing(ConvoyState.COSTS[id])
+	var missing := ledger.missing(ledger.cost_for(id))
 	var best := ""
 	var distance := INF
 	for post in FINDS:
