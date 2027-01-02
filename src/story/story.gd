@@ -422,6 +422,73 @@ func read_inez_dallas_receiver(body: Variant) -> bool:
 	return true
 
 
+const INEZ_AUCTION_ID := "stockyards_syndicate_auction_files"
+const INEZ_AUCTION_TEXT := "NAVARRO AUCTION INDEX  /  Transfer copy\n\nName ledger returned separately. This copy lists no passengers.\n\nThe missing names may have travelled outside the cargo records. Nothing here identifies Inez."
+var _inez_auction_scanned := false
+var _inez_auction_offset: Array = []
+
+
+func inez_stockyards_files_location() -> Variant:
+	if not _inez_auction_scanned:
+		_inez_auction_scanned = true
+		var source: Dictionary = game.data("zones/stockyards")
+		if source.get("id","")=="stockyards":
+			for row in source.get("objects",[]):
+				if row.get("id","")=="syndicate_auction_files" and row.get("instance_id","")==INEZ_AUCTION_ID and row.get("asset_tag","")=="prop.waco_archive_box" and row.get("collision","")=="static_box" and row.get("fallback_greybox",{}).get("label","")=="Auction files":
+					var pos: Array = row.get("transform",{}).get("pos",[])
+					var size: Array = row.fallback_greybox.get("size",[])
+					if pos.size()==3 and size.size()==3 and row.fallback_greybox.get("bottom_at_local_y0",false):
+						_inez_auction_offset = [float(pos[0]),float(pos[1])+float(size[1])*.5,float(pos[2])]
+					break
+	if _inez_auction_offset.is_empty() or not is_instance_valid(game.corridor) or not is_instance_valid(game.corridor.sectors):
+		return null
+	var stream = game.corridor.sectors
+	if not stream.catalog.has("stockyards") or not stream.centers.has("stockyards"):
+		return null
+	var point: Vector3 = stream.location("stockyards",_inez_auction_offset)
+	return point if point.is_finite() else null
+
+
+func can_choose_inez_stockyards_files() -> bool:
+	return game.convoy.active() and not game.get_parent().get_meta("debug_world",false) and can("inez_stockyards_files_offer") and inez_stockyards_files_location()!=null
+
+
+func choose_inez_stockyards_files() -> bool:
+	if not can_choose_inez_stockyards_files() or not apply("inez_stockyards_files_offer"):
+		return false
+	tracked = "side_inez_stockyards_files"
+	game.news.quest(specs[tracked].title,objective(tracked),false)
+	return true
+
+
+func is_inez_stockyards_files(body: Variant) -> bool:
+	if not is_instance_valid(body) or not body is StaticBody3D or not body.is_inside_tree():
+		return false
+	if body.get_meta("instance_id","")!=INEZ_AUCTION_ID or body.get_meta("sector_id","")!="stockyards" or body.get_meta("asset_tag","")!="prop.waco_archive_box" or body.get_meta("label","")!="Auction files":
+		return false
+	if not is_instance_valid(game.corridor) or not is_instance_valid(game.corridor.sectors):
+		return false
+	var stream = game.corridor.sectors
+	return stream.loaded.has("stockyards") and not stream.building.has("stockyards") and body.get_parent()==stream.loaded.stockyards
+
+
+func inez_stockyards_files_hint(body: Variant) -> String:
+	if not game.convoy.active() or game.get_parent().get_meta("debug_world",false) or not is_inez_stockyards_files(body):
+		return ""
+	return "Read Navarro auction files" if can("inez_stockyards_files_read") else ""
+
+
+func read_inez_stockyards_files(body: Variant) -> bool:
+	if game.car.driving or game.hp<=0 or game.modal or game.yard.selected>=0 or game.yard.defense.active or game.director.fighting or (game.watch and game.watch.busy()) or game.aim(3.5)!=body or inez_stockyards_files_hint(body).is_empty():
+		return false
+	if not apply("inez_stockyards_files_read"):
+		return false
+	if is_instance_valid(game.watch):
+		game.watch.checkpoint()
+	game.modal = INEZ_AUCTION_TEXT
+	return true
+
+
 # The prisoner search cannot reach Jo until the real main watch has
 # unlocked him. Keep Inez selected, but give the actual next required work
 # instead of a distant 9:15 instruction with no bearing.
@@ -529,6 +596,8 @@ func active_guidance() -> Dictionary:
 		var supply := inez_relay_supply()
 		if not supply.is_empty():
 			now.at = [supply.id] if not String(supply.id).is_empty() else []
+	if next=="side_inez_stockyards_files" and now.stage=="files" and inez_stockyards_files_location()!=null:
+		now.at = ["inez_stockyards_files"]
 	if next=="side_inez_dallas_receiver" and now.stage=="receiver" and not inez_dallas_receiver_salvaged() and inez_dallas_receiver_location()!=null:
 		now.at = ["inez_dallas_receiver"]
 	if next=="side_inez_prisoner_records" and now.stage=="witness":
@@ -574,6 +643,8 @@ func locate(id: String):
 	if parts.size()>1 and has(parts[1]):
 		return null
 	id = parts[0]
+	if id=="inez_stockyards_files" and at("side_inez_stockyards_files","files"):
+		return inez_stockyards_files_location()
 	if id=="inez_dallas_receiver" and at("side_inez_dallas_receiver","receiver"):
 		return inez_dallas_receiver_location()
 	if id.begins_with("pilot_randy_supply_"):

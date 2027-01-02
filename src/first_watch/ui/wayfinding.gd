@@ -79,7 +79,11 @@ func update(delta: float) -> void:
 			pin = record.profile.deputy
 			guidance_hint = "Speak to "+ConvoyState.CREW[pin].name
 		elif not record.heard.is_empty():
-			guidance_hint = "Choose a route on the TX-77"
+			# One heard lead is enough to choose, but it needn't end the
+			# crew introductions. This is an optional local bearing only;
+			# never replace a saved marker or a selected supply route.
+			pin = next_unheard_crew(record)
+			guidance_hint = "Talk to "+String(ConvoyState.CREW[pin].name)+" / Or choose on TX-77" if pin else "Choose a route on the TX-77"
 	elif record.day>1 and not record.visited and not record.tracked and record.route in ConvoyState.CREW and Prefs.options.guidance and not game.hud.has_live_side_goal(game):
 		# Existing world marker only: do not add a second Day2 HUD label or mutate the saved route.
 		pin = record.route
@@ -118,6 +122,32 @@ func update(delta: float) -> void:
 					turning = true
 					position_3d = Vector3(path[i].x,1.18,path[i].y)
 	queue_redraw()
+
+
+func next_unheard_crew(record: ConvoyState) -> String:
+	var deputy: String = record.profile.deputy
+	if unheard_crew_available(record,deputy):
+		return deputy
+	var best := ""
+	var nearest := INF
+	for id: String in ConvoyState.CREW:
+		if not unheard_crew_available(record,id):
+			continue
+		var at: Vector3 = w.camp.aim_at(id)
+		if not at.is_finite():
+			continue
+		var distance: float = w.game.player.global_position.distance_squared_to(at)
+		if distance<nearest:
+			nearest = distance
+			best = id
+	return best
+
+
+func unheard_crew_available(record: ConvoyState,id: String) -> bool:
+	if id not in ConvoyState.CREW or id in record.heard:
+		return false
+	var actor: Node3D = w.camp.people.get(id) as Node3D
+	return is_instance_valid(actor) and actor.is_inside_tree() and actor.is_visible_in_tree() and w.camp.usable(id) and w.camp.aim_at(id).is_finite()
 
 
 func _draw() -> void:

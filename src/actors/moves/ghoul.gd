@@ -50,8 +50,14 @@ func run() -> void:
 
 
 func landed(on: Object) -> void:
-	if caught(on,1.15):
+	var caught_prey: bool = caught(on,1.15)
+	var missed_gate_landing: bool = step==SPRING and not caught_prey and game.director.label=="raid_prologue" and game.yard.defense.active and game.yard.defense.attackers.has(body)
+	if caught_prey:
 		brain.harm(brain.eyes.prey,int(brain.spec.game_damage))
 	brain.enter("patrol")
 	brain.expose(1.5,34)
 	phase(SPRAWL,34)
+	# The original landing recording acknowledges a genuinely missed gate lunge.
+	# A second landing callback is not a new SPRING, and a hit owns its own cue.
+	if missed_gate_landing and is_instance_valid(game.score) and game.score.able("body.land"):
+		game.score.bank.at("body.land",body.global_position,-3.0)

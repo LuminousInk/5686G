@@ -86,6 +86,12 @@ func _next() -> void:
 	if line=="echo":
 		answers.again = "Tell me about the "+Cast.CLAIMS[person][3].to_lower().trim_prefix("a ")+"."
 	answers.plan = plan_label(person,w.game.convoy.route)
+	# After hearing the reason for a faction lead, optionally walk to the
+	# corresponding real camp work site. No faction aid before the real visit.
+	if line=="motive":
+		var site := motive_work_site()
+		if not site.is_empty():
+			answers.prepare_site = "Show me "+Posts.label(site).to_lower()
 	# Deacon reacts to the actual cleared gate, not a preview or a failed
 	# attempt. This remains optional and respects the existing route choice.
 	if person=="deacon" and line!="gate_report" and w.game.convoy.first_night() and w.game.story.has("raid_prologue") and w.book.leads[person].has("gate_report"):
@@ -158,6 +164,17 @@ func ration_report() -> String:
 	return report
 
 
+# The existing faction aid table also identifies the physical preparation
+# each companion cares about. This only selects the local ordinary interaction.
+func motive_work_site() -> String:
+	if not w.game.convoy.first_night() or w.game.yard.defense.active or person not in w.game.convoy.heard or not CampLedger.ROUTE_AID.has(person):
+		return ""
+	var site: String = CampLedger.ROUTE_AID[person].job
+	if site=="reactor" and "randy" not in w.game.convoy.fixed:
+		site = "randy"
+	return site if w.camp.posts.has(site) and w.camp.usable(site) else ""
+
+
 # Only the actual signed deputy can act for the player's existing commission.
 func deputy_work() -> String:
 	if not w.game.convoy.first_night() or w.game.convoy.profile.deputy!=person:
@@ -216,6 +233,13 @@ func advance(id: String) -> void:
 			if ready:
 				w.game.convoy.tracked = "locker"
 				w.notice("Tracking   /   "+Posts.label("locker"))
+			return
+		"prepare_site":
+			var site := motive_work_site()
+			close()
+			if not site.is_empty():
+				w.game.convoy.tracked = site
+				w.notice("Tracking   /   "+Posts.label(site))
 			return
 		"prepare":
 			queue = ["defense_ready" if "defense" in w.game.convoy.fixed else "defense_needed"]

@@ -384,9 +384,9 @@ func threats(game) -> Array:
 
 
 func status(game) -> String:
-	# The ordinary director otherwise leaves the status empty outside the
-	# aim target. Keep the actual first-night gate objective readable.
-	if game.watch!=null and game.convoy.day==1 and game.yard.defense.active and game.director.label=="raid_prologue":
+	# The actual gate prologue can be deferred past dawn. Keep its remaining
+	# attacker count readable until the same active raid finishes.
+	if game.watch!=null and game.convoy.active() and game.yard.defense.active and game.director.label=="raid_prologue":
 		var defense = game.yard.defense
 		var remaining: int = defense.arrival.rows.size()
 		for actor in defense.attackers:
