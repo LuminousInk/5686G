@@ -121,6 +121,19 @@ func remember() -> void:
 
 func trade(message := "", first := "") -> void:
 	w.freeze()
+	# Extra route lot gets its own existing compact dispatch, not a ninth
+	# row on small landscape screens. Browsing opens the original seven lots.
+	if w.ledger.faction_lot_ready() and (first.is_empty() or first=="buy:"+CampLedger.ROUTE_LOT):
+		var route_price: Dictionary = w.ledger.quote(CampLedger.ROUTE_LOT)
+		var caps: int = -route_price.caps
+		route_price.erase("caps")
+		var offer := {}
+		offer["buy:"+CampLedger.ROUTE_LOT] = "Buy lot@%d caps" % caps
+		offer.ordinary_supplies = "Browse regular supplies"
+		offer.back = "Done"
+		var copy: String = message if message else "Your visited route opened a paid supply line. " + CampLedger.describe(route_price)
+		note.open("trade","Quartermaster    /    Faction supply",w.ledger.faction_lot_label(),copy,"%d caps held" % game.bag.count("caps"),offer,first)
+		return
 	var options := {}
 	for id in CampLedger.TRADES:
 		var price: Dictionary = w.ledger.quote(id)
@@ -131,8 +144,10 @@ func trade(message := "", first := "") -> void:
 	var text := message if message else "One lot per press. The crew shares the supplies."
 	note.open("trade","Quartermaster    /    Yard store","%d caps" % game.bag.count("caps"),text,"",options,first)
 
-
 func _buy(id: String) -> void:
+	if w.ledger.quote(id).is_empty():
+		trade("That supply line isn't available.")
+		return
 	if w.ledger.buy(id):
 		w.cue("trade")
 		w.checkpoint()
@@ -242,6 +257,9 @@ func decide(id: String) -> void:
 			w.back_out()
 		return
 	if not id in note.actions:
+		return
+	if id=="ordinary_supplies" and note.origin=="trade":
+		trade("","buy:fuel")
 		return
 	if id.begins_with("track:"):
 		game.convoy.tracked = id.get_slice(":",1)
