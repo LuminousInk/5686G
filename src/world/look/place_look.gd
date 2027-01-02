@@ -52,6 +52,7 @@ var way := ["asphalt",9.,1.]
 var spread := Vector2(110,170)	# how far the place's own ground goes, and where it has faded out
 var lane := Vector2(0,5)	# the way that must stay open: metres east of the middle, and half its width
 var sow := Rect2(-36,-42,72,72)
+var walk := Vector2(-33,-79)	# the corner of the ground its test walks over, from the middle; it sets out 33 and 87 metres in
 var road := false	# the highway runs through the place: its ribbon and the stops beside it are drawn to match
 # ----
 
@@ -100,6 +101,11 @@ func setup(corridor) -> void:
 # A place's own works. Called once, after its surfaces are done and before grass is sown round them.
 func hold() -> Node3D:
 	return null
+
+
+# Floors off the ground that people walk on, for the test: height, where to set out, how far it goes, and what lies there to be picked up.
+func decks() -> Array:
+	return []
 
 
 # Where plants find shelter: corners of walls and posts, in metres from the middle.

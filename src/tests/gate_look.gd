@@ -51,14 +51,15 @@ func models(root: Node3D) -> Dictionary:
 # Every half metre a person can walk to from where the road brings them in, and how wide the lane is open.
 var FROM := Vector2.ZERO
 const CELLS := Vector2i(132,212)
-func reach(world) -> Dictionary:
+# With a floor, the walk is on that floor and inside its walls.
+func reach(world, deck := {}) -> Dictionary:
 	var space: PhysicsDirectSpaceState3D = world.get_world_3d().direct_space_state
 	var body := PhysicsShapeQueryParameters3D.new()
 	body.shape = CapsuleShape3D.new()
 	body.shape.radius = .35
 	body.shape.height = 1.5
 	var out := {}
-	var todo: Array[Vector2i] = [Vector2i(66,174)]
+	var todo: Array[Vector2i] = [Vector2i(((deck.start if not deck.is_empty() else FROM+Vector2(33,87))-FROM)*2.)]
 	out[todo[0]] = true
 	while not todo.is_empty():
 		var c: Vector2i = todo.pop_back()
@@ -67,7 +68,10 @@ func reach(world) -> Dictionary:
 			if out.has(n) or n.x<0 or n.y<0 or n.x>=CELLS.x or n.y>=CELLS.y:
 				continue
 			var at := FROM+Vector2(n)*.5
-			body.transform.origin = Vector3(at.x,world.relief.grade(at.x-world.position.x,at.y-world.position.z)+1.25,at.y)
+			if not deck.is_empty() and not deck.area.has_point(at):
+				continue
+			var under: float = deck.y if not deck.is_empty() else world.relief.grade(at.x-world.position.x,at.y-world.position.z)
+			body.transform.origin = Vector3(at.x,under+1.25,at.y)
 			var free := true
 			for hit in space.intersect_shape(body,4):
 				free = free and (hit.collider is Terrain3D or hit.collider is CharacterBody3D or hit.collider is AnimatableBody3D)
@@ -77,7 +81,7 @@ func reach(world) -> Dictionary:
 	return out.keys().filter(func(k): return out[k]).reduce(func(sum: Dictionary, k): sum[k] = true; return sum,{})
 
 
-func raiders(look, world, place: Node3D, open: Dictionary) -> void:
+func raiders(look, world, place: Node3D, open: Dictionary, upstairs: Array) -> void:
 	var held: Node3D = look.held
 	check(held!=null and held.get_parent()==place,"the works of the people there stand in the place")
 	var solids := held.find_children("Solid*","StaticBody3D",true,false)
@@ -97,6 +101,20 @@ func raiders(look, world, place: Node3D, open: Dictionary) -> void:
 			near = near or (absf(p.x)<shape.shape.size.x*.5+.75 and absf(p.z)<shape.shape.size.z*.5+.75)
 		cut += int(not near)
 	check(open.size()>8000 and cut==0,"everywhere that could be walked to still can (%d of %d, %d cut off)" % [now.size(),open.size(),cut])
+	var decks: Array = look.decks()
+	for i in decks.size():
+		var left := reach(world,decks[i])
+		check(upstairs[i].size()>500 and left.size()>upstairs[i].size()*.7,"so can the floor inside (%d of %d)" % [left.size(),upstairs[i].size()])
+		var barred := []
+		for thing: Vector3 in decks[i].things:
+			var c := Vector2i(((Vector2(thing.x,thing.z)-FROM)*2.).round())
+			var close := false
+			for dx in range(-3,4):
+				for dz in range(-3,4):
+					close = close or left.has(c+Vector2i(dx,dz))
+			if not close:
+				barred.append(thing)
+		check(barred.is_empty(),"and everything to pick up there is in reach (%d, barred %s)" % [decks[i].things.size(),barred])
 	var lane := 0
 	for z in range(0,208):
 		for x in range(roundi((33.+look.lane.x-look.lane.y)*2.),roundi((33.+look.lane.x+look.lane.y)*2.)+1):
@@ -144,7 +162,7 @@ func run() -> void:
 	var game = zone.get_node("Game")
 	var world = game.corridor
 	var look = world.look.places[OS.get_environment("LOOK_PLACE") if OS.has_environment("LOOK_PLACE") else "stockyards"]
-	FROM = look.middle+Vector2(-33,-79)
+	FROM = look.middle+look.walk
 	world.set_physics_process(false)
 	var at := Vector3(look.middle.x+3.,-9.7,look.middle.y+12.)
 	# A neighbour would take over on the way out.
@@ -169,6 +187,7 @@ func run() -> void:
 	check(not look.inside and look.mounted==null and not look.asked,"switched off, it does nothing at all")
 	var were := models(place)
 	var open := reach(world)
+	var upstairs: Array = look.decks().map(func(deck): return reach(world,deck))
 	var sky := light(world.daylight)
 	var soil: Shader = world.terrain.material.shader_override
 	var wall: ShaderMaterial = world.cities.kit.material
@@ -243,7 +262,7 @@ func run() -> void:
 	# Something of the place can stand over a point and hide the ground from this ray.
 	check(floating<(look.cards.size()+look.stones.size())*.005,"and lie on the ground (%d)" % floating)
 	check(look.dressed.find_children("*","CollisionObject3D",true,false).is_empty(),"and neither can be bumped into")
-	await raiders(look,world,place,open)
+	await raiders(look,world,place,open,upstairs)
 	var afloat := []
 	for d: Array in look.held.daubs:
 		var face := Vector3.BACK.rotated(Vector3.UP,deg_to_rad(d[4]))

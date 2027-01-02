@@ -1673,18 +1673,19 @@ NEON = 11
 ROUTE = ["2f4a3a", "33503f", "2c4638"]
 
 
-def words(p, text, height, deep, tone, kind, at=(0, 0, 0), turn=None, gone=()):
-    """Letters cut from sheet, standing on y = 0 and centred on x. Faces +Z. Letters in gone have fallen off."""
+def words(p, text, height, deep, tone, kind, at=(0, 0, 0), turn=None, gone=(), px=28):
+    """Letters cut from sheet, standing on y = 0 and centred on x. Faces +Z. Letters in gone have fallen off. Fewer px, coarser letters."""
     from PIL import Image, ImageDraw, ImageFont
     from scipy import ndimage
-    font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 28)
+    font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", px)
     full = font.getlength(text)
     x = 0.
-    k = height / 20.5
+    k = height / 20.5 * 28 / px
+    tall, base = round(40 * px / 28), 3 + 26 * px / 28
     for i, c in enumerate(text):
         wide = font.getlength(c)
         if c != " " and i not in gone:
-            im = Image.new("L", (int(wide) + 8, 40))
+            im = Image.new("L", (int(wide) + 8, tall))
             ImageDraw.Draw(im).text((4, 3), c, 255, font)
             a = np.asarray(im, float)[::-1] / 255 > .5
             d = np.pad(ndimage.distance_transform_edt(~a) - ndimage.distance_transform_edt(a), 1, constant_values=4.)
@@ -1692,7 +1693,7 @@ def words(p, text, height, deep, tone, kind, at=(0, 0, 0), turn=None, gone=()):
             vol = np.repeat(d.T[:, :, None], 3, 2)
             vol[:, :, 0] = vol[:, :, 2] = 1.
             v, f, n, _ = measure.marching_cubes(vol, 0., spacing=(k, k, deep))
-            v += ((x - full / 2 - 5) * k, -(40 - 3 - 26) * k, -deep)
+            v += ((x - full / 2 - 5) * k, -(tall - base) * k, -deep)
             tilt = p.rng.normal() * .02
             v = (v - (0, 0, 0)) @ rot(Z, tilt).T
             f = f[:, ::-1]

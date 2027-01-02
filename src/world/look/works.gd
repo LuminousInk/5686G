@@ -23,6 +23,7 @@ var upkeep := 0.	# how well paint is looked after
 var ruddy := 1.	# how bright fresh rust is
 var stone := "plaster"	# the map its stones are cut from
 var stone_metres := 1.11
+var leans := []	# pieces that lie with the slope; "wreck" for the trucks
 # ----
 var phone := Picture.simple()
 var scrap: ShaderMaterial
@@ -53,6 +54,8 @@ func build(relief: Callable, maps: Dictionary, packed: PackedScene, also: Packed
 		for spot: Array in pieces[id]:
 			var turned := Basis(Vector3.UP,deg_to_rad(spot[2])).scaled(Vector3.ONE*spot[4])
 			rows.append(Transform3D(turned,Vector3(spot[0],ground.call(spot[0],spot[1])+spot[3],spot[1])))
+			if id in leans:
+				rows[-1].basis = slope(ground,spot[0],spot[1])*rows[-1].basis
 		var source: MeshInstance3D = kit.find_child(id,true,false)
 		lay(id,rows,source.mesh)
 		if solid.has(id):
@@ -69,6 +72,12 @@ func build(relief: Callable, maps: Dictionary, packed: PackedScene, also: Packed
 		glow(Vector3(g[0],ground.call(g[0],g[1])+g[2],g[1]),g[3],g[4],g[5] if g.size()>5 else Color(1.,.55,.25))
 	for spot: Array in smoke:
 		plume(Vector3(spot[0],ground.call(spot[0],spot[1]),spot[1]),Vector2(spot[2],spot[3]),spot[4])
+
+
+# How the ground tilts here, taken over the length of a car.
+func slope(ground: Callable, x: float, z: float) -> Basis:
+	var up := Vector3(ground.call(x-1.7,z)-ground.call(x+1.7,z),3.4,ground.call(x,z-1.7)-ground.call(x,z+1.7)).normalized()
+	return Basis(Quaternion(Vector3.UP,up))
 
 
 func coat(maps: Dictionary) -> ShaderMaterial:
@@ -173,6 +182,8 @@ func burnt(spot: Array, ground: Callable) -> void:
 	var truck: Node3D = load("res://first_watch/kit/%s.glb" % spot[0]).instantiate()
 	truck.name = "Wreck"
 	truck.transform = Transform3D(Basis(Vector3.UP,deg_to_rad(spot[3]))*Basis.from_euler(spot[5]*PI/180.)*Basis.from_euler(Vector3(.035,0,-.05) if spot[6] else Vector3.ZERO),Vector3(spot[1],ground.call(spot[1],spot[2])+spot[4]-(.14 if spot[6] else 0.),spot[2]))
+	if "wreck" in leans:
+		truck.basis = slope(ground,spot[1],spot[2])*truck.basis
 	for part: MeshInstance3D in truck.find_children("*","MeshInstance3D",true,false):
 		if spot[6] and part.name=="FrontWheel_L" or (spot[4]>0. and part.name=="BackWheels"):
 			part.visible = false
