@@ -34,7 +34,7 @@ func models(root: Node3D) -> Dictionary:
 			continue
 		# The Capitol swaps its flat sandbags for real ones in the same place.
 		# Some people are drawn again, where they stand.
-		if "sandbag_wall" in str(root.get_path_to(node)) or node is MultiMeshInstance3D and ["mother_superia","ironhide","hephaestus","cutter_rawls"].any(func(who): return who in str(root.get_path_to(node))):
+		if "sandbag_wall" in str(root.get_path_to(node)) or node is GeometryInstance3D and ["mother_superia","ironhide","hephaestus","cutter_rawls"].any(func(who): return who in str(root.get_path_to(node))):
 			continue
 		out[node.get_instance_id()] = [node.global_transform,node.visible]
 		if node is MultiMeshInstance3D:

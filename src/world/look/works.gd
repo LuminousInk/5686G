@@ -82,7 +82,7 @@ func lay(id: String, rows: Array[Transform3D], mesh: Mesh) -> void:
 		node.mesh = mesh
 		node.material_override = scrap
 		node.transform = at
-		node.lod_bias = 1. if id in ["colours","standard"] else (.22 if phone else .6)
+		node.lod_bias = 1. if id in ["colours","standard"] or id.begins_with("tyre") else (.22 if phone else .6)
 		node.visibility_range_end = (110. if phone else 150.) if id in tall else (50. if phone else 85.)
 		if id in flat or phone and not id in shady:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -90,10 +90,10 @@ func lay(id: String, rows: Array[Transform3D], mesh: Mesh) -> void:
 
 
 # A better figure in the place of one of the kit's people. The person is still who and where they were: only the picture changes.
-func stand_in(id: String, packed: PackedScene, person: Node3D) -> void:
+func stand_in(id: String, packed: PackedScene, person: Node3D, turn := 0.) -> void:
 	# The kit turns its people round inside the body, so face the way the old figure faced.
 	var facing := person.global_basis
-	for group: MultiMeshInstance3D in person.find_children("*","MultiMeshInstance3D",true,false):
+	for group: GeometryInstance3D in person.find_children("*","GeometryInstance3D",true,false):
 		group.visible = false
 		facing = group.global_basis
 	var kit: Node = packed.instantiate()
@@ -112,7 +112,7 @@ func stand_in(id: String, packed: PackedScene, person: Node3D) -> void:
 		node.visibility_range_begin = near if far else 0.
 		node.visibility_range_end = (70. if phone else 110.) if far else near
 		add_child(node)
-		node.global_transform = Transform3D(facing.orthonormalized(),person.global_position)
+		node.global_transform = Transform3D(facing.orthonormalized()*Basis(Vector3.UP,deg_to_rad(turn)),person.global_position)
 	kit.free()
 
 
@@ -133,7 +133,7 @@ func stand_for(id: String, packed: PackedScene, slot: Node3D, near: float, far :
 	node.name = id
 	node.mesh = meshes[id]
 	node.material_override = scrap
-	node.lod_bias = .30 if phone else .8
+	node.lod_bias = (.30 if phone else .8)*(4. if near>200. else 1.)
 	node.visibility_range_end = near if far==0. else far
 	if phone and not id in shady:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

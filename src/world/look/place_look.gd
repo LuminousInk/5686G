@@ -244,12 +244,15 @@ func mount(root: Node3D) -> void:
 			return
 		room -= 1
 		seen[group] = true
+		if bare and group.material_override is StandardMaterial3D and not Civic.materials.values().has(group.material_override):
+			weather(group)
+			continue
 		for style: String in Civic.materials:
 			if group.material_override==Civic.materials[style]:
 				repaint(group,style)
 				break
 	if bare:
-		for part: GeometryInstance3D in root.find_children("*","MeshInstance3D",true,false)+root.find_children("*","MultiMeshInstance3D",true,false):
+		for part: GeometryInstance3D in root.find_children("*","MeshInstance3D",true,false):
 			if not seen.has(part):
 				seen[part] = true
 				weather(part)

@@ -163,7 +163,7 @@ void fragment() {
 	}
 	// Mud and splash near the ground, silt on whatever faces up.
 	float above = world.y-floor_y;
-	float low = smoothstep(1.3,.05,above+(drift.r-.5)*.9);
+	float low = smoothstep(1.3,.05,above+(drift.r-.5)*.9)*(kind==4 ? .45 : 1.);
 	colour = mix(colour,colour*.45+vec3(.070,.046,.026),low*.60);
 	float top = smoothstep(.50,.95,n0.y)*(.35+.65*smoothstep(.3,.7,drift.g));
 	colour = mix(colour,vec3(.245,.178,.112)*(.8+.35*drift.b),top*silt*(kind==8 ? 0. : .8));

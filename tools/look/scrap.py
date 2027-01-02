@@ -1783,15 +1783,15 @@ def beaver(seed=1):
             p.bar((.10, 1.5, .14), "5a4338", IRON, (x, y, 0), rot(X, math.pi / 2), .02)
     # the name board, both faces
     p.bar((7.2, 2.1, .46), "3a3f3c", PAINT, (0, 5.7, 1.05), None, .10)
-    words(p, "NUK-EE'S", 1.0, .10, "d6c9a6", PAINT, (0, 5.2, 1.38), None, (5,))
-    words(p, "ATOMIC TRAVEL PLAZA", .24, .05, "b7a06a", PAINT, (0, 4.74, 1.34), None, (3, 11))
+    words(p, "NUK-EE'S", 1.0, .10, "e2d6b4", BONE, (0, 5.2, 1.38), None, (5,))
+    words(p, "ATOMIC TRAVEL PLAZA", .24, .05, "cdb67c", BONE, (0, 4.74, 1.34), None, (3, 11))
     frame = [(-3.5, 4.72), (3.5, 4.72), (3.5, 6.68), (-3.5, 6.68)]
     for i in range(4):
         a, b = np.array([*frame[i], 1.32]), np.array([*frame[(i + 1) % 4], 1.32])
         for j in range(5):
             if r.random() < .78:
                 p.tube([a + (b - a) * (j + .06) / 5, a + (b - a) * (j + .94) / 5], .032, "7dff8a", NEON, 6)
-    FUR, PALE, DARK = "6d4a2e", "b9a078", "3c2a1e"
+    FUR, PALE, DARK = "8a5c36", "d6bd90", "4a3324"
     mir = lambda g: np.stack([np.abs(g[..., 0]), g[..., 1], g[..., 2]], -1)
     grip, palm = np.array([-3.15, 13.2, .9]), np.array([3.25, 14.1, .7])
 
@@ -1810,8 +1810,8 @@ def beaver(seed=1):
             d = blend(d, limb(g, palm + (-.24 + .16 * k, .25, 0), palm + (-.34 + .24 * k, .70, .02), .105, .085), .06)
         return d + .018 * np.sin(g[..., 1] * 5.5 + np.sin(g[..., 0] * 3) * 1.5) * np.sin(g[..., 0] * 5 + g[..., 2] * 4)
 
-    p.solid(body, (-4., 6.9, -1.6), (4., 15.2, 2.0), .125, FUR, PAINT)
-    p.solid(lambda g: np.maximum(ell(g, (0, 9.75, .22), (1.38, 2.15, 1.24)), -g[..., 2] + .3), (-1.6, 7.4, .2), (1.6, 12.2, 1.7), .11, PALE, PAINT)
+    p.solid(body, (-4., 6.9, -1.6), (4., 15.2, 2.0), .125, FUR, BONE)
+    p.solid(lambda g: np.maximum(ell(g, (0, 9.85, .30), (1.50, 2.35, 1.30)), -g[..., 2] + .3), (-1.7, 7.3, .2), (1.7, 12.4, 1.9), .11, PALE, BONE)
 
     def head(g):
         m = mir(g)
@@ -1823,9 +1823,9 @@ def beaver(seed=1):
         d = carve(d, ell(m, (.47, 13.95, 1.00), (.30, .34, .26)), .06)
         return d
 
-    p.solid(head, (-1.7, 12.2, -1.2), (1.7, 15., 1.8), .095, FUR, PAINT)
-    p.solid(lambda g: ell(mir(g), (0, 13.52, 1.44), (.30, .21, .20)), (-.4, 13.2, 1.1), (.4, 13.8, 1.8), .055, DARK, PAINT)
-    p.solid(lambda g: np.maximum(ell(g, (0, 12.72, .95), (.66, .34, .52)), g[..., 1] - 12.78), (-.8, 12.3, .3), (.8, 13.0, 1.6), .07, "5e2a22", PAINT)
+    p.solid(head, (-1.7, 12.2, -1.2), (1.7, 15., 1.8), .095, FUR, BONE)
+    p.solid(lambda g: ell(mir(g), (0, 13.52, 1.44), (.30, .21, .20)), (-.4, 13.2, 1.1), (.4, 13.8, 1.8), .055, DARK, BONE)
+    p.solid(lambda g: np.maximum(ell(g, (0, 12.72, .95), (.66, .34, .52)), g[..., 1] - 12.78), (-.8, 12.3, .3), (.8, 13.0, 1.6), .07, "5e2a22", BONE)
     for s in (-1, 1):
         # two great teeth, one of them chipped, and eyes that still light
         p.bar((.30, .62 if s < 0 else .44, .12), "d8cfae", BONE, (s * .165, 12.66 + (0 if s < 0 else .09), 1.40), rot(X, -.08), .03)
@@ -1833,10 +1833,10 @@ def beaver(seed=1):
         p.lathe([(0, .13), (.085, .10), (.10, .05)], "8dff74", NEON, 14, (s * .44, 13.97, 1.0), rot(X, math.pi / 2))
         p.tube([(s * .60, 13.08, 1.35), (s * 1.3, 13.02, 1.55), (s * 1.9, 12.80, 1.50)], .022, DARK, IRON, 5); p.tube([(s * .60, 13.20, 1.35), (s * 1.3, 13.28, 1.58), (s * 1.95, 13.25, 1.55)], .022, DARK, IRON, 5)
         # feet
-        p.solid(lambda g, s=s: np.maximum(ell(g, (1.05 * s, 7.18, 1.15), (.72, .34, 1.05)) + .03 * np.cos((g[..., 0] - 1.05 * s) * 13) * (g[..., 2] > 1.4), 7.02 - g[..., 1]), (1.05 * s - .9, 6.9, 0), (1.05 * s + .9, 7.7, 2.4), .085, DARK, PAINT)
+        p.solid(lambda g, s=s: np.maximum(ell(g, (1.05 * s, 7.18, 1.15), (.72, .34, 1.05)) + .03 * np.cos((g[..., 0] - 1.05 * s) * 13) * (g[..., 2] > 1.4), 7.02 - g[..., 1]), (1.05 * s - .9, 6.9, 0), (1.05 * s + .9, 7.7, 2.4), .085, DARK, BONE)
     # helmet: a welder's lid pushed up, with lamp and atom
-    p.solid(lambda g: np.maximum(np.abs(ell(g, (0, 14.0, -.02), (1.36, 1.30, 1.22))) - .05, 14.38 - g[..., 1] + .28 * g[..., 2]), (-1.6, 13.8, -1.5), (1.6, 15.5, 1.5), .085, "4d6a66", PAINT)
-    p.lathe([(1.36, 0), (1.52, .02), (1.52, .10), (1.34, .14)], "4d6a66", PAINT, 40, (0, 14.42, -.02), rot(X, -.27) @ np.diag([1., 1., .92]))
+    p.solid(lambda g: np.maximum(np.abs(ell(g, (0, 14.0, -.02), (1.36, 1.30, 1.22))) - .05, 14.38 - g[..., 1] + .28 * g[..., 2]), (-1.6, 13.8, -1.5), (1.6, 15.5, 1.5), .085, "4d6a66", BONE)
+    p.lathe([(1.36, 0), (1.52, .02), (1.52, .10), (1.34, .14)], "4d6a66", BONE, 40, (0, 14.42, -.02), rot(X, -.27) @ np.diag([1., 1., .92]))
     p.bar((1.5, .85, .10), "37403d", PAINT, (0, 15.35, .86), rot(X, -.95), .05); p.bar((.95, .34, .04), "15130f", RUBBER, (0, 15.42, .93), rot(X, -.95), .02)
     atom(p, (0, 14.88, 1.14), .30, rot(X, -.38), "d6c9a6", PAINT, .030)
     # tail: a scored paddle out to the side
@@ -1844,7 +1844,7 @@ def beaver(seed=1):
     wide = .95 * np.sin(np.clip(v * 1.05 + .12, 0, 1) * math.pi * .86) ** .7
     q = np.column_stack([(-1.1 - 2.9 * v + .25 * np.sin(v * 3)).ravel(), (8.1 + 1.15 * v ** 1.6 + u * wide * .95).ravel(), (-1.0 - .55 * v + .10 * (np.abs(np.sin((u * wide + v * 2.9) * 5.2)) + np.abs(np.sin((u * wide - v * 2.9) * 5.2)))).ravel()])
     f = [[j * 25 + i + t for t in tri] for j in range(32) for i in range(24) for tri in ((0, 1, 26), (0, 26, 25))]
-    p.add(q, f, q[:, :2], "4a382a", PAINT); p.add(q - (0, 0, .16), [t[::-1] for t in f], q[:, :2], "4a382a", PAINT)
+    p.add(q, f, q[:, :2], "4a382a", BONE); p.add(q - (0, 0, .16), [t[::-1] for t in f], q[:, :2], "4a382a", BONE)
     # the nozzle, big as a man, and its hose down the mast
     p.bar((.42, 1.5, .55), "8a2f22", PAINT, grip + (0, .55, .1), rot(Z, .15), .08)
     p.tube([grip + (-.05, 1.3, .1), grip + (-.15, 1.7, .25), grip + (-.2, 1.95, .8), grip + (-.2, 1.9, 1.5)], .13, "9a9284", PAINT, 12)
@@ -2185,7 +2185,7 @@ def porch(seed):
             tyre(p, (x, .12 + k * .215, 3.6), rot(Y, r.random() * 6), .42, .21)
     p.bar((11., .22, 4.2), "6f6a5e", PAINT, (0, 5.5, 2.0), rot(X, .05), .03)
     p.bar((11.2, 1.5, .18), "37322d", PAINT, (0, 6.2, 4.05), rot(X, -.04), .04)
-    words(p, "GAS  BLOOD  CHROME", .62, .07, "b9a46e", PAINT, (0, 5.88, 4.2), None, (12,))
+    words(p, "GAS  BLOOD  CHROME", .62, .07, "cdb67c", BONE, (0, 5.88, 4.2), None, (12,))
     for x in (-5.2, 5.2):
         q = cow(seed); p.put(q, (x, 6.5, 4.3), None, 1.7)
     for i in range(9):
