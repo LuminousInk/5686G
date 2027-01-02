@@ -559,7 +559,7 @@ def poster(p, r, face, band):
     sun = np.maximum(np.hypot(u + 4.68, t - 6.45) - 1., 6.02 - t)
     marks = [sun] + [slab_(u, t, -4.68, 5. + k * .24, 1.55 - k * .135, .075) for k in range(4)]
     marks += [slab_(u, t, s * 6.41, 6.11, .05, 1.68) for s in (-1, 1)] + [slab_(u, t, 0, y, 6.46, .05) for y in (4.48, 7.74)]
-    for tone, limit, out, shapes, kind in (("9a8d70", .98, .064, None, BONE), (face, .62, .070, None, PAINT), (band, .60, .0745, marks, PAINT)):
+    for tone, limit, out, shapes, kind in (("9a8d70", .98, .064, None, BONE), (face, .62, .070, None, PAINT), (band, .60, .0745, marks, PAINT), ("27231f", .60, .0735, [slab_(u, t, 1.6, 5.1, 4.45, .31)], PAINT)):		# a dark strip, so that the small line can be read
         for shape in shapes or [None]:
             f = (worn(u, t) - limit) * .35
             P, F = cut(u, t, f if shape is None else np.maximum(f, shape))
