@@ -21,6 +21,7 @@ jobs:
           - {name: robco-look, script: 'gate_look', watch: '0', touch: '', args: '', place: 'robco'}
           - {name: waco-look, script: 'gate_look', watch: '0', touch: '', args: '', place: 'waco_bridge'}
           - {name: connally-look, script: 'gate_look', watch: '0', touch: '', args: '', place: 'fort_hood'}
+          - {name: belton-look, script: 'gate_look', watch: '0', touch: '', args: '', place: 'belton'}
           - {name: touch-watch, script: 'touch_play', watch: '1', touch: '1', args: ''}
     name: ${{ matrix.name }}
     steps:
