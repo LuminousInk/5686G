@@ -151,6 +151,8 @@ func run() -> void:
 	for other in world.look.places.values():
 		if other!=look:
 			other.on = false
+	# The open road has a test of its own (country_look.gd).
+	world.look.country.on = false
 	check(look.on,"the look is on unless the project setting says otherwise")
 	look.on = false
 	game.player.position = at

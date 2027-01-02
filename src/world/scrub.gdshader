@@ -41,7 +41,12 @@ void fragment(){
 		if(crowns_from>0. && smoothstep(crowns_from-16.,crowns_from,length(VERTEX))<=fract(52.9829*fract(dot(floor(FRAGCOORD.xy),vec2(.06711,.00584)))))discard;
 		pigment*=mix(.65,2.4,leaf.r)*mix(.48,1.3,local.y);
 		// Beside leaves of their own colour, far crowns are dusty green too.
-		if(crowns_from>0.)pigment=vec3(dot(pigment,vec3(.33)))*vec3(1.55,1.62,.92)+vec3(.012,.014,.006);
+		if(crowns_from>0.){
+			pigment=vec3(dot(pigment,vec3(.33)))*vec3(1.55,1.62,.92)+vec3(.012,.014,.006);
+#if CURRENT_RENDERER != RENDERER_COMPATIBILITY
+			pigment*=.46;
+#endif
+		}
 		NORMAL=normalize(mat3(VIEW_MATRIX)*vec3(local.x-.5,1.,.23));
 	}else if(blade_reach>0.){
 		// Fan the stalks from a narrow base. Limit each stalk's height
