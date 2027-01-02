@@ -11,6 +11,9 @@ uniform bool boxed;
 uniform float edge_wear : hint_range(0.0, 1.0) = 1.0;
 varying vec3 local;
 varying flat vec3 size;
+// How much the light rolls round a corner, as if it had been struck off.
+uniform float soft_corner : hint_range(0.0, 1.0) = 1.0;
+varying flat mat3 sides;
 
 
 void vertex(){
@@ -18,6 +21,7 @@ void vertex(){
 	axis = normalize(MODEL_NORMAL_MATRIX*NORMAL);
 	size = vec3(length(MODEL_MATRIX[0].xyz),length(MODEL_MATRIX[1].xyz),length(MODEL_MATRIX[2].xyz));
 	local = VERTEX*size;
+	sides = mat3(normalize(MODEL_NORMAL_MATRIX[0]),normalize(MODEL_NORMAL_MATRIX[1]),normalize(MODEL_NORMAL_MATRIX[2]));
 
 }
 
@@ -57,6 +61,12 @@ void fragment(){
 		float band = min(.11,min(size.x,min(size.y,size.z))*.2);
 		float seen = clamp(band/(fwidth(off)*1.5+.00001),0.,1.);
 		float knocked = (1.-smoothstep(.12,1.,off/max(band,.0001)+(run-.5)*1.1+(stone_tone.g-.5)*.9))*seen*near;
+		// The nearest neighbouring face is the one whose inset is the middle one.
+		vec3 next = vec3(equal(in_from,vec3(off)))*sign(local);
+		float round_band = min(.05,min(size.x,min(size.y,size.z))*.12);
+		float rolled = clamp(1.-off/max(round_band,.0001),0.,1.)*clamp(round_band/(fwidth(off)+.00001),0.,1.);
+		vec3 over = mat3(VIEW_MATRIX)*(sides*next);
+		NORMAL = normalize(NORMAL+over*rolled*rolled*.85*soft_corner*(1.-distance_fade));
 		if(enamel){
 			// Paint goes first at the corners, then the iron under it shines.
 			ALBEDO = mix(ALBEDO,stone_tone*.62+.02,knocked*.8);
