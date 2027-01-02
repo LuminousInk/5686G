@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Cast = preload("res://first_watch/story/roster.gd")
+const Posts = preload("res://first_watch/story/posts.gd")
 var w
 var person := ""
 var line := ""
@@ -31,7 +32,7 @@ func open(director, id: String) -> void:
 func _next() -> void:
 	answers.clear()
 	line = queue.pop_front()
-	text = w.book.leads[person][line]
+	text = ration_report() if line=="ration_report" else w.book.leads[person][line]
 	if line=="deputy":
 		w.game.story.mark("deputy_"+person)
 	if line=="pitch":
@@ -43,6 +44,17 @@ func _next() -> void:
 	remaining = w.voice.say(w.camp.actors[person],person+"_"+line,text)
 	if queue or final:
 		w.sub.speak(person,text,"Leave" if final else "Continue","bye")
+		return
+	if line=="ration_report":
+		if ration_locker_ready():
+			answers.track_rations = "Show me the ration locker"
+		answers.trade = "View the actual supply lots"
+		# If the returning Mara hub yielded its repeat-lead button to this
+		# report, keep that existing prompt here as well.
+		if person in w.game.convoy.heard:
+			answers.again = "Tell me about the "+Cast.CLAIMS[person][3].to_lower().trim_prefix("a ")+"."
+		answers.bye = "I’ll be back."
+		w.sub.speak(person,text,"","bye",answers)
 		return
 	if line!="answer":
 		answers.ask = w.book.leads[person].ask
@@ -76,8 +88,41 @@ func _next() -> void:
 			answers.review_work = "Review the truck work order"
 	if person=="ticket":
 		answers.trade = "What do we have to trade?"
+		if ration_report_due():
+			# On phone keep the existing five-choice limit. The repeat-lead
+			# option remains reachable from the new report instead.
+			if answers.size()>=4 and answers.has("again"):
+				answers.erase("again")
+			if answers.size()<4:
+				answers.rations = "How are our rations?"
 	answers.bye = "I’ll be back."
 	w.sub.speak(person,text,"","bye",answers)
+
+
+# Mara is the real quartermaster. The report is a local optional caption,
+# reading current shared supplies after a real gate victory or shortage.
+# No claim of a radio call, automatic restock or extra resource.
+func ration_report_due() -> bool:
+	return person=="ticket" and w.game.convoy.first_night() and not w.game.yard.defense.active and (w.game.story.has("raid_prologue") or w.ledger.count("water")<ConvoyState.SIZE or w.ledger.count("food")<ConvoyState.SIZE)
+
+
+func ration_locker_ready() -> bool:
+	return ration_report_due() and (w.ledger.count("water")<ConvoyState.SIZE or w.ledger.count("food")<ConvoyState.SIZE) and w.camp.usable("locker") and w.game.bag.accepts(ConvoyState.FINDS.locker)
+
+
+func ration_report() -> String:
+	var water: int = w.ledger.count("water")
+	var food: int = w.ledger.count("food")
+	var missing_water := maxi(0,ConvoyState.SIZE-water)
+	var missing_food := maxi(0,ConvoyState.SIZE-food)
+	var report := "Gate's clear. " if w.game.story.has("raid_prologue") else "Count the crates with me. "
+	report += "Seven of us. We have %d water, %d food. " % [water,food]
+	if missing_water or missing_food:
+		report += "Before restock: need %d water and %d food for one full dawn. " % [missing_water,missing_food]
+		report += "Our locker still has a load." if ration_locker_ready() else "Let's check the store before we sleep."
+	else:
+		report += "That's at least one full dawn from what we hold. Keep the rest for the road."
+	return report
 
 
 # Only the actual signed deputy can act for the player's existing commission.
@@ -113,6 +158,20 @@ func advance(id: String) -> void:
 		"ask": queue = ["answer"]
 		"reason": queue = ["motive"]
 		"gate": queue = ["gate_report"]
+		"rations":
+			if not ration_report_due():
+				close()
+				return
+			queue = ["ration_report"]
+		"track_rations":
+			# Revalidate the actual original loot and room on explicit choice.
+			# No credit until the player reaches it and accepts the normal pickup.
+			var ready := ration_locker_ready()
+			close()
+			if ready:
+				w.game.convoy.tracked = "locker"
+				w.notice("Tracking   /   "+Posts.label("locker"))
+			return
 		"prepare":
 			queue = ["defense_ready" if "defense" in w.game.convoy.fixed else "defense_needed"]
 		"track_defense":
