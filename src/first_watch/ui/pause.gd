@@ -33,6 +33,9 @@ func open(game, message := "") -> void:
 		list.load = "Load checkpoint"
 	if not lost and game.convoy.day>1 and not game.yard.defense.active and not game.car.driving:
 		list.travel = "Travel desk"
+	# A keyboard has F for this. Driving has its own lights.
+	if Front.touch and not lost and not game.car.driving:
+		list.lamp = "Headlamp off" if lighting().headlamp_on else "Headlamp on"
 	list.settings = "Settings"
 	list.title = "Title screen"
 	list.quit = "Quit game"
@@ -44,7 +47,15 @@ func open(game, message := "") -> void:
 	show()
 
 
+func lighting():
+	return session.get_parent().lighting
+
+
 func _pick(id: String) -> void:
+	# A stale action may reach this handler after the menu's offer changed.
+	if id=="lamp" and (not visible or options.visible or not confirm.is_empty() or not Front.touch or not list.has("lamp")
+			or not is_instance_valid(session) or lost or session.hp<=0 or session.car.driving):
+		return
 	if confirm:
 		var choice := confirm
 		confirm = ""
@@ -63,6 +74,9 @@ func _pick(id: String) -> void:
 		confirm = id
 		reset("no")
 		feedback.emit("step")
+	elif id=="lamp":
+		lighting().toggle_headlamp()
+		picked.emit("resume")
 	elif id=="settings":
 		options.open(session)
 		feedback.emit("click")
@@ -122,7 +136,9 @@ func _compact_pause() -> void:
 	# The narrow physical landscape can have seven real signed Day2 choices.
 	# Keep all targets accessible, with a distinct status footer. Confirmations
 	# retain their existing two-button layout.
-	var normal_columns := 1 if size.x<560. else 2
+	# Last grown hit ends at y=90+54*(N-1)+49; reserve the 43px footer
+	# and 28px outer margins in the physical panel height.
+	var normal_columns := 1 if size.x<560. and 156.+list.size()*54.<=size.y else 2
 	var normal_rows := ceili(float(list.size())/normal_columns)
 	var normal_last_hit := r.position.y+90.+maxi(0,normal_rows-1)*54.+49.
 	var short_landscape := not confirm and size.x>=440. and size.x>size.y and normal_last_hit>r.end.y-43.
