@@ -3,15 +3,8 @@ extends RefCounted
 # Atlas XZ metres, well outside the authored cities and the Temple floor.
 # Each surveyed window includes the flat around the foot. The clearance
 # witness tests the whole window, including the outer interpolation ring.
-const WINDOWS := [
-	[Vector2(936,-11704),Vector2(128,192),5.2,31],
-	[Vector2(1040,-11296),Vector2(80,184),4.8,47],
-	[Vector2(912,-10648),Vector2(80,112),5.6,51],
-	[Vector2(320,-5744),Vector2(144,208),12.8,67],
-	[Vector2(304,-5264),Vector2(144,192),15.2,73],
-	[Vector2(608,-2744),Vector2(152,120),11.4,89],
-	[Vector2(448,-2440),Vector2(128,112),9.8,97],
-]
+const Survey = preload("res://world/regional_survey.gd")
+const WINDOWS := Survey.WINDOWS
 const ROUTES := ["i35","sh130","access","rail_south","rail_north","nw","chalk","se","sw"]
 
 
@@ -51,12 +44,13 @@ static func bake(profile, stops: Array, admitted: Array) -> Dictionary:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = row[3]
 		# Two staggered chains with overlapping feet and a lower foreland.
+		var turn := deg_to_rad(row[4])
 		for side in [-1,1]:
 			for i in range(-2,3):
-				var origin := center+Vector2(side*33+rng.randf_range(-12,12),i*56+side*14)
+				var origin := center+Vector2(side*33+rng.randf_range(-12,12),i*56+side*14).rotated(turn)
 				var high: float = row[2]*rng.randf_range(.72,1.) if side==1 else rng.randf_range(2,4)
 				var radii := Vector2(rng.randf_range(43,58),rng.randf_range(50,72))
-				var angle := rng.randf_range(-1.1,1.1)
+				var angle := rng.randf_range(-1.1,1.1)+turn
 				for x in range(-96,97,step):
 					for z in range(-96,97,step):
 						var p := origin.snapped(Vector2.ONE*step)+Vector2(x,z)
@@ -88,17 +82,35 @@ static func rise(p: Vector2, origin: Vector2, radii: Vector2, angle: float, high
 	return h
 
 
-# Generate masks from the same admitted windows as the lattice. Fade across
-# flat ground, never along a contour. Reuse the corridor's texture samples.
-static func surface(profile) -> String:
-	var code := "vec2 pasture = vec2(0.);\n"
+# One linear sample for every survey size. Fade to zero inside each
+# boundary. Never paint a neighbour by filtering a nonzero edge texel.
+const MINIMUM := Vector2(-2560,-14336)
+const SIZE := Vector2i(321,929)
+const TEXEL := 16
+
+
+static func mask(profile) -> Image:
+	var image := Image.create(SIZE.x,SIZE.y,false,Image.FORMAT_RGB8)
 	for row in profile.pastures:
-		var p: Vector2 = row[0]-Vector2(profile.depot.x,profile.depot.z)
-		var channel := "x" if row[2]<=6 else "y"
-		code += """
-		{
-			vec2 edge = vec2(%f,%f)-abs(pos-vec2(%f,%f));
-			pasture.%s = max(pasture.%s,smoothstep(0.,64.,min(edge.x,edge.y)));
-		}
-		""" % [row[1].x,row[1].y,p.x,p.y,channel,channel]
-	return code
+		var center: Vector2 = row[0]
+		var half: Vector2 = row[1]
+		var a := Vector2i(((center-half-MINIMUM)/TEXEL).ceil())
+		var b := Vector2i(((center+half-MINIMUM)/TEXEL).floor())
+		for y in range(a.y,b.y+1):
+			for x in range(a.x,b.x+1):
+				var diff := (MINIMUM+Vector2(x,y)*TEXEL-center).abs()
+				var edge := half-diff
+				var weight := smoothstep(8.,64.,minf(edge.x,edge.y))
+				weight *= 1.-smoothstep(.72,1.14,(diff/half).length())
+				var color := Color.BLACK
+				color[row[5]] = weight
+				image.set_pixel(x,y,color)
+	return image
+
+
+static func surface(profile) -> String:
+	var offset := Vector2(profile.depot.x,profile.depot.z)-MINIMUM
+	return """
+	vec2 pasture_uv = ((pos+vec2(%f,%f))/%f+.5)/vec2(%f,%f);
+	vec3 pasture = textureLod(pasture_map,pasture_uv,0.).rgb;
+	""" % [offset.x,offset.y,TEXEL,SIZE.x,SIZE.y]

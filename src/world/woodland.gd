@@ -21,6 +21,7 @@ var patches: Dictionary[Vector2i,Batch] = {}
 var blade: Mesh
 var landscape
 var relief
+var planted := false
 
 
 func build(site, parent: Node3D, cell: int, span: float) -> void:
@@ -28,6 +29,20 @@ func build(site, parent: Node3D, cell: int, span: float) -> void:
 	relief = site.zone.relief
 	rng.seed = 22370+cell
 	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Keep each rural stand independently culled. Some are kilometres
+	# apart in the same section. Never seed or extend the roadside batch.
+	for row in relief.pastures:
+		if floori(-row[0].y/span)!=cell:
+			continue
+		var woods = new()
+		woods.landscape = site
+		woods.relief = relief
+		woods.mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var group := Node3D.new()
+		group.name = "Pasture_%d_%d" % [row[0].x,row[0].y]
+		parent.add_child(group)
+		preload("res://world/regional_scrub.gd").scatter(woods,group,row)
+		woods.publish(group)
 	if cell>=26:
 		return
 	var prairie := smoothstep(12,21,cell)
@@ -61,17 +76,21 @@ func build(site, parent: Node3D, cell: int, span: float) -> void:
 			plant(p,rng.randf_range(.9,2.8),false)
 		else:
 			bunchgrass(p,offset,detail)
-	preload("res://world/regional_scrub.gd").scatter(self,parent,cell,span)
-	var wood := MeshInstance3D.new()
-	wood.name = "OakSavanna"
-	wood.mesh = mesh.commit()
+	publish(parent)
+
+
+func publish(parent: Node3D) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://world/scrub.gdshader")
 	if not coverage:
 		coverage = preload("res://world/brush_mask.gd").new().generate()
 	mat.set_shader_parameter("foliage",coverage)
-	wood.material_override = mat
-	parent.add_child(wood)
+	if planted:
+		var wood := MeshInstance3D.new()
+		wood.name = "OakSavanna"
+		wood.mesh = mesh.commit()
+		wood.material_override = mat
+		parent.add_child(wood)
 	rushes.publish(parent,"Reeds",mat)
 	var straw := mat.duplicate() as ShaderMaterial
 	straw.set_shader_parameter("blade_reach",REACH)
@@ -213,6 +232,7 @@ func clear_site(p: Vector3, radius: float) -> bool:
 func plant(p: Vector3, height: float, oak: bool) -> void:
 	if not clear_site(p,height*.95):
 		return
+	planted = true
 	landscape.planted += 1
 	p.y = relief.grade(p.x,p.z)
 	if not oak:

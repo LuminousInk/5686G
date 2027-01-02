@@ -74,6 +74,7 @@ func setup(profile) -> void:
 	var extension := """
 	uniform sampler2D city_grid : filter_linear_mipmap, repeat_disable;
 	uniform sampler2D survey : filter_linear, repeat_disable;
+	uniform sampler2D pasture_map : filter_linear, repeat_disable;
 	uniform sampler2D horizon_folds : filter_linear, repeat_disable;
 	float surveyed_height(vec2 world) {
 		vec2 grid = (world + vec2(%f,%f) + vec2(7168.,18432.)) / 32.;
@@ -126,6 +127,8 @@ func setup(profile) -> void:
 func _ready() -> void:
 	material.set_shader_param("survey",elevation)
 	material.set_shader_param("horizon_folds",ImageTexture.create_from_image(relief.horizon_offsets()))
+	var pasture := preload("res://world/regional_relief.gd").mask(relief)
+	material.set_shader_param("pasture_map",ImageTexture.create_from_image(pasture))
 	material.set_shader_param("city_grid",Survey.raster(relief.urban))
 	if Roads.city():
 		material.set_shader_param("road_city",Roads.city())

@@ -81,7 +81,8 @@ const GROUND := """
 	float flakes = clamp(.5+.73*(grit.b-.25)+.58*(clay.r-.28),0.,1.);
 	float grass_line = basin*.45+seams*.37+prairie*.13+.12*strata_mask;
 	__PASTURE__
-	grass_line += .075*pasture.x+.03*pasture.y;
+	float dry_grass = pasture.x+.78*pasture.y+.49*pasture.z;
+	grass_line += dry_grass*(.11+.06*seams);
 	float tuft = smoothstep(.39,.59,grass_line-slope*1.6+near_mask*(turf.g-.32)*.35);
 	vec3 clay_pan = mix(vec3(.105,.051,.034),vec3(.253,.137,.067),strata_mask);
 	clay_pan = mix(clay_pan,vec3(.083,.060,.042),.56*prairie*(1.-salt));
@@ -90,7 +91,8 @@ const GROUND := """
 	clay_pan *= mix(vec3(1.),(.50+grit.r*.46+clay.g*.72)*mix(vec3(1.),earth_detail,.54),near_mask);
 	grass_pan *= mix(vec3(1.),.32+turf*vec3(1.95,2.1,5.35),near_mask);
 	clay_pan = mix(clay_pan,clay_pan*vec3(.64,.76,.91),pasture.x);
-	grass_pan *= 1.+.11*max(pasture.x,pasture.y);
+	clay_pan *= mix(vec3(1.),vec3(.89,1.03,1.19),pasture.y+pasture.z);
+	grass_pan *= mix(vec3(1.),vec3(1.15,1.21,1.17),dry_grass);
 	vec3 soil = mix(clay_pan,grass_pan,tuft);
 
 	// Sedimentary beds of unequal thickness. Project the same Rock023
@@ -133,9 +135,9 @@ const GROUND := """
 	float fill = smoothstep(.012,.076,tx_hollow)*(1.-breakline);
 	chalk = max(chalk,bare)*(1.-.78*fill);
 	chalk = smoothstep(.09,.88,chalk+near_mask*(stone.g-.27)*.77);
-	chalk *= 1.-.84*pasture.x;
-	chalk = mix(chalk,smoothstep(.029,.109,slope)*smoothstep(.19,.62,seams),pasture.y);
-	shelf = mix(shelf,shelf*vec3(.99,1.08,1.23),pasture.y);
+	chalk *= 1.-.84*pasture.x-.64*pasture.z;
+	chalk = mix(chalk,smoothstep(.023,.087,slope)*smoothstep(.19,.62,seams),pasture.y);
+	shelf = mix(shelf,shelf*vec3(.92,1.13,1.35),pasture.y);
 	soil = mix(soil,shelf,chalk);
 
 	vec2 river = pos.y>__DIVIDE__ ? __SOUTH__ : __NORTH__;
