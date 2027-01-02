@@ -25,6 +25,7 @@ var alley_wall_frames:=0
 var alley_wall_checks:=0
 var alley_wall_fail:=""
 var exterior_clear_seen:=false
+var inside_origin_expected_failure:=false
 
 func sample_alley_wall_motion() -> void:
 	if not alley_wall_fail.is_empty():return
@@ -123,6 +124,7 @@ func prove_inside_origin_occlusion(arena) -> bool:
 		fixed_clear=fixed_clear or actual_clear
 		print("TEMPLE_TRIAGE_INSIDE_ORIGIN_SIGHT_ACTUAL controlled_origin=",origin," target=",endpoint," legacy_player=",legacy.get("collider")==game.player," strict_wall=",strict_hit.get("collider")==public_alley_right," actual_senses_clear=",actual_clear)
 	if not check(raw_visible,"actual old default ray incorrectly reveals the ordinary player from inside wall"):return false
+	inside_origin_expected_failure=fixed_clear
 	return check(not fixed_clear,"actual scoped live ghoul Senses rejects the same inside-origin wall ray")
 
 func finish_alley_wall_motion() -> bool:
@@ -569,6 +571,24 @@ func finish_triage() -> bool:
 	await frames(12)
 	return check(w.overlay.report=="Checkpoint loaded" and game.story.finished(TRIAGE) and game.story.has("alley_quiet") and not game.fixtures.here.has("medical_case") and not game.story.can(edge) and game.story.order.count(edge)==1,"ordinary reload cannot repeat case, encounter or reward")
 
+# Test-only exact stock shutdown cleanup, with the required negative exit
+# code preserved. beta/start.gd::shutdown ends in quit() (native success 0),
+# therefore do not invoke it and accidentally turn expected negative into PASS.
+func shutdown_expected_negative() -> void:
+	if physics_frame.is_connected(sample_alley_wall_motion):physics_frame.disconnect(sample_alley_wall_motion)
+	if not is_instance_valid(host) or host.closing:
+		quit(1);return
+	host.closing=true
+	host.set_process_input(false)
+	paused=true
+	for type in ["AudioStreamPlayer","AudioStreamPlayer3D","AudioStreamPlayer2D"]:
+		for source in host.find_children("*",type,true,false):
+			source.stop()
+			source.stream=null
+	await create_timer(.18,true,false,true).timeout
+	print("TEMPLE_TRIAGE_EXPECTED_NEGATIVE_STOCK_CLEANUP_COMPLETE exit=1")
+	quit(1)
+
 func run() -> void:
 	var scratch:=OS.get_environment("XDG_DATA_HOME").trim_suffix("/")
 	if outcome not in ["clinic","sell"] or path not in ["gate","clinic"] or not OS.has_feature("editor") or scratch.is_empty() or not ProjectSettings.globalize_path("user://").begins_with(scratch+"/") or FileAccess.file_exists(ConvoyState.SLOT) or OS.get_environment("LONESTAR_CONVOY_INTRO")!="0":
@@ -585,7 +605,12 @@ func run() -> void:
 	if not is_instance_valid(host.game) or not is_instance_valid(host.game.watch):quit(1);return
 	game=host.game;w=game.watch
 	if not await handover() or not await normal_dawn() or not public_fallback_town() or not await accept_triage() or not await actual_alley_fight() or not await actual_case() or not await finish_triage():
-		release_move();push_fire(false);quit(1);return
+		release_move();push_fire(false)
+		if alley_wall_fail=="actual living ghoul capsule intersects authored Town wall" or inside_origin_expected_failure:
+			await shutdown_expected_negative()
+		else:
+			quit(1)
+		return
 	if not check(not game.yard.defense.active and not game.story.has("raid_prologue"),"default-off opening Bell not activated by side triage"):quit(1);return
 	print("TEMPLE_TRIAGE_ORDINARY_NATIVE_RESULT outcome=",outcome," actors=",seen_ids.size()," accepted_shots=",shot_count," failures=0 scope=ordinary_walk_combat_case_choice_reload")
 	# The ordinary First Watch native suite uses the hosted game's actual
