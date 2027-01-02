@@ -158,18 +158,18 @@ void fragment() {
 	} else if (kind==12) {
 		// Ground that ran like wax and set: bottle glass, cloudy in bands, with a sick light far down in a few long cracks.
 		float band = texture(grime,vec2(uv.x*.23,uv.y*.045)).g;
-		float vein = smoothstep(.030,.0,abs(texture(grime,uv*.083+.2).r-.5))*smoothstep(.35,.62,broad.g);
-		colour = mix(paint*.55,paint*1.7+vec3(.012,.026,.012),band*band);
-		colour = mix(colour,vec3(.05,.055,.045),smoothstep(.55,.8,drift.r)*.6);
+		float vein = smoothstep(.013,.0,abs(texture(grime,uv*.083+.2).r-.5))*smoothstep(.50,.72,broad.g);
+		colour = mix(paint*.22,paint*.85+vec3(.008,.022,.014),band*band);
+		colour = mix(colour,vec3(.05,.055,.045),smoothstep(.62,.85,drift.r)*.35);
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
-		EMISSION = pow(vec3(.16,.62,.10)*vein*.55,vec3(1./2.2));
+		EMISSION = pow(vec3(.16,.62,.10)*vein*.22,vec3(1./2.2));
 #else
-		EMISSION = vec3(.16,.62,.10)*vein*.8;
+		EMISSION = vec3(.16,.62,.10)*vein*.35;
 #endif
 		bump = vec2(texture(grime,uv*.31+.02).r-texture(grime,uv*.31).r,texture(grime,uv*.31+.05).g-.5)*.5;
-		rough = .14+.34*drift.g;
-		gloss = .7;
-		silt = .55;
+		rough = .07+.22*drift.g*drift.g;
+		gloss = .9;
+		silt = .10;
 	} else {
 		vec4 s = texture(stone,uv/stone_metres);
 		vec4 sn = texture(stone_n,uv/stone_metres);

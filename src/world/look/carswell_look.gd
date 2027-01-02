@@ -37,6 +37,7 @@ func shelter() -> Array:
 func hold() -> Node3D:
 	var works := preload("res://world/look/carswell_works.gd").new()
 	works.build(relief,maps,kit,also)
+	works.runway(relief,maps)
 	mounted.add_child(works)
 	works.global_transform = Transform3D(Basis.IDENTITY,works.origin)
 	for slot: Node in mounted.get_children():

@@ -56,3 +56,78 @@ func lay(id: String, rows: Array[Transform3D], mesh: Mesh) -> void:
 			if node is MeshInstance3D and node.mesh==mesh:
 				node.visibility_range_end = 320.
 				node.lod_bias = .6 if phone else 1.
+
+
+# The runway itself: concrete bays five metres square with open joints, some sunk or tipped, and none left whole at the rim.
+func runway(relief: Callable, maps: Dictionary) -> void:
+	const BAY := 5.
+	const SIDES := 3	# quads along each bay, so it follows the ground
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 1942
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for row in 15:
+		for col in 6:
+			var mid := Vector2(-12.5+col*BAY,47.5-row*BAY)
+			# Nearer the rim more bays are gone, and what is left is black.
+			var near := smoothstep(4.,-24.,mid.y)
+			var luck := dice.randf()
+			var tip := Vector2(dice.randf_range(-1.,1.),dice.randf_range(-1.,1.))*(.010+.030*near)
+			var drop := dice.randf_range(-.030,.0)
+			var tone := Color(.70,.68,.62).lerp(Color(.58,.56,.51),dice.randf()).lerp(Color(.17,.17,.14),near*.85)
+			if luck<.05+.55*near:
+				continue
+			var half := BAY*.5-.035
+			var top := func(u: float, v: float) -> Vector3:
+				var p := mid+Vector2(u,v)
+				return Vector3(p.x,relief.call(origin.x+p.x,origin.z+p.y)+.075+drop+tip.x*u+tip.y*v,p.y)
+			var quad := func(a: Vector3, b: Vector3, c: Vector3, d: Vector3, shade: Color) -> void:
+				shade.a = 7./15.
+				var n := (b-a).cross(c-a).normalized()
+				for v: Vector3 in [a,c,b,a,d,c]:
+					st.set_color(shade)
+					st.set_normal(n)
+					st.set_uv(Vector2(v.x,v.z) if absf(n.y)>.5 else Vector2(v.x+v.z,v.y))
+					st.add_vertex(v)
+			for i in SIDES:
+				for k in SIDES:
+					var u0 := lerpf(-half,half,float(i)/SIDES)
+					var u1 := lerpf(-half,half,float(i+1)/SIDES)
+					var v0 := lerpf(-half,half,float(k)/SIDES)
+					var v1 := lerpf(-half,half,float(k+1)/SIDES)
+					quad.call(top.call(u0,v1),top.call(u1,v1),top.call(u1,v0),top.call(u0,v0),tone)
+			var corners := [top.call(-half,-half),top.call(half,-half),top.call(half,half),top.call(-half,half)]
+			for i in 4:
+				var a: Vector3 = corners[i]
+				var b: Vector3 = corners[(i+1)%4]
+				quad.call(a,b,b+Vector3.DOWN*.22,a+Vector3.DOWN*.22,tone.darkened(.5))
+			# Paint: a broken centre line, a line down each side, and the keys at the south end.
+			var strokes := []
+			if col in [2,3] and row%3!=2:
+				strokes.append([-half if col==3 else half-.42,-half,-half+.42 if col==3 else half,half])
+			if col in [0,5]:
+				strokes.append([-half+.5 if col==0 else half-1.1,-half,-half+1.1 if col==0 else half-.5,half])
+			if row<2:
+				for s in 2:
+					strokes.append([-1.9+s*2.3,-half,-.5+s*2.3,half])
+			var white := Color(.97,.94,.86).lerp(tone,.15+.6*near)
+			for s: Array in strokes:
+				for k in SIDES:
+					var v0 := lerpf(s[1],s[3],float(k)/SIDES)
+					var v1 := lerpf(s[1],s[3],float(k+1)/SIDES)
+					var lift := Vector3.UP*.014
+					quad.call(top.call(s[0],v1)+lift,top.call(s[2],v1)+lift,top.call(s[2],v0)+lift,top.call(s[0],v0)+lift,white)
+	st.index()
+	st.generate_tangents()
+	var node := MeshInstance3D.new()
+	node.name = "Runway"
+	node.mesh = st.commit()
+	var concrete: ShaderMaterial = scrap.duplicate()
+	concrete.set_shader_parameter("stone",maps.asphalt_a)
+	concrete.set_shader_parameter("stone_n",maps.asphalt_n)
+	concrete.set_shader_parameter("stone_metres",4.)
+	concrete.set_shader_parameter("streaks",0.)
+	node.material_override = concrete
+	node.visibility_range_end = 320.
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
