@@ -20,6 +20,7 @@ var places := {}
 var read := {}
 # Ephemeral Mabel response result; never persisted or used as a quest flag.
 var _mabel_purchase_ok := false
+var _mabel_water_ok := false
 
 
 # Dialogue vocabulary. Short names, because writers type them.
@@ -109,6 +110,25 @@ func buy_mabel_food() -> void:
 
 func mabel_purchase_succeeded() -> bool:
 	return _mabel_purchase_ok
+
+
+# Mabel's promised cup is one small, real, once-per-campaign act of
+# hospitality. The read-only offer and the commit both respect bag capacity.
+func can_claim_mabel_water() -> bool:
+	return not has("mabel_water_once") and game.bag.accepts({"water":1})
+
+
+func claim_mabel_water() -> void:
+	_mabel_water_ok = can_claim_mabel_water() and game.bag.exchange({"water":1})
+	if _mabel_water_ok:
+		mark("mabel_water_once")
+		game.notify("+1 Water")
+	else:
+		game.notify("No water taken")
+
+
+func mabel_water_succeeded() -> bool:
+	return _mabel_water_ok
 
 
 # Dialogue and notices refer to the same controls that are actually visible.
