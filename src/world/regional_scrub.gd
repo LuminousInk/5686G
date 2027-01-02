@@ -45,6 +45,22 @@ static func scatter(woods, parent: Node3D, row: Array) -> void:
 				trees.append([p,dice.randf_range(3.2,5.8),6+dice.randi()%2,dice.randf()])
 			else:
 				shrubs.append(Transform3D(Basis(Vector3.UP,dice.randf()*TAU),p))
+	# Broad, broken sweeps of cured grass between the taller stands.
+	# Keep this draw stream independent of the pear and scrub layouts.
+	var straw := RandomNumberGenerator.new()
+	straw.seed = row[3]+610
+	woods.rng.seed = row[3]+620
+	for z in range(-115,116,10):
+		for x in range(-95,96,10):
+			var q := center+Vector2(x+straw.randf_range(-5,5),z+straw.randf_range(-5,5))
+			if not area.has_point(q):
+				continue
+			var patch := cover.get_noise_2dv(q+Vector2(66,24))
+			if patch<(-.19 if prairie else .04) or gradient(terrain,q).length()>.29:
+				continue
+			var p := Vector3(q.x,0,q.y)
+			if woods.clear_site(p,6):
+				woods.bunchgrass(p,60,straw)
 	if pears.is_empty() and shrubs.is_empty() and trees.is_empty():
 		return
 	var wild := YardWilds.new()

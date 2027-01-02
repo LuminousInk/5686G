@@ -147,7 +147,14 @@ const GROUND := """
 	vec3 silt = mix(vec3(.058,.038,.024),vec3(.268,.177,.094),smoothstep(.22,.76,seams));
 	silt *= mix(1.,.52+flakes*.66+clay.g*.32,near_mask);
 	float sediment = max(drainage*.64*(1.-breakline),fill*(.38+.43*flakes));
+	// The dry stems remain visible above the finer soil in shallow draws.
+	// Break the swath with the two scales of the existing ground map.
+	float stems = dry_grass*tuft*(1.-chalk)*smoothstep(.16,.64,seams+.16*basin);
+	sediment *= 1.-.64*stems;
 	soil = mix(soil,silt,sediment);
+	vec3 hay = mix(vec3(.24,.184,.073),vec3(.41,.33,.17),strata_mask);
+	hay *= mix(1.,.48+1.34*turf.g+.65*straw.r,near_mask);
+	soil = mix(soil,hay,.62*stems);
 	float gravel = smoothstep(.55,.76,flakes+.28*(stone.r-.27))*near_mask;
 	soil = mix(soil,mix(silt*(.63+salt*.58),shelf,gravel*.65),wash);
 

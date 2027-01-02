@@ -30,40 +30,62 @@ static func clear_window(box: Rect2, plan: Dictionary, stops: Array) -> bool:
 static func bake(profile, stops: Array, admitted: Array) -> Dictionary:
 	var offsets := {}
 	admitted.clear()
-	var step: int = profile.STEP
 	for row in WINDOWS:
 		var center: Vector2 = row[0]
 		var extent: Vector2 = row[1]
 		if not clear_window(Rect2(center-extent,extent*2),profile.routes,stops):
 			continue
 		admitted.append(row)
-		var noise := FastNoiseLite.new()
-		noise.seed = row[3]
-		noise.frequency = .009
-		noise.fractal_octaves = 2
-		var rng := RandomNumberGenerator.new()
-		rng.seed = row[3]
-		# Two staggered chains with overlapping feet and a lower foreland.
-		var turn := deg_to_rad(row[4])
-		for side in [-1,1]:
-			for i in range(-2,3):
-				var origin := center+Vector2(side*33+rng.randf_range(-12,12),i*56+side*14).rotated(turn)
-				var high: float = row[2]*rng.randf_range(.72,1.) if side==1 else rng.randf_range(2,4)
-				var radii := Vector2(rng.randf_range(43,58),rng.randf_range(50,72))
-				var angle := rng.randf_range(-1.1,1.1)+turn
-				for x in range(-96,97,step):
-					for z in range(-96,97,step):
-						var p := origin.snapped(Vector2.ONE*step)+Vector2(x,z)
-						var edge := extent-(p-center).abs()
-						if minf(edge.x,edge.y)<=0:
-							continue
-						var h := rise(p,origin,radii,angle,high,noise)*smoothstep(0,36,minf(edge.x,edge.y))
-						if h<=0:
-							continue
-						var old: float = offsets.get(Vector2i(p),0.)
-						offsets[Vector2i(p)] = maxf(old,h)+.22*minf(old,h)
-	preload("res://world/regional_grade.gd").fit(profile,offsets)
+	if admitted.is_empty():
+		return offsets
+	# Each window owns its own temporary field data. Share read-only
+	# survey inputs as in travel_tiles, then publish in survey order.
+	var parts := []
+	parts.resize(admitted.size())
+	if OS.get_processor_count()>1:
+		var job := WorkerThreadPool.add_group_task(build_window.bind(profile,admitted,parts),parts.size(),4)
+		WorkerThreadPool.wait_for_group_task_completion(job)
+	else:
+		for i in parts.size():
+			build_window(i,profile,admitted,parts)
+	for part in parts:
+		offsets.merge(part)
 	return offsets
+
+
+static func build_window(index: int, profile, rows: Array, parts: Array) -> void:
+	var row: Array = rows[index]
+	var center: Vector2 = row[0]
+	var extent: Vector2 = row[1]
+	var step: int = profile.STEP
+	var offsets := {}
+	var noise := FastNoiseLite.new()
+	noise.seed = row[3]
+	noise.frequency = .009
+	noise.fractal_octaves = 2
+	var rng := RandomNumberGenerator.new()
+	rng.seed = row[3]
+	# Two staggered chains with overlapping feet and a lower foreland.
+	var turn := deg_to_rad(row[4])
+	for side in [-1,1]:
+		for i in range(-2,3):
+			var origin := center+Vector2(side*33+rng.randf_range(-12,12),i*56+side*14).rotated(turn)
+			var high: float = row[2]*rng.randf_range(.72,1.) if side==1 else rng.randf_range(2,4)
+			var radii := Vector2(rng.randf_range(43,58),rng.randf_range(50,72))
+			var angle := rng.randf_range(-1.1,1.1)+turn
+			for x in range(-96,97,step):
+				for z in range(-96,97,step):
+					var p := origin.snapped(Vector2.ONE*step)+Vector2(x,z)
+					var edge := extent-(p-center).abs()
+					if minf(edge.x,edge.y)<=0:
+						continue
+					var h := rise(p,origin,radii,angle,high,noise)*smoothstep(0,36,minf(edge.x,edge.y))
+					if h<=0:
+						continue
+					var old: float = offsets.get(Vector2i(p),0.)
+					offsets[Vector2i(p)] = maxf(old,h)+.22*minf(old,h)
+	preload("res://world/regional_grade.gd").fit(profile,offsets)
+	parts[index] = offsets
 
 
 static func rise(p: Vector2, origin: Vector2, radii: Vector2, angle: float, high: float, noise: FastNoiseLite) -> float:
