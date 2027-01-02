@@ -270,12 +270,28 @@ func _compact_title() -> void:
 		ink(Rect2(poster.position+Vector2(8,poster_h*.75),Vector2(width-16,poster_h*.22)),"TEMPLE  /  TEXAS  /  2254",TYPE,16,gold,1,true)
 	var line_y := poster.end.y+8.
 	if loading:
-		var area := Rect2(margin,line_y,width,maxf(96.,footer_y-line_y-8.))
+		# The title footer is hidden during loading. Use that real screen space
+		# for the current world stage, exact ready counts and the existing Cancel.
+		var area := Rect2(margin,line_y,width,maxf(96.,size.y-margin-line_y))
 		glass(area,10)
-		ink(Rect2(area.position+Vector2(12,12),Vector2(area.size.x-24,32)),"RETURNING" if loading.cancelled else "TUNING IN",CRT,24,lime,1)
-		var stage: String = loading.stage if loading.stage else "Opening the yard"
-		paragraph(Rect2(area.position+Vector2(12,48),Vector2(area.size.x-24,maxf(34.,area.size.y-110.))),stage,BODY,20,BONE)
-		if not loading.cancelled and not loading.returning:
+		var returning: bool = loading.cancelled or loading.returning
+		var ready_count: Vector2i = loading.sector_count + loading.block_count
+		var counted: bool = ready_count.y>0 and not loading.planning
+		var readout := "%d/%d READY" % [ready_count.x,ready_count.y] if counted else ""
+		var count_w := minf(area.size.x*.41,178.) if counted else 0.
+		ink(Rect2(area.position+Vector2(12,10),Vector2(area.size.x-24-count_w,32)),"RETURNING" if returning else "TUNING IN",CRT,24,lime)
+		if counted:
+			ink(Rect2(area.end.x-12-count_w,area.position.y+10,count_w,32),readout,TYPE,16,lime,2,true)
+		var stage_y := 44.
+		if counted and area.size.y>=138.:
+			var track := Rect2(area.position+Vector2(12,44),Vector2(area.size.x-24,5))
+			draw_rect(track,Color(lime,.19))
+			draw_rect(Rect2(track.position,Vector2(track.size.x*clampf(float(ready_count.x)/ready_count.y,0.,1.),track.size.y)),lime)
+			stage_y = 54.
+		var bottom_reserve := 66. if not returning else 12.
+		var stage: String = loading.stage if loading.stage else ("Restoring last safe location" if returning else "Opening the yard")
+		paragraph(Rect2(area.position+Vector2(12,stage_y),Vector2(area.size.x-24,maxf(18.,area.size.y-stage_y-bottom_reserve))),stage,BODY,20,BONE)
+		if not returning:
 			button("cancel_loading",Rect2(area.position.x+12,area.end.y-58,area.size.x-24,48),"Cancel")
 		return
 	var heading := "Brazos Boneyard" if not status else status

@@ -75,7 +75,10 @@ const GROUND := """
 	vec3 turf = texture(_texture_array_albedo,vec3(bent*.112,1.)).rgb;
 	vec3 straw = texture(_texture_array_albedo,vec3(tx_turn(bent)*.193,1.)).rgb;
 	turf = mix(turf,straw,smoothstep(.30,.69,seams+.18*(clay.r-.28)));
-	vec2 earth_uv = bent*.157;
+	// Use the existing photographed soil at a tighter, world-fixed scale:
+	// one repeat spans ~3.1 m instead of ~6.4 m. Keep albedo and normal
+	// registered, and the broad nonperiodic wash/clay breakup unchanged.
+	vec2 earth_uv = bent*.318;
 	vec3 earth = texture(_texture_array_albedo,vec3(earth_uv,0.)).rgb;
 	vec2 earth_n = texture(_texture_array_normal,vec3(earth_uv,0.)).rg*2.-1.;
 	float flakes = clamp(.5+.73*(grit.b-.25)+.58*(clay.r-.28),0.,1.);

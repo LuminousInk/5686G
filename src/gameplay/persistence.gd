@@ -2,6 +2,7 @@ extends RefCounted
 
 var game
 var deltas := SaveManager.new()
+const WatchPrefs := preload("res://first_watch/ui/preferences.gd")
 const OLD_SLOT := "user://roundhouse.v1.json"
 const TEMPLE_SLOT := "user://temple.v1.json"
 const RELIEF_SLOT := "user://relief.v1.json"
@@ -235,6 +236,19 @@ func apply_delta(sector: String, part: Node3D) -> void:
 		part.queue_free()
 
 
+# Exact existing roadside placement records, not invented quest stages.
+# Only the original non-dropped prop can receive its named salvage receipt.
+func roadside_salvage_name(part: Node, sector: String, key: String, resource: String) -> String:
+	var asset: String = part.get_meta("asset_tag","")
+	if sector=="trinity_wash" and key=="trinity_wash_transponder" and asset=="salvage.circuitry" and resource=="circuitry":
+		return "Trinity Wash transponder"
+	if sector=="tin_wing" and key=="tin_wing_siphon_kit" and asset=="salvage.metal_scrap" and resource=="metal_scrap":
+		return "Tin Wing pump tools"
+	if sector=="tin_wing" and key=="tin_wing_rim" and asset=="salvage.rubber" and resource=="rubber":
+		return "Tin Wing spare tire"
+	return ""
+
+
 func salvage(part: Node) -> bool:
 	if not part or part.is_queued_for_deletion() or not part.has_meta("resource_id"):
 		return false
@@ -244,19 +258,45 @@ func salvage(part: Node) -> bool:
 		return false
 	var sector: String = part.get_meta("sector_id")
 	var key: String = part.get_meta("instance_id")
+	var roadside := ""
 	if part.has_meta("dropped"):
 		deltas.forget(sector,key)
 	else:
 		deltas.record(sector,key,{"kind":"looted"})
+		roadside=roadside_salvage_name(part,sector,key,resource)
+		# One optional original pickup when real original Eden or named
+		# roadside salvage is accepted, never a refusal, drop or load/replay.
+		if (sector=="eden" or not roadside.is_empty()) and part is Node3D and is_instance_valid(game.score) and game.score.able("pickup"):
+			var watch_active: bool = is_instance_valid(game.watch) and game.convoy.active()
+			if not watch_active or WatchPrefs.options.cues:
+				var touch_gain := -6.0 if watch_active and WatchPrefs.options.cues==1 else 0.0
+				game.score.bank.at("pickup",part.global_position,touch_gain)
 	part.queue_free()
-	game.notify("Salvaged · +1 "+resource.replace("_"," ").capitalize())
+	var receipt := roadside+" salvaged" if not roadside.is_empty() else "Salvaged"
+	game.notify(receipt+" · +1 "+resource.replace("_"," ").capitalize())
 	return true
 
 
 func open_door(part: Node) -> bool:
-	if not part or part.get_meta("asset_tag","") not in ["landmark.vault25_door","landmark.corporate_vault"]:
+	if not part or part.is_queued_for_deletion() or part.get_meta("asset_tag","") not in ["landmark.vault25_door","landmark.corporate_vault"]:
 		return false
-	deltas.record(part.get_meta("sector_id"),part.get_meta("instance_id"),{"kind":"opened"})
+	var sector: String = part.get_meta("sector_id")
+	var key: String = part.get_meta("instance_id")
+	var is_vault25: bool = sector=="eden" and key=="eden_vault25_door_12" and part.get_meta("asset_tag")=="landmark.vault25_door"
+	if is_vault25 and deltas.sectors.get(sector,{}).get(key,{}).get("kind")=="opened":
+		return false
+	deltas.record(sector,key,{"kind":"opened"})
+	if is_vault25:
+		# The accepted door really disappears and its opened delta persists.
+		# Use the exact existing metal contact, not invented pressure/voice.
+		if part is Node3D and is_instance_valid(game.score) and game.score.able("impact.metal"):
+			var point: Vector3 = part.global_position
+			for hit: CollisionShape3D in part.find_children("*","CollisionShape3D",false,false):
+				if not hit.disabled and hit.shape:
+					point = hit.global_position
+					break
+			game.score.bank.at("impact.metal",point,-2.0,.92)
+		game.notify("Vault 25 opened · Access recorded")
 	part.queue_free()
 	return true
 
