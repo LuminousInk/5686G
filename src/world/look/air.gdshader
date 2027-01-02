@@ -17,6 +17,16 @@ uniform float turn = 1.;
 uniform float stars = 0.;
 uniform float spin = 0.;	// in the morning the same clouds come from the other side, with the sun
 uniform float was_spin = 0.;
+uniform vec3 blaze = vec3(0.);	// the evening's fire, along the horizon on the sun's side
+uniform vec3 was_blaze = vec3(0.);
+
+vec3 evening(vec3 way, vec3 to) {
+	float side = .5+.5*dot(normalize(way.xz+vec2(1e-4)),normalize(to.xz+vec2(1e-4)));
+	float up = max(way.y,0.);
+	vec3 fire = mix(was_blaze,blaze,turn);
+	// Yellow at the edge of the land, and redder as it climbs.
+	return (fire*exp(-up*9.)+fire*vec3(.55,.20,.16)*exp(-up*3.2))*(.16+side*side*side);
+}
 
 // A few thousand of them, where the cloud lets them through.
 vec3 starlight(vec3 way) {
@@ -53,6 +63,7 @@ void sky() {
 	vec3 soil = ground*.5;
 	vec3 far = look(normalize(vec3(EYEDIR.x,.012,EYEDIR.z)),2.);
 	c = mix(c,mix(far*below,soil*.55,smoothstep(0.,-.22,EYEDIR.y)),smoothstep(.004,-.012,EYEDIR.y));
+	c += evening(EYEDIR,LIGHT0_DIRECTION)*smoothstep(-.10,0.,EYEDIR.y);
 	if (stars>0. && !AT_CUBEMAP_PASS) c += starlight(EYEDIR)*stars*.35;
 	if (!AT_CUBEMAP_PASS && LIGHT0_ENABLED) {
 		float edge = acos(clamp(dot(EYEDIR,LIGHT0_DIRECTION),-1.,1.));

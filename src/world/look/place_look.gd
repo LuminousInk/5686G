@@ -76,9 +76,9 @@ var inside := false
 var bright := false	# its own sky is up
 var shown := []	# its sun or its moon as it is this moment: colour, strength, where it stands
 # The story's other hours. Each is the place's own sky with the light come round: what the sun's colour and strength, the
-# air and the glow along the horizon are multiplied by or given, for phones and for desktop.
+# air and the glow along the horizon (blaze: on the sun's side) are multiplied by or given, for phones and for desktop.
 const HOURS := {
-	"dusk":{"sun":[Color(1.,.70,.46),Color(1.,.62,.36)],"power":[.62,.60],"air":[Vector3(.34,.25,.24),Vector3(.42,.31,.30)],"glow":[Vector3(.085,.030,.006),Vector3(.130,.046,.010)],"under":.7},
+	"dusk":{"disc":Vector3(.085,.036,.012),"sun":[Color(1.,.70,.46),Color(1.,.62,.36)],"power":[.74,.72],"air":[Vector3(.27,.26,.33),Vector3(.33,.32,.41)],"glow":[Vector3(.020,.008,.004),Vector3(.030,.012,.006)],"under":.7,"blaze":[Vector3(.62,.27,.07),Vector3(.80,.34,.08)]},
 	"moon":{"air":[Vector3(.040,.053,.086),Vector3(.092,.122,.190)],"glow":[Vector3.ZERO,Vector3.ZERO],"under":.35},
 	"dawn":{"sun":[Color(1.,.96,.90),Color(1.,.94,.86)],"power":[.95,.95],"air":[],"glow":[Vector3(.040,.020,.008),Vector3(.050,.025,.010)],"under":1.}}
 const MOONLIGHT := Color(.66,.77,1.)
@@ -725,6 +725,7 @@ func from_before() -> void:
 	air.set_shader_parameter("was_cast",was.cast)
 	air.set_shader_parameter("was_under",was.under)
 	air.set_shader_parameter("was_spin",was.spin)
+	air.set_shader_parameter("was_blaze",was.blaze)
 	ease_in()
 
 
@@ -758,7 +759,7 @@ func ease_in() -> void:
 func remember() -> Dictionary:
 	var e: Environment = world.daylight.environment
 	var light: DirectionalLight3D = world.daylight.sun
-	return {"time":Time.get_ticks_msec(),"sky":maps[sky_map],"cast":air.get_shader_parameter("cast"),"under":air.get_shader_parameter("under"),"spin":air.get_shader_parameter("spin"),"sun":[light.light_color,light.light_energy,light.global_basis.get_rotation_quaternion()],
+	return {"time":Time.get_ticks_msec(),"sky":maps[sky_map],"cast":air.get_shader_parameter("cast"),"under":air.get_shader_parameter("under"),"spin":air.get_shader_parameter("spin"),"blaze":air.get_shader_parameter("blaze"),"sun":[light.light_color,light.light_energy,light.global_basis.get_rotation_quaternion()],
 		"air":{"fog_light_color":e.fog_light_color,"fog_density":e.fog_density,"fog_light_energy":e.fog_light_energy,"tonemap_exposure":e.tonemap_exposure,"adjustment_saturation":e.adjustment_saturation}}
 
 
@@ -840,11 +841,12 @@ func picture(from: Environment) -> Environment:
 	var now: Dictionary = HOURS.get(by,{})
 	var set_by := 0 if phone else 1
 	var tint: Vector3 = now.air[set_by] if now and now.air else Vector3.ONE
-	air.set_shader_parameter("sun_colour",sun if by!="moon" else Vector3(.018,.020,.022))
+	air.set_shader_parameter("sun_colour",sun*now.get("disc",Vector3.ONE) if by!="moon" else Vector3(.018,.020,.022))
 	air.set_shader_parameter("stars",1. if by=="moon" else 0.)
 	air.set_shader_parameter("phone_power",phone_power)
 	air.set_shader_parameter("cast",cast*tint)
 	air.set_shader_parameter("under",under*now.under+now.glow[set_by] if now else under)
+	air.set_shader_parameter("blaze",now.blaze[set_by] if now.has("blaze") else Vector3.ZERO)
 	air.set_shader_parameter("spin",.5 if by=="dawn" else 0.)
 	var dome := Sky.new()
 	dome.sky_material = air
