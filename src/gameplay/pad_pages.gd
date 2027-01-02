@@ -241,7 +241,12 @@ static func settings(game, cursor: int) -> Dictionary:
 	for option in GameSettings.ROWS:
 		rows.append(row(option[1],"< %s >" % game.pad.setting_text(option[0])))
 	var pick: Array = GameSettings.ROWS[cursor]
-	return {"rows":rows,"keys":[["Right","More"],["Left","Less"]],"detail":{"title":pick[1],"stats":[[pick[2],game.pad.setting_text(pick[0]),1]],"text":HELP[pick[0]]}}
+	var detail := {"title":pick[1],"stats":[[pick[2],game.pad.setting_text(pick[0]),1]],"text":HELP[pick[0]]}
+	# Both the original wrist tube and its compact flat fallback render
+	# this live lead. A powered receiver is not proof of a broadcast.
+	if pick[0] in ["radio_receiver","radio"]:
+		detail.lead = receiver_status(game)
+	return {"rows":rows,"keys":[["Right","More"],["Left","Less"]],"detail":detail}
 
 
 static func shop(game) -> Dictionary:
