@@ -115,7 +115,7 @@ func mabel_purchase_succeeded() -> bool:
 # Mabel's promised cup is one small, real, once-per-campaign act of
 # hospitality. The read-only offer and the commit both respect bag capacity.
 func can_claim_mabel_water() -> bool:
-	return not has("mabel_water_once") and game.bag.accepts({"water":1})
+	return marks.size()<400 and not has("mabel_water_once") and game.bag.accepts({"water":1})
 
 
 func claim_mabel_water() -> void:
