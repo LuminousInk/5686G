@@ -26,10 +26,24 @@ func rows(list: Array, middle: Vector3, wide: float) -> Array:
 	return out
 
 
-func fight(id: String, list: Array, middle: Vector3, wide: float, won: Callable) -> void:
+# Only this authored alley uses explicit exterior starting positions.
+# Town lot_3 ends at x126.15 and lot_11 starts x128.85; the
+# surveyed alley path is x127.5. Keep the exact four enemy kinds,
+# original arena center/radius and triggering/clearing conditions.
+func alley_rows() -> Array:
+	return [
+		{"enemy":"ghoul","kind":"ghoul","at":Vector3(127.7,0,95.5)},
+		{"enemy":"ghoul","kind":"ghoul","at":Vector3(127.25,0,97.8)},
+		{"enemy":"ghoul","kind":"ghoul","at":Vector3(127.65,0,100.1)},
+		{"enemy":"ghoul_hardened","kind":"ghoul_hardened","at":Vector3(127.45,0,102.7)}
+	]
+
+
+func fight(id: String, list: Array, middle: Vector3, wide: float, won: Callable, authored: Array = []) -> void:
 	if live.has(id):
 		return
-	var arena = Skirmish.begin(game,rows(list,middle,wide*.6),middle,wide)
+	var spawn_rows: Array = rows(list,middle,wide*.6) if authored.is_empty() else authored
+	var arena = Skirmish.begin(game,spawn_rows,middle,wide)
 	live[id] = arena
 	arena.cleared.connect(func():
 		live.erase(id)
@@ -48,7 +62,8 @@ func _physics_process(_delta: float) -> void:
 	if story.at("side_house_special","locker") and not story.has("locker_cleared") and near(Vector3(127,0,36),26):
 		fight("locker",["skitter","skitter","skitter","skitter","skitter"],Vector3(127,0,37),9,func(): story.hear("locker_cleared"))
 	if story.at("side_triage","fetch") and not story.has("alley_quiet") and near(Vector3(135,0,103),24):
-		fight("alley",["ghoul","ghoul","ghoul","ghoul_hardened"],Vector3(135,0,100),9,func(): story.mark("alley_quiet"))
+		var won := func(): story.mark("alley_quiet")
+		fight("alley",["ghoul","ghoul","ghoul","ghoul_hardened"],Vector3(135,0,100),9,won,alley_rows())
 	if story.at("act1_ranch_scout","road") or story.at("act1_ranch_scout","camp"):
 		north(story)
 	# The car park behind Shed 9 and the works road have been left to the roaches.
