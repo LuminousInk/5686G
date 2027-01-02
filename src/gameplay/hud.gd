@@ -115,11 +115,6 @@ func update_info(game, turn := -1) -> void:
 		news = game.front.hint()
 	var notice_at := Vector2(edge,(24 if compact else 40)*unit)
 	var notice_wide := minf(420*unit,size.x-edge*2)
-	var short_notice := walk_notice_rect(game,size,news,points)
-	if short_notice.has_area():
-		notice_at = short_notice.position
-		notice_wide = short_notice.size.x
-	put("notice",news,notice_at,notice_wide,points)
 	var seen = null if not clear or building else game.car.guns.mark if driving else target
 	if not is_instance_valid(seen):
 		seen = null
@@ -138,7 +133,26 @@ func update_info(game, turn := -1) -> void:
 		labels.status.add_theme_color_override("font_color",ink)
 	# Aimed, the weapon covers the lower middle, so the target reads from the top.
 	art.foe_top = 14*unit if game.armory.view.aim>.5 and game.armory.sighted() else y
-	put("status",alert,Vector2(size.x*.5-150*unit,art.foe_top+40*unit if low else ((30.0 if news.is_empty() else 70.0) if compact else 40*unit)),300*unit,points,HORIZONTAL_ALIGNMENT_CENTER)
+	var status_y: float = art.foe_top+40*unit if low else ((30.0 if news.is_empty() else 70.0) if compact else 40*unit)
+	var short_notice := walk_notice_rect(game,size,news,points)
+	if short_notice.has_area():
+		notice_at = short_notice.position
+		notice_wide = short_notice.size.x
+	elif not compact:
+		# A tablet or an unfolded phone is narrow for its height, so its top
+		# buttons reach into the notice and the line in the middle.
+		var buttons := top_buttons(game,size)
+		if buttons.has_area():
+			notice_wide = minf(notice_wide,buttons.position.x-10*unit-edge)
+		if alert and status_y<size.y*.5:
+			var half := HudArt.font().get_string_size(alert,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x*.5+10*unit
+			notice_wide = minf(notice_wide,size.x*.5-half-edge)
+			if size.x*.5+half>buttons.position.x and status_y<buttons.end.y:
+				status_y = buttons.end.y+8*unit
+				if low:
+					art.foe_top = status_y-40*unit
+	put("notice",news,notice_at,maxf(notice_wide,120*unit),points)
+	put("status",alert,Vector2(size.x*.5-150*unit,status_y),300*unit,points,HORIZONTAL_ALIGNMENT_CENTER)
 	if compact:
 		art.foe = -1.0
 	var line: String = game.yard.hint if building else action
@@ -174,6 +188,23 @@ func update_info(game, turn := -1) -> void:
 	if now!=drawn:
 		drawn = now
 		art.queue_redraw()
+
+
+# What the buttons along the top edge cover, their full touch targets included.
+func top_buttons(game, size: Vector2) -> Rect2:
+	var row := Rect2()
+	if not Front.touch or not game.front or not is_instance_valid(game.front.thumbs):
+		return row
+	var thumbs = game.front.thumbs
+	if not thumbs.is_visible_in_tree() or thumbs.mode not in ["walk","drive"]:
+		return row
+	var to_local: Transform2D = art.get_global_transform_with_canvas().affine_inverse()*thumbs.get_global_transform_with_canvas()
+	for pad in thumbs.pads:
+		var radius: float = pad.r*1.18
+		var hit: Rect2 = to_local*Rect2(pad.at-Vector2.ONE*radius,Vector2.ONE*radius*2.)
+		if hit.get_center().y<size.y*.2 and hit.position.x>size.x*.3:
+			row = row.merge(hit) if row.has_area() else hit
+	return row
 
 
 # Preserve the current top status row and every actual touch hit target.
