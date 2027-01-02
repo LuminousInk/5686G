@@ -17,6 +17,7 @@ A near-photoreal pass, one place at a time: the Fort Worth Stockyards gate, held
 | `fab.py <fab.glb>` | the Wattz Mega-Fab: the factory, the executive dome, loading bays, billboard, gatehouse, the heap of taken things, and the staff |
 | `river.py <river.glb>` | the River Walk: the street sides of the terraces by height, the ribbed tower, a tour barge, heaps of carts, paper flags, barricades |
 | `rooms.py <rooms.glb>` | four rooms you walk into: the vault at Dealey Crater (cage, deposit boxes, money, counting table, tiled floor) and the control room at Poseidon (desks, switchboard, plant board, pipes, shrine, iron floor), and the two shelters at Connally (bunks, lockers, rifle racks, map table; medicine cabinets and ward screens) |
+| `stops.py <stops.glb>` | the small stops along the open road: filling station, trading post, rest shelter, four billboards, and their pumps, tables, fences, price signs and drums |
 | `span.py <span.glb>` | Waco Bridge: riveted truss bays, rails, piers, guard houses, blast walls, the inspection gantry, the paladin, a carrier, the listening mast |
 | `airbase.py <airbase.glb>` | Connally field: ribbed hangars, the radar, the carrier, a field car, a suit on its stand, a dead transport aircraft, a fuel trailer |
 | `dam.py <dam.glb>` | Belton Dam: four blocks of one poured wall, the weir, gates and footbridge, the pump room, a riveted main, loose rock, a boat, driftwood, beds and wired charges |

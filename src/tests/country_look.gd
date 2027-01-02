@@ -147,6 +147,41 @@ func run() -> void:
 	await tick(world,at,3)
 	check(look.inside,"and by day it comes back")
 
+	# The stops by the road: one of each kind, and the one with a shop in it.
+	var kinds := {}
+	for i in world.stops.size():
+		var site: Dictionary = world.stops[i]
+		if not kinds.has(site.kind) or site.caption=="WACO IRON EXCHANGE":
+			kinds[site.kind+("+" if site.caption=="WACO IRON EXCHANGE" else "")] = i
+	var good := {"stands":0,"clear":0,"words":0,"solid":0,"back":0}
+	for i: int in kinds.values():
+		world.wayside.clear()
+		await process_frame
+		world.wayside.stream(world,Vector3(world.stops[i].x,0,world.stops[i].z)+world.position)
+		var anchor: Node3D = world.wayside.active[i]
+		var blocks := anchor.find_children("*","MultiMeshInstance3D",true,false)
+		var words := anchor.find_children("*","Label3D",true,false)
+		var hulls := anchor.find_children("*","CollisionShape3D",true,false).size()
+		for n in 40:
+			look.model_stops()
+		var stop: Node3D = anchor.get_node_or_null("Stop")
+		if stop==null:
+			continue
+		good.stands += int(stop.get_child_count()>=1 and stop.get_children().all(func(piece): return piece.mesh!=null and piece.visibility_range_end>50.))
+		good.clear += int(not blocks.is_empty() and blocks.all(func(part): return part.visibility_range_begin>=stop.reach()*.7-.01))
+		good.words += int(not words.is_empty() and words.all(func(part): return part.visibility_range_begin==0. and part.visible))
+		good.solid += int(hulls>0 and anchor.find_children("*","CollisionShape3D",true,false).size()==hulls)
+		stop.take_down()
+		good.back += int(blocks.all(func(part): return part.visibility_range_begin==0.))
+		look.built.clear()
+	check(kinds.size()==5 and good.stands==5,"every kind of stop by the road is modelled (%s)" % good)
+	check(good.clear==5,"and no plain block shows through it")
+	check(good.words==5,"its signs still say what they said")
+	check(good.solid==5,"nothing new to bump into, and nothing gone")
+	check(good.back==5,"and the blocks come back when the look goes")
+	world.wayside.clear()
+	await tick(world,at,2)
+
 	# Driving up to a place hands over, and the light eases.
 	var belton = world.look.places.belton
 	var there := Vector3(belton.middle.x+6.,0,belton.middle.y+30.)

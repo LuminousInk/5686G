@@ -15,6 +15,8 @@ const EDEN := Vector2(-722,5409)
 const CELL := 24.	# grass grows in squares this wide round the player
 const LEAFY := [0.,58.,96.]	# crowns nearer than this are drawn as leaves, for each level
 const LEAF_CELL := 64.
+const STOPS := "res://world/look/maps/stops.glb"
+const Stop = preload("res://world/look/stop_works.gd")
 var mood := ""
 # Everything here is kept by instance id. The road is freed mile by mile, and a freed node makes a bad key.
 var tended := {}	# id: [node, what it wore]
@@ -22,6 +24,8 @@ var miles := {}	# id: a mile of road already seen to
 var beds := {}	# grass, by square
 var groves := {}	# leaves, by square
 var crowns := {}	# every crown the road has laid, by square
+var built := {}	# id: what has been modelled of a stop by the road
+var models := {}	# the pieces those are put together from, by name
 var laid: Object	# the terrain material that has the ground on it
 var plain: Shader
 var stepped := 0
@@ -53,13 +57,14 @@ func ready_maps() -> bool:
 # by_day: the story has not moved the clock. open: no place is showing its own sky.
 func tend(at: Vector3, by_day: bool, open: bool) -> void:
 	if not on or not by_day or not is_instance_valid(world.daylight) or not is_instance_valid(world.terrain):
-		if not tended.is_empty() or laid!=null:
+		if not tended.is_empty() or laid!=null or not built.is_empty():
 			untend()
 		return
 	if not asked:
 		asked = true
 		for id: String in wanted:
 			ResourceLoader.load_threaded_request(path(id),"Texture2D")
+		ResourceLoader.load_threaded_request(STOPS,"PackedScene")
 	if not ready_maps():
 		return
 	stepped += 1
@@ -81,6 +86,8 @@ func tend(at: Vector3, by_day: bool, open: bool) -> void:
 		if not miles.has(mile.get_instance_id()):
 			see_to(mile)
 			break
+	if stepped%5==0:
+		model_stops()
 	if stepped%15==0:
 		wayside()
 		forget()
@@ -88,6 +95,27 @@ func tend(at: Vector3, by_day: bool, open: bool) -> void:
 	hew()
 	grow(at)
 	leaf(at)
+
+# One stop at a time, as the road brings them in: a few pieces each, and the same few everywhere.
+func model_stops() -> void:
+	if models.is_empty():
+		if ResourceLoader.load_threaded_get_status(STOPS)==ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return
+		var kit: Node = ResourceLoader.load_threaded_get(STOPS).instantiate()
+		for source: MeshInstance3D in kit.find_children("*","MeshInstance3D",true,false):
+			models[String(source.name)] = source.mesh
+		kit.free()
+	for id: int in built.keys():
+		if not is_instance_valid(built[id]):
+			built.erase(id)
+	for number: int in world.wayside.active:
+		var anchor: Node3D = world.wayside.active[number]
+		if not built.has(anchor.get_instance_id()):
+			var stop := Stop.new()
+			stop.stand(anchor,world.stops[number],number,maps,models)
+			built[anchor.get_instance_id()] = stop
+			return
+
 
 func wear(id: String) -> void:
 	mood = id
@@ -346,6 +374,10 @@ func untend() -> void:
 		else:
 			part.material_override = wore
 	tended.clear()
+	for id: int in built:
+		if is_instance_valid(built[id]):
+			built[id].take_down()
+	built.clear()
 	for id: int in hewn:
 		if is_instance_valid(hewn[id][0]):
 			if hewn[id][0] is MultiMeshInstance3D:
