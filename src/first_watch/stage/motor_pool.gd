@@ -37,6 +37,7 @@ func build(kit: Kit, camp) -> void:
 		k.block(jack,base+Vector3.UP*.055,Vector3(.38,.111,.39),k.OAK,0,.013)
 		k.tube(jack,base+Vector3.UP*.112,center,.147,k.RED,.43,.34)
 		k.prop(jack,"wheel",base+Vector3(.479,.008,-.339),.4,1.13)
+		k.weld(jack)
 		k.shadow(root,Vector3.ZERO,3.8,6.57,.71)
 		blocking[id] = k.solid(root,Vector3(0,.89,0),Vector3(2.07,1.78,4.58),id)
 		if id=="truck":
@@ -45,6 +46,7 @@ func build(kit: Kit, camp) -> void:
 		else:
 			k.lantern(root,Vector3(1.33,.005,.74),1.14)
 			k.lamp(root,Vector3(-.81,2.56,1.9),"92bfff",1.54,5.1)
+		k.weld(root,[jack])
 	if game:
 		parking = [game.car.collision_layer, game.car.collision_mask]
 		_adapt_fallback()
