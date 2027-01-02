@@ -18,6 +18,8 @@ var tracked := ""
 var places := {}
 # Papers and labels a person has read. Not quest state, but remembered.
 var read := {}
+# Ephemeral Mabel response result; never persisted or used as a quest flag.
+var _mabel_purchase_ok := false
 
 
 # Dialogue vocabulary. Short names, because writers type them.
@@ -89,6 +91,24 @@ func give(id: String, amount: int) -> bool:
 		return false
 	game.notify("%s%d %s" % ["+" if amount>0 else "",amount,PadPages.label(id)])
 	return true
+
+
+# Mabel's posted 4-cap meal is one inventory transaction, including the
+# existing food stack limit. The read-only offer and final commit both check.
+func can_buy_mabel_food() -> bool:
+	return game.bag.accepts({"caps":-4,"food":1})
+
+
+func buy_mabel_food() -> void:
+	_mabel_purchase_ok = game.bag.exchange({"caps":-4,"food":1})
+	if _mabel_purchase_ok:
+		game.notify("-4 Caps   ·   +1 Food")
+	else:
+		game.notify("No sale · Check caps or room for food")
+
+
+func mabel_purchase_succeeded() -> bool:
+	return _mabel_purchase_ok
 
 
 # Dialogue and notices refer to the same controls that are actually visible.
