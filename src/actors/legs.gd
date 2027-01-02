@@ -150,16 +150,115 @@ func steer(dest: Vector3, pace: float) -> bool:
 	return false
 
 
+# Test-only observation of exact ordinary alley physical contact.
+# No acceptance predicate, position, margin or motion instruction is changed.
+func wall_trace_enabled() -> bool:
+	if not OS.has_feature("editor") or OS.get_environment("LONESTAR_GHOUL_WALL_DIAG")!="1" or not ordinary_skirmish_ghoul():
+		return false
+	return brain.game.director.sites.live.get("alley")==body.get_meta("skirmish")
+
+
+func wall_trace_motion(hit: KinematicCollision3D) -> Dictionary:
+	if hit==null:return {"hit":false}
+	var collider: Object=hit.get_collider()
+	var row:Dictionary={"hit":true,"collider":str(collider.get_path()) if collider is Node else str(collider),"rid":str(hit.get_collider_rid()),"collision_count":hit.get_collision_count(),"contact":hit.get_position(),"normal":hit.get_normal(),"travel":hit.get_travel(),"remainder":hit.get_remainder()}
+	if hit.has_method("get_depth"):row["depth"]=hit.call("get_depth")
+	return row
+
+
+func wall_trace_snapshot(label: String) -> Dictionary:
+	var row:Dictionary={"stage":label,"center":body.global_position,"lot_contacts":[]}
+	var capsule: CollisionShape3D=null
+	for child in body.get_children():
+		if child is CollisionShape3D and child.shape is CapsuleShape3D and not child.disabled:
+			capsule=child
+			break
+	if not is_instance_valid(capsule):
+		row["status"]="actual_capsule_missing";return row
+	var arena=body.get_meta("skirmish")
+	var ids:Array[RID]=[brain.game.player.get_rid()]
+	for actor in arena.attackers:
+		if is_instance_valid(actor) and actor is CharacterBody3D:ids.append(actor.get_rid())
+	var q:=PhysicsShapeQueryParameters3D.new()
+	q.shape=capsule.shape;q.transform=capsule.global_transform;q.collision_mask=body.collision_mask;q.exclude=ids
+	var space:=body.get_world_3d().direct_space_state
+	var hits:Array=space.intersect_shape(q,64)
+	row["capsule_transform"]=q.transform
+	row["capsule_radius"]=(capsule.shape as CapsuleShape3D).radius
+	row["capsule_height"]=(capsule.shape as CapsuleShape3D).height
+	row["shape_query_margin"]=q.margin
+	row["body_safe_margin"]=body.safe_margin
+	row["shape_query_hits"]=hits.size()
+	if hits.size()>=64:row["status"]="actual_query_saturated"
+	for h:Dictionary in hits:
+		var lot:=h.get("collider") as StaticBody3D
+		if not is_instance_valid(lot) or lot.get_parent()!=brain.game.town:continue
+		var exact_lot:=false
+		for design in brain.game.town.plan.lots:
+			if str(design.id)==str(lot.name):exact_lot=true;break
+		if not exact_lot:continue
+		var owner_id:int=lot.shape_find_owner(int(h.shape))
+		var solid:=lot.shape_owner_get_owner(owner_id) as CollisionShape3D
+		if not is_instance_valid(solid) or not solid.shape is BoxShape3D:continue
+		# Keep the actual shape, margin and transform. Exclude only the other
+		# observed intersection RIDs to isolate this lot's contact pairs.
+		var alone:=PhysicsShapeQueryParameters3D.new()
+		alone.shape=q.shape;alone.transform=q.transform;alone.collision_mask=q.collision_mask;alone.margin=q.margin
+		var except:Array[RID]=ids.duplicate()
+		for other:Dictionary in hits:
+			var rid:RID=other.rid
+			if rid!=h.rid and not except.has(rid):except.append(rid)
+		alone.exclude=except
+		var points=space.collide_shape(alone,64)
+		var local:Vector3=solid.global_transform.affine_inverse()*q.transform.origin
+		var half:Vector3=(solid.shape as BoxShape3D).size*.5
+		var nearest:=Vector2(clampf(local.x,-half.x,half.x),clampf(local.z,-half.z,half.z))
+		var planar_distance:=Vector2(local.x,local.z).distance_to(nearest)
+		var contact:Dictionary={"path":str(lot.get_path()),"rid":str(h.rid),"shape_index":h.shape,"actual_box_transform":solid.global_transform,"actual_box_size":half*2.,"box_local_capsule_center":local,"nearest_box_xz":nearest,"planar_distance":planar_distance,"box_basis_scale":solid.global_basis.get_scale(),"capsule_basis_scale":capsule.global_basis.get_scale(),"capsule_axis":capsule.global_basis.y,"contact_pairs":points,"other_observed_rids_excluded":except.size()-ids.size()}
+		var segment_half:float=(capsule.shape as CapsuleShape3D).height*.5-(capsule.shape as CapsuleShape3D).radius
+		var vertical_segment_overlaps:=local.y-segment_half<=half.y and local.y+segment_half>=-half.y
+		contact["capsule_segment_half_height"]=segment_half
+		contact["vertical_segment_overlaps_box"]=vertical_segment_overlaps
+		contact["box_axis"]=solid.global_basis.y
+		if solid.global_basis.get_scale().is_equal_approx(Vector3.ONE) and capsule.global_basis.get_scale().is_equal_approx(Vector3.ONE) and solid.global_basis.y.is_equal_approx(Vector3.UP) and capsule.global_basis.y.is_equal_approx(Vector3.UP) and vertical_segment_overlaps:
+			contact["signed_nominal_radial_overlap"]=(capsule.shape as CapsuleShape3D).radius-planar_distance
+		row.lot_contacts.append(contact)
+	return row
+
+
+func wall_trace_report(kind: String, traces: Array[Dictionary], details: Dictionary) -> void:
+	var found:=false
+	for row:Dictionary in traces:
+		if not row.lot_contacts.is_empty() or row.has("status"):found=true
+	if not found:return
+	print("TEMPLE_TRIAGE_GHOUL_SWEEP_SUBSTEP_DIAGNOSTIC ",JSON.stringify({"kind":kind,"actor":body.get_instance_id(),"role":body.get_meta("enemy"),"physics_frame":Engine.get_physics_frames(),"brain_clock":brain.clock,"blind":blind,"shove":shove,"rescues":rescues,"path":body.get_meta("path"),"next":body.get_meta("next"),"stages":traces,"movement":details}))
+
+
 # A free step that stops at walls and slides along them. Kerbs and rails are stepped over.
 func slide(step: Vector3) -> KinematicCollision3D:
 	step.y = 0
+	var tracing:=wall_trace_enabled()
+	var stages:Array[Dictionary]=[]
+	var data:Dictionary={"requested_horizontal_step":step} if tracing else {}
+	if tracing:stages.append(wall_trace_snapshot("before_lift"))
 	body.position.y += LIFT
+	if tracing:stages.append(wall_trace_snapshot("after_lift"))
 	var hit := body.move_and_collide(step)
+	if tracing:
+		stages.append(wall_trace_snapshot("after_primary_sweep"))
+		data["primary"]=wall_trace_motion(hit)
 	if hit:
 		var rest := hit.get_remainder().slide(hit.get_normal())
 		rest.y = 0
-		body.move_and_collide(rest)
+		var tangent_hit := body.move_and_collide(rest)
+		if tracing:
+			stages.append(wall_trace_snapshot("after_tangent_sweep"))
+			data["tangent_requested"]=rest
+			data["tangent"]=wall_trace_motion(tangent_hit)
 	body.position.y -= LIFT
+	if tracing:
+		stages.append(wall_trace_snapshot("after_lower"))
+		wall_trace_report("slide",stages,data)
 	return hit
 
 
@@ -180,15 +279,24 @@ func others() -> Array:
 
 # Keep the feet on the actual collision surface. Navigation cells are coarse.
 func settle() -> void:
+	var tracing:=wall_trace_enabled()
+	var stages:Array[Dictionary]=[]
+	if tracing:stages.append(wall_trace_snapshot("before_settle"))
 	var skip := others()
 	var hit: Dictionary = brain.game.ray(body.position+Vector3.UP*.7,body.position+Vector3.DOWN*9,skip)
 	# Past the edge of the ground there is nothing to stand on but the lane itself.
 	if hit.is_empty():
+		if tracing:
+			stages.append(wall_trace_snapshot("after_settle_no_support"))
+			wall_trace_report("settle",stages,{"existing_support_ray_empty":true})
 		return
 	var gap: float = hit.position.y-body.position.y
 	fallen = minf(fallen+.006,.3) if gap<-.7 else 0.0
 	body.position.y += maxf(gap,-fallen) if fallen else clampf(gap,-.14,.14)
 	loft = gap<-.15
+	if tracing:
+		stages.append(wall_trace_snapshot("after_settle"))
+		wall_trace_report("settle",stages,{"existing_support_point":hit.position,"existing_support_normal":hit.normal,"existing_support_collider":str(hit.collider),"gap":gap,"fallen":fallen,"loft":loft})
 
 
 # Playback follows actual horizontal travel, not the requested step. The
