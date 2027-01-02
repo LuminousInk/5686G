@@ -9,6 +9,7 @@ elif story.has("abernathy_ratted")
 else
 	Mabel: You again. Sit, or eat standing up, it's the same price.
 - What's good? => good
+- Pack provisions for the road. [if story.has("abernathy_partner")] => provisions
 - You look like you want to hit someone. [if story.can("special_accept")] => offer
 - About your brisket. [if story.can("special_lie")] => tell
 - What do people here think of the yard? => yard
@@ -66,6 +67,23 @@ elif story.has("raid_on_time")
 else
 	Mabel: Loud neighbors. But it's the good kind of loud. Sounds like it's happening to someone else.
 	Mabel: Blackland's cold room keeps my kitchen open. What I need is freight that arrives and customers who get home, not another flag over the depot.
+=> END
+
+~ provisions
+Mabel: Blackland's cold room is working and Lyman keeps it that way. Eight caps for three portions to take with you. Partnership price.
+if story.can_buy_blackland_provisions()
+	- Eight caps for the provisions. => provisions_pay
+	- Not now. => END
+else
+	Mabel: Come back with eight caps and room for all three.
+	=> END
+
+~ provisions_pay
+do story.buy_blackland_provisions()
+if story.blackland_provisions_succeeded()
+	Mabel: There. He packed them himself. The food's good, and the cold room's better for it.
+else
+	Mabel: No sale. I won't split a packed lot.
 => END
 
 ~ offer

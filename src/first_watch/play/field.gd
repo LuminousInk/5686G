@@ -70,7 +70,10 @@ func project(id: String) -> void:
 	w.freeze()
 	choice = id
 	var need: String = w.ledger.requirement(id)
-	var data := "Cost    "+CampLedger.describe(ConvoyState.COSTS[id])
+	var data := "Cost    "+CampLedger.describe(w.ledger.cost_for(id))
+	var aid: Dictionary = w.ledger.aid_savings(id)
+	if not aid.is_empty() and id not in game.convoy.fixed:
+		data += "\nFaction aid: saves "+CampLedger.describe(aid)
 	var options := {}
 	if not need:
 		options.fix = Posts.JOBS[id][1]
@@ -121,6 +124,19 @@ func remember() -> void:
 
 func trade(message := "", first := "") -> void:
 	w.freeze()
+	# Extra route lot gets its own existing compact dispatch, not a ninth
+	# row on small landscape screens. Browsing opens the original seven lots.
+	if w.ledger.faction_lot_ready() and (first.is_empty() or first=="buy:"+CampLedger.ROUTE_LOT):
+		var route_price: Dictionary = w.ledger.quote(CampLedger.ROUTE_LOT)
+		var caps: int = -route_price.caps
+		route_price.erase("caps")
+		var offer := {}
+		offer["buy:"+CampLedger.ROUTE_LOT] = "Buy lot@%d caps" % caps
+		offer.ordinary_supplies = "Browse regular supplies"
+		offer.back = "Done"
+		var copy: String = message if message else "Your visited route opened a paid supply line. " + CampLedger.describe(route_price)
+		note.open("trade","Quartermaster    /    Faction supply",w.ledger.faction_lot_label(),copy,"%d caps held" % game.bag.count("caps"),offer,first)
+		return
 	var options := {}
 	for id in CampLedger.TRADES:
 		var price: Dictionary = w.ledger.quote(id)
@@ -131,8 +147,10 @@ func trade(message := "", first := "") -> void:
 	var text := message if message else "One lot per press. The crew shares the supplies."
 	note.open("trade","Quartermaster    /    Yard store","%d caps" % game.bag.count("caps"),text,"",options,first)
 
-
 func _buy(id: String) -> void:
+	if w.ledger.quote(id).is_empty():
+		trade("That supply line isn't available.")
+		return
 	if w.ledger.buy(id):
 		w.cue("trade")
 		w.checkpoint()
@@ -140,6 +158,60 @@ func _buy(id: String) -> void:
 	else:
 		var broke: bool = game.bag.count("caps") < -w.ledger.quote(id).caps
 		trade("Not enough caps." if broke else "No room for that lot.","buy:"+id)
+
+
+# The selected crew's own clue gets a return-to-camp response. Nothing is
+# recorded until the player explicitly chooses a useful next action at the fire.
+const HOMECOMING := {
+	"ticket":"Mara: A price crossed out on that sleeve. Somebody knew our ledger. Let's use the Stockyards materials on the pickup while we keep asking who wrote our names.",
+	"vance":"Vance: Five vials, same spelling mistake. Whoever made that list had our blood records. Use the mission's help for clean water; don't let the trail end there.",
+	"pilar":"Pilar: That tow hook matches our chain. I want a rig I can trust before we go north again. Use the Comanche spares on the outrider; the chop shops still have questions to answer.",
+	"deacon":"Deacon: A dead Ranger's badge got us through the bridge. That's a name worth saving. Their material aid belongs on the barricade before the next watch.",
+	"lyle":"Lyle: That punch card had my name and an eighty-year-old shift. I don't like it. Wattz components can help No. 6, but the signal is still worth following.",
+	"nettie":"Nettie: That basil seed came with a map of the water pipes. Somebody's growing things out there. Eden's help should keep a roof over our seven while we find out who."
+}
+
+
+func homecoming_due() -> bool:
+	var state: ConvoyState = game.convoy
+	return state.active() and state.day>1 and state.visited and HOMECOMING.has(state.route) and not game.story.has("first_watch_homecoming_"+state.route)
+
+
+func homecoming() -> void:
+	if not homecoming_due():
+		show_fire()
+		return
+	var route: String = game.convoy.route
+	var options := {}
+	var id: String = w.ledger.supported_job()
+	if not id.is_empty() and id not in game.convoy.fixed:
+		options.homecoming_aid = "Track "+Posts.label(id)
+	options.homecoming_trade = "View "+w.ledger.faction_lot_label()
+	options.homecoming_record = "Keep the report and continue"
+	options.back = "Later"
+	w.freeze()
+	note.open("homecoming","Campfire    /    Back from the road",Cast.CLAIMS[route][0],HOMECOMING[route],"",options)
+
+
+func accept_homecoming(action: String) -> void:
+	if note.origin!="homecoming" or not homecoming_due():
+		return
+	var job: String = w.ledger.supported_job()
+	if action=="homecoming_aid" and (job.is_empty() or job in game.convoy.fixed):
+		homecoming()
+		return
+	if not action in ["homecoming_aid","homecoming_trade","homecoming_record"]:
+		return
+	# Only an explicit real return interaction acknowledges the report.
+	game.story.mark("first_watch_homecoming_"+game.convoy.route)
+	if action=="homecoming_aid":
+		game.convoy.tracked = job
+		w.notice("Tracking   /   "+Posts.label(job))
+	w.checkpoint()
+	if action=="homecoming_trade":
+		trade()
+	else:
+		w.back_out()
 
 
 func show_fire() -> void:
@@ -164,6 +236,8 @@ func show_fire() -> void:
 		elif game.story.has("raid_prologue"):
 			copy += "\nGate clear. Talk to Deacon, repair equipment or end the watch when you’re ready."
 		options.routes = "See all leads    /    %d of 6 heard" % state.heard.size()
+	if homecoming_due():
+		options.homecoming = "Share the road discovery"
 	options.trade = "Trade supplies"
 	options.back = "Keep exploring"
 	note.open("fire","Campfire    /    Day %d" % state.day,name_tag,copy,summary,options)
@@ -242,6 +316,15 @@ func decide(id: String) -> void:
 			w.back_out()
 		return
 	if not id in note.actions:
+		return
+	if id=="homecoming" and note.origin=="fire":
+		homecoming()
+		return
+	if id.begins_with("homecoming_") and note.origin=="homecoming":
+		accept_homecoming(id)
+		return
+	if id=="ordinary_supplies" and note.origin=="trade":
+		trade("","buy:fuel")
 		return
 	if id.begins_with("track:"):
 		game.convoy.tracked = id.get_slice(":",1)

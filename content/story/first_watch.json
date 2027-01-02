@@ -200,6 +200,9 @@
       "motive": "The watch needs supplies, and I want to know whose badge waved us through. The real Rangers deserve to hear what happened.",
       "gate_report_ask": "How is the gate now?",
       "gate_report": "Quiet for now. Good work, Captain. I’ll watch the gate while you check the crew. Get the gear sorted, then decide at the fire when we stand down.",
+      "defense_ask": "How should we prepare the yard?",
+      "defense_needed": "Build the south barricade: eight wood, six metal. Finish before Day Four and our crew can repel the first Ironhide scouts. I can show you the site.",
+      "defense_ready": "South barricade is up. Good. We'll cover that approach when the Ironhide scouts come at dawn on Day Four. Save your remaining supplies for the crew.",
       "route": "Capitol. I’ll ask for gate supplies, give them the badge number and tell them I let that man wave us through.",
       "echo": "Got the badge number off the man at the roadblock. Wrote it on my cuff. Washed the blood out around it.",
       "arrival": "A casualty board stands just inside the railings. The badge number from the bridge belongs to a Ranger dead since last spring."

@@ -20,6 +20,8 @@ var fitting: MeshInstance3D
 var rest := Vector3.ZERO
 var seating: Tween
 var dust: CPUParticles3D
+var defense_ready_sign: Node3D
+var defense_held_sign: Node3D
 
 
 func build(kit: Kit, base) -> void:
@@ -301,6 +303,14 @@ func _wall(root: Node3D) -> void:
 	fittings.defense = k.block(root,Vector3(0,.53,.207),Vector3(1.95,.143,.086),k.GREEN,.42)
 	fittings.defense.rotation.z = .38
 	k.lantern(root,Vector3(.91,1.114,0),1.31)
+	# Readable in-world completion state, on the real timber barricade.
+	# Signs are visual-only, on its existing built root and within its
+	# original outline. No new collision or placement.
+	defense_ready_sign = k.pivot(root,"WatchReady",Vector3(-.40,.91,.26))
+	placard(defense_ready_sign,Vector3.ZERO,"WATCH READY",.80)
+	defense_held_sign = k.pivot(root,"WatchHeld",Vector3(-.40,.91,.26))
+	placard(defense_held_sign,Vector3.ZERO,"SCOUTS HELD",.80)
+	defense_held_sign.hide()
 	collision.defense = k.solid(root,Vector3(0,.541,.046),Vector3(2.22,1.1,.298),"defense")
 
 
@@ -408,6 +418,13 @@ func sync(record: ConvoyState) -> void:
 		progress[id].visible = id in record.fixed
 		tags[id].visible = id not in record.fixed
 		collision[id].collision_layer = 1 if id in record.fixed else 0
+	# Existing Day Four mechanic: only an already-built defense avoids
+	# the Ironhide scout fight. If that actual fight was owed, never show
+	# the successful preparation sign just because the wall was built later.
+	if is_instance_valid(defense_ready_sign) and is_instance_valid(defense_held_sign):
+		var held_watch: bool = "defense" in record.fixed and record.day>=4 and camp.game!=null and not camp.game.story.has("watch_scouts")
+		defense_ready_sign.visible = "defense" in record.fixed and not held_watch
+		defense_held_sign.visible = held_watch
 	for id in bins:
 		bins[id].visible = id not in record.found
 		if id in collision:

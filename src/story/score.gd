@@ -215,6 +215,39 @@ func event(id: String) -> void:
 				game.watch.cue("log")
 			elif able("paper"):
 				bank.play("paper")
+	faction_reward(id)
+
+
+# A real accepted quest edge has already applied the authored standing delta.
+# Use the existing caption/news queue and one original short interface cue,
+# never another reward, a fake voiced faction, or a save-time replay.
+func faction_reward(event: String) -> void:
+	if not event.begins_with("quest:") or not is_instance_valid(game.story) or not is_instance_valid(game.news):
+		return
+	var id := event.trim_prefix("quest:")
+	if not game.story.owners.has(id) or game.story.order.is_empty() or game.story.order.back()!=id:
+		return
+	var quest: String = game.story.owners[id]
+	var edge: Dictionary = game.story.quests[quest].transitions[id]
+	var changes: Dictionary = edge.reward.reputation
+	var rows := PackedStringArray()
+	var gained := false
+	for faction: String in changes:
+		var amount := int(changes[faction])
+		if amount==0:
+			continue
+		gained = gained or amount>0
+		rows.append("%s %s%d" % [StoryWords.FAITH.get(faction,faction.capitalize()),"+" if amount>0 else "−",absi(amount)])
+	if rows.is_empty():
+		return
+	game.news.say("Standing"," · ".join(rows))
+	if is_instance_valid(game.watch) and game.convoy.active():
+		# These existing Watch cues honor the player's Off/Soft/Full setting.
+		game.watch.cue("diagnostic" if gained else "discover")
+	else:
+		var sound := "ui.confirm" if gained else "ui.tick"
+		if able(sound):
+			bank.play(sound)
 
 
 func _physics_process(delta: float) -> void:
@@ -315,8 +348,19 @@ func _process(delta: float) -> void:
 func ambience(night: bool) -> void:
 	if convoy_cinematic_audio_active:
 		return
+	# A real storm wind bed (original or exact recorded fallback) owns
+	# the atmosphere until the front clears. No duplicated wind or night
+	# crickets under the actual haboob.
+	var storm_wind := false
+	if is_instance_valid(game.storm) and game.storm.phase not in [Weather.Phase.CALM,Weather.Phase.WASHED]:
+		for part in game.storm.parts:
+			if is_instance_valid(part) and part is StormSound and part.beds.has("wind"):
+				storm_wind = is_instance_valid(part.beds.wind) and part.beds.wind.playing
+				break
 	var id := ""
-	if night and able("ambience.night"):
+	if storm_wind:
+		pass # Fade out the ordinary bed while the actual wind has ownership.
+	elif night and able("ambience.night"):
 		id = "ambience.night"
 	elif able("wind.yard"):
 		id = "wind.yard"
@@ -332,4 +376,4 @@ func ambience(night: bool) -> void:
 		var wind := game.watch.host.get("wind") as AudioStreamPlayer
 		if wind:
 			wind.bus = "Air"
-			wind.stream_paused = not id.is_empty()
+			wind.stream_paused = storm_wind or not id.is_empty()
