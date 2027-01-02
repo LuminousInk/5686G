@@ -17,6 +17,7 @@ const LEAFY := [0.,58.,96.]	# crowns nearer than this are drawn as leaves, for e
 const LEAF_CELL := 64.
 const STOPS := "res://world/look/maps/stops.glb"
 const Stop = preload("res://world/look/stop_works.gd")
+const Verge = preload("res://world/look/verge_works.gd")
 var mood := ""
 # Everything here is kept by instance id. The road is freed mile by mile, and a freed node makes a bad key.
 var tended := {}	# id: [node, what it wore]
@@ -26,6 +27,7 @@ var groves := {}	# leaves, by square
 var crowns := {}	# every crown the road has laid, by square
 var built := {}	# id: what has been modelled of a stop by the road
 var models := {}	# the pieces those are put together from, by name
+var verges: Node3D	# what lies beside the road
 var laid: Object	# the terrain material that has the ground on it
 var stepped := 0
 
@@ -57,13 +59,16 @@ func ready_maps() -> bool:
 func tend(at: Vector3, by_day: bool, open: bool) -> void:
 	if not on or not by_day or not is_instance_valid(world.daylight) or not is_instance_valid(world.terrain):
 		if not tended.is_empty() or laid!=null or not built.is_empty():
-			untend()
+			untend(on and is_instance_valid(world.terrain))
+		if is_instance_valid(verges) and not verges.is_queued_for_deletion():
+			verges.tend(at)
 		return
 	if not asked:
 		asked = true
 		for id: String in wanted:
 			ResourceLoader.load_threaded_request(path(id),"Texture2D")
-		ResourceLoader.load_threaded_request(STOPS,"PackedScene")
+		for kit: String in [STOPS,Verge.KIT]:
+			ResourceLoader.load_threaded_request(kit,"PackedScene")
 	if not ready_maps():
 		return
 	stepped += 1
@@ -94,6 +99,7 @@ func tend(at: Vector3, by_day: bool, open: bool) -> void:
 			see_to(job)
 	if stepped%5==0:
 		model_stops()
+	line_road(at)
 	if stepped%15==0:
 		wayside()
 	forget()
@@ -122,6 +128,24 @@ func model_stops() -> void:
 			stop.stand(anchor,world.stops[number],number,maps,models)
 			built[anchor.get_instance_id()] = stop
 			return
+
+
+func line_road(at: Vector3) -> void:
+	if is_instance_valid(verges) and not verges.is_queued_for_deletion():
+		verges.tend(at)
+	elif stepped%5==3 and ResourceLoader.load_threaded_get_status(Verge.KIT)!=ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		if leavings.is_empty():
+			var kit: Node = ResourceLoader.load_threaded_get(Verge.KIT).instantiate()
+			for source: MeshInstance3D in kit.find_children("*","MeshInstance3D",true,false):
+				leavings[String(source.name)] = source.mesh
+			kit.free()
+		verges = Verge.new()
+		add_child(verges)
+		var smith := Stop.new()
+		var mat: ShaderMaterial = smith.coat(maps)
+		smith.free()
+		verges.setup(world,mat,leavings,func(p: Vector3) -> bool: return in_town(Vector2(p.x+world.position.x,p.z+world.position.z)))
+var leavings := {}	# the pieces it is laid from
 
 
 func wear(id: String) -> void:
@@ -370,8 +394,11 @@ func thin() -> void:
 		skins["brush"].set_shader_parameter("reach",LEAFY[world.look.fill])
 
 
-func untend() -> void:
+# by_night: the sky and the surfaces go, but a car by the road stays where it is.
+func untend(by_night := false) -> void:
 	leave()
+	if is_instance_valid(verges) and not by_night:
+		verges.queue_free()
 	for id: int in tended:
 		if not is_instance_valid(tended[id][0]):
 			continue

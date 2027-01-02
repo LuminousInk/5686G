@@ -135,7 +135,7 @@ func run() -> void:
 				adrift += int(absf(p.y-Vector3(plot.rows[i+1],plot.rows[i+5],plot.rows[i+9]).length()*.43-world.relief.grade(p.x,p.z))>1.3)
 	check(blades>500 and on_road==0,"grass keeps off the road (%d cards, %d on it)" % [blades,on_road])
 	check(adrift<blades*.002,"and stands on the ground (%d)" % adrift)
-	check(look.find_children("*","CollisionObject3D",true,false).is_empty(),"and none of it can be bumped into")
+	check(look.find_children("*","CollisionObject3D",true,false).all(func(body): return look.verges.is_ancestor_of(body)),"and none of it can be bumped into")
 	# Leaves stand exactly where the crowns were.
 	var balls := 0
 	var crowns := 0
@@ -143,6 +143,35 @@ func run() -> void:
 		balls += look.groves[key].multimesh.instance_count
 		crowns += look.crowns[key].size()
 	check(balls>0 and balls==crowns,"every near crown is drawn once as leaves (%d)" % balls)
+
+	# What lies beside the road: dead cars, poles, rail, litter.
+	for i in 600:
+		look.verges.tend(at)
+	var things: Array[Node] = look.verges.find_children("*","MeshInstance3D",true,false)
+	var lying := {"kinds":{},"on_road":0,"adrift":0,"in_place":0,"hollow":0,"buried":0}
+	for thing: MeshInstance3D in things:
+		var id := String(thing.name).rstrip("0123456789")
+		lying.kinds[id] = true
+		var spot: Vector3 = thing.global_position-world.position
+		var tread := id.begins_with("shred")
+		for lane in world.roads:
+			if not tread and lane.nearby(spot,0.) and lane.curve.get_closest_point(spot*Vector3(1,0,1)).distance_to(spot*Vector3(1,0,1))<lane.half+.5:
+				lying.on_road += 1
+		lying.adrift += int(not tread and absf(spot.y-world.relief.grade(spot.x,spot.z))>.6)
+		lying.in_place += int(world.scenery.reserved(spot,0.))
+		lying.hollow += int(look.verges.SOLID.has(id) and not thing.get_parent().get_children().any(func(body): return body is StaticBody3D and body.transform.is_equal_approx(thing.transform)))
+	check(things.size()>40 and lying.kinds.size()>=8,"old cars, poles, rail and litter lie beside the road (%d, %s)" % [things.size(),", ".join(lying.kinds.keys())])
+	check(lying.on_road==0 and lying.in_place==0,"none of it on a lane, in a place or in the lot of a stop (%d, %d)" % [lying.on_road,lying.in_place])
+	check(lying.adrift==0 and lying.hollow==0,"all of it is on the ground, and what looks solid is (%d, %d)" % [lying.adrift,lying.hollow])
+	var first := things.map(func(thing): return [thing.name,thing.global_position.snapped(Vector3.ONE*.01)])
+	look.verges.free()
+	for i in 12:
+		look.line_road(at)
+		look.stepped += 1
+	for i in 600:
+		look.verges.tend(at)
+	var again: Array = look.verges.find_children("*","MeshInstance3D",true,false).map(func(thing): return [thing.name,thing.global_position.snapped(Vector3.ONE*.01)])
+	check(first==again,"and it lies the same way next time")
 
 	# The night of the story stays as it is.
 	var clock: float = day.current_time

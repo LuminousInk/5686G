@@ -20,10 +20,12 @@ uniform float dust = 1.;	// how much of it lies about: less under a roof
 uniform float upkeep = 0.;	// how well the people here look after their paint: 1 is a fair job, 2 the best
 uniform float ruddy = 1.;	// how bright fresh rust is here
 uniform float floor_y = -12.;
+uniform bool loose = false;	// every piece stands on ground of its own
 varying vec3 world;
 varying vec3 axis;
 varying vec3 local;
 varying float self_id;
+varying flat float foot;
 
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 vec3 real(vec3 c) { return pow(max(c,0.),vec3(2.2)); }
@@ -42,6 +44,7 @@ void vertex() {
 		VERTEX += NORMAL*sway*(sin(TIME*1.7+self_id*9.+UV.x*2.)+.5*sin(TIME*3.9+UV.y*3.+self_id*20.));
 	}
 	world = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+	foot = loose ? MODEL_MATRIX[3].y : floor_y;
 	axis = normalize(MODEL_NORMAL_MATRIX*NORMAL);
 }
 
@@ -233,14 +236,14 @@ void fragment() {
 		if (streaks>0.) {
 			// Years of rain and furnace smoke down a tall face.
 			float run = texture(grime,vec2((world.x+world.z)*.34,world.y*.02)).r*.65+broad.g*.5;
-			float reek = smoothstep(.40,.72,run)*(.55+.45*smoothstep(2.,14.,world.y-floor_y));
+			float reek = smoothstep(.40,.72,run)*(.55+.45*smoothstep(2.,14.,world.y-foot));
 			colour *= mix(vec3(1.),vec3(.50,.45,.39),reek*streaks);
 		}
 		bump = (sn.rg-.5)*2.4;
 		rough = .93;
 	}
 	// Mud and splash near the ground, silt on whatever faces up.
-	float above = world.y-floor_y;
+	float above = world.y-foot;
 	float low = smoothstep(1.3,.05,above+(drift.r-.5)*.9)*(kind==4 ? .45 : 1.);
 	colour = mix(colour,colour*.45+vec3(.070,.046,.026),low*.60);
 	float top = smoothstep(.50,.95,n0.y)*(.35+.65*smoothstep(.3,.7,drift.g));
