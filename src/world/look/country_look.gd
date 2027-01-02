@@ -97,6 +97,7 @@ func wear(id: String) -> void:
 	exposure = m.exposure
 	saturation = m.saturation
 	haze = [m.haze,m.thick*(.80 if phone else 1.25)]
+	through = .45 if phone else .95	# on phones the far towns came out blue against a brown sky
 	phone_sun = [Color(1.,.91,.77),.68]
 
 

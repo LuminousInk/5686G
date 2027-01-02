@@ -80,12 +80,25 @@ void fragment() {
 		float kind = fract(seed*7.13);
 		vec2 bay = kind<.38 ? vec2(2.35,3.5) : (kind<.78 ? vec2(3.4,3.5) : vec2(4.7,3.5));
 		vec2 half_ = kind<.38 ? vec2(.56,.98) : (kind<.78 ? vec2(1.06,.92) : vec2(2.10,.78));
+		// The tall ones from the last years are sheer glass, a pane to every yard and a half, and whole sheets of it are gone.
+		bool sheer = shape.y>24. && fract(seed*17.9)<.48;
+		float sill_deep = .42;
+		if (sheer) {
+			bay = vec2(1.56,3.5);
+			half_ = vec2(.735,1.26);
+			sill_deep = .10;
+			c = mix(vec3(.050,.046,.040),vec3(.030,.042,.042),step(.5,fract(seed*31.)))*(.7+1.1*patchy.r);
+			fallen = 1.;
+			bump = vec2(0.);
+			rough = .5;
+		}
 		vec2 grid = wall/bay+vec2(.5,0.);
 		vec2 cell = floor(grid);
 		vec2 at = (fract(grid)-.5)*bay;
 		at.y += .12;
 		float fate = hash21(cell+seed*37.);
 		float luck = hash21(cell*1.7+seed*91.+4.);
+		if (sheer) fate = texture(grime,cell*vec2(.043,.071)+seed*5.).g*.75+fate*.25<.40 ? .9*step(.35,fate)+.3*step(fate,.35) : .55;
 		// Keep whole windows only: none is cut by a corner or the eaves.
 		float width = side_x ? shape.z : shape.x;
 		float whole = step((abs(cell.x)+.5)*bay.x-.1,width*.5)*step(cell.y,-1.5);
@@ -95,10 +108,10 @@ void fragment() {
 		float hole = (1.-smoothstep(-soft,soft,open))*whole;
 		// A floor band, a sill and a head, each with its own shade below.
 		float floor_y = (fract(wall.y/3.5)-.02)*3.5;
-		float band = (1.-smoothstep(.20,.20+soft,floor_y))*step(.3,kind);
+		float band = (1.-smoothstep(.20,.20+soft,floor_y))*step(.3,kind)*(sheer ? 0. : 1.);
 		c *= 1.+.16*band;
-		c *= 1.-.45*smoothstep(.20,.24,floor_y)*(1.-smoothstep(.26,.48,floor_y))*step(.3,kind);
-		float ledge = whole*(1.-smoothstep(half_.x+.10,half_.x+.10+soft,abs(at.x)));
+		c *= 1.-.45*smoothstep(.20,.24,floor_y)*(1.-smoothstep(.26,.48,floor_y))*step(.3,kind)*(sheer ? 0. : 1.);
+		float ledge = (sheer ? 0. : whole)*(1.-smoothstep(half_.x+.10,half_.x+.10+soft,abs(at.x)));
 		float sill = ledge*smoothstep(-half_.y-.20-soft,-half_.y-.20,at.y)*(1.-smoothstep(-half_.y-.02,-half_.y+soft,at.y));
 		float head = ledge*smoothstep(half_.y,half_.y+soft,at.y)*(1.-smoothstep(half_.y+.24,half_.y+.24+soft,at.y));
 		c = mix(c,s.rgb*vec3(.62,.58,.52)*(.7+.4*patchy.g),max(sill,head)*.85);
@@ -110,9 +123,9 @@ void fragment() {
 		c *= 1.-.50*drip*smoothstep(.38,.62,run);
 		c *= 1.-.34*smoothstep(.46,.70,run)*(.4+.6*broad.b);
 		vec2 below = floor(grid-vec2(0.,1.));
-		float burnt = step(.76,fate);
+		float burnt = step(sheer ? 2. : .76,fate);
 		float plume = burnt*whole*(1.-smoothstep(half_.x*.7,half_.x+.55,abs(at.x)+.35*(patchy.b-.5)))*smoothstep(half_.y-.3,half_.y,at.y);
-		float lower = step(.76,hash21(below+seed*37.))*step((abs(below.x)+.5)*bay.x-.1,width*.5)*step(below.y,-1.5);
+		float lower = step(sheer ? 2. : .76,hash21(below+seed*37.))*step((abs(below.x)+.5)*bay.x-.1,width*.5)*step(below.y,-1.5);
 		float rise = at.y+bay.y;
 		plume = max(plume,lower*(1.-smoothstep(half_.x*.5,half_.x+.5,abs(at.x)+.5*(patchy.b-.5)))*(1.-smoothstep(half_.y+.6,half_.y+2.3,rise)));
 		c *= 1.-.82*plume*(1.-hole);
@@ -127,7 +140,7 @@ void fragment() {
 			float jamb = 0.;
 			if (fine>0.) {
 				// The wall is a foot and a half thick.
-				deep = at+ray.xy*.42;
+				deep = at+ray.xy*sill_deep;
 				vec2 out_ = abs(deep)-half_;
 				jamb = step(0.,max(out_.x,out_.y));
 				// A room behind it, a bay wide and a floor high.
@@ -152,7 +165,7 @@ void fragment() {
 			// What is left in the frame: nothing, teeth of glass, boards, or a dusty pane.
 			float grid_x = abs(fract((deep.x/half_.x+1.)*(kind<.38 ? .5 : 1.))-.5)*half_.x*(kind<.38 ? 4. : 2.);
 			float bars = 1.-smoothstep(.035,.035+soft,min(grid_x,min(abs(deep.y-half_.y*.25),min(half_.x-abs(deep.x),half_.y-abs(deep.y)))));
-			bars *= step(fate,.62)*(1.-jamb);
+			bars *= step(fate,.62)*(1.-jamb)*(sheer ? 0. : 1.);
 			float crazed = texture(grime,deep*.33+luck*5.).g+.55*length(deep/half_)-.25;
 			if (fate<.16) {
 				float plank = fract(deep.y*3.1+luck+.10*deep.x*(luck-.5));
@@ -163,8 +176,13 @@ void fragment() {
 				cover = step(.56,crazed)*.72;
 				glass = vec3(.055,.060,.055)*(.7+.9*patchy.r);
 			} else if (fate<.60) {
-				cover = .80;
+				cover = sheer ? .93 : .80;
 				glass = vec3(.050,.056,.052)*(.5+1.1*patchy.g);
+				if (sheer) {
+					// Dust on the glass, thicker low in each pane, with the day on it at a slant.
+					float film = smoothstep(.35,.75,patchy.g*.6+.4*run)*(.6+.4*smoothstep(half_.y,-half_.y,deep.y));
+					glass = mix(mix(vec3(.050,.040,.028),vec3(.026,.046,.048),step(.5,fract(seed*31.)))*(.75+.5*luck),vec3(.15,.13,.10),film*.34);
+				}
 			}
 			cover *= 1.-jamb;
 			inside = mix(inside,glass,cover);
@@ -172,7 +190,7 @@ void fragment() {
 			inside = mix(mix(vec3(.030,.028,.025),glass,.35*step(fate,.6)),inside,fine);
 			c = mix(c,inside,hole);
 			float pane = hole*cover*step(.16,fate);
-			rough = mix(mix(rough,.95,hole),.22,pane);
+			rough = mix(mix(rough,.95,hole),sheer ? .10+.35*patchy.g : .22,pane);
 			gloss = mix(mix(gloss,.05,hole),.55,pane);
 			bump *= 1.-hole;
 		}

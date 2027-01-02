@@ -33,6 +33,7 @@ var exposure := 2.05
 var saturation := .90
 var phone_power := 1.75
 var haze := [Color(.62,.64,.66),.0016]
+var through := .95	# how much far things take the sky's colour and not the haze's
 var masonry := ["plaster",3.2]
 var soot := 1.
 var lush := 1.
@@ -716,7 +717,7 @@ func picture(from: Environment) -> Environment:
 	e.fog_enabled = true
 	e.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	e.fog_density = haze[1]
-	e.fog_aerial_perspective = .95
+	e.fog_aerial_perspective = through
 	e.fog_sky_affect = 0.
 	e.fog_light_color = haze[0]
 	e.fog_light_energy = .35

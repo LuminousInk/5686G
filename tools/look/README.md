@@ -35,6 +35,8 @@ The game side is in `src/world/look`:
 - `place_look.gd` does the work: light, sky, surfaces and ground.
 - `gate_look.gd`, `capitol_look.gd`, `mission_look.gd`, `dealey_look.gd`, `nukees_look.gd`, `robco_look.gd`, `waco_look.gd`, `connally_look.gd`, `belton_look.gd`, `poseidon_look.gd`, `comanche_look.gd`, `paluxy_look.gd`, `cota_look.gd`, `gruene_look.gd`, `cavern_look.gd` and `carswell_look.gd` fill in the values for one place each.
 - `afar` in a place's file: how far off its biggest shapes already stand in for their plain blocks, for a place its neighbour looks straight at. `outline()` raises them.
+- `country_look.gd` is the open road between the places: six moods, one for each region, with its own test, `country_look.gd`. Turn it off with `lone_star/look/country=false`.
+- `facade.gdshader` is what the cities' walls wear by day. `looks.gd` swaps it in on the cities' one material and puts `masonry.gdshader` back at night. Turn it off with `lone_star/look/cities=false`.
 - `works.gd` puts up what people have built, and `raider_gate.gd`, `ranger_fort.gd`, `ashen_mission.gd`, `iron_citadel.gd`, `war_rig_yard.gd`, `rig_pit.gd`, `bridge_guard.gd`, `connally_field.gd`, `belton_works.gd`, `poseidon_works.gd`, `comanche_works.gd`, `paluxy_works.gd`, `cota_works.gd`, `gruene_works.gd`, `cavern_works.gd` and `carswell_works.gd` say what goes where. A place can take pieces from a second kit with `also_kit`.
 - `road = true` also dresses the highway ribbon (`road.gdshader`) and the stops beside it, which come in with the road and not with the place.
 
