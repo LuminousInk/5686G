@@ -42,7 +42,9 @@ func toggle() -> void:
 			"dust":rig.env.volumetric_fog_enabled,"low":rig.exposure.auto_exposure_min_exposure_value,
 			"high":rig.exposure.auto_exposure_max_exposure_value}
 		rig.sun.directional_shadow_max_distance = 205
-		rig.env.fog_enabled = false
+		# Phones build every surface again when fog goes off, a freeze of seconds. Thin it to nothing instead.
+		camera.environment = clear_air() if RenderingServer.get_current_rendering_method()=="gl_compatibility" else null
+		rig.env.fog_enabled = camera.environment!=null and previous.fog
 		rig.env.volumetric_fog_enabled = false
 		rig.exposure.auto_exposure_min_exposure_value = 4.0
 		rig.exposure.auto_exposure_max_exposure_value = 4.0
@@ -51,8 +53,20 @@ func toggle() -> void:
 		show()
 
 
+# The yard's own light with nothing in the air.
+func clear_air() -> Environment:
+	var air: Environment = rig.env.duplicate()
+	air.fog_density = 0
+	air.fog_height_density = 0
+	air.fog_sky_affect = 0
+	return air
+
+
 func _process(_delta: float) -> void:
 	if visible:
+		if camera.environment:
+			for key in ["ambient_light_color","ambient_light_energy","ambient_light_sky_contribution"]:
+				camera.environment.set(key,rig.env.get(key))
 		var view := get_viewport_rect().size
 		camera.size = maxf(82,128*view.y/view.x)
 		queue_redraw()
