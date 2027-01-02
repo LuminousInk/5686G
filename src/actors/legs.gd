@@ -47,6 +47,12 @@ func airborne() -> bool:
 	return not jump.is_empty()
 
 
+# Ordinary field skirmish ghouls (including the hardened variant) can meet
+# tall solid buildings. Keep separate raid/Bell and other actor movement.
+func ordinary_skirmish_ghoul() -> bool:
+	return brain.spec.archetype=="ghoul" and body.has_meta("skirmish") and is_instance_valid(body.get_meta("skirmish"))
+
+
 # Walk towards a point over the host's map. True on arrival.
 func go(dest: Vector3, pace := 1.0, weave := 0.0, near := .5) -> bool:
 	var flat := (dest-body.position)*Vector3(1,0,1)
@@ -105,6 +111,12 @@ func follow(pace := 1.0, weave := 0.0) -> void:
 	if drift.length()>.001:
 		# Off the line only as far as the walls allow; a wall puts it back on the line.
 		var hit := slide((step+drift).limit_length(speed*1.15))
+		if hit and hit.get_collider() is StaticBody3D:
+			blind = 24
+	elif ordinary_skirmish_ghoul():
+		# Blind/zero-drift travel must still sweep the real capsule. In
+		# particular, a collision cannot turn the next ticks into free entry.
+		var hit := slide(step)
 		if hit and hit.get_collider() is StaticBody3D:
 			blind = 24
 	else:
@@ -233,7 +245,14 @@ func rescue() -> void:
 	var path: PackedVector3Array = body.get_meta("path",PackedVector3Array())
 	var next := int(body.get_meta("next",1))
 	if next<path.size():
-		body.position = body.position.move_toward(path[next],1.6)
+		if ordinary_skirmish_ghoul():
+			# Same bounded recovery intent, now via the existing swept
+			# horizontal slide. Replan on the next regular movement tick.
+			var toward := body.position.move_toward(path[next],1.6)-body.position
+			slide(toward)
+			body.set_meta("repath",0)
+		else:
+			body.position = body.position.move_toward(path[next],1.6)
 		blind = 40
 	else:
 		slide(Vector3.RIGHT.rotated(Vector3.UP,randf()*TAU)*1.2)
