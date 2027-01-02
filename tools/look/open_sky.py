@@ -1,5 +1,5 @@
 """A late-afternoon Texas sky with real air and real cloud volumes, baked once. numpy, numba, Pillow.
-python3 tools/look/open_sky.py out.webp width
+python tools/open_sky.py out.webp width
 The map is the upper half of the sky: x is heading, y is elevation from 90 degrees down to -4.
 Stored as log2(1+16 v)/5.6 so 8 bits hold the bright edge of a cloud and the blue behind it.
 """
@@ -10,13 +10,16 @@ from PIL import Image
 
 OUT = sys.argv[1]
 W = int(sys.argv[2])
+# "foul": dust in the air, a low sun and a heavy broken deck. Default: a clear dry afternoon.
+FOUL = len(sys.argv) > 3 and sys.argv[3] == "foul"
 H = int(round(W / 360 * 94))
-SUN = np.array([-0.68, 0.40, 0.62])
+SUN = np.array([-0.68, 0.24, 0.62]) if FOUL else np.array([-0.68, 0.40, 0.62])
 SUN /= np.linalg.norm(SUN)
 RG, RT = 6360., 6420.
 BR = np.array([5.802e-3, 13.558e-3, 33.1e-3])
-BM = 3.996e-3 * 1.9          # dusty air
-BA = 4.40e-3 * 1.0
+BM = 3.996e-3 * (17.0 if FOUL else 1.9)    # dusty air
+# Dust and smoke swallow blue light first.
+BAS = np.array([.35, 1.0, 2.5]) * 4.40e-3 * 5.5 if FOUL else np.array([1., 1., 1.]) * 4.40e-3
 BO = np.array([.650e-3, 1.881e-3, .085e-3])
 rng = np.random.default_rng(77)
 
@@ -120,17 +123,19 @@ def air(dx, dy, dz, sx, sy, sz, far, out, trans):
         a, b, o = depth(y, smu)
         up = .5 + .5 * smu
         for k in range(3):
-            ext = BR[k] * od0 + (BM + BA) * od1 + BO[k] * od2
-            t = math.exp(-ext - BR[k] * a - (BM + BA) * b - BO[k] * o)
+            ext = BR[k] * od0 + (BM + BAS[k]) * od1 + BO[k] * od2
+            t = math.exp(-ext - BR[k] * a - (BM + BAS[k]) * b - BO[k] * o)
             # light that bounced more than once: nearly even in direction, and less blue
             ms = math.exp(-ext) * (.0225 + .05 * up) * (1.15 if k == 0 else 1.05 if k == 1 else .96)
             out[k] += (BR[k] * ry * pr + BM * my * pm) * t + (BR[k] * ry + BM * my) * ms
         od0 += ry * .5; od1 += my * .5; od2 += oy * .5
     for k in range(3):
-        trans[k] = math.exp(-BR[k] * od0 - (BM + BA) * od1 - BO[k] * od2)
+        trans[k] = math.exp(-BR[k] * od0 - (BM + BAS[k]) * od1 - BO[k] * od2)
 
 
-BASE, TOP = 1.45, 3.9
+BASE, TOP = (1.0, 3.9) if FOUL else (1.45, 3.9)
+BARE = .245 if FOUL else .46
+WIDE = .50 if FOUL else .62
 
 
 @njit(fastmath=True, cache=True)
@@ -139,8 +144,8 @@ def cloud(shape, lumps, bits, x, y, z, h, coarse):
     if t <= 0 or t >= 1:
         return 0.
     # where clouds stand, and how tall each grows
-    where = tex(shape, x / 46., .31, z / 46.) * .62 + tex(shape, x / 17. + .4, .77, z / 17.) * .38
-    grow = where - .46
+    where = tex(shape, x / 46., .31, z / 46.) * WIDE + tex(shape, x / 17. + .4, .77, z / 17.) * (1 - WIDE)
+    grow = where - BARE
     if grow <= 0:
         return 0.
     tall = min(1., .16 + grow * .95)
@@ -187,7 +192,7 @@ def render(W, H, S, shape, lumps, bits, cirrus, sunlit, top, low):
                 s = sphere(.002, dy, RG + 9.)
                 x, z = dx * s, dz * s
                 a = tex(cirrus, x / 90. + .1, .5, z / 34.) * .6 + tex(cirrus, x / 31., .2, z / 12. + .3) * .4
-                a = max(0., a - .50) * 2.1 * (.35 + .65 * tex(shape, x / 120., .9, z / 120.))
+                a = max(0., a - (.40 if FOUL else .50)) * 2.1 * (.35 + .65 * tex(shape, x / 120., .9, z / 120.))
                 a = min(.62, a) * min(1., dy * 9)
                 far = math.exp(-s / 130.)
                 ph = .55 + 1.9 * hg(c, .55) * 4
@@ -261,18 +266,29 @@ if __name__ == "__main__":
     bits = ((bits - bits.min()) / (bits.max() - bits.min())).astype(np.float32)
     cirrus = norm(perlin_worley(128, 3, 21), .2)
     a, b, o = depth(2.5, SUN[1])
-    sunlit = np.exp(-BR * a - (BM + BA) * b - BO * o)
+    sunlit = np.exp(-BR * a - (BM + BAS) * b - BO * o)
     a, b, o = depth(.0, SUN[1])
-    ground_sun = np.exp(-BR * a - (BM + BA) * b - BO * o)
+    ground_sun = np.exp(-BR * a - (BM + BAS) * b - BO * o)
     out, tr = np.zeros(3), np.zeros(3)
     air(0., .98, .2, *SUN, 1e5, out, tr)
     top = out * 1.5
     low = ground_sun * SUN[1] * np.array([.27, .20, .135]) / math.pi * .9 + out * .35
+    if FOUL:
+        # smoke under the deck: less light comes back up, and what does is brown
+        low = low * np.array([.60, .50, .40])
+        top = top * np.array([.95, .82, .68])
     print("sun at ground", ground_sun, "zenith", out, f"{time.time()-t0:.0f}s")
     img = render(W, H, SUN, shape, lumps, bits, cirrus, sunlit / math.pi, top, low)
     print("rendered", f"{time.time()-t0:.0f}s", "mean", img[:int(H * 90 / 94)].mean((0, 1)), "max", img.max())
     # a white card facing the sun would read pi times less than the sun's own light: scale so it reads 1
     img = img * math.pi
+    if FOUL:
+        # Dust takes the blue out and leaves brown, with fire low in the air where the sun is.
+        up = (90 - 94 * (np.arange(len(img)) + .5) / len(img))[:, None, None]
+        l = (img @ np.array([.25, .55, .20]))[..., None]
+        low = np.exp(-np.maximum(up, 0) / 9) * np.clip(l / .5, 0, 1) ** .8
+        murk = l * (np.array([1.13, .97, .76]) * (1 - low) + np.array([1.42, .90, .46]) * low)
+        img = (img * .2 + murk * .8) * .72 * np.clip(l / .11, .35, 1.6) ** .45
     np.save(OUT + ".npy", img.astype(np.float16))
     v = np.log2(1 + 16 * np.maximum(img, 0)) / 5.6
     v = v * 255

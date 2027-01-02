@@ -31,7 +31,7 @@ func settle(world) -> void:
 func models(root: Node3D) -> Dictionary:
 	var out := {}
 	for node in root.find_children("*","Node3D",true,false):
-		if node.owner==null and str(root.get_path_to(node)).begins_with("GateDressing"):
+		if str(root.get_path_to(node)).get_slice("/",0) in ["GateDressing","RaiderGate"]:
 			continue
 		out[node.get_instance_id()] = [node.global_transform,node.visible]
 		if node is MultiMeshInstance3D:
@@ -40,6 +40,79 @@ func models(root: Node3D) -> Dictionary:
 				var c := rows.get_instance_color(i)
 				out[node.get_instance_id()].append([rows.get_instance_transform(i),Color(c,1.) if rows.use_colors else Color.WHITE,rows.mesh.get_aabb()])
 	return out
+
+
+# Every half metre a person can walk to from where the road brings them in, and how wide the lane is open.
+const FROM := Vector2(-2609-38,-5958-44)
+const CELLS := Vector2i(132,212)
+func reach(world) -> Dictionary:
+	var space: PhysicsDirectSpaceState3D = world.get_world_3d().direct_space_state
+	var body := PhysicsShapeQueryParameters3D.new()
+	body.shape = CapsuleShape3D.new()
+	body.shape.radius = .35
+	body.shape.height = 1.5
+	var out := {}
+	var todo: Array[Vector2i] = [Vector2i(66,174)]
+	out[todo[0]] = true
+	while not todo.is_empty():
+		var c: Vector2i = todo.pop_back()
+		for step in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+			var n: Vector2i = c+step
+			if out.has(n) or n.x<0 or n.y<0 or n.x>=CELLS.x or n.y>=CELLS.y:
+				continue
+			var at := FROM+Vector2(n)*.5
+			body.transform.origin = Vector3(at.x,world.relief.grade(at.x-world.position.x,at.y-world.position.z)+1.25,at.y)
+			var free := true
+			for hit in space.intersect_shape(body,4):
+				free = free and (hit.collider is Terrain3D or hit.collider is CharacterBody3D or hit.collider is AnimatableBody3D)
+			out[n] = free
+			if free:
+				todo.append(n)
+	return out.keys().filter(func(k): return out[k]).reduce(func(sum: Dictionary, k): sum[k] = true; return sum,{})
+
+
+func raiders(look, world, place: Node3D, open: Dictionary) -> void:
+	var held: Node3D = look.held
+	check(held!=null and held.get_parent()==place,"the Syndicate's works stand in the place")
+	var solids := held.find_children("Solid*","StaticBody3D",true,false)
+	check(solids.size()>20 and held.find_children("*","MeshInstance3D",true,false).size()>80,"barricades, lookouts and the rest (%d pieces, %d solid)" % [held.find_children("*","MeshInstance3D",true,false).size(),solids.size()])
+	await physics_frame
+	var now := reach(world)
+	# A cell may close because something stands on it, never because it was cut off.
+	var cut := 0
+	for c: Vector2i in open:
+		if now.has(c):
+			continue
+		var at := FROM+Vector2(c)*.5
+		var near := false
+		for solid: StaticBody3D in solids:
+			var shape: CollisionShape3D = solid.get_child(0)
+			var p: Vector3 = solid.global_transform.affine_inverse()*Vector3(at.x,solid.global_position.y,at.y)-shape.position
+			near = near or (absf(p.x)<shape.shape.size.x*.5+.75 and absf(p.z)<shape.shape.size.z*.5+.75)
+		cut += int(not near)
+	check(open.size()>8000 and cut==0,"everywhere that could be walked to still can (%d of %d, %d cut off)" % [now.size(),open.size(),cut])
+	var lane := 0
+	for z in range(0,208):
+		for x in range(56,77):
+			lane += int(open.has(Vector2i(x,z)) and not now.has(Vector2i(x,z)))
+	check(lane==0,"ten metres of lane stay clear, end to end (%d)" % lane)
+	# Every shop, door, person and thing with a use carries its tag on its body.
+	var tags := {}
+	var lost := []
+	for thing in place.find_children("*","CollisionObject3D",true,false):
+		if held.is_ancestor_of(thing) or not thing.has_meta("asset_tag"):
+			continue
+		var c := Vector2i(((Vector2(thing.global_position.x,thing.global_position.z)-FROM)*2.).round())
+		var near := [0,0]
+		for dx in range(-6,7):
+			for dz in range(-6,7):
+				near[0] += int(open.has(c+Vector2i(dx,dz)))
+				near[1] += int(now.has(c+Vector2i(dx,dz)))
+		tags[thing.get_meta("asset_tag")] = near
+		if near[0]>0 and near[1]<near[0]*.5:
+			lost.append([thing.get_meta("asset_tag"),near])
+	print("LOOK tags ",tags.keys())
+	check(tags.size()>5 and lost.is_empty(),"you can still walk up to everyone and everything there (%d kinds, lost %s)" % [tags.size(),lost])
 
 
 func light(day: Sky3D) -> Array:
@@ -77,6 +150,7 @@ func run() -> void:
 	await tick(world,at,20)
 	check(not look.inside and look.mounted==null and not look.asked,"switched off, it does nothing at all")
 	var were := models(place)
+	var open := reach(world)
 	var sky := light(world.daylight)
 	var soil: Shader = world.terrain.material.shader_override
 	var wall: ShaderMaterial = world.cities.kit.material
@@ -111,7 +185,7 @@ func run() -> void:
 		left += int(group.material_override in preload("res://world/civic.gd").materials.values())
 	check(left==0,"every kit surface is repainted")
 	var now := models(place)
-	check(were.size()>20 and were.size()==now.size() and were.keys().all(func(id): return now.has(id) and now[id].size()==were[id].size()),"no model is added, dropped or swapped (%d)" % were.size())
+	check(were.size()>20 and were.size()==now.size() and were.keys().all(func(id): return now.has(id) and now[id].size()==were[id].size()),"nothing that stood there is dropped or swapped (%d)" % were.size())
 	var moved := 0
 	for id in were:
 		for k in were[id].size():
@@ -135,7 +209,8 @@ func run() -> void:
 	# Cards of one tuft lean a few centimetres off the point that was tested.
 	check(buried<look.cards.size()*.02,"grass and stones stay out of buildings (%d)" % buried)
 	check(floating==0,"and lie on the ground (%d)" % floating)
-	check(look.dressed.find_children("*","CollisionObject3D",true,false).is_empty(),"and nothing new can be bumped into")
+	check(look.dressed.find_children("*","CollisionObject3D",true,false).is_empty(),"and neither can be bumped into")
+	await raiders(look,world,place,open)
 
 	# The weather goes on easing the shared sky, so there is no jump on the way out.
 	var mine: Environment = world.daylight.environment

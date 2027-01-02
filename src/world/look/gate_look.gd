@@ -1,8 +1,10 @@
 extends Node
 # One place, drawn as near to a photograph as the kit allows: the Fort Worth Stockyards.
 # Surfaces change once, when the sector mounts. Sky, sun and camera change on the way in and go back on the way out.
-# It never moves, adds or swaps a model. Turn it all off with the project setting below.
+# It never moves or swaps what stands there. raider_gate.gd adds the Syndicate's own work round it.
+# Turn it all off with the project setting below.
 
+const Raiders = preload("res://world/look/raider_gate.gd")
 const SETTING := "lone_star/look/stockyards"
 const SECTOR := "stockyards"
 const GATE := Vector2(-2614,-5923)
@@ -11,9 +13,9 @@ const ENTER := 300.
 const LEAVE := 360.
 const DIR := "res://world/look/maps/"
 # Where the sun stands in the baked sky (tools/look/open_sky.py), and its colour through that air.
-const SUN_AT := Vector3(-.68,.40,.62)
-const SUN := Vector3(.8385,.6863,.4967)
-const MAPS := ["brick_a","brick_n","plaster_a","plaster_n","iron_a","iron_n","asphalt_a","asphalt_n","earth_a","earth_n","sky"]
+const SUN_AT := Vector3(-.68,.24,.62)
+const SUN := Vector3(.80,.53,.29)
+const MAPS := ["brick_a","brick_n","plaster_a","plaster_n","iron_a","iron_n","asphalt_a","asphalt_n","earth_a","earth_n","timber_a","timber_n","daub","sky"]
 # What each paint in the kit is on. See surface.gdshader: 1 iron, 2 glass, 3 cloth, 4 enamel sign, 8 masonry.
 const IRON := ["49362d","993c24","242325","b87b43","c44a35","282b2b","c2a686"]
 const CLOTH := ["75ffc9","7ae6ff","ff7751","ba4334","daac62","417e76"]
@@ -34,6 +36,8 @@ var before := {}
 var soil: Object
 var soil_code: Shader
 var dressed: Node3D
+var held: Node3D
+var kit: PackedScene
 var sowing := 0
 var cards: Array[Transform3D] = []
 var stones: Array[Transform3D] = []
@@ -58,6 +62,7 @@ func update(at: Vector3) -> void:
 		asked = true
 		for id: String in MAPS:
 			ResourceLoader.load_threaded_request(path(id),"Texture2D")
+		ResourceLoader.load_threaded_request(Raiders.KIT,"PackedScene")
 	if not asked or not ready_maps():
 		return
 	if world.sectors.loaded.has(SECTOR):
@@ -68,16 +73,20 @@ func update(at: Vector3) -> void:
 		leave()
 	if inside:
 		ground()
-		if dressed==null and seen.has("all"):
+		if held==null and seen.has("all"):
+			hold()
+		elif dressed==null and seen.has("all"):
 			dress()
 
 
 func path(id: String) -> String:
+	if id=="daub":
+		return DIR+"daub.png"
 	return DIR+("phone/" if phone else "")+id+".webp"
 
 
 func ready_maps() -> bool:
-	if maps.size()==MAPS.size():
+	if kit!=null:
 		return true
 	for id: String in MAPS:
 		if maps.has(id):
@@ -89,7 +98,10 @@ func ready_maps() -> bool:
 			push_error("Missing look map "+path(id))
 			on = false
 			return false
-	return maps.size()==MAPS.size()
+	if ResourceLoader.load_threaded_get_status(Raiders.KIT)==ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		return false
+	kit = ResourceLoader.load_threaded_get(Raiders.KIT)
+	return true
 
 
 # ---- surfaces
@@ -145,6 +157,7 @@ func mount(root: Node3D) -> void:
 		seen.clear()
 		lamps.clear()
 		dressed = null
+		held = null
 		sowing = 0
 		cards.clear()
 		stones.clear()
@@ -277,11 +290,11 @@ func picture(from: Environment) -> Environment:
 	e.ambient_light_energy = 1.
 	e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	e.tonemap_mode = Environment.TONE_MAPPER_AGX
-	e.tonemap_exposure = 1.75
+	e.tonemap_exposure = 2.05
 	e.adjustment_enabled = true
 	e.adjustment_brightness = 1.
 	e.adjustment_contrast = 1.18
-	e.adjustment_saturation = 1.08
+	e.adjustment_saturation = .90
 	e.fog_enabled = true
 	e.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	e.fog_density = .0016
@@ -381,13 +394,21 @@ func dress() -> void:
 	scatter("Grass",cards,QuadMesh.new(),skin("sprig"),110.,not phone)
 	var gravel := StandardMaterial3D.new()
 	gravel.albedo_texture = maps.earth_a
-	gravel.albedo_color = Color(1.25,1.2,1.15)
+	gravel.albedo_color = Color(.85,.80,.74)
 	gravel.uv1_triplanar = true
 	gravel.uv1_world_triplanar = true
 	gravel.uv1_scale = Vector3.ONE*.9
 	gravel.roughness = .95
 	# Ambient shade grounds the stones. Their own shadows would cost four passes of triangles.
 	scatter("Stones",stones,pebble(),gravel,60.,false)
+
+
+# The Syndicate's own work on the gate.
+func hold() -> void:
+	held = Raiders.new()
+	held.build(func(x: float, z: float) -> float: return world.relief.grade(x-world.position.x,z-world.position.z),maps,kit)
+	mounted.add_child(held)
+	held.global_transform = Transform3D(Basis.IDENTITY,held.ORIGIN)
 
 
 func scatter(title: String, rows: Array[Transform3D], mesh: Mesh, mat: Material, reach: float, shade: bool) -> void:

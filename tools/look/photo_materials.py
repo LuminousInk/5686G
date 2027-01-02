@@ -279,9 +279,30 @@ def earth():
     save("earth", c, h, M, .030, rough, on)
 
 
+def timber():
+    """Sawn boards left out for years: grey, split, grain along u. 2 m."""
+    M = 2.0
+    grain, fibre, broad, fine = noise(1.7, 2, 700, (1, .05)), noise(.9, 20, 1000, (1, .03)), noise(2.3, 1, 16), noise(1., 60)
+    y = np.meshgrid(np.arange(N), np.arange(N), indexing="ij")[0]
+    knot1, _, _, _ = cells(22)
+    bow = np.exp(-(knot1 / .035) ** 2)
+    rings = np.sin(y / N * 2 * np.pi * 46 + grain * 1.3 + broad * 2.2 + bow * 9)
+    split = step(1.55, 2.25, noise(1.5, 3, 420, (1, .025)) + .25 * fibre)
+    knot = step(.011, .006, knot1 + fine * .0006)
+    h = .62 + .07 * rings + .05 * fibre + .03 * grain - split * .42 - knot * .10
+    grey, warm = np.array([.285, .255, .215]), np.array([.215, .135, .075])
+    c = mix(grey, warm, step(-.1, 1.6, broad + .5 * grain))
+    c = c * (1 + .13 * fibre + .10 * rings)[..., None]
+    c = mix(c, c * .30, np.clip(split + knot * .6, 0, 1))
+    stain = step(.5, 1.6, noise(2.1, 3, 90, (1, .25)))
+    c = mix(c, c * np.array([.55, .48, .42]), stain * .55)
+    c *= (1 - .45 * hollow(h, 4))[..., None]
+    save("timber", np.clip(c, 0.004, 1), h, M, .006, .84 + .05 * split + .02 * fine, split)
+
+
 if __name__ == "__main__":
     import os
     os.makedirs(OUT, exist_ok=True)
-    for make in (brick, plaster, iron, asphalt, earth):
+    for make in (brick, plaster, iron, asphalt, earth, timber):
         if len(sys.argv) < 4 or make.__name__ in sys.argv[3:]:
             make()

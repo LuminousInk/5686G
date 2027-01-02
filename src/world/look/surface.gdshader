@@ -120,7 +120,7 @@ void fragment() {
 		float corner = 1.-smoothstep(.0,.035,off+(drift.r-.5)*.03);
 		keep *= 1.-corner*clamp(.02/px,0.,1.)*.85;
 		float held = clamp(keep,0.,1.);
-		vec3 coat = m.rgb/.56*mix(paint,vec3(dot(paint,vec3(.33)))*vec3(1.05,1.,.93),.22);
+		vec3 coat = m.rgb/.56*mix(paint,vec3(dot(paint,vec3(.33)))*vec3(1.05,1.,.93),.42)*(.62+.45*drift.g);
 		vec3 rust = mix(m.rgb,vec3(.17,.066,.030),corner*.6);
 		colour = mix(rust,coat,held);
 		rough = mix(.90,mn.b,held);
@@ -131,7 +131,7 @@ void fragment() {
 		vec2 weave = uv*vec2(900.,900.);
 		float close_up = 1.-smoothstep(1.,7.,far);
 		float fold = texture(grime,at*vec2(.9,.16)).r;
-		colour = mix(paint,vec3(dot(paint,vec3(.33)))*vec3(1.25,1.15,1.),.42)*(.45+.62*fold)*(.80+.4*drift.g);
+		colour = mix(paint,vec3(dot(paint,vec3(.33)))*vec3(1.25,1.12,.92),.70)*(.34+.50*fold)*(.55+.6*drift.g);
 		colour *= 1.-close_up*.18*(.5+.5*sin(weave.x)*sin(weave.y));
 		rough = .96;
 		gloss = .15;
@@ -175,6 +175,12 @@ void fragment() {
 		rough = pn.b;
 		gloss = .40;
 		bump = vec3((pn.rg-.5)*2.,1.);
+	}
+	if (kind==0 || kind==8) {
+		// Years of fires: soot climbs the masonry and hangs under every edge.
+		float soot = smoothstep(.25,.80,broad.g*.55+runs*.45+(drift.b-.5)*.3);
+		colour *= mix(vec3(.80,.76,.70),vec3(.30,.26,.22),soot*(kind==8 ? .85 : .55));
+		if (size.y<1. && kind==8) { colour *= .7; }
 	}
 	if (kind!=2 && kind!=3) {
 		// Rain carries soot down from every ledge. It fades with the drop and breaks into runs.

@@ -11,8 +11,11 @@ os.makedirs(OUT + "/phone", exist_ok=True)
 for path in sorted(glob.glob(sys.argv[1] + "/*_[an].png")):
     name = os.path.basename(path)[:-4]
     full = Image.open(path)
+    # Grain is all fine detail, so timber ships at half size.
+    if name.startswith("timber"):
+        full = Image.merge("RGBA", [c.resize((full.width // 2,) * 2, Image.BOX) for c in full.split()])
     how = dict(quality=80 if name.endswith("_a") else 86, alpha_quality=60, method=4, exact=True)
     full.save(f"{OUT}/{name}.webp", **how)
     # One channel at a time: a joint resize would weight colour by alpha, and alpha is data here.
-    half = Image.merge("RGBA", [c.resize((1024, 1024), Image.BOX) for c in full.split()])
+    half = Image.merge("RGBA", [c.resize((full.width // 2,) * 2, Image.BOX) for c in full.split()])
     half.save(f"{OUT}/phone/{name}.webp", **how)
