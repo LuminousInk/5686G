@@ -369,7 +369,7 @@ def rest(seed):
                 w = .60 - .05 * y
                 cut = r.uniform(-.07, .07)
                 for s, L in ((-1, w / 2 + cut), (1, w / 2 - cut)):
-                    box(p, L - .010, h - .012, w + r.normal() * .012, LIME[int(r.integers(4))], STONE, (x + s * (w / 2 - L / 2) + r.normal() * .006, y, z + r.normal() * .006), rot(Y, r.normal() * .02), .028)
+                    box(p, L - .010, h - .012, w + r.normal() * .03, FIELD[int(r.integers(4))], STONE, (x + s * (w / 2 - L / 2) + r.normal() * .006, y, z + r.normal() * .006), rot(Y, r.normal() * .02), .028)
                 y += h
         p.bar((.20, 6.2, .22), TIMBER[1], WOOD, (x, 3.05, 0), rot(X, math.pi / 2), .015, steps=6, warp=.010)
     # roof: rafters, battens, then sheets with one gone and one lifted
