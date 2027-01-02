@@ -17,6 +17,7 @@ var reloaded := false
 var held := 0
 var gun_shots := 0
 var spent := 0
+var met := false
 
 
 func _init(session) -> void:
@@ -159,8 +160,10 @@ func task(now: Dictionary) -> Dictionary:
 			if game.yard.defense.active:
 				now.objective = "Stop the ghouls at the front gate."
 		"first_bell":
+			# Raiders duck and fall back. Once met, the fight is here until the raid ends.
+			met = game.yard.defense.active and (met or in_sight())
 			if game.yard.defense.active:
-				now.objective = "Hold the yard." if in_sight() else "Get to the front gate. They are coming up the road."
+				now.objective = "Hold the yard." if met else "Get to the front gate. They are coming up the road."
 				now.at = []
 			elif wiring():
 				var holding: bool = game.yard.grid.selected!=Vector3.INF
