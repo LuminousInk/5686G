@@ -24,6 +24,7 @@ func _init() -> void:
 	lane = Vector2(0,4)
 	road = true
 	sow = Rect2(-18,-80,36,160)
+	afar = 420.
 	works_kit = "res://world/look/maps/canyon.glb"
 
 
@@ -40,6 +41,17 @@ func hold() -> Node3D:
 	works.build(relief,maps,kit)
 	mounted.add_child(works)
 	works.global_transform = Transform3D(Basis.IDENTITY,works.origin)
+	raise(works)
+	return works
+
+
+func outline() -> Node3D:
+	var works := bare_works(preload("res://world/look/paluxy_works.gd"))
+	raise(works)
+	return works
+
+
+func raise(works: Node3D) -> void:
 	for slot: Node in mounted.get_children():
 		match slot.get_meta("asset_tag",""):
 			"landmark.chalk_ledge":
@@ -48,7 +60,6 @@ func hold() -> Node3D:
 				works.stand_for("cliff_%d%s" % [row,"w" if slot.global_position.x<middle.x else "e"],kit,slot,360.)
 			"prop.vertibird_wreck":
 				works.stand_for("wreck",kit,slot,160.)
-	return works
 
 
 # The canyon's own pieces (world/paluxy_kit.gd) are boxes painted one by one: iron for the workings, rock for the adit.

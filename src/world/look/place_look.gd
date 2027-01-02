@@ -60,6 +60,8 @@ var asked := false
 var maps := {}
 var skins := {}
 var mounted: Node3D
+var afar := 0.	# how far off the big shapes stand in for the plain blocks
+var shapes: Node3D
 var seen := {}
 var lamps: Array[Light3D] = []
 var inside := false
@@ -96,6 +98,24 @@ func hold() -> Node3D:
 
 
 # Where plants find shelter: corners of walls and posts, in metres from the middle.
+# The works with nothing but the big shapes in it, for a place with a neighbour that looks straight at it.
+func outline() -> Node3D:
+	return null
+
+
+func bare_works(script: GDScript) -> Node3D:
+	var works: Node3D = script.new()
+	for list in ["pieces","solid"]:
+		works.set(list,{})
+	for list in ["daubs","spills","wrecks","fires","glows","smoke"]:
+		works.set(list,[])
+	works.build(relief,maps,kit)
+	works.name = "Outline"
+	mounted.add_child(works)
+	works.global_transform = Transform3D(Basis.IDENTITY,works.origin)
+	return works
+
+
 func shelter() -> Array:
 	return []
 
@@ -127,12 +147,18 @@ func update(at: Vector3, nearest := true) -> void:
 		enter()
 	elif inside and far>leave_at:
 		leave()
+	# From the next place along, the big shapes already stand here in place of their plain blocks.
+	if afar>0. and far<afar and not inside and seen.has("all") and not seen.has("held") and not seen.has("afar"):
+		seen["afar"] = true
+		shapes = outline()
 	if inside:
 		ground()
 		if road and seen.has("all"):
 			wayside()
 		if seen.has("all") and not seen.has("held"):
 			seen["held"] = true
+			if is_instance_valid(shapes):
+				shapes.queue_free()
 			held = hold()
 			unbox()
 		elif dressed==null and seen.has("all"):

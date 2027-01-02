@@ -25,59 +25,87 @@ def noise(r, n, rough, k=7):
     return sum(r.normal() * math.cos(0) * np.cos(t * f + r.random() * 6.28) / f ** rough for f in range(1, k))
 
 
+def patch(r, n, ys, H, wide, high):
+    """A lump of 1 somewhere on the wall, its edges broken: n round, ys down."""
+    c, y = r.integers(0, n), -r.uniform(.04, .96) * H
+    d = np.abs((np.arange(n) - c + n // 2) % n - n // 2) / r.uniform(*wide)
+    e = np.abs(ys - y) / r.uniform(*high)
+    return np.clip((1 - np.maximum(d, e) + .18 * np.sin(np.arange(n) * 1.9 + c) * (d < 1.3)) * 5, 0, 1)
+
+
 def cliff(seed, W, H, D=22.1):
-    """A block of the canyon wall: hard chalk standing out, soft marl eaten back, split by joints from top to bottom."""
+    """A block of the canyon wall: beds of chalk that dip and swell, soft marl eaten back between them, faces that have
+    fallen away, a few long cracks, and a foot of broken stone."""
     p = Piece(seed)
     r = p.rng
     a, b = W / 2, D / 2
-    # walk round the block, closer together at the joints
+    step = .74
     per = []
     for (x0, z0), (x1, z1) in zip([(-a, -b), (a, -b), (a, b), (-a, b)], [(a, -b), (a, b), (-a, b), (-a, -b)]):
-        L = math.hypot(x1 - x0, z1 - z0); m = int(L / .72)
-        nx, nz = (z1 - z0) / L, -(x1 - x0) / L
-        for i in range(m):
-            f = i / m; per.append((x0 + (x1 - x0) * f, z0 + (z1 - z0) * f, nx, nz))
-    n = len(per)
-    P = np.array(per)
-    joint = np.zeros(n)
-    for _ in range(int(n / 6)):
-        c = int(r.integers(0, n)); d = r.uniform(.3, 1.1)
-        joint[c] -= d; joint[(c + 1) % n] -= d * r.uniform(.3, .9)
-    bulge = noise(r, n, .9, 9) * .42
-    # the beds, from the top down
-    y = 0.
-    beds = []
-    while y > -H:
-        hard = r.random() < .62
-        th = r.uniform(.9, 3.8) if hard else r.uniform(.25, .8)
-        beds.append((y, max(y - th, -H), hard)); y -= th
+        L = math.hypot(x1 - x0, z1 - z0); m = int(L / step)
+        per += [(x0 + (x1 - x0) * i / m, z0 + (z1 - z0) * i / m, (z1 - z0) / L, -(x1 - x0) / L) for i in range(m)]
+    P = np.array(per); n = len(P)
+    # round the corners, so no edge runs straight from top to bottom
+    for _ in range(3):
+        P[:, 2:] = (P[:, 2:] + np.roll(P[:, 2:], 1, 0) + np.roll(P[:, 2:], -1, 0)) / 3
+    corner = 1 - np.clip(np.linalg.norm(P[:, 2:], axis=1), 0, 1)
+    slow = noise(r, n, .8, 7); slow /= np.abs(slow).max()
+    dip = noise(r, n, 1.1, 5); dip /= np.abs(dip).max()
+    # buttresses and bays, as tall as the wall
+    relief = lambda y: -.35 + .75 * slow + .45 * np.roll(slow, int(n * .37)) * math.cos(y * .21 + seed)
+    cracks = [(int(r.integers(0, n)), -r.uniform(0, .4) * H, -r.uniform(.55, 1.05) * H, r.uniform(.5, 1.5), r.random() * 6) for _ in range(12)]
+    falls = [(r.uniform(.3, 1.1), r.bit_generator.random_raw(), (3, 13), (.8, 4.5)) for _ in range(int(n * H / 110))]
+
+    def out_at(ys):
+        y = ys.mean(); o = relief(y) - corner * 1.5
+        for c, t, u, d, ph in cracks:
+            if u < y < t:
+                k = (c + int(round(1.6 * math.sin(y * .33 + ph)))) % n
+                o[k] -= d; o[(k + 1) % n] -= d * .45
+        for d, key, w, h in falls:
+            o = o - d * patch(np.random.default_rng(key), n, ys, H, w, h)
+        return o
+
+    y, beds = 0., []
+    while y > -H + .05:
+        hard = not beds or r.random() < (.35 if beds[-1][2] else .97)
+        th = r.choice([.7, 1.3, 2.4, 4.2], p=[.25, .35, .27, .13]) * r.uniform(.8, 1.2) if hard else r.uniform(.18, .75)
+        beds.append((y, max(y - th, -H), hard, r.normal(0, .12))); y -= th
+    warp = lambda y: dip * 1.05 * math.sin(math.pi * min(1, -y / H)) ** .6 + .12 * np.sin(np.arange(n) * .8 + y * 3) * min(1, -y)
     last = None
-    for k, (y0, y1, hard) in enumerate(beds):
-        own = noise(r, n, .55, 24) * (.13 if hard else .08) + r.normal(0, .07, n)
-        out = (.42 if hard else -.30) + r.normal() * .10 + own + bulge + joint * (1. if hard else .6)
-        depth = -(y0 + y1) / 2 / H
-        out = np.clip(out + .25 * depth, -1.3, 1.05)
-        # some of the edge has fallen
-        for _ in range(int(r.integers(0, 4)) if hard else 0):
-            c = int(r.integers(0, n)); w = int(r.integers(2, 7)); out[(np.arange(c, c + w)) % n] -= r.uniform(.25, .8)
-        if k == 0:
-            out = np.clip(out, .02, .5)		# you can stand right up to the edge
-        tone = (CHALK[int(r.integers(0, 3))] if hard else (SEAM[k % 2] if r.random() < .35 else MARL[k % 2]))
-        rings = []
-        for yy, inn in ((y0, 0.), (y0 - min(.14, (y0 - y1) * .3), .10) if hard else (y0, 0.), (y1, .0)):
-            o = out + (inn if yy != y0 else 0)
-            rings.append(np.column_stack([P[:, 0] + P[:, 2] * o, np.full(n, yy) + (r.normal(0, .035, n) if k and yy != y0 else 0), P[:, 1] + P[:, 3] * o]))
-        for i, (A, B) in enumerate([(last, rings[0])] * (last is not None) + [(rings[0], rings[1]), (rings[1], rings[2])]):
-            V = np.empty((2 * (n + 1), 3)); V[0::2] = np.vstack([A, A[:1]]); V[1::2] = np.vstack([B, B[:1]])
-            u = np.arange(n + 1) * .72
-            level = abs(A[:, 1].mean() - B[:, 1].mean()) < .05
-            T = np.column_stack([np.repeat(u, 2), V[:, 1] if not level else np.tile([0, 1.], n + 1)])
-            F = [[j * 2 + q for q in t] for j in range(n) for t in ((0, 2, 3), (0, 3, 1))]
-            p.add(V, F, T, tone if not level else MARL[0], STONE)
-        last = rings[2]
+    for k, (y0, y1, hard, set_back) in enumerate(beds):
+        rows = max(2, int((y0 - y1) / .95) + 1) + (2 if hard else 0)
+        f = np.linspace(0, 1, rows)
+        if hard:
+            f = np.concatenate([[0, .06], np.linspace(.06, .94, rows - 2)[1:-1], [.94, 1]])
+        rings, tones = [], []
+        kind = (CHALK if hard else MARL if r.random() < .7 else SEAM)[int(r.integers(0, 2))]
+        base = np.array([int(kind[q:q + 2], 16) for q in (0, 2, 4)], float) * r.uniform(.80, 1.05)
+        for g in f:
+            yy = y0 + (y1 - y0) * g; ys = yy + warp(yy)
+            edge = (.13 if g in (0, 1) else .0) if hard else .1
+            o = out_at(ys) + (.34 if hard else -.16) + set_back - edge + r.normal(0, .07 if hard else .05, n)
+            foot = np.clip((-ys / H - .80) / .20, 0, 1)
+            o = np.clip(o + foot ** 1.5 * .9, -2.6, 1.05)
+            if yy > -.9:
+                o = np.clip(o, .02, .45)	# you can stand right up to the edge
+            rings.append(np.column_stack([P[:, 0] + P[:, 2] * o, np.maximum(ys, -H) if k or g else np.zeros(n), P[:, 1] + P[:, 3] * o]))
+            # what sits back is darker and redder, the foot is the colour of the floor
+            deep = np.clip(.2 - o, 0, 1.6)[:, None]
+            c = base * (1 - .20 * deep) * (1 - deep * np.array([0, .03, .09])) * r.normal(1, .035, (n, 1))
+            tones.append(c * (1 - foot[:, None] * .6) + np.array([138, 116, 86.]) * foot[:, None] * .6)
+        strips = ([([last[0], rings[0]], [last[1] * .8, tones[0] * .8])] if last else []) + [(rings, tones)]
+        for R, C in strips:
+            m = len(R)
+            V = np.vstack([np.vstack([q, q[:1]]) for q in R]); C = np.vstack([np.vstack([q, q[:1]]) for q in C])
+            u = np.arange(n + 1) * step
+            T = np.column_stack([np.tile(u, m), V[:, 1] if m > 2 or not last else np.repeat([0, .6], n + 1)])
+            F = [t for g in range(m - 1) for i in range(n) for t in ((g * (n + 1) + i, g * (n + 1) + i + 1, (g + 1) * (n + 1) + i + 1), (g * (n + 1) + i, (g + 1) * (n + 1) + i + 1, (g + 1) * (n + 1) + i))]
+            p.add(V, F, T, CHALK[0], STONE)
+            p.c[-1][:, :3] = np.clip(C, 0, 255).astype(int)
+        last = (rings[-1], tones[-1])
         if k == 0:
             top = rings[0]
-    # the top, and its turf of stones
     V = np.vstack([top, [[0, 0, 0]]]); p.add(V, [[(i + 1) % n, i, n] for i in range(n)], V[:, [0, 2]], "a8987a", STONE)
     for i in range(4):
         x, z = r.uniform(-.44, .44) * W, r.uniform(-.44, .44) * D; s = r.uniform(.15, .45); rock(p, (x, s * .1, z), (s * 1.3, s * .7, s), seed * 7 + i, CHALK[i % 3])
@@ -88,9 +116,10 @@ def talus(seed, L=9., H=3.2, D=6.):
     """What has come off a wall: blocks heaped at its foot, high at x 0."""
     p = Piece(seed)
     r = p.rng
-    for i in range(24):
-        x = r.random() ** 1.3 * L; z = r.uniform(-.5, .5) * D; h = H * (1 - x / L) ** 1.2 * (1 - (abs(z) / (D * .5)) ** 2 * .6); R = r.uniform(.5, 1.9) * (1.2 - .7 * x / L)
-        rock(p, (x, h - R * .30, z), (R * r.uniform(.8, 1.5), R * r.uniform(.5, .9), R), seed * 53 + i, (CHALK + MARL)[i % 5], rot(Y, r.random() * 6) @ rot(X, r.normal() * .3))
+    for i in range(40):
+        far = r.random(); x = far * L * .8; z = r.uniform(-.5, .5) * D * (.6 + .5 * far); R = r.uniform(.9, 1.7) * (1.15 - far) + .22
+        h = H * max(0, 1 - x / (L * .55)) * (1 - min(1, abs(z) / (D * .5)) ** 2 * .7)
+        rock(p, (x, h * .8 + R * .12, z), (R * r.uniform(.8, 1.4), R * r.uniform(.5, .85), R), seed * 53 + i, (CHALK + MARL)[i % 5], rot(Y, r.random() * 6) @ rot(X, r.normal() * .25))
     return p
 
 
