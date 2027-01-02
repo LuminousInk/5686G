@@ -19,6 +19,14 @@ const SERVICE_LINES := {
 	"FREIGHT DEPOT":"FREIGHT RECORDS",
 	"BUS STATION":"NO BUS SERVICE"
 }
+# Direction arrows are read facing each existing board, not world north.
+# All four are on the authored access-walk/Main/Second Street junction path.
+const WAYFINDING_LINES := {
+	"BLACKLAND COLD STORAGE":"← MAIN ST / RADIO",
+	"TEMPLE HARDWARE":"← DINER / HOTEL",
+	"FEED AND SEED":"RADIO REPAIR →",
+	"ROAD HOUSE":"← SECOND ST / MAIN"
+}
 const SERVICE_NOTICES := {
 	"WILDFLOWER DINER":"Mabel Tran serves meals and water. Ask Cass Wheelock about supplies nearby.",
 	"RAILHEAD HOTEL":"Ask Lottie Greer about a short rest or recovery.",
@@ -184,14 +192,17 @@ func board(body: Node3D, text: String, size: Vector3, index: int, works: bool) -
 	paint.uv1_triplanar = true
 	panel.material_override = paint
 	body.add_child(panel)
-	var service: String = SERVICE_LINES.get(text,"") if body.get_meta("temple_original_sign_shell",false) else ""
+	var original: bool = body.get_meta("temple_original_sign_shell",false)
+	var service: String = SERVICE_LINES.get(text,"") if original else ""
+	var direction: String = WAYFINDING_LINES.get(text,"") if original else ""
+	var caption: String = service if not service.is_empty() else direction
 	var label := Label3D.new()
 	label.text = text
 	label.font_size = 96
-	label.pixel_size = (letter if service.is_empty() else letter*.83)/70.0
+	label.pixel_size = (letter if caption.is_empty() else letter*.83)/70.0
 	label.outline_size = 0
 	label.modulate = Color("d9cba8")
-	label.position = panel.position+Vector3(0,0 if service.is_empty() else .125,.06)
+	label.position = panel.position+Vector3(0,0 if caption.is_empty() else .125,.06)
 	label.shaded = true
 	label.double_sided = false
 	label.visibility_range_end = 120
@@ -200,22 +211,29 @@ func board(body: Node3D, text: String, size: Vector3, index: int, works: bool) -
 	if need>room:
 		label.pixel_size *= room/need
 	body.add_child(label)
-	if not service.is_empty():
+	if not caption.is_empty():
 		# Lettering is on the same existing weathered metal signboard,
 		# inside its original dimensions. No extra solid or new model.
 		var sub := Label3D.new()
-		sub.name = "ServiceLettering"
+		sub.name = "ServiceLettering" if direction.is_empty() else "RouteLettering"
 		sub.font_size = 96
 		sub.outline_size = 0
-		sub.modulate = Color("edcc8e")
+		sub.modulate = Color("edcc8e") if direction.is_empty() else Color("ebc477")
 		sub.position = panel.position+Vector3(0,-.235,.062)
 		sub.shaded = true
 		sub.double_sided = false
 		sub.visibility_range_end = 55
 		body.add_child(sub)
-		body.set_meta("temple_service_board",{"title":text,"center":panel.position,"size":panel.mesh.size})
-		service_signs[text] = {"label":sub,"room":room}
-		set_service_lettering(text,service)
+		if not service.is_empty():
+			body.set_meta("temple_service_board",{"title":text,"center":panel.position,"size":panel.mesh.size})
+			service_signs[text] = {"label":sub,"room":room}
+			set_service_lettering(text,service)
+		else:
+			sub.text = direction
+			sub.pixel_size = .23/70.0
+			var route_width := ThemeDB.fallback_font.get_string_size(direction,HORIZONTAL_ALIGNMENT_LEFT,-1,96).x*sub.pixel_size
+			if route_width>room:
+				sub.pixel_size *= room/route_width
 
 
 func set_service_lettering(id: String, text: String) -> void:
