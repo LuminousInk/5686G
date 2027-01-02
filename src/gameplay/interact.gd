@@ -110,6 +110,8 @@ func focus() -> String:
 		return "Loot supply locker"
 	if game.player.position.distance_to(game.get_parent().get_node("Breach").position)<2.5 and not game.front:
 		return "Preview I-20 exit"
+	if is_instance_valid(game.town) and not game.town.service_sign_title(body).is_empty():
+		return "Read service sign"
 	return "Call for a tow" if game.car.wreck.offer() else ""
 
 
@@ -176,6 +178,8 @@ func use() -> bool:
 		return talk(body)
 	if body and body.has_meta("fixture"):
 		return game.fixtures.use(body.get_meta("fixture"))
+	if doing=="Read service sign":
+		return game.town.read_service_notice(body)
 	if doing.begins_with("Call for a tow"):
 		return game.car.wreck.call_tow()
 	if body==game.car:

@@ -138,9 +138,10 @@ func advance(id: String) -> void:
 			# Field owns the transaction and displays its actual result.
 			var job := deputy_work()
 			var ready: bool = not job.is_empty() and w.ledger.requirement(job).is_empty()
+			var deputy: String = person
 			close()
 			if ready:
-				w.field.fix(job)
+				w.field.fix(job,deputy)
 			elif not job.is_empty():
 				w.field.project(job)
 			return

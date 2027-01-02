@@ -205,6 +205,13 @@ func guide_sound() -> void:
 	elif game.convoy.day>1:
 		var guide: Dictionary = game.story.active_guidance()
 		for id: String in guide.get("at",[]):
+			# A selected Dead Air/Inez mast is an actual fixture rather than an
+			# NPC. Guide only to the currently instantiated, visible use-box.
+			if id=="mast" and guide.get("guided_quest","") in ["side_dead_air","side_inez_relay"]:
+				var mast: Node3D = game.fixtures.here.get("radio_mast") if is_instance_valid(game.fixtures) else null
+				if is_instance_valid(mast) and mast.is_inside_tree() and mast.is_visible_in_tree() and mast.get_meta("fixture","")=="radio_mast":
+					choices.append({"key":"quest:"+str(guide.get("guided_quest",""))+":"+str(guide.get("stage",""))+":mast","point":mast.global_position+Vector3.UP*.75})
+				continue
 			# Only a currently instantiated named person. No guessed point,
 			# optional marker, or cue from a distant/unloaded sector.
 			if id.ends_with("?") or id.contains("!"):
