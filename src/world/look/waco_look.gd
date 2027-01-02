@@ -58,8 +58,8 @@ func hold() -> Node3D:
 	return works
 
 
-func update(at: Vector3) -> void:
-	super(at)
+func update(at: Vector3, nearest := true) -> void:
+	super(at,nearest)
 	if held==null or not is_instance_valid(held) or Engine.get_physics_frames()%8!=0 and not world.sectors.budget.travel:
 		return
 	for mile: Node3D in world.chunks.values():

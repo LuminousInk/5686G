@@ -147,6 +147,10 @@ func run() -> void:
 	FROM = look.middle+Vector2(-33,-79)
 	world.set_physics_process(false)
 	var at := Vector3(look.middle.x+3.,-9.7,look.middle.y+12.)
+	# A neighbour would take over on the way out.
+	for other in world.look.places.values():
+		if other!=look:
+			other.on = false
 	check(look.on,"the look is on unless the project setting says otherwise")
 	look.on = false
 	game.player.position = at

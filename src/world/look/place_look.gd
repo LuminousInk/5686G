@@ -107,7 +107,7 @@ func relief(x: float, z: float) -> float:
 	return hit.position.y if not hit.is_empty() and hit.collider is Terrain3D else y
 
 
-func update(at: Vector3) -> void:
+func update(at: Vector3, nearest := true) -> void:
 	if not on:
 		return
 	var far := Vector2(at.x,at.z).distance_to(middle)
@@ -123,7 +123,7 @@ func update(at: Vector3) -> void:
 		return
 	if world.sectors.loaded.has(sector):
 		mount(world.sectors.loaded[sector])
-	if not inside and far<ENTER and is_instance_valid(world.daylight) and is_instance_valid(mounted):
+	if not inside and nearest and far<ENTER and is_instance_valid(world.daylight) and is_instance_valid(mounted):
 		enter()
 	elif inside and far>LEAVE:
 		leave()
