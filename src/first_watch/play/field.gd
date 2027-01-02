@@ -70,7 +70,10 @@ func project(id: String) -> void:
 	w.freeze()
 	choice = id
 	var need: String = w.ledger.requirement(id)
-	var data := "Cost    "+CampLedger.describe(ConvoyState.COSTS[id])
+	var data := "Cost    "+CampLedger.describe(w.ledger.cost_for(id))
+	var aid: Dictionary = w.ledger.aid_savings(id)
+	if not aid.is_empty() and id not in game.convoy.fixed:
+		data += "\nFaction aid: saves "+CampLedger.describe(aid)
 	var options := {}
 	if not need:
 		options.fix = Posts.JOBS[id][1]

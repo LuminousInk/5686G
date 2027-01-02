@@ -28,6 +28,17 @@ const ROUTE_LOTS := {
 	"nettie":{"caps":-7,"food":7,"wood_scrap":6}
 }
 const ROUTE_LABELS := {"ticket":"Stockyards lot","vance":"Mission provisions","pilar":"Comanche spares","deacon":"Ranger ammunition","lyle":"Wattz components","nettie":"Eden provisions"}
+# Faction help offsets materials on one existing work order, never places
+# an object or completes the order itself. The actual fixed flag still owns
+# one-time construction, and the selected route's existing visit owns access.
+const ROUTE_AID := {
+	"ticket":{"job":"pickup","save":{"metal_scrap":3}},
+	"vance":{"job":"still","save":{"circuitry":1,"metal_scrap":1}},
+	"pilar":{"job":"outrider","save":{"fuel":2,"rubber":1}},
+	"deacon":{"job":"defense","save":{"wood_scrap":2,"metal_scrap":2}},
+	"lyle":{"job":"reactor","save":{"circuitry":2}},
+	"nettie":{"job":"shelter","save":{"wood_scrap":3}}
+}
 const NAMES := {"caps":"caps","fuel":"L fuel","ammo":"rounds","wood_scrap":"wood",
 	"metal_scrap":"metal","circuitry":"circuitry","rubber":"rubber","food":"food","water":"water"}
 var record: ConvoyState
@@ -113,6 +124,26 @@ func buy(id: String) -> bool:
 	return record.active() and not price.is_empty() and exchange(price)
 
 
+func supported_job() -> String:
+	if not faction_lot_ready() or record.route not in ROUTE_AID:
+		return ""
+	return ROUTE_AID[record.route].job
+
+
+func aid_savings(id: String) -> Dictionary:
+	return ROUTE_AID[record.route].save.duplicate() if id==supported_job() and not id.is_empty() else {}
+
+
+func cost_for(id: String) -> Dictionary:
+	if id not in JOBS:
+		return {}
+	var cost: Dictionary = JOBS[id].duplicate()
+	var aid := aid_savings(id)
+	for ingredient in aid:
+		cost[ingredient] = maxi(1,int(cost[ingredient])-int(aid[ingredient]))
+	return cost
+
+
 func requirement(id: String) -> String:
 	if not record.active() or id not in JOBS:
 		return "Unavailable"
@@ -120,7 +151,7 @@ func requirement(id: String) -> String:
 		return "Already complete"
 	if id == "reactor" and "randy" not in record.fixed:
 		return "Wake Randy first"
-	var need := missing(JOBS[id])
+	var need := missing(cost_for(id))
 	return "Need " + describe(need) if need else ""
 
 
@@ -128,8 +159,9 @@ func complete(id: String) -> bool:
 	if requirement(id):
 		return false
 	var payment := {}
-	for key in JOBS[id]:
-		payment[key] = -JOBS[id][key]
+	var exact_cost := cost_for(id)
+	for key in exact_cost:
+		payment[key] = -exact_cost[key]
 	if not exchange(payment):
 		return false
 	record.fixed.append(id)

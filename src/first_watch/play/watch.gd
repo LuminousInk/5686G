@@ -313,7 +313,10 @@ func _arrival() -> void:
 	var discovery: String = book.leads[route].arrival
 	var supply: String = ledger.faction_lot_label()
 	if not supply.is_empty():
-		discovery += "\n\nNew supply lot at the yard store: "+supply+"."
+		discovery += "\nYard store: "+supply+"."
+	var project: String = ledger.supported_job()
+	if not project.is_empty() and project not in state.fixed:
+		discovery += "\nFaction material aid: "+Posts.label(project)+"."
 	note.open("arrival",data[0],data[3],discovery,data[1],{"back":"Record in the log"})
 	checkpoint()
 
