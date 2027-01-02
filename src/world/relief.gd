@@ -10,6 +10,8 @@ var hills := FastNoiseLite.new()
 var horizon: Image
 var route_nodes := {}
 var foundations := {}
+var regional := {}
+var routes: Dictionary
 var terrain_offsets := {}
 var pullouts: Array = []
 var grid := FileAccess.get_file_as_bytes("res://world/texas.bin")
@@ -46,6 +48,7 @@ var crossings: Array[Vector3] = []
 
 
 func _init(plan: Dictionary) -> void:
+	routes = plan
 	var path := preload("res://content_path.gd").file("zones/city_atlas.json")
 	urban = JSON.parse_string(FileAccess.get_file_as_string(path))
 	austin = preload("res://world/south/austin_stock.gd").ready()
@@ -142,6 +145,7 @@ func pools(river: Vector3) -> Array[Vector2]:
 # Level only the small construction pads before the terrain lattice is cached.
 # Keep the approach beyond the apron, the pavement and the rail bed untouched.
 func prepare_pads(stops:Array) -> void:
+	regional = preload("res://world/regional_relief.gd").bake(routes,stops,STEP)
 	for site in stops:
 		if site.kind=="board":
 			continue
@@ -166,6 +170,8 @@ func ground(x: float, z: float) -> float:
 	if foundations.has(node) and x==node.x and z==node.y:
 		return foundations[node]
 	var h := land(x,z)
+	if regional.has(node) and x==node.x and z==node.y:
+		h += regional[node]
 	var at := Vector2(x-depot.x,z-depot.z)
 	if antone and at.y>6856. and at.y<7776. and at.x> -1376. and at.x< -416.:
 		h = Antone.ground(at,h)
