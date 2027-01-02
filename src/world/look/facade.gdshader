@@ -12,6 +12,7 @@ varying vec3 local;	// metres from the middle of the roof
 varying flat vec3 shape;
 varying flat float seed;
 varying vec3 facing;
+varying vec3 across;	// right along the wall, in the world. A block's own matrix is only known in vertex().
 varying vec3 eye;	// from the eye to here, along the box's own axes
 
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
@@ -35,6 +36,7 @@ void vertex() {
 	pos = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 	facing = NORMAL;
 	seed = hash21(floor(MODEL_MATRIX[3].xz));
+	across = mat3(MODEL_MATRIX)*(abs(NORMAL.x)>.5 ? vec3(0.,0.,-sign(NORMAL.x)) : vec3(sign(NORMAL.z),0.,0.))/(abs(NORMAL.x)>.5 ? shape.z : shape.x);
 	vec3 way = pos-CAMERA_POSITION_WORLD;
 	eye = vec3(dot(way,MODEL_MATRIX[0].xyz/shape.x),dot(way,MODEL_MATRIX[1].xyz/shape.y),dot(way,MODEL_MATRIX[2].xyz/shape.z));
 }
@@ -229,8 +231,6 @@ void fragment() {
 	METALLIC = 0.;
 	if (upright) {
 		float keep = 1.-smoothstep(30.,110.,away);
-		vec3 right_ = side_x ? vec3(0.,0.,-sign(n.x)) : vec3(sign(n.z),0.,0.);
-		vec3 m = normalize(n+(right_*bump.x+vec3(0.,bump.y,0.))*keep);
-		NORMAL = normalize(mat3(VIEW_MATRIX)*(mat3(MODEL_MATRIX)*(m/shape/shape)));
+		NORMAL = normalize(NORMAL+mat3(VIEW_MATRIX)*(normalize(across)*bump.x+vec3(0.,bump.y,0.))*keep);
 	}
 }
