@@ -1,0 +1,450 @@
+[gd_scene format=3]
+
+[ext_resource type="LightmapGIData" path="res://interiors/infirmary.lmbake" id="Bake"]
+[sub_resource type="StandardMaterial3D" id="MatFloor"]
+albedo_color = Color(0.5254901960784314,0.4392156862745098,0.35294117647058826,1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="MeshFloor"]
+size = Vector3(8, 0.18, 8)
+material = SubResource("MatFloor")
+add_uv2 = true
+uv2_padding = 4.0
+
+[sub_resource type="BoxShape3D" id="ShapeFloor"]
+size = Vector3(8, 0.18, 8)
+
+[sub_resource type="StandardMaterial3D" id="MatRoof"]
+albedo_color = Color(0.47058823529411764,0.34901960784313724,0.25098039215686274,1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="MeshRoof"]
+size = Vector3(8.5, 0.24, 8.5)
+material = SubResource("MatRoof")
+add_uv2 = true
+uv2_padding = 4.0
+
+[sub_resource type="BoxShape3D" id="ShapeRoof"]
+size = Vector3(8.5, 0.24, 8.5)
+
+[sub_resource type="StandardMaterial3D" id="MatApse"]
+albedo_color = Color(0.8274509803921568,0.7176470588235294,0.5490196078431373,1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="MeshApse"]
+size = Vector3(8, 4.2, 0.28)
+material = SubResource("MatApse")
+add_uv2 = true
+uv2_padding = 4.0
+
+[sub_resource type="BoxShape3D" id="ShapeApse"]
+size = Vector3(8, 4.2, 0.28)
+
+[sub_resource type="StandardMaterial3D" id="MatLintel"]
+albedo_color = Color(0.7254901960784313,0.6078431372549019,0.4470588235294118,1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="MeshLintel"]
+size = Vector3(8, 1.24, 0.28)
+material = SubResource("MatLintel")
+add_uv2 = true
+uv2_padding = 4.0
+
+[sub_resource type="BoxShape3D" id="ShapeLintel"]
+size = Vector3(8, 1.24, 0.28)
+
+[sub_resource type="StandardMaterial3D" id="MatAltar"]
+albedo_color = Color(0.6,0.3254901960784314,0.21176470588235294,1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="MeshAltar"]
+size = Vector3(2.8, 1.12, 0.8)
+material = SubResource("MatAltar")
+add_uv2 = true
+uv2_padding = 4.0
+
+[sub_resource type="BoxShape3D" id="ShapeAltar"]
+size = Vector3(2.8, 1.12, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="MatDrape"]
+albedo_color = Color(0.6705882352941176,0.1607843137254902,0.18823529411764706,1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="MeshDrape"]
+size = Vector3(1.3, 0.05, 0.84)
+material = SubResource("MatDrape")
+add_uv2 = true
+uv2_padding = 4.0
+
+[sub_resource type="StandardMaterial3D" id="MatCross"]
+albedo_color = Color(0.39215686274509803,0.2549019607843137,0.1607843137254902,1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="MeshCross"]
+size = Vector3(0.21, 2.05, 0.12)
+material = SubResource("MatCross")
+add_uv2 = true
+uv2_padding = 4.0
+
+[sub_resource type="StandardMaterial3D" id="MatBeam"]
+albedo_color = Color(0.39215686274509803,0.2549019607843137,0.1607843137254902,1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="MeshBeam"]
+size = Vector3(1.35, 0.2, 0.12)
+material = SubResource("MatBeam")
+add_uv2 = true
+uv2_padding = 4.0
+
+[sub_resource type="StandardMaterial3D" id="MatWing0"]
+albedo_color = Color(0.8392156862745098,0.6901960784313725,0.4666666666666667,1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="MeshWing0"]
+size = Vector3(2.74, 4.2, 0.28)
+material = SubResource("MatWing0")
+add_uv2 = true
+uv2_padding = 4.0
+
+[sub_resource type="BoxShape3D" id="ShapeWing0"]
+size = Vector3(2.74, 4.2, 0.28)
+
+[sub_resource type="StandardMaterial3D" id="MatNave0"]
+albedo_color = Color(0.8745098039215686,0.7450980392156863,0.5843137254901961,1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="MeshNave0"]
+size = Vector3(0.24, 4.2, 8)
+material = SubResource("MatNave0")
+add_uv2 = true
+uv2_padding = 4.0
+
+[sub_resource type="BoxShape3D" id="ShapeNave0"]
+size = Vector3(0.24, 4.2, 8)
+
+[sub_resource type="StandardMaterial3D" id="MatPost00"]
+albedo_color = Color(0.3764705882352941,0.27450980392156865,0.19607843137254902,1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="MeshPost00"]
+size = Vector3(0.26, 4, 0.26)
+material = SubResource("MatPost00")
+add_uv2 = true
+uv2_padding = 4.0
+
+[sub_resource type="BoxShape3D" id="ShapePost00"]
+size = Vector3(0.26, 4, 0.26)
+
+[sub_resource type="StandardMaterial3D" id="MatRafter0"]
+albedo_color = Color(0.3843137254901961,0.25098039215686274,0.1607843137254902,1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="MeshRafter0"]
+size = Vector3(8, 0.35, 0.26)
+material = SubResource("MatRafter0")
+add_uv2 = true
+uv2_padding = 4.0
+
+[sub_resource type="StandardMaterial3D" id="MatPost01"]
+albedo_color = Color(0.3764705882352941,0.27450980392156865,0.19607843137254902,1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="MeshPost01"]
+size = Vector3(0.26, 4, 0.26)
+material = SubResource("MatPost01")
+add_uv2 = true
+uv2_padding = 4.0
+
+[sub_resource type="BoxShape3D" id="ShapePost01"]
+size = Vector3(0.26, 4, 0.26)
+
+[sub_resource type="StandardMaterial3D" id="MatRafter1"]
+albedo_color = Color(0.3843137254901961,0.25098039215686274,0.1607843137254902,1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="MeshRafter1"]
+size = Vector3(8, 0.35, 0.26)
+material = SubResource("MatRafter1")
+add_uv2 = true
+uv2_padding = 4.0
+
+[sub_resource type="StandardMaterial3D" id="MatPost02"]
+albedo_color = Color(0.3764705882352941,0.27450980392156865,0.19607843137254902,1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="MeshPost02"]
+size = Vector3(0.26, 4, 0.26)
+material = SubResource("MatPost02")
+add_uv2 = true
+uv2_padding = 4.0
+
+[sub_resource type="BoxShape3D" id="ShapePost02"]
+size = Vector3(0.26, 4, 0.26)
+
+[sub_resource type="StandardMaterial3D" id="MatRafter2"]
+albedo_color = Color(0.3843137254901961,0.25098039215686274,0.1607843137254902,1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="MeshRafter2"]
+size = Vector3(8, 0.35, 0.26)
+material = SubResource("MatRafter2")
+add_uv2 = true
+uv2_padding = 4.0
+
+[sub_resource type="StandardMaterial3D" id="MatWing1"]
+albedo_color = Color(0.8392156862745098,0.6901960784313725,0.4666666666666667,1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="MeshWing1"]
+size = Vector3(2.74, 4.2, 0.28)
+material = SubResource("MatWing1")
+add_uv2 = true
+uv2_padding = 4.0
+
+[sub_resource type="BoxShape3D" id="ShapeWing1"]
+size = Vector3(2.74, 4.2, 0.28)
+
+[sub_resource type="StandardMaterial3D" id="MatNave1"]
+albedo_color = Color(0.8745098039215686,0.7450980392156863,0.5843137254901961,1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="MeshNave1"]
+size = Vector3(0.24, 4.2, 8)
+material = SubResource("MatNave1")
+add_uv2 = true
+uv2_padding = 4.0
+
+[sub_resource type="BoxShape3D" id="ShapeNave1"]
+size = Vector3(0.24, 4.2, 8)
+
+[sub_resource type="StandardMaterial3D" id="MatPost10"]
+albedo_color = Color(0.3764705882352941,0.27450980392156865,0.19607843137254902,1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="MeshPost10"]
+size = Vector3(0.26, 4, 0.26)
+material = SubResource("MatPost10")
+add_uv2 = true
+uv2_padding = 4.0
+
+[sub_resource type="BoxShape3D" id="ShapePost10"]
+size = Vector3(0.26, 4, 0.26)
+
+[sub_resource type="StandardMaterial3D" id="MatPost11"]
+albedo_color = Color(0.3764705882352941,0.27450980392156865,0.19607843137254902,1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="MeshPost11"]
+size = Vector3(0.26, 4, 0.26)
+material = SubResource("MatPost11")
+add_uv2 = true
+uv2_padding = 4.0
+
+[sub_resource type="BoxShape3D" id="ShapePost11"]
+size = Vector3(0.26, 4, 0.26)
+
+[sub_resource type="StandardMaterial3D" id="MatPost12"]
+albedo_color = Color(0.3764705882352941,0.27450980392156865,0.19607843137254902,1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="MeshPost12"]
+size = Vector3(0.26, 4, 0.26)
+material = SubResource("MatPost12")
+add_uv2 = true
+uv2_padding = 4.0
+
+[sub_resource type="BoxShape3D" id="ShapePost12"]
+size = Vector3(0.26, 4, 0.26)
+
+[node name="Infirmary" type="Node3D"]
+
+[node name="Shell" type="StaticBody3D" parent="."]
+
+[node name="Floor" type="MeshInstance3D" parent="Shell"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("MeshFloor")
+gi_mode = 1
+
+[node name="FloorHit" type="CollisionShape3D" parent="Shell"]
+position = Vector3(0, 0, 0)
+shape = SubResource("ShapeFloor")
+
+[node name="Roof" type="MeshInstance3D" parent="Shell"]
+position = Vector3(0, 4.2, 0)
+mesh = SubResource("MeshRoof")
+gi_mode = 1
+
+[node name="RoofHit" type="CollisionShape3D" parent="Shell"]
+position = Vector3(0, 4.2, 0)
+shape = SubResource("ShapeRoof")
+
+[node name="Apse" type="MeshInstance3D" parent="Shell"]
+position = Vector3(0, 2, -4)
+mesh = SubResource("MeshApse")
+gi_mode = 1
+
+[node name="ApseHit" type="CollisionShape3D" parent="Shell"]
+position = Vector3(0, 2, -4)
+shape = SubResource("ShapeApse")
+
+[node name="Lintel" type="MeshInstance3D" parent="Shell"]
+position = Vector3(0, 3.5, 4)
+mesh = SubResource("MeshLintel")
+gi_mode = 1
+
+[node name="LintelHit" type="CollisionShape3D" parent="Shell"]
+position = Vector3(0, 3.5, 4)
+shape = SubResource("ShapeLintel")
+
+[node name="Altar" type="MeshInstance3D" parent="Shell"]
+position = Vector3(0, 0.62, -3.3)
+mesh = SubResource("MeshAltar")
+gi_mode = 1
+
+[node name="AltarHit" type="CollisionShape3D" parent="Shell"]
+position = Vector3(0, 0.62, -3.3)
+shape = SubResource("ShapeAltar")
+
+[node name="Drape" type="MeshInstance3D" parent="Shell"]
+position = Vector3(0, 1.18, -3.3)
+mesh = SubResource("MeshDrape")
+gi_mode = 1
+
+[node name="Cross" type="MeshInstance3D" parent="Shell"]
+position = Vector3(0, 2.56, -3.78)
+mesh = SubResource("MeshCross")
+gi_mode = 1
+
+[node name="Beam" type="MeshInstance3D" parent="Shell"]
+position = Vector3(0, 2.95, -3.78)
+mesh = SubResource("MeshBeam")
+gi_mode = 1
+
+[node name="Wing0" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-2.63, 2, 4)
+mesh = SubResource("MeshWing0")
+gi_mode = 1
+
+[node name="Wing0Hit" type="CollisionShape3D" parent="Shell"]
+position = Vector3(-2.63, 2, 4)
+shape = SubResource("ShapeWing0")
+
+[node name="Nave0" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-4, 2, 0)
+mesh = SubResource("MeshNave0")
+gi_mode = 1
+
+[node name="Nave0Hit" type="CollisionShape3D" parent="Shell"]
+position = Vector3(-4, 2, 0)
+shape = SubResource("ShapeNave0")
+
+[node name="Post00" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-3.74, 2, -2.6)
+mesh = SubResource("MeshPost00")
+gi_mode = 1
+
+[node name="Post00Hit" type="CollisionShape3D" parent="Shell"]
+position = Vector3(-3.74, 2, -2.6)
+shape = SubResource("ShapePost00")
+
+[node name="Rafter0" type="MeshInstance3D" parent="Shell"]
+position = Vector3(0, 3.88, -2.6)
+mesh = SubResource("MeshRafter0")
+gi_mode = 1
+
+[node name="Post01" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-3.74, 2, 0)
+mesh = SubResource("MeshPost01")
+gi_mode = 1
+
+[node name="Post01Hit" type="CollisionShape3D" parent="Shell"]
+position = Vector3(-3.74, 2, 0)
+shape = SubResource("ShapePost01")
+
+[node name="Rafter1" type="MeshInstance3D" parent="Shell"]
+position = Vector3(0, 3.88, 0)
+mesh = SubResource("MeshRafter1")
+gi_mode = 1
+
+[node name="Post02" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-3.74, 2, 2.6)
+mesh = SubResource("MeshPost02")
+gi_mode = 1
+
+[node name="Post02Hit" type="CollisionShape3D" parent="Shell"]
+position = Vector3(-3.74, 2, 2.6)
+shape = SubResource("ShapePost02")
+
+[node name="Rafter2" type="MeshInstance3D" parent="Shell"]
+position = Vector3(0, 3.88, 2.6)
+mesh = SubResource("MeshRafter2")
+gi_mode = 1
+
+[node name="Votive0" type="OmniLight3D" parent="."]
+position = Vector3(-2,2.8,-0.8)
+light_color = Color(1,0.71,0.42,1)
+light_energy = 3.4
+omni_range = 6.5
+light_bake_mode = 1
+shadow_enabled = true
+
+[node name="Wing1" type="MeshInstance3D" parent="Shell"]
+position = Vector3(2.63, 2, 4)
+mesh = SubResource("MeshWing1")
+gi_mode = 1
+
+[node name="Wing1Hit" type="CollisionShape3D" parent="Shell"]
+position = Vector3(2.63, 2, 4)
+shape = SubResource("ShapeWing1")
+
+[node name="Nave1" type="MeshInstance3D" parent="Shell"]
+position = Vector3(4, 2, 0)
+mesh = SubResource("MeshNave1")
+gi_mode = 1
+
+[node name="Nave1Hit" type="CollisionShape3D" parent="Shell"]
+position = Vector3(4, 2, 0)
+shape = SubResource("ShapeNave1")
+
+[node name="Post10" type="MeshInstance3D" parent="Shell"]
+position = Vector3(3.74, 2, -2.6)
+mesh = SubResource("MeshPost10")
+gi_mode = 1
+
+[node name="Post10Hit" type="CollisionShape3D" parent="Shell"]
+position = Vector3(3.74, 2, -2.6)
+shape = SubResource("ShapePost10")
+
+[node name="Post11" type="MeshInstance3D" parent="Shell"]
+position = Vector3(3.74, 2, 0)
+mesh = SubResource("MeshPost11")
+gi_mode = 1
+
+[node name="Post11Hit" type="CollisionShape3D" parent="Shell"]
+position = Vector3(3.74, 2, 0)
+shape = SubResource("ShapePost11")
+
+[node name="Post12" type="MeshInstance3D" parent="Shell"]
+position = Vector3(3.74, 2, 2.6)
+mesh = SubResource("MeshPost12")
+gi_mode = 1
+
+[node name="Post12Hit" type="CollisionShape3D" parent="Shell"]
+position = Vector3(3.74, 2, 2.6)
+shape = SubResource("ShapePost12")
+
+[node name="Votive1" type="OmniLight3D" parent="."]
+position = Vector3(2,2.8,-0.8)
+light_color = Color(1,0.71,0.42,1)
+light_energy = 3.4
+omni_range = 6.5
+light_bake_mode = 1
+shadow_enabled = true
+
+[node name="LightmapGI" type="LightmapGI" parent="."]
+interior = true
+directional = false
+bounces = 3
+use_denoiser = true
+texel_scale = 1.0
+light_data = ExtResource("Bake")

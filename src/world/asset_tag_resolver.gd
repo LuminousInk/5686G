@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Civic = preload("res://world/civic.gd")
+const OriginalMission = preload("res://world/owner_mission/kit.gd")
 
 var slots: Dictionary
 var references: Dictionary
@@ -104,6 +105,9 @@ func create(item: Dictionary, steps: Variant = null) -> Node3D:
 		else:
 			path = ""
 	tag(body,item,path)
+	var original_mission: bool = path.is_empty() and OriginalMission.original_slot(str(item.get("instance_id",item.id)),item.asset_tag.get_slice(".",1))
+	if original_mission:
+		body.set_meta("owner_original_mission_geometry",true)
 	body.set_meta("label",data.label)
 	if path=="" and item.id.begins_with("capitol_") and preload("res://world/south/congress.gd").seat(item,body,visual,steps):
 		return body
@@ -113,7 +117,7 @@ func create(item: Dictionary, steps: Variant = null) -> Node3D:
 		var kit: Civic = item.get("prepared_civic")
 		var kind: String = item.asset_tag.get_slice(".",1)
 		if not kit:
-			kit = Civic.new()
+			kit = OriginalMission.new() if original_mission else Civic.new()
 			kit.prepare(item.id,kind,size,data.label)
 		kit.publish(visual,kind,size,steps)
 		if item.asset_tag=="landmark.capitol_dome":
@@ -150,7 +154,7 @@ func create(item: Dictionary, steps: Variant = null) -> Node3D:
 		# the chop shops. Preserve the original faction extension and its posts.
 		if item.asset_tag=="landmark.red_rocket" and path=="res://archive/landmark/red_rocket.glb":
 			preload("res://world/comanche.gd").new().dress_station_extension(body)
-	if item.collision!="none":
+	if item.collision!="none" and not (original_mission and item.asset_tag=="landmark.cloister"):
 		var hit := CollisionShape3D.new()
 		if not shapes.has(size):
 			var shape := BoxShape3D.new()
