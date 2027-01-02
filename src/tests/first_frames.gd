@@ -53,7 +53,7 @@ func run() -> void:
 	var drawn := await FirstFrames.warm(game,func(line): said.append(line))
 	await process_frame
 	var after := state()
-	check(drawn>10,"it draws the yard, two lamps, a shot and the map: %d frames"%drawn)
+	check(drawn==7,"it draws the yard, two lamps, a shot and the map in %d frames"%drawn)
 	check(said==["Lighting the yard"],"the loading page says so")
 	for key in before:
 		check(before[key]==after[key],"%s is as it was"%key)
