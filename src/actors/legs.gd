@@ -151,9 +151,9 @@ func steer(dest: Vector3, pace: float) -> bool:
 
 
 # The actual ordinary alley diagnostic showed the primary sweep can return
-# a tiny existing-margin contact overlap against an authored solid Town lot.
-# Use the exact live capsule and standard engine recovery, not larger margins
-# or a direct position nudge. Other fights, bodies and colliders are unchanged.
+# a tiny contact overlap against an authored solid Town lot. The subsequent
+# zero-motion existing-margin recovery did not clear it. Only a verified
+# safe prior pose may be restored; never nudge, shrink or change margins.
 func primary_alley_wall_contact(hit: KinematicCollision3D) -> bool:
 	if not is_instance_valid(hit) or not ordinary_skirmish_ghoul():
 		return false
@@ -161,7 +161,16 @@ func primary_alley_wall_contact(hit: KinematicCollision3D) -> bool:
 	if brain.game.director.sites.live.get("alley")!=arena:
 		return false
 	var lot:=hit.get_collider() as StaticBody3D
-	if not is_instance_valid(lot) or lot.get_parent()!=brain.game.town or not is_zero_approx(hit.get_normal().y):
+	if not is_instance_valid(lot) or not is_zero_approx(hit.get_normal().y):
+		return false
+	return same_alley_wall_overlap(lot,hit.get_collider_rid(),hit.get_collider_shape_index())
+
+
+func same_alley_wall_overlap(lot: StaticBody3D, blocker_rid: RID, index: int) -> bool:
+	if not is_instance_valid(lot) or lot.get_parent()!=brain.game.town or lot.get_rid()!=blocker_rid:
+		return false
+	var arena=body.get_meta("skirmish")
+	if not ordinary_skirmish_ghoul() or brain.game.director.sites.live.get("alley")!=arena:
 		return false
 	var known:=false
 	for row in brain.game.town.plan.lots:
@@ -169,7 +178,6 @@ func primary_alley_wall_contact(hit: KinematicCollision3D) -> bool:
 			known=true
 			break
 	if not known:return false
-	var index:=hit.get_collider_shape_index()
 	var owner:=lot.shape_find_owner(index)
 	var solid:=lot.shape_owner_get_owner(owner) as CollisionShape3D
 	if not is_instance_valid(solid) or not solid.shape is BoxShape3D or solid.disabled:
@@ -191,25 +199,76 @@ func primary_alley_wall_contact(hit: KinematicCollision3D) -> bool:
 	var hits:=body.get_world_3d().direct_space_state.intersect_shape(query,64)
 	if hits.size()>=64:return false
 	for overlap:Dictionary in hits:
-		if overlap.get("collider")==lot and overlap.get("rid")==hit.get_collider_rid() and int(overlap.get("shape",-1))==index:
+		if overlap.get("collider")==lot and overlap.get("rid")==blocker_rid and int(overlap.get("shape",-1))==index:
 			return true
 	return false
+
+
+
+# The rollback safety check includes dynamic bodies and the entire actual
+# collision mask, excluding only this body. The separate Town-wall query
+# above still uses the exact original witness exclusions and blocker identity.
+func alley_live_ghoul() -> bool:
+	return ordinary_skirmish_ghoul() and brain.game.director.sites.live.get("alley")==body.get_meta("skirmish")
+
+
+func alley_pose_clear(pose: Transform3D) -> bool:
+	var capsule:CollisionShape3D=null
+	for child in body.get_children():
+		if child is CollisionShape3D and child.shape is CapsuleShape3D and not child.disabled:
+			capsule=child
+			break
+	if not is_instance_valid(capsule):return false
+	var query:=PhysicsShapeQueryParameters3D.new()
+	query.shape=capsule.shape
+	query.transform=pose*capsule.transform
+	query.collision_mask=body.collision_mask
+	var own:Array[RID]=[body.get_rid()]
+	query.exclude=own
+	# Any hit (including a moving collider) is unsafe; a saturated query
+	# cannot be confused with empty. No margin or mask is enlarged.
+	return body.get_world_3d().direct_space_state.intersect_shape(query,64).is_empty()
+
+
+# Same physics tick, no await. Recheck against the current world immediately
+# before restoring the exact previously clear pose. The postcheck uses the
+# actual restored transform, not an assumed offset or nominal clearance.
+func restore_alley_safe_pose(pose: Transform3D, proven_clear: bool) -> bool:
+	if not proven_clear or not alley_pose_clear(pose):return false
+	body.global_transform=pose
+	body.force_update_transform()
+	return body.global_transform==pose and alley_pose_clear(body.global_transform)
 
 
 # A free step that stops at walls and slides along them. Kerbs and rails are stepped over.
 func slide(step: Vector3) -> KinematicCollision3D:
 	step.y = 0
 	body.position.y += LIFT
+	var prior := body.global_transform
+	var safe_prior := alley_live_ghoul() and alley_pose_clear(prior)
 	var hit := body.move_and_collide(step)
 	if hit:
 		var rest := hit.get_remainder().slide(hit.get_normal())
 		rest.y = 0
-		# Recover the solver's actual primary wall overlap while the body
-		# remains in the original lifted state. Keep the original margin,
-		# primary hit, tangent remainder and lowering logic.
 		if primary_alley_wall_contact(hit):
-			body.move_and_collide(Vector3.ZERO,false,body.safe_margin,true)
-		body.move_and_collide(rest)
+			# The primary solver introduced the actual prohibited same-lot
+			# overlap. Reject that substep, not the entire path. Do not
+			# restore a stale or occupied pose, or continue deeper if unsafe.
+			# Capture the primary identity before a later native move can
+			# refresh its collision object; do not substitute another wall.
+			var blocker := hit.get_collider() as StaticBody3D
+			var blocker_rid := hit.get_collider_rid()
+			var blocker_index := hit.get_collider_shape_index()
+			if restore_alley_safe_pose(prior,safe_prior):
+				var tangent_prior := body.global_transform
+				var safe_tangent := alley_pose_clear(tangent_prior)
+				if safe_tangent:
+					body.move_and_collide(rest)
+					# The tangent must not recreate the same exact lot contact.
+					if same_alley_wall_overlap(blocker,blocker_rid,blocker_index):
+						restore_alley_safe_pose(tangent_prior,safe_tangent)
+		else:
+			body.move_and_collide(rest)
 	body.position.y -= LIFT
 	return hit
 
