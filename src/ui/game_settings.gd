@@ -7,7 +7,9 @@ const WINDOWS := ["Windowed","Fullscreen","Borderless"]
 const SWITCH := ["Off","On"]
 const LEVELS := ["Low","Medium","High"]
 const MOTION := ["Off","Less","Full"]
-const VISUAL_PRESETS := ["Claude","Hyperrealism"]
+# 0 is the sky, light, ground and time of day of world/look. 2 is the Claude picture from before it. Saved numbers keep
+# their meaning, so a new one goes last.
+const VISUAL_PRESETS := ["Claude","Hyperrealism","Claude classic"]
 # id, label, group, low, high, step, words (a list turns the row into a choice)
 const ROWS := [
 	["sensitivity","Mouse sensitivity","Controls",.2,3.0,.1,[]],
@@ -23,7 +25,7 @@ const ROWS := [
 	["quality","Quality","Picture",0,2,1,LEVELS],
 	["fsr","FSR 2 upscaling","Picture",0,1,1,SWITCH],
 	["fsr_scale","FSR 2 render scale","Picture",.67,.77,.01,[]],
-	["visual_preset","Visual preset","Picture",0,1,1,VISUAL_PRESETS]
+	["visual_preset","Visual preset","Picture",0,2,1,VISUAL_PRESETS]
 ]
 const BUSES := {"master":"Master","sfx":"SFX","music":"Music","radio":"Radio"}
 const EFFECTS := ["ssr_enabled","ssil_enabled","volumetric_fog_enabled","ssao_enabled"]

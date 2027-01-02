@@ -88,11 +88,15 @@ static func menus(game) -> bool:
 	if preset_button:
 		preset_button.pressed.emit()
 		if GameSettings.visual_available():
-			ok = ok and int(GameSettings.value("visual_preset"))==1-prior and game.visual_preset==1-prior
-			if game.visual_preset==1 and (DisplayServer.get_name()=="headless" or Picture.simple()):
-				ok = ok and GameSettings.text("visual_preset")=="Hyperrealism color"
-			preset_button.pressed.emit()
-			ok = ok and int(GameSettings.value("visual_preset"))==prior and game.visual_preset==prior
+			# Round the whole list and back to where it started.
+			var presets := GameSettings.VISUAL_PRESETS.size()
+			for turn in range(1,presets+1):
+				var expected := (prior+turn)%presets
+				ok = ok and int(GameSettings.value("visual_preset"))==expected and game.visual_preset==expected
+				if game.visual_preset==1 and (DisplayServer.get_name()=="headless" or Picture.simple()):
+					ok = ok and GameSettings.text("visual_preset")=="Hyperrealism color"
+				if turn<presets:
+					preset_button.pressed.emit()
 		else:
 			ok = ok and int(GameSettings.value("visual_preset"))==prior and game.visual_preset==prior and GameSettings.visual_unavailable
 		ok = ok and GameSettings.value("quality")==quality

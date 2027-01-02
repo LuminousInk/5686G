@@ -87,7 +87,14 @@ func tend(at: Vector3, open: bool) -> void:
 		leave()
 	if turn<1.:
 		ease_in()
-	earth(next)
+	var own_ground: bool = world.look.ground_allowed()
+	if own_ground:
+		if not grounded:
+			tufts(false)
+		earth(next)
+	elif grounded:
+		bare_earth()
+	grounded = own_ground
 	for mile: Node3D in world.chunks.values():
 		if not miles.has(mile.get_instance_id()):
 			miles[mile.get_instance_id()] = mile
@@ -102,12 +109,13 @@ func tend(at: Vector3, open: bool) -> void:
 	if stepped%5==0:
 		model_stops()
 	line_road(at)
-	if stepped%15==0:
+	if stepped%15==0 and grounded:
 		wayside()
 	forget()
 	adopt()
 	hew()
-	grow(at)
+	if grounded:
+		grow(at)
 	leaf(at)
 
 # One stop at a time, as the road brings them in: a few pieces each, and the same few everywhere.
@@ -222,6 +230,34 @@ var tint := Vector3.ONE
 var painted := false
 
 
+# Another preset keeps the ground, the road and the tufts the game came with.
+var grounded := false
+
+
+func bare_earth() -> void:
+	if is_instance_valid(laid):
+		laid.set_shader_param("land",0.)
+		laid.set_shader_param("gate_area",NOWHERE)
+	laid = null
+	painted = false
+	for id: int in ribbons:
+		if is_instance_valid(ribbons[id][0]):
+			ribbons[id][0].material_override = ribbons[id][1]
+	ribbons.clear()
+	for key in beds:
+		if is_instance_valid(beds[key]):
+			beds[key].queue_free()
+	beds.clear()
+	tufts(true)
+
+
+func tufts(shown_: bool) -> void:
+	for id: int in tended:
+		var part = tended[id][0]
+		if is_instance_valid(part) and part.name.begins_with("Prairie_"):
+			part.visible = shown_
+
+
 # The streets as the road has them. A place that lays its own paving hands them back through this.
 func streets() -> void:
 	if not is_instance_valid(laid):
@@ -313,7 +349,7 @@ func see_to(job: Array) -> void:
 		var spot := Vector2(int(cell_[1])*80.+40.-world.relief.depot.x,int(cell_[2])*80.+40.-world.relief.depot.z)
 		if not in_town(spot):
 			note(part,null)
-			part.visible = false
+			part.visible = not grounded
 	elif part.get_parent().name=="Escarpments":
 		swap(part,rock())
 		rough.append(part)

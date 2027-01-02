@@ -55,6 +55,12 @@ func visual_ownership_allowed() -> bool:
 	return is_instance_valid(world) and is_instance_valid(world.game) and is_instance_valid(world.daylight) and world.game.visual_preset==0 and not weather_owns_light()
 
 
+# The look's own ground, asphalt and dry grass belong to its preset too, but a storm blows over them and leaves them lying.
+# What is modelled or repainted at a place or beside the road is there under every preset.
+func ground_allowed() -> bool:
+	return is_instance_valid(world) and (not is_instance_valid(world.game) or world.game.visual_preset==0)
+
+
 # Called before the historical lens or StormLoan takes its snapshot.
 func suspend_visual_ownership() -> void:
 	if not ownership_live:
