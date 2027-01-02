@@ -241,11 +241,18 @@ func over() -> void:
 		# the mobile guidance on that same receipt, with no extra notice or reward.
 		if Front.touch and id=="raid_prologue" and game.progress.level()>before_level and game.progress.points()>0:
 			heading += " · Level %d: PAD > Perks" % game.progress.level()
-		game.notify(heading+"   ·   "+"   ".join(load_up.keys().map(func(id): return "+%d %s" % [load_up[id],PadPages.label(id)]))+gun)
+		var receipt := heading+"   ·   "+"   ".join(load_up.keys().map(func(id): return "+%d %s" % [load_up[id],PadPages.label(id)]))+gun
+		game.notify(receipt)
+		# The camp overlay returns as the Day 1 fight ends. Present the same
+		# real paid reward through its existing toast instead of losing it.
+		if id=="raid_prologue" and first_completion and game.watch!=null and game.convoy.active() and game.convoy.day==1 and game.story.has(id):
+			game.watch.notice("Gate clear   /   "+receipt)
 		game.saves.checkpoint()
 	elif not gun.is_empty():
 		game.notify(gun.trim_prefix("   ·   "))
 	if game.watch!=null and game.convoy.active() and not game.front:
+		if id=="raid_prologue" and first_completion and game.convoy.day==1 and game.story.has(id):
+			game.watch.notice("Gate clear   /   "+(gun.trim_prefix("   ·   ") if gun else "Watch complete"))
 		game.saves.checkpoint()
 
 

@@ -161,6 +161,8 @@ func show_fire() -> void:
 		if game.director.first_watch_defense_due():
 			copy += "\nDeacon heard ghouls outside the gate. Defend it when ready, or leave the watch until dawn."
 			options.defend = "Defend the gate (3 ghouls)"
+		elif game.story.has("raid_prologue"):
+			copy += "\nGate clear. Talk to Deacon, repair equipment or end the watch when you’re ready."
 		options.routes = "See all leads    /    %d of 6 heard" % state.heard.size()
 	options.trade = "Trade supplies"
 	options.back = "Keep exploring"
