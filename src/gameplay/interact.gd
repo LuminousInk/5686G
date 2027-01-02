@@ -78,6 +78,9 @@ func focus() -> String:
 	var receiver: String = game.story.inez_dallas_receiver_hint(body)
 	if not receiver.is_empty():
 		return receiver
+	var auction: String = game.story.inez_stockyards_files_hint(body)
+	if not auction.is_empty():
+		return auction
 	if body and body.has_meta("resource_id"):
 		return "Salvage "+body.get_meta("resource_id")
 	if RandyInteraction.is_randy(body):
@@ -183,6 +186,8 @@ func use() -> bool:
 		return game.fixtures.use(body.get_meta("fixture"))
 	if doing=="Read Last Coach dispatch":
 		return game.story.read_inez_dallas_receiver(body)
+	if doing=="Read Navarro auction files":
+		return game.story.read_inez_stockyards_files(body)
 	if doing=="Read service sign":
 		return game.town.read_service_notice(body)
 	if doing.begins_with("Call for a tow"):

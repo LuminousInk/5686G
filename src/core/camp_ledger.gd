@@ -213,7 +213,12 @@ func haul_for(route_id: String) -> Dictionary:
 
 
 func forecast() -> Dictionary:
-	var delta := haul()
+	return forecast_for(record.route)
+
+
+# Same exact delivery, ration and stack limits, without choosing a route.
+func forecast_for(route_id: String) -> Dictionary:
+	var delta := haul_for(route_id)
 	delta.water = delta.get("water",0) - PEOPLE + (PEOPLE if "still" in record.fixed else 0)
 	delta.food = delta.get("food",0) - PEOPLE
 	for id in delta:
@@ -231,6 +236,25 @@ func shortage() -> Dictionary:
 		if left < 0:
 			problems[id] = -left
 	return problems
+
+
+# Only offer an already-heard first-night alternative that genuinely
+# covers both dawn rations under the same current forecast as advance().
+# A suggested lead does not select it or change the actual supplies.
+func survival_lead() -> String:
+	if not record.first_night() or not record.route or shortage().is_empty():
+		return ""
+	var best := ""
+	var margin := -1
+	for id: String in record.heard:
+		if id==record.route or id not in LOADS:
+			continue
+		var delta := forecast_for(id)
+		var left := mini(count("water")+int(delta.water),count("food")+int(delta.food))
+		if left>=0 and left>margin:
+			margin = left
+			best = id
+	return best
 
 
 func advance() -> bool:

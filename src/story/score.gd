@@ -207,9 +207,9 @@ func event(id: String) -> void:
 				bank.play("pickup")
 		"quest:air_mast":
 			dead_air_contact()
-		"quest:inez_dallas_receiver_read":
-			# The actual retained dispatch strip has been read. It is a
-			# paper record, not a live radio transmission or rescue result.
+		"quest:inez_dallas_receiver_read","quest:inez_stockyards_files_read":
+			# The actual retained dispatch or auction file has been read.
+			# A paper record, not a live radio transmission or rescue result.
 			var watch_active: bool = is_instance_valid(game.watch) and game.convoy.active()
 			if able("paper") and (not watch_active or WatchPrefs.options.cues!=0):
 				bank.play("paper",-6.0 if watch_active and WatchPrefs.options.cues==1 else 0.0)

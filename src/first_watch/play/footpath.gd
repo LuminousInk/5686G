@@ -19,6 +19,7 @@ var checked_from := Vector2.INF
 var nearest := ""
 var last := PackedVector2Array()
 var route_kind := RouteKind.NONE
+var tire_coverage_bearing := false
 
 
 func setup(watch) -> void:
@@ -148,9 +149,23 @@ func _barrel_ring(id: String) -> PackedVector2Array:
 	return points
 
 
+# The actual exterior approach can be within the tire target's 33 m
+# range while still outside every authored camp-aisle connection. That
+# is unsurveyed approach, not proof of a blocked tire. Keep the existing
+# bearing-only state until the player reaches the original aisle graph.
+func _outside_authored_aisles(from: Vector2) -> bool:
+	if w.book.aisles.is_empty():
+		return false
+	for row in w.book.aisles:
+		if from.distance_squared_to(Vector2(row[0],row[1]))<=RANGE_SQ:
+			return false
+	return true
+
+
 func route(id: String) -> PackedVector2Array:
 	if not id or not w.camp.usable(id):
 		route_kind = RouteKind.NONE
+		tire_coverage_bearing = false
 		nearest = ""
 		return PackedVector2Array()
 	var world: Vector3 = w.game.player.global_position
@@ -174,7 +189,15 @@ func route(id: String) -> PackedVector2Array:
 	var aim: Vector3 = w.camp.aim_at(id)
 	var goal := Vector2(aim.x,aim.z)
 	var far := from.distance_squared_to(goal)>33.*33.
-	if from.distance_squared_to(source)<.179 and nearest==id and (route_kind==RouteKind.FAR)==far:
+	var tire_exterior := id=="tires" and state.day>1 and _outside_authored_aisles(from)
+	var cache_mode_ok := (route_kind==RouteKind.FAR)==far
+	# Don't reuse the ordinary distance-FAR when crossing into near range:
+	# only a prior failed direct/graph exterior tire check owns this cache.
+	if route_kind==RouteKind.FAR and tire_coverage_bearing:
+		cache_mode_ok = not far and tire_exterior
+	elif route_kind==RouteKind.BLOCKED and tire_exterior:
+		cache_mode_ok = false
+	if from.distance_squared_to(source)<.179 and nearest==id and cache_mode_ok:
 		# A small step can put the original first leg behind a collider.
 		# Recheck only after actual movement; retain the original graph
 		# cache origin so successive tiny steps cannot postpone rebuilding.
@@ -191,6 +214,7 @@ func route(id: String) -> PackedVector2Array:
 	source = from
 	checked_from = from
 	last = PackedVector2Array()
+	tire_coverage_bearing = false
 	if far:
 		route_kind = RouteKind.FAR
 		return last
@@ -215,5 +239,9 @@ func route(id: String) -> PackedVector2Array:
 		route_kind = RouteKind.DETOUR
 		last = result
 	else:
-		route_kind = RouteKind.BLOCKED
+		# No direct or graph route was accepted. Only the observed Day2
+		# tire approach outside the authored coverage gets a direction,
+		# never a fabricated walkable path. Inside coverage, BLOCKED holds.
+		tire_coverage_bearing = tire_exterior
+		route_kind = RouteKind.FAR if tire_coverage_bearing else RouteKind.BLOCKED
 	return last
