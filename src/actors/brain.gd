@@ -233,7 +233,10 @@ func attack(interval: int) -> void:
 		swing()
 	# Let each swing finish before the next one starts.
 	cooldown = maxi(interval,form.get("length",LENGTH.get(spec.archetype,0)))-int(form.get("windup",WINDUP.get(spec.archetype,0)))
-	harm(eyes.prey,int(spec.game_damage))
+	# The close ghoul swing still commits its animation/cooldown/turn.
+	# Fresh same-target line of sight prevents a blow through real cover.
+	if not legs.ordinary_skirmish_ghoul() or eyes.current_melee_contact():
+		harm(eyes.prey,int(spec.game_damage))
 	volley += 1
 	# One blow is one turn. The next in line gets a chance before the arm comes back.
 	ploy.release()

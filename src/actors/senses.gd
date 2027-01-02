@@ -115,7 +115,20 @@ func views(target: Node3D) -> bool:
 # Squadmates never hide the player from each other.
 func clear(from: Vector3, body: Node3D, tall: float) -> bool:
 	var skip: Array = brain.squad.rids if brain.squad else [brain.actor.get_rid()]
+	if brain.legs.ordinary_skirmish_ghoul():
+		# An eye inside a solid must not see through that same collider.
+		# Preserve the original mask and squad exclusions; do not change game.ray.
+		var ids: Array[RID] = []
+		ids.assign(skip)
+		var q := PhysicsRayQueryParameters3D.create(from,body.position+Vector3.UP*tall,1,ids)
+		q.hit_from_inside = true
+		return brain.actor.get_world_3d().direct_space_state.intersect_ray(q).get("collider")==body
 	return game.ray(from,body.position+Vector3.UP*tall,skip).get("collider")==body
+
+
+# Strike-time sight only, not the sampled six-tick decision or reach rule.
+func current_melee_contact() -> bool:
+	return is_instance_valid(prey) and (clear(eye(),prey,1.0) or clear(eye(),prey,1.6))
 
 
 # Once a warning begins, it belongs to the defender who earned it.
