@@ -16,6 +16,7 @@ var cleared := 0
 var fighting := false
 var last_hp := 100
 var pain := 0.0
+var fall_tween: Tween
 var settle := 0.0
 var frames := 0
 var tuned := false
@@ -124,7 +125,8 @@ func take(event: InputEvent) -> bool:
 	match code:
 		KEY_ENTER,KEY_KP_ENTER,KEY_SPACE:
 			if state=="dead":
-				retry()
+				if not retry():
+					return true
 			if state=="credits":
 				show_state("credits" if FrontWords.turn() else "title")
 			elif state!="falling":
@@ -204,7 +206,11 @@ func hint() -> String:
 
 
 # The same wave again from the turntable, with what was built and carried still in place.
-func retry() -> void:
+func retry() -> bool:
+	# The admitted Day1 original prologue owns an exact pre-wave save.
+	# Restore it instead of preserving each failed attempt's kill XP/ammo.
+	if game.watch!=null and game.watch.early_prologue_in_progress():
+		return game.watch.retry_early_prologue()
 	var defense = game.yard.defense
 	for enemy in defense.attackers:
 		if is_instance_valid(enemy):
@@ -232,6 +238,21 @@ func retry() -> void:
 	game.player.velocity = Vector3.ZERO
 	game.player.camera.rotation = Vector3.ZERO
 	game.ttl = 0
+	return true
+
+
+# Called only after Watch's ordinary exact checkpoint restore succeeded.
+# Preserve its restored position, yaw and pitch, removing only death presentation.
+func finish_early_prologue_retry() -> void:
+	if fall_tween and fall_tween.is_valid():
+		fall_tween.kill()
+	fall_tween = null
+	fighting = false
+	cleared = game.yard.defense.completed
+	last_hp = game.hp
+	pain = 0.0
+	game.player.camera.rotation.z = 0.
+	show_state("")
 
 
 func _physics_process(_delta: float) -> void:
@@ -262,10 +283,10 @@ func _physics_process(_delta: float) -> void:
 
 func fall() -> void:
 	show_state("falling")
-	var drop := create_tween().set_parallel().set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	drop.tween_property(game.player.camera,"rotation:z",.9,.7)
-	drop.tween_property(game.player.camera,"rotation:x",.25,.7)
-	drop.chain().tween_callback(show_state.bind("dead"))
+	fall_tween = create_tween().set_parallel().set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	fall_tween.tween_property(game.player.camera,"rotation:z",.9,.7)
+	fall_tween.tween_property(game.player.camera,"rotation:x",.25,.7)
+	fall_tween.chain().tween_callback(show_state.bind("dead"))
 
 
 func _process(delta: float) -> void:

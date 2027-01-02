@@ -37,6 +37,9 @@ var open := 1.0
 var open_left := 0
 var rage := false
 var lean := Vector2.ZERO
+# A committed authored ghoul attack may retain its current visual clip on
+# the normal patrol entry, without changing that state or its gameplay.
+var keep_patrol_visual := false
 
 
 func setup(body: CharacterBody3D, session, profile: Dictionary) -> void:
@@ -67,6 +70,8 @@ func setup(body: CharacterBody3D, session, profile: Dictionary) -> void:
 
 
 func enter_state(id: String) -> void:
+	var retain := keep_patrol_visual and id=="patrol"
+	keep_patrol_visual = false
 	actor.set_meta("state",id)
 	if id=="dead":
 		die()
@@ -74,6 +79,8 @@ func enter_state(id: String) -> void:
 	# Hold ready between swings; the swing itself starts in attack().
 	if id!="attack":
 		windup = -1
+	if retain:
+		return
 	var stand: String = form.get("stand","idle")
 	show_clip({"rush":form.get("go","run"),"cover":form.get("go","run"),"patrol":stand,"attack":stand}.get(id,id))
 
@@ -130,9 +137,11 @@ func fall() -> void:
 		body.linear_velocity += away.normalized()*maxf(0,body.global_position.y-actor.global_position.y)*2.1
 
 
-func enter(id: String) -> void:
+func enter(id: String, retain_visual := false) -> void:
 	if get_active_state()!=states[id]:
+		keep_patrol_visual = retain_visual and id=="patrol" and is_instance_valid(animator) and Rig.is_city_ghoul_player(actor,animator)
 		change_active_state(states[id])
+		keep_patrol_visual = false
 
 
 # Play one of the model's own clips. Pace also carries the run at the body's real ground speed.

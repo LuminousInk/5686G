@@ -45,12 +45,148 @@ static func mannequin(root: Node3D, tint: Color) -> Skeleton3D:
 const ALSO := {"idle":["stand"],"stagger":["pain","hit"],"die":["turnoff"]}
 
 
+# A deliberately selected, independently checked alternate; never replace the
+# original path or silently install a model in the public/default campaign.
+const GHOUL_PRIMARY := "res://archive/characters/ghoul.gltf"
+const GHOUL_FALLBACK := "res://assets/characters/ghoul.glb"
+const GHOUL_CITY := "res://assets/characters/ghoul_city_cc0_r001/zombie_city.glb"
+static var ghoul_art_checks: Dictionary = {}
+
+
+static func ghoul_city_requested() -> bool:
+	return OS.has_feature("owner_ghoul_city_cc0_r001") or (OS.has_feature("editor") and OS.get_environment("LONESTAR_GHOUL_CITY_CC0_R001")=="1")
+
+
+# Check real bone motion in each clip, not just a resource/name or a dummy mesh.
+# This scene-only gate does not establish visual contact, source rights, or route.
+static func ghoul_clip_moves(player: AnimationPlayer, skeleton: Skeleton3D, clip: StringName) -> bool:
+	if not player.has_animation(clip):
+		return false
+	var take := player.get_animation(clip)
+	var animation_root := player.get_node_or_null(player.root_node)
+	if animation_root==null or take==null or take.length<=0:
+		return false
+	for i in take.get_track_count():
+		if take.track_get_type(i) not in [Animation.TYPE_POSITION_3D,Animation.TYPE_ROTATION_3D,Animation.TYPE_SCALE_3D] or take.track_get_key_count(i)<2:
+			continue
+		var track_path := take.track_get_path(i)
+		if track_path.get_subname_count()!=1 or animation_root.get_node_or_null(NodePath(track_path.get_concatenated_names()))!=skeleton or skeleton.find_bone(track_path.get_subname(0))<0:
+			continue
+		var first: Variant = take.track_get_key_value(i,0)
+		for j in range(1,take.track_get_key_count(i)):
+			if take.track_get_key_value(i,j)!=first:
+				return true
+	return false
+
+
+static func ghoul_model_valid(model: Node3D, exact: bool) -> bool:
+	var players := model.find_children("*","AnimationPlayer",true,false)
+	var skeletons := model.find_children("*","Skeleton3D",true,false)
+	var meshes := model.find_children("*","MeshInstance3D",true,false)
+	if players.is_empty() or skeletons.is_empty() or meshes.is_empty():
+		return false
+	if exact and (players.size()!=1 or skeletons.size()!=1 or meshes.size()!=1):
+		return false
+	var player := players[0] as AnimationPlayer
+	var skeleton := skeletons[0] as Skeleton3D
+	if skeleton.get_bone_count()<=0 or (exact and skeleton.get_bone_count()!=52):
+		return false
+	var bound := false
+	for candidate in meshes:
+		var mesh := candidate as MeshInstance3D
+		if mesh.mesh==null or mesh.mesh.get_surface_count()==0 or mesh.skin==null or mesh.skin.get_bind_count()<=0 or mesh.get_node_or_null(mesh.skeleton)!=skeleton:
+			continue
+		var visible_path := true
+		var part: Node = mesh
+		while is_instance_valid(part):
+			if part is Node3D and not part.visible:
+				visible_path=false
+			if part==model:
+				break
+			part=part.get_parent()
+		if not visible_path or part!=model:
+			continue
+		if exact:
+			var material := mesh.get_active_material(0) as BaseMaterial3D
+			if mesh.skin.get_bind_count()!=52 or material==null or material.albedo_texture==null or material.normal_texture==null or not material.normal_enabled:
+				continue
+		bound=true
+	if not bound:
+		return false
+	for action in ["idle","run","attack"]:
+		var clip: StringName = &""
+		if exact:
+			clip=StringName(action)
+		else:
+			# Reproduce original selection on the actual earlier authored source.
+			for name in player.get_animation_list():
+				var label := String(name).to_lower()
+				if label.contains(action) or ALSO.get(action,[]).any(func(other): return label.contains(other)):
+					clip=StringName(name)
+					break
+		if clip==&"" or not ghoul_clip_moves(player,skeleton,clip):
+			return false
+	return true
+
+
+static func ghoul_scene_valid(path: String, exact: bool) -> bool:
+	if not ResourceLoader.exists(path,"PackedScene"):
+		return false
+	var packed := ResourceLoader.load(path,"PackedScene") as PackedScene
+	if packed==null:
+		return false
+	# Resources are immutable in the admitted release. Do not instantiate on
+	# every ready poll; an absent resource is never cached as if it existed.
+	if ghoul_art_checks.has(path) and ghoul_art_checks[path].scene==packed:
+		return bool(ghoul_art_checks[path].valid)
+	var node := packed.instantiate()
+	var valid := false
+	if node is Node3D and node.scene_file_path==path:
+		valid=ghoul_model_valid(node,exact)
+	if is_instance_valid(node):
+		node.free()
+	ghoul_art_checks[path]={"scene":packed,"valid":valid}
+	return valid
+
+
+static func opening_ghoul_scene(spec: Dictionary) -> String:
+	if spec.get("id","")!="ghoul" or spec.get("archetype","")!="ghoul" or spec.get("mesh_path","")!=GHOUL_PRIMARY or spec.get("fallback_mesh_path","")!=GHOUL_FALLBACK:
+		return ""
+	if ResourceLoader.exists(GHOUL_PRIMARY,"PackedScene"):
+		return GHOUL_PRIMARY if ghoul_scene_valid(GHOUL_PRIMARY,false) else ""
+	if ResourceLoader.exists(GHOUL_FALLBACK,"PackedScene"):
+		return GHOUL_FALLBACK if ghoul_scene_valid(GHOUL_FALLBACK,false) else ""
+	return GHOUL_CITY if ghoul_city_requested() and ghoul_scene_valid(GHOUL_CITY,true) else ""
+
+
+static func opening_ghoul_art_ready(spec: Dictionary) -> bool:
+	return not opening_ghoul_scene(spec).is_empty()
+
+
+static func is_city_ghoul_player(root: Node, player: AnimationPlayer) -> bool:
+	var actor: Node = root if root is CharacterBody3D else root.get_parent()
+	if actor==null or not actor is CharacterBody3D or actor.get_meta("enemy","")!="ghoul":
+		return false
+	var visual := actor.get_node_or_null("VisualRoot")
+	if visual==null or (root!=actor and root!=visual):
+		return false
+	for child in visual.get_children():
+		if child.scene_file_path==GHOUL_CITY and (child==player or child.is_ancestor_of(player)):
+			return true
+	return false
+
+
 static func animate(root: Node, action: String, again := false, pace := 1.0) -> void:
 	var players := root.find_children("*","AnimationPlayer",true,false)
 	if players.is_empty():
 		return
 	var animator: AnimationPlayer = players[0]
-	for clip in animator.get_animation_list():
+	var clips := animator.get_animation_list()
+	# Exact names are mandatory for this intended model; otherwise the source
+	# ordered "attack_idle"/"attack_run" steal its genuine idle/run.
+	if action in ["idle","run","attack"] and is_city_ghoul_player(root,animator) and animator.has_animation(StringName(action)):
+		clips=PackedStringArray([action])
+	for clip in clips:
 		var label := String(clip).to_lower()
 		if label.contains(action) or ALSO.get(action,[]).any(func(other): return label.contains(other)):
 			animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if action in ["idle","run","walk","march","aim"] else Animation.LOOP_NONE
@@ -78,7 +214,10 @@ static func setup(body: CharacterBody3D, spec: Dictionary, path: String) -> void
 	visual.scale = Vector3.ONE*Creatures.form(spec.id).get("scale",1.0)
 	visual.set_meta("size",visual.scale)
 	visual.set_meta("profile",SkeletonProfileHumanoid.new())
-	var model := Visuals.mount(visual,spec if path.is_empty() else {"mesh_path":path})
+	var selected_path := path
+	if path.is_empty() and spec.get("id","")=="ghoul" and ghoul_city_requested() and opening_ghoul_scene(spec)==GHOUL_CITY:
+		selected_path=GHOUL_CITY
+	var model := Visuals.mount(visual,spec if selected_path.is_empty() else {"mesh_path":selected_path})
 	if model and not has_actor_mesh(model):
 		model.free()
 		model = null

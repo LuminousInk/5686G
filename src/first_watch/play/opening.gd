@@ -229,7 +229,8 @@ func _end() -> void:
 	w.back_out()
 	phase = ""
 	w.overlay.appear(9.)
-	w.checkpoint()
+	if w.checkpoint():
+		w.arm_opening_defense()
 
 
 func advance(id: String) -> void:

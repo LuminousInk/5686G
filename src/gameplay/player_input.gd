@@ -172,7 +172,9 @@ func _unhandled_input(event: InputEvent) -> void:
 						game.notify(game.weapon.name+"   ·   "+hint)
 				KEY_F5: game.notify("Saved" if game.saves.save_game() else "Cannot save now")
 				KEY_F9:
-					if game.saves.load_game():
+					if game.watch!=null and game.watch.early_prologue_in_progress():
+						game.notify("Loaded" if game.watch.retry_early_prologue() else "No valid save")
+					elif game.saves.load_game():
 						game.notify("Loaded")
 					elif game.hp == 0:
 						get_tree().reload_current_scene()

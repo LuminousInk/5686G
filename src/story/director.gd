@@ -63,7 +63,7 @@ func hosted_opening() -> bool:
 
 func opening_ready() -> bool:
 	if game.watch!=null:
-		return false # Do not arm the ordinary gate prologue underneath the camp.
+		return game.watch.opening_defense_ready() # Only the signed, selected new First Watch.
 	if not opening_armed or not acting or not game.story.at("act1_timetable","wake"):
 		return false
 	if game.hp<=0 or game.yard.defense.active or game.car.driving or game.modal or game.news.reading() or game.yard.selected>=0 or not game.player.is_on_floor():
@@ -263,8 +263,19 @@ func moved(quest: String, stage: String) -> void:
 func _physics_process(delta: float) -> void:
 	clock += delta
 	if opening_ready():
-		opening_armed = false
-		insist("raid_prologue")
+		if game.watch!=null:
+			# A real on-foot pre-wave checkpoint is mandatory; the death retry
+			# restores this receipt instead of retaining partial raid XP/stock.
+			var prepared: bool = game.watch.prepare_early_prologue()
+			opening_armed = false
+			# One actual attempt. If storage or native lanes are unavailable,
+			# never trap the opening: the unchanged Day2 bell still owes it.
+			if not prepared or not raid("raid_prologue"):
+				game.watch.abandon_early_prologue()
+				game.watch.notice("Gate defense unavailable. Ring the bell after dawn.")
+		else:
+			opening_armed = false
+			insist("raid_prologue")
 	for cue in cues.duplicate():
 		if clock>=cue[0]:
 			cues.erase(cue)
