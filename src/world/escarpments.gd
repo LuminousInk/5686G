@@ -11,6 +11,20 @@ var faces := PackedVector3Array()
 var rubble := preload("res://world/static_batch.gd").new()
 var chips := PackedVector3Array()
 var landscape
+const Regional = preload("res://world/regional_relief.gd")
+
+
+# Keep the historic bluff bearings and random stream outside the surveyed
+# windows. Only the four nearby lattice nodes can influence a bearing.
+func bearing_grade(profile, x: float, z: float) -> float:
+	var step: int = profile.STEP
+	var base := Vector2i(floori(x/step),floori(z/step))*step
+	var lattice := {}
+	for corner in [Vector2i.ZERO,Vector2i.RIGHT,Vector2i.DOWN,Vector2i.ONE]:
+		var node: Vector2i = base+corner*step
+		if profile.regional.has(node):
+			lattice[node] = profile.ground(node.x,node.y)-profile.regional[node]
+	return profile.grade(x,z,lattice)
 
 
 func build(site, parent: Node3D, cell: int, span: float) -> void:
@@ -24,8 +38,8 @@ func build(site, parent: Node3D, cell: int, span: float) -> void:
 		var side := -1 if rng.randf()<.72 else 1
 		origin.x += rng.randf_range(55,345)*side
 		var profile = site.zone.relief
-		var dx: float = profile.grade(origin.x+8,origin.z)-profile.grade(origin.x-8,origin.z)
-		var dz: float = profile.grade(origin.x,origin.z+8)-profile.grade(origin.x,origin.z-8)
+		var dx: float = bearing_grade(profile,origin.x+8,origin.z)-bearing_grade(profile,origin.x-8,origin.z)
+		var dz: float = bearing_grade(profile,origin.x,origin.z+8)-bearing_grade(profile,origin.x,origin.z-8)
 		if absf(dx)+absf(dz)<1.2:
 			continue
 		var axis := Vector3(-dz,0,dx).normalized()
@@ -112,6 +126,19 @@ func stone(p: Vector3, radius: float, rise: float, cliff: bool) -> void:
 		if lane.nearby(p,extent+4) and p.distance_to(lane.curve.get_closest_point(p))<extent+lane.half+4:
 			return
 	p.y = relief.grade(p.x,p.z)
+	# Full-height older benches form stacked discs when the ground rises
+	# beneath them. Break those outcrops into small, low limestone blocks
+	# without rerolling any downstream rock or detaching its collision.
+	if cliff:
+		for row in Regional.WINDOWS:
+			if not relief.regional.has(Vector2i(row[0])):
+				continue
+			var edge: Vector2 = row[1]-(Vector2(p.x,p.z)-row[0]).abs()
+			var blend := smoothstep(0.,32.,minf(edge.x,edge.y))
+			if blend>0.:
+				radius = lerpf(radius,minf(1.8,radius*.14),blend)
+				rise = lerpf(rise,minf(.8,rise*.22),blend)
+				break
 	# Reuse a small chip with matching transformed faces for Jolt.
 	if not cliff and radius<.65:
 		if not rubble.template:
