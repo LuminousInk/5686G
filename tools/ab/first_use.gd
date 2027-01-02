@@ -76,28 +76,40 @@ func run() -> void:
 	game.player.rotation.y = 0
 	await frames(40)
 	print("FIRST renderer=%s base frame %.0f ms" % [RenderingServer.get_current_rendering_method(),middle(await frames(15))])
-	var ahead := func(far: float) -> Vector3: return game.player.position-game.player.global_basis.z*far+Vector3.UP*.1
-	await event("a shot",func(): click(true); await physics_frame; click(false),func(): await create_timer(.5).timeout)
-	var made := []
-	for id in game.enemies:
-		await event("enemy "+id,func():
-			var body = game.spawn_enemy(id,ahead.call(7.0))
-			body.process_mode = Node.PROCESS_MODE_DISABLED
-			made.append(body),func():
-			for body in made:
-				game.targets.erase(body)
-				body.queue_free()
-			made.clear())
-	await event("enemy hit and killed",func():
-		var body = game.spawn_enemy("raider",ahead.call(6.0))
-		await physics_frame
-		game.hurt(body,9999),func(): await create_timer(1).timeout)
-	await event("field pad",func(): game.pad.open(0),func(): game.pad.open(0) if game.pad.tab<0 else key(KEY_TAB))
-	await event("yard map",func(): game.overview.toggle(),func(): game.overview.toggle())
-	await event("headlamp",func(): key(KEY_F),func(): key(KEY_F))
-	await event("plot dust",func(): VfxParts.work_dust(game,ahead.call(5.0),Vector3(2,0,2)))
-	await event("Texas map",func(): game.corridor.atlas.toggle(),func(): game.corridor.atlas.toggle())
-	game.player.position = game.car.position+Vector3(2.4,.1,0)
-	await event("driving view",func(): game.car.enter_vehicle(),func(): game.car.exit_vehicle(); await create_timer(.5).timeout)
+	var env: Environment = zone.lighting.env
+	var sun: DirectionalLight3D = zone.lighting.sun
+	match OS.get_environment("FIRST_WHAT"):
+		"fog": await event("fog off",func(): env.fog_enabled = false,func(): env.fog_enabled = true)
+		"fogzero":
+			var was := env.fog_density
+			await event("fog density 0",func(): env.fog_density = 0,func(): env.fog_density = was)
+		"shadowfar": await event("shadow distance",func(): sun.directional_shadow_max_distance = 205,func(): sun.directional_shadow_max_distance = 90)
+		"ortho":
+			var eye := Camera3D.new()
+			zone.add_child(eye)
+			eye.projection = Camera3D.PROJECTION_ORTHOGONAL
+			eye.size = 128
+			eye.position = Vector3(0,80,0)
+			eye.rotation.x = -PI/2
+			await event("camera overhead",func(): eye.make_current(),func(): game.player.camera.make_current())
+		"map": await event("yard map",func(): game.overview.toggle(),func(): game.overview.toggle())
+		"lamp": await event("headlamp",func(): key(KEY_F),func(): key(KEY_F))
+		"spot":
+			var lamp := SpotLight3D.new()
+			lamp.spot_range = 20
+			game.player.camera.add_child(lamp)
+			lamp.visible = false
+			await event("plain spot lamp",func(): lamp.visible = true,func(): lamp.visible = false)
+		"omni":
+			var lamp := OmniLight3D.new()
+			lamp.omni_range = 12
+			game.player.camera.add_child(lamp)
+			lamp.visible = false
+			await event("plain omni lamp",func(): lamp.visible = true,func(): lamp.visible = false)
+		"shot": await event("a shot",func(): click(true); await physics_frame; click(false),func(): await create_timer(.5).timeout)
+		"wheel":
+			game.player.position = game.car.position+Vector3(2.4,.1,0)
+			await frames(20)
+			await event("driving view",func(): game.car.enter_vehicle(),func(): game.car.exit_vehicle(); await create_timer(.5).timeout)
 	print("FIRST end")
 	quit()

@@ -34,4 +34,7 @@ jobs:
         run: |
           set -o pipefail
           export XDG_DATA_HOME="$(mktemp -d)" VK_DRIVER_FILES="$(ls /usr/share/vulkan/icd.d/lvp*.json | head -1)" LONESTAR_FIRST_WATCH=0 LONESTAR_FRONT=1 LONESTAR_TOUCH=${{ matrix.touch }}
-          timeout 65m xvfb-run -a -s "-screen 0 640x360x24" godot --path src --resolution 640x360 --audio-driver Dummy --rendering-method ${{ matrix.method }} --rendering-driver ${{ matrix.driver }} -s "$PWD/tools/ab/first_use.gd" 2>&1 | tee "$RUNNER_TEMP/run.log"
+          for what in fog fogzero shadowfar ortho map lamp spot omni shot wheel; do
+            export FIRST_WHAT=$what XDG_DATA_HOME="$(mktemp -d)" XDG_CACHE_HOME="$(mktemp -d)"
+            timeout 8m xvfb-run -a -s "-screen 0 640x360x24" godot --path src --resolution 640x360 --audio-driver Dummy --rendering-method ${{ matrix.method }} --rendering-driver ${{ matrix.driver }} -s "$PWD/tools/ab/first_use.gd" 2>&1 | tee -a "$RUNNER_TEMP/run.log"
+          done
