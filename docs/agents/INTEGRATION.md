@@ -34,6 +34,6 @@ The helper prints metadata by default. The optional checkout fetches only if nec
 ## Verification at bdebbd1
 
 - Godot 4.6 stable and Mesa software Vulkan. The 12 gameplay renders passed budget, HUD and environment checks. Regenerate the extended world views separately for world art review. No Arc hardware measurements.
-- The first integration rejected a Night Mail receipt on reload. a1a84af routes validation through the packaged content loader and recognizes the receipt only on its five authored sectors. Keep the desktop travel test and export smoke route when changing save validation.
+- The first integration rejected a Night Mail receipt on reload. a1a84af routes validation through the packaged content loader and recognizes the receipt only on its five authored sectors. Night Mail has since been removed, but older saves can still hold its record. Keep the desktop travel test and export smoke route when changing save validation.
 - The stage check matched 455 runtime files byte for byte. Linux and Windows x86-64 release exports completed. Linux passed 73 smoke checks again after extraction with a fresh user directory. Windows ZIP integrity was checked. Native Windows execution remains untested.
 - The initial GitHub run against 69978a5 failed during verification. The old render report was stale. Only the regenerated JSON report belongs in Git. Local binaries, preview images and staging folders are disposable.

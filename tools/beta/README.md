@@ -30,9 +30,9 @@ game.png beside it. Keep all generated project files and archives outside
 the repository. Review third-party rights before distributing any build,
 especially the supplied locomotive.
 
-## Night Mail
+## Desk and travel
 
-District dressing, sidearm, compass, travel and dispatches live in src. The
+District dressing, sidearm, compass and travel live in src. The
 default scene uses beta_demo_mode. Disable that exported setting to begin at
 Temple without the desk. ContentPath resolves sibling content on the editor
 build and embedded resources in a release. Local QA images and generated WAV
@@ -50,24 +50,18 @@ through the session and exclude blocking travel. Renderer counters require a
 real display. Esc during transfer restores the previous anchor. The watchdog
 acts after 15 seconds without any queue progress.
 
-The courier cases use the existing prop.military_crate slot. Each recording of
-a delivery is a sector delta keyed by the sector ID and night_mail. Each of
-the first four pays 10 caps and 10 XP, and the fifth pays 60 of each. The
-last one can be found at any station. Existing saves can start the route
-without migration. Saving on foot is manual.
+Saving on foot is manual. Saves from before the Night Mail side quest was
+removed can hold a night_mail record at the five travel stops. It is ignored
+and the save still loads.
 
 - N opens the atlas. P switches between the illustrated guide and relief.
 - F8 opens Claude’s weapon feel controls.
-- F1 opens the travel desk. A star marks each recovered dispatch.
-- F2 cycles tracking. Use the job setting to locate a nearby unread dispatch.
-- E reads a case. F3 opens the journal on foot. Use the arrow keys to browse
-  the five letters and Esc to leave.
+- F1 opens the travel desk.
+- F2 cycles tracking.
 - The five soundscapes are synthesized locally. No online assets are needed.
 
-The export smoke route walks from each landing to its case, uses the normal
-interaction key, checks journal navigation, reads twice, then reloads the
-saved state and checks the payment and receipt. To capture the five approach
-views and journal, use the exported executable with
+The export smoke route walks up each landing, then saves and reloads. To
+capture the five approach views, use the exported executable with
 `-- --beta-capture --cities` on a real Vulkan display. Images are saved next
 to the executable, so run from a writable directory.
 

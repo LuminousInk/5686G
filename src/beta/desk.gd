@@ -24,7 +24,6 @@ const DIM = Color("a7b5ac")
 const HEAVY = preload("res://addons/phantom_camera/fonts/Nunito-Black.ttf")
 const NORMAL = preload("res://addons/phantom_camera/fonts/Nunito-Regular.ttf")
 var images := []
-var mail
 var selected := 0
 var opened := true
 var running := false
@@ -89,9 +88,11 @@ func leave_caption() -> String:
 # What to look for at the chosen stop, naming only controls this player has.
 func tip() -> String:
 	var touch: bool = LOADING.touch_loading()
-	if selected==0:
-		return "Tap BELL to start a raid when you're ready." if touch and not campaign_entry() else display_stop(0)[5]
-	return "Look for the amber courier lamp." if touch else "Look for the amber courier lamp. Press E to read."
+	if touch and selected==0 and not campaign_entry():
+		return "Tap BELL to start a raid when you're ready."
+	if touch and selected==1:
+		return "Look for the star through the shadows."
+	return display_stop(selected)[5]
 
 
 func display_stop(i: int) -> Array:
@@ -102,8 +103,8 @@ func _draw():
 	if not opened:
 		if Front.touch or in_story:
 			return
-		draw_rect(Rect2(20,16,376,28),Color("0d171acc"))
-		label(31,36,"F1   /   TRAVEL       F2   /   TRACK       F3   /   MAIL",14,GOLD)
+		draw_rect(Rect2(20,16,252,28),Color("0d171acc"))
+		label(31,36,"F1   /   TRAVEL       F2   /   TRACK",14,GOLD)
 		return
 	if campaign_entry() and not exploring:
 		front_page.draw()
@@ -133,15 +134,13 @@ func _draw():
 	label(38,141,"LONE STAR",65)
 	label(46,179,"TEXAS    /    FIELD EDITION     +     BETA",15,DIM)
 	draw_line(Vector2(46,203),Vector2(378,203),Color("415051"))
-	label(46,237,"NIGHT MAIL     /     %d OF 5 FOUND"%mail.count() if mail else ("CAMPAIGN  /  FREE EXPLORE" if campaign_entry() else "SELECT A DESTINATION"),15,GOLD)
+	label(46,237,"CAMPAIGN  /  FREE EXPLORE" if campaign_entry() else "SELECT A DESTINATION",15,GOLD)
 	for i in STOPS.size():
 		var y := 254+49*i
 		if selected == i:
 			draw_rect(Rect2(35,y,352,45),GOLD)
 		label(48,y+29,"0%d" % (i+1),15,INK if selected==i else DIM)
 		label(93,y+30,display_stop(i)[1],21,INK if selected==i else MILK)
-		if i>0 and mail and mail.recovered("river_walk" if i==3 else STOPS[i][0]):
-			star(Vector2(321,y+22),9,INK if selected==i else GOLD)
 		if selected == i:
 			label(353,y+29,">",20,INK)
 	if loading:

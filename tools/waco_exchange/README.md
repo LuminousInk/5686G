@@ -16,11 +16,11 @@ counter, follow the coach to the unloading lane and exit by the cart.
 | Hillsboro, 11314.93 m | Pull off by the stranded pickup at the outside of the repair island. | Spare tire |
 | Nuk-ee’s forecourt | Approach through the eastern aisles. The 120 pump bodies are passive. The pickup ad marks the store and the race ad marks the arena. Both walls are sealed. | Existing rubber salvage at the entrance |
 | Comanche Peak | Watch the nest on the approach to the loader. Follow the broken barriers to the repair table. | Tools and the existing circuit board |
-| Stockyards | Walk from the mailbox to the merchant. Go past the inspection cases and the order phone to the donor car. Across the lane, turn past Mireles’ counter into the observation bay or follow the frontage to the auction desk and booking camera. | Circuit board and tire |
+| Stockyards | Walk from the street to the merchant. Go past the inspection cases and the order phone to the donor car. Across the lane, turn past Mireles’ counter into the observation bay or follow the frontage to the auction desk and booking camera. | Circuit board and tire |
 | Paluxy | The west-rim field camera faces the military crate. Watch the nest. Pass the mine and sheds on the way back. | Water and a working radio to salvage for circuitry |
 | Dallas press line | Come up the spur or enter behind the chair. Look past the lens to the shattered crown of Reunion Tower. | Salvage the camera for circuitry |
 | Dallas Ironhide handoff | Go through the first two Ironhides and return by the opposite gap. The engine and reinforcing steel are staged for the furnace. | One metal scrap from the motor |
-| Dallas courier stop | Follow the bike and empty filing drawers from Night Mail to the vault ramp. The files continue past the gate to the payroll desk. | Mail receipt, phone and typewriter |
+| Dallas courier stop | Follow the bike and empty filing drawers to the vault ramp. The files continue past the gate to the payroll desk. | Phone and typewriter |
 
 These places stream in the normal game. The source checkout keeps
 playable fallbacks when meshes are absent. Use empty directories outside
