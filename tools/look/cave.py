@@ -7,7 +7,7 @@ import numpy as np
 
 from dome import plain
 from reactor import trefoil
-from scrap import (BONE, CLOTH, IRON, PAINT, RUBBER, STONE, WIRE, WOOD, X, Y, Z, links, man, rag, rock, rot, save, spike, words)
+from scrap import (BONE, IRON, PAINT, RUBBER, SACK, STONE, WIRE, WOOD, X, Y, Z, links, man, rag, rock, rot, save, spike, words)
 from span import flat
 from things import Piece, box
 
@@ -215,8 +215,8 @@ def bunk(seed, w=1., h=1.3, d=2.):
         for z in np.linspace(-d / 2 + .1, d / 2 - .1, 9):
             p.tube([(-w / 2 + .04, y, z), (0, y - .05, z), (w / 2 - .04, y, z)], .007, STEEL[1], WIRE, 3, cap=False)
         if y < .5 or seed % 3:
-            p.bar((w - .16, .13, d - .16), ["7f7866", "6a5f50", "84765e"][(seed + int(y)) % 3], CLOTH, (r.normal() * .03, y + .06, 0), rot(Y, r.normal() * .03), .05)
-            p.bar((w - .3, .10, .34), "978c76", CLOTH, (0, y + .16, -d / 2 + .3), rot(Y, r.normal() * .2), .045)
+            p.bar((w - .16, .13, d - .16), ["7f7866", "6a5f50", "84765e"][(seed + int(y)) % 3], SACK, (r.normal() * .03, y + .06, 0), rot(Y, r.normal() * .03), .05)
+            p.bar((w - .3, .10, .34), "978c76", SACK, (0, y + .16, -d / 2 + .3), rot(Y, r.normal() * .2), .045)
             rag(p, (.02, y + .15, d / 2 - .62), .8, .62, ["5a4a3c", "4d5548", RED][seed % 3], rot(X, -1.5), seed, .2)
     for z in (-d / 2 + .04, d / 2 - .04):
         for y in (h - .02, .7):
@@ -298,7 +298,7 @@ def den(seed):
     r = p.rng
     for i in range(7):
         a = i * .9; d = .25 + .5 * (i % 3) / 2
-        p.bar((r.uniform(.6, 1.1), .14, r.uniform(1.1, 1.8)), ["6a5f50", "7f7866", "584d40"][i % 3], CLOTH, (math.cos(a) * d, .07 + .11 * (i // 2), math.sin(a) * d), rot(Y, r.random() * 3) @ rot(X, r.normal() * .12), .06)
+        p.bar((r.uniform(.6, 1.1), .14, r.uniform(1.1, 1.8)), ["6a5f50", "7f7866", "584d40"][i % 3], SACK, (math.cos(a) * d, .07 + .11 * (i // 2), math.sin(a) * d), rot(Y, r.random() * 3) @ rot(X, r.normal() * .12), .06)
     for i in range(9):
         rag(p, (r.normal() * .5, .55 + r.random() * .2, r.normal() * .5), .9, .7, ["5a4a3c", "4d5548", "6b3a30"][i % 3], rot(Y, r.random() * 6) @ rot(X, -1.1), seed * 5 + i, .3)
     for i in range(3):

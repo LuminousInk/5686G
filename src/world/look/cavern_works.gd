@@ -50,11 +50,6 @@ func _init() -> void:
 
 func lay(id: String, rows: Array[Transform3D], mesh: Mesh) -> void:
 	super(id,rows,mesh)
-	if id=="den":
-		# Loose bedding has no coarser shape that still reads as bedding.
-		for node in get_children():
-			if node is MeshInstance3D and node.mesh==mesh:
-				node.lod_bias = 2.
 	if id=="vault":
 		for node in get_children():
 			if node is MeshInstance3D and node.mesh==mesh:
@@ -62,10 +57,3 @@ func lay(id: String, rows: Array[Transform3D], mesh: Mesh) -> void:
 				node.visibility_range_end = 240.
 				node.lod_bias = .6 if phone else 1.
 
-
-func stand_for(id: String, packed: PackedScene, slot: Node3D, near: float, far := 0., turn := 0.) -> void:
-	super(id,packed,slot,near,far,turn)
-	if id.begins_with("bunk"):
-		for node in get_children():
-			if node is MeshInstance3D and node.mesh==meshes[id]:
-				node.lod_bias = 2.
