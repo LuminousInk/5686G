@@ -85,7 +85,7 @@ func throw(key: Vector2i) -> void:
 	root.global_position = world.position
 	laid[key] = root
 	var dice := RandomNumberGenerator.new()
-	dice.seed = hash(key)+77
+	dice.seed = hash("verge %d %d" % [key.x,key.y])	# neighbours with seeds in a row would all throw alike
 	var main: bool = road.half>6.
 	var town: bool = on_land.call(root.get_meta("middle"))
 	# The line: one side all the way along, a pole missing here and there.
@@ -101,8 +101,9 @@ func throw(key: Vector2i) -> void:
 	var spot := (key.y+dice.randf_range(.1,.9))*SPAN
 	var luck := dice.randf()
 	if luck<(.62 if main else .34):
+		var kind := dice.randi()%5
 		for i in (dice.randi_range(2,3) if main and luck<.16 else 1):
-			add(root,CARS[dice.randi()%5],road,spot+i*6.6,s*(road.half+dice.randf_range(2.4,4.6)),(0. if s>0 else PI)+dice.randfn()*(.55 if i else .25),null,true)
+			add(root,CARS[(kind+i*2)%5],road,spot+i*6.6,s*(road.half+dice.randf_range(2.4,4.6)),(0. if s>0 else PI)+dice.randfn()*(.55 if i else .25),null,true)
 	elif main and luck<.72:
 		add(root,"trailer",road,spot,s*(road.half+dice.randf_range(3.4,5.)),(0. if s>0 else PI)+dice.randfn()*.10,null,true)
 	# Crash rail on the side where the ground falls away.
@@ -201,7 +202,7 @@ func stand(root: Node3D, id: String, how: Dictionary) -> void:
 	node.mesh = meshes[id]
 	node.material_override = coat
 	node.transform = place
-	node.lod_bias = .30 if phone else .8
+	node.lod_bias = 4. if id.get_slice("_",0) in ["shred","sign","rail","pole"] else .65 if phone else .9	# the slight ones fall to pieces when they are thinned
 	var far: Array = FAR.get(id.get_slice("_",0),[170.,260.])
 	node.visibility_range_end = far[0 if phone else 1]
 	if phone and not id in CARS and id!="trailer" or id in ["shred","litter_a","litter_b"]:

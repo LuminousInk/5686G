@@ -206,7 +206,7 @@ def shred(seed):
     p = Piece(seed)
     r = p.rng
     n, w = 26, .24
-    a = np.linspace(-1.5, 1.2 + r.random(), n)
+    a = np.linspace(-.5, 1.9 + .6 * r.random(), n)
     R = .50 + .10 * np.sin(a * 1.3)
     c = np.column_stack([R * np.sin(a) * 1.3, np.maximum(.012, .34 - R * np.cos(a) * .66), np.cumsum(r.normal(size=n) * .012)])
     for k in range(n - 1):
