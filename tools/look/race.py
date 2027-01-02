@@ -144,6 +144,46 @@ def gantry(seed, w=15.5, h=6.4):
     return p
 
 
+def arch(seed, w=19., h=7.2):
+    """The way in: the circuit's own sign on lattice legs, with what the gang has hung on it. Spans X, faces +Z."""
+    p = Piece(seed)
+    r = p.rng
+    for s in (-1, 1):
+        for a in (-.6, .6):
+            for b in (-.6, .6):
+                p.tube([(s * w / 2 + a, -1.2, b), (s * w / 2 + a * .7, h + 1.6, b * .7)], .10, STEEL[0], PAINT, 8)
+        for k in range(8):
+            y = k * 1.05
+            for b in (-.58, .58):
+                p.tube([(s * w / 2 - .58, y, b), (s * w / 2 + .58, y + 1.05, b)], .04, STEEL[1], IRON, 5)
+            p.tube([(s * w / 2 - .58, y + 1.05, .58), (s * w / 2 - .58, y, -.58)], .04, STEEL[1], IRON, 5)
+        for k in range(3):
+            slab(p, 1.7, 1.5, .05, (s * w / 2 + r.normal() * .1, 1. + k * 1.35, .72), rot(Z, r.normal() * .06), [STEEL[0], "4b4f4c", RED][k])
+        for k in range(7):
+            spike(p, (s * w / 2 + r.uniform(-.7, .7), .5 + k * .55, .75), (s * w / 2 + r.uniform(-1., 1.), .8 + k * .55, 1.5 + .4 * r.random()), .045)
+        p.put(man(seed + s + 2, .012), (s * w / 2, h + 2.3, 0), rot(Y, s * .2), 4.2)
+    for y in (h - .1, h + 1.9):
+        for b in (-.5, .5):
+            p.tube([(-w / 2, y, b), (0, y + .05, b), (w / 2, y, b)], .09, STEEL[0], PAINT, 8)
+    for k in range(14):
+        x = -w / 2 + k * w / 14
+        for b in (-.5, .5):
+            p.tube([(x, h - .1 + 2 * (k % 2), b), (x + w / 14, h + 1.9 - 2 * (k % 2), b)], .04, STEEL[1], IRON, 5)
+    box(p, 13.6, 2.5, .14, BLUE, PAINT, (0, h - .35, .66), None, .01)
+    words(p, "CIRCUIT OF THE AMERICAS", .74, .05, CREAM, PAINT, (0, h + 1.12, .78), None, (4, 13))
+    words(p, "FIRST WINS REST BURN", .78, .02, RED, PAINT, (.1, h + .02, .76), rot(Z, .012), ())
+    for k in range(9):
+        x = r.uniform(-.44, .44) * w; L = r.uniform(.8, 2.1)
+        links(p, (x, h - .2, .3), (x + r.normal() * .05, h - .2 - L, .3), .11)
+        if k % 2:
+            tyre(p, (x, h - .5 - L, .3), rot(X, math.pi / 2) @ rot(Y, r.random()), .40, .24)
+        else:
+            p.put(man(k % 5 + 1, .012), (x, h - .35 - L, .3), rot(Y, r.normal() * .4), 1.5)
+    for k in range(10):
+        x = r.uniform(-.48, .48) * w; spike(p, (x, h + 1.9, 0), (x + r.normal() * .3, h + 2.7 + r.random(), .2), .05)
+    return p
+
+
 def ramp(seed, w=6., h=.4, d=5.):
     """A jump of plate and sleepers on old tyres, low side toward +Z."""
     p = Piece(seed)
@@ -299,6 +339,21 @@ def pits(seed, w=19., h=4.6, d=7.):
             a = np.array([x + r.uniform(-1.8, 1.8), h - .1, r.uniform(-1, 2.)]); links(p, a, a - [0, r.uniform(.6, 1.6), 0], .09)
     for k in range(13):
         x = r.uniform(-.48, .48) * w; spike(p, (x, h + .3, d / 2 + .9), (x + r.normal() * .2, h + 1. + .5 * r.random(), d / 2 + 1.5), .04)
+    # the back: doors, slit windows, pipes, and what the gang has to say
+    for k in range(6):
+        x = -w / 2 + 1.6 + k * (w - 3.2) / 5
+        p.bar((.34, h, .28), CONCRETE[(k + 1) % 3], STONE, (x - 1.5, h / 2, -d / 2 - .1), None, .03)
+        if k in (1, 4):
+            box(p, 1.1, 2.2, .08, [RED, "4a4d49"][k % 2], PAINT, (x, 0, -d / 2 - .04), rot(Y, .0), .01); box(p, 1.3, .12, .2, STEEL[0], IRON, (x, 2.24, -d / 2 - .06))
+        else:
+            box(p, 2., .62, .08, BLACK, RUBBER, (x, 3.1, -d / 2 - .03)); box(p, 2.2, .10, .24, CONCRETE[2], STONE, (x, 3.0, -d / 2 - .1))
+            for q in range(5):
+                p.tube([(x - .8 + q * .4, 3.1, -d / 2 - .09), (x - .8 + q * .4, 3.72, -d / 2 - .09)], .018, STEEL[1], IRON, 4)
+    for x in (-w / 2 + .5, 2.2, w / 2 - 1.):
+        p.tube([(x, h, -d / 2 - .2), (x, .3, -d / 2 - .2), (x + .1, .1, -d / 2 - .5)], .06, STEEL[2], IRON, 7)
+    for k in range(4):
+        p.sheet(1.8, r.uniform(1.4, 2.2), SHEETS[r.integers(7)], PAINT, (-5.6 + k * 1.7, .0, -d / 2 - .35 - .1 * (k % 2)), BACK @ rot(X, -.12) @ rot(Z, r.normal() * .06), pitch=.24, fine=3, rise=.25)
+    words(p, "LOSERS FEED THE FIRE", .62, .012, CREAM, PAINT, (1.2, 1.7, -d / 2 - .27), BACK @ rot(Z, .02), ())
     p.sheet(3.2, 2.1, SHEETS[2], PAINT, (w / 2 - 2., h + .3, d / 2 - 1.), rot(X, -.3), pitch=.24, fine=3, rise=.25)
     rag(p, (-w / 2 + 2.4, h + .1, d / 2 + 1.14), 1.6, 2.9, RED, None, seed, .3)
     return p
@@ -350,7 +405,7 @@ def tally(seed, w=7., h=4.2):
 
 RACE = {
     "seats_a": lambda: grandstand(4), "seats_b": lambda: grandstand(5), "seats_c": lambda: grandstand(6), "seats_d": lambda: grandstand(7),
-    "gantry": lambda: gantry(3), "ramp": lambda: ramp(4), "stack_a": lambda: stack(4), "stack_b": lambda: stack(5),
+    "gantry": lambda: gantry(3), "arch": lambda: arch(3), "ramp": lambda: ramp(4), "stack_a": lambda: stack(4), "stack_b": lambda: stack(5),
     "barrier_a": lambda: barrier(3), "barrier_b": lambda: barrier(4, hurt=True), "tower": lambda: tower(6), "mast": lambda: mast(7), "pits": lambda: pits(8),
     "flag_a": lambda: colours(3), "flag_b": lambda: colours(4, checked=False), "tally": lambda: tally(5),
 }

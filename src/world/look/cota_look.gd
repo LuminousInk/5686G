@@ -13,14 +13,13 @@ func _init() -> void:
 	saturation = .98
 	haze = [Color(.72,.62,.48),.0020]
 	bare = true
-	lush = 1.1
+	lush = 1.5
 	soot = .8
 	burn = Vector3(1.10,.98,.84)
 	if phone:
 		haze = [Color(.74,.64,.50),.0010]
 		phone_sun = [Color(1.,.90,.74),.64]
-	way = ["earth",34.,.9]
-	wash = 1.1
+	way = ["earth",-6.,0.]	# the track is the way here, and the works lay it
 	spread = Vector2(140,200)
 	lane = Vector2(-112,4)
 	road = true
