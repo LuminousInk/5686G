@@ -10,6 +10,12 @@ var fronts := {}	# the walls of the cities by day: world/look/facade.gdshader an
 var lit := 0.
 var by_night: Shader
 var last := {}	# the sky that showed a moment ago
+# How much of the look's own extras are drawn: 0 few, 1 some, 2 all. The player's Low, Medium and High set the most it
+# may be, and a slow machine brings it down by itself.
+var fill := 2
+var spared := 0
+var watch := {"time":0.,"frames":0,"slow":0,"was":0.,"done":false}
+const SLOW := 38.	# frames a second
 
 
 func setup(corridor) -> void:
@@ -63,6 +69,63 @@ func update(at: Vector3) -> void:
 	country.tend(at,not dark,not taken)
 	if lit>0. and by_night==null:
 		skyline(lit)
+	var most := clampi(chosen()-spared,0,2)
+	if most!=fill:
+		fill = most
+		for id: String in places:
+			places[id].thin()
+		country.thin()
+
+
+func chosen() -> int:
+	var game = world.game
+	if is_instance_valid(game) and is_instance_valid(game.front):
+		# Phones start on Medium, and what they get by default is already the light version. Only Low takes from it.
+		return game.front.level+int(Picture.simple())
+	return 2 if Picture.simple() else int(GameSettings.value("quality"))
+
+
+# The game picks a level in its first seconds at the yard and never looks again. This goes on looking.
+func _process(delta: float) -> void:
+	var showing: bool = country.inside or places.values().any(func(place) -> bool: return place.inside)
+	if not showing or get_tree().paused or DisplayServer.get_name()=="headless" or not ProjectSettings.get_setting("lone_star/look/watch",true):
+		watch.time = 0.
+		watch.frames = 0
+		return
+	judge(delta)
+
+
+func judge(delta: float) -> void:
+	# One long frame is something loading, and says nothing about the rest.
+	if watch.done or delta>.25:
+		return
+	watch.time += delta
+	watch.frames += 1
+	if watch.time<6.:
+		return
+	var rate: float = watch.frames/watch.time
+	watch.time = 0.
+	watch.frames = 0
+	if watch.was>0.:
+		# The first stretch after a step is spent putting things away. The second one counts.
+		watch.slow += 1
+		if watch.slow<2:
+			return
+		if rate<watch.was*1.08:
+			# It made no difference, so the look isn't what is slow. Put it back and leave it.
+			spared -= 1
+			watch.done = true
+		watch.was = 0.
+		watch.slow = 0
+	elif rate<SLOW and fill>0:
+		watch.slow += 1
+		if watch.slow>=2:
+			spared += 1
+			watch.was = rate
+			watch.slow = 0
+	else:
+		watch.slow = 0
+
 
 
 # By day the cities wear the shader that shows them in full light. Its maps are read the first time they are wanted.

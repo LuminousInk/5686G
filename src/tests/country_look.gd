@@ -143,6 +143,37 @@ func run() -> void:
 	check(world.look.shared_sky()==sky,"with the same shared sky behind both")
 	check("gate_road" in world.terrain.material.shader_override.code,"the land round it stays as the road had it")
 
+	# Low, Medium and High, and a machine that turns out slow.
+	var looks = world.look
+	var grass: MultiMeshInstance3D = belton.dressed.get_node("Grass")
+	var all := grass.multimesh.instance_count
+	check(looks.fill==2 and grass.multimesh.visible_instance_count==all,"everything is drawn to begin with")
+	looks.spared = 2
+	looks.update(there)
+	check(looks.fill==0 and grass.multimesh.visible_instance_count==roundi(all*.35) and grass.visibility_range_end<61.,"two steps down, a third of the grass is left and it ends sooner")
+	looks.spared = 0
+	looks.update(there)
+	check(grass.multimesh.visible_instance_count==all and is_equal_approx(grass.visibility_range_end,110.),"and it all comes back")
+	check(belton.phone or is_equal_approx(day.sun.directional_shadow_max_distance,140.) and day.environment.ssao_enabled,"with the shadows and the contact shade")
+	for i in 800:
+		looks.judge(1./60.)
+	check(looks.spared==0,"at sixty frames a second nothing is taken")
+	for i in 420:
+		looks.judge(1./30.)
+	check(looks.spared==1,"at thirty for twelve seconds, one step is")
+	looks.update(there)
+	for i in 420:
+		looks.judge(1./30.)
+	check(looks.spared==0 and looks.watch.done,"which is put back when it made no difference")
+	looks.watch = {"time":0.,"frames":0,"slow":0,"was":0.,"done":false}
+	for i in 420:
+		looks.judge(1./30.)
+	for i in 700:
+		looks.judge(1./50.)
+	check(looks.spared==1 and not looks.watch.done,"and kept when it did")
+	looks.spared = 0
+	looks.update(there)
+
 	# Home again: everything back.
 	at = Vector3(6,0,-610)
 	game.player.position = at

@@ -573,7 +573,7 @@ func enter() -> void:
 		light.light_color = phone_sun[0]
 		light.light_energy = phone_sun[1]
 	else:
-		light.directional_shadow_max_distance = 140
+		light.directional_shadow_max_distance = [64.,100.,140.][world.look.fill]
 		light.directional_shadow_blend_splits = true
 		light.shadow_normal_bias = 1.
 		light.shadow_bias = .04
@@ -731,7 +731,7 @@ func picture(from: Environment) -> Environment:
 		e.adjustment_saturation = 1.
 		e.fog_light_energy = .62
 	e.ssr_enabled = false
-	e.ssao_enabled = not phone
+	e.ssao_enabled = not phone and world.look.fill==2
 	e.ssao_radius = 1.6
 	e.ssao_intensity = 2.2
 	e.ssao_power = 1.4
@@ -850,6 +850,30 @@ func scatter(title: String, rows: Array[Transform3D], mesh: Mesh, mat: Material,
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	dressed.add_child(node)
 	node.transform = origin
+	sparse(node)
+
+
+# The rows were sown in no order, so the first half of them is an even half.
+func sparse(node: MultiMeshInstance3D) -> void:
+	if not node.has_meta("reach"):
+		node.set_meta("reach",node.visibility_range_end)
+	node.visibility_range_end = node.get_meta("reach")*[.55,.8,1.][world.look.fill]
+	node.multimesh.visible_instance_count = roundi(node.multimesh.instance_count*[.35,.65,1.][world.look.fill])
+
+
+# The player picked another level, or the machine turned out slow.
+func thin() -> void:
+	if is_instance_valid(dressed):
+		for node in dressed.get_children():
+			if node is MultiMeshInstance3D:
+				sparse(node)
+	if inside and not phone:
+		var light: DirectionalLight3D = world.daylight.sun
+		var far: float = light.directional_shadow_max_distance
+		if not far in [64.,100.,140.]:
+			before.sun["directional_shadow_max_distance"] = far	# the settings screen just chose this for everywhere else
+		light.directional_shadow_max_distance = [64.,100.,140.][world.look.fill]
+		world.daylight.environment.ssao_enabled = world.look.fill==2
 
 
 func pebble() -> ArrayMesh:

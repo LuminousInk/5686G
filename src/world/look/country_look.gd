@@ -13,7 +13,7 @@ const MOODS := {
 # Eden keeps the sky it has.
 const EDEN := Vector2(-722,5409)
 const CELL := 24.	# grass grows in squares this wide round the player
-const LEAFY := 96.	# crowns nearer than this are drawn as leaves
+const LEAFY := [0.,58.,96.]	# crowns nearer than this are drawn as leaves, for each level
 const LEAF_CELL := 64.
 var mood := ""
 var tended := {}	# material swaps to undo: [node, its own material]
@@ -173,7 +173,7 @@ func see_to(mile: Node3D) -> void:
 	miles[mile] = true
 	for part: GeometryInstance3D in mile.find_children("*","GeometryInstance3D",true,false):
 		if part.name=="OakSavanna":
-			part.material_override.set_shader_parameter("crowns_from",LEAFY)
+			part.material_override.set_shader_parameter("crowns_from",LEAFY[world.look.fill])
 			tended[part] = null
 			var rows: PackedFloat32Array = part.get_meta("crowns",PackedFloat32Array())
 			for i in range(0,rows.size(),5):
@@ -251,6 +251,20 @@ func forget() -> void:
 				list.erase(part)
 
 
+func thin() -> void:
+	super()
+	for list: Dictionary in [beds,groves]:
+		for key in list:
+			if is_instance_valid(list[key]):
+				list[key].queue_free()
+		list.clear()
+	for part in tended:
+		if is_instance_valid(part) and part.name=="OakSavanna":
+			part.material_override.set_shader_parameter("crowns_from",LEAFY[world.look.fill])
+	if skins.has("brush"):
+		skins["brush"].set_shader_parameter("reach",LEAFY[world.look.fill])
+
+
 func untend() -> void:
 	leave()
 	for part in tended:
@@ -310,7 +324,7 @@ func leave() -> void:
 # ---- grass round the player, square by square, never on tar or in a place's own ground
 
 func grow(at: Vector3) -> void:
-	var reach := 2 if phone else 3
+	var reach: int = maxi(1,(0 if phone else 1)+world.look.fill)
 	var here := Vector2i(floori(at.x/CELL),floori(at.z/CELL))
 	if stepped%20==0:
 		for key: Vector2i in beds.keys():
@@ -367,7 +381,7 @@ func survey(key: Vector2i) -> Plot:
 	plot.key = key
 	plot.corner = Vector2(corner.x,corner.z)
 	plot.place = Vector2(origin.x,origin.z)
-	plot.tries = 300 if phone else 620
+	plot.tries = roundi((300 if phone else 620)*[.45,.75,1.][world.look.fill])
 	plot.step = world.relief.STEP
 	var across := ceili(CELL/plot.step)+2
 	plot.across = across
@@ -474,6 +488,8 @@ var blade: QuadMesh
 # ---- leaves in place of the nearest crowns
 
 func leaf(at: Vector3) -> void:
+	if world.look.fill==0:
+		return
 	var here := Vector2i(floori(at.x/LEAF_CELL),floori(at.z/LEAF_CELL))
 	if stepped%20==10:
 		for key: Vector2i in groves.keys():
@@ -508,9 +524,9 @@ func grove(key: Vector2i) -> MultiMeshInstance3D:
 	node.multimesh = batch
 	if not skins.has("brush"):
 		skins["brush"] = skin("leaves").duplicate()
-		skins["brush"].set_shader_parameter("reach",LEAFY)
+		skins["brush"].set_shader_parameter("reach",LEAFY[world.look.fill])
 	node.material_override = skins["brush"]
-	node.visibility_range_end = LEAFY+LEAF_CELL
+	node.visibility_range_end = LEAFY[world.look.fill]+LEAF_CELL
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if phone else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	add_child(node)
 	node.global_position = origin
