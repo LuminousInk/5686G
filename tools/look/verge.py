@@ -39,13 +39,14 @@ def wreck(seed, L, H, W, kind, tone, burnt=False, bare=()):
         p.v.append(v); p.n.append(n); p.t.append(q.t[i]); p.c.append(c); p.f.append(q.f[i] - q.f[i].min() + p.count)
         p.count += len(v)
     r = p.rng
+    sunk = .16 if "wheels" in bare else 0.
     if "boot" in bare:
-        p.bar((W * .72, .03, L * .19), tone, PAINT, (0, H * .86, -L * .44), rot(X, 1.15), .012, steps=1)
+        p.bar((W * .72, .03, L * .19), tone, PAINT, (0, H * .86 - sunk, -L * .44), rot(X, 1.15), .012, steps=1)
     if "bonnet" in bare:
-        p.bar((W * .74, .03, L * .26), tone, PAINT, (0, H * .88, L * .20), rot(X, -.95), .012)
-        box(p, W * .56, .24, L * .17, "24201c", IRON, (0, H * .584 - .22, L * .33), None, .02)
+        p.bar((W * .74, .03, L * .26), tone, PAINT, (0, H * .88 - sunk, L * .20), rot(X, -.95), .012)
+        box(p, W * .56, .24, L * .17, "24201c", IRON, (0, H * .584 - sunk - .22, L * .33), None, .02)
         for k in range(5):
-            p.tube([(r.uniform(-.3, .3), H * .57, L * .30), (r.uniform(-.4, .4), H * .64, L * .33), (r.uniform(-.4, .4), H * .55, L * .37)], .018, DARK, RUBBER, 6)
+            p.tube([(r.uniform(-.3, .3), H * .57 - sunk, L * .30), (r.uniform(-.4, .4), H * .64 - sunk, L * .33), (r.uniform(-.4, .4), H * .55 - sunk, L * .37)], .018, DARK, RUBBER, 6)
     # glass beads, sand in the lee, and what fell out of the doors
     for _ in range(8):
         a = r.random() * 6.28
