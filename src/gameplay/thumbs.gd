@@ -98,6 +98,8 @@ func sync_context() -> void:
 func _notification(what: int) -> void:
 	if game and what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED]:
 		release()
+		if what==NOTIFICATION_APPLICATION_PAUSED and mode not in ["front","travel_desk"]:
+			game.saves.put_away()
 
 
 func _process(_delta: float) -> void:
