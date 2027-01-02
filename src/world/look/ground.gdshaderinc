@@ -87,7 +87,10 @@ vec3 shown(vec3 c) { return c; }
 			vec3 c = mix(road,dirt,soil);
 			if (laid>0.) {
 				vec3 street = real(before_);
-				street = mix(street,vec3(dot(street,vec3(.33))),.5)*1.25+vec3(.016,.014,.012);
+				street = mix(street,vec3(dot(street,vec3(.33))),.5)*1.5+vec3(.016,.014,.012);
+				// Old tar with silt over it, as on the highway.
+				street = mix(street,r.rgb*(1.05+.5*mid.g),.62);
+				street = mix(street,vec3(.215,.170,.120)*burnt*(.7+.5*e.a),.50*smoothstep(.46,.66,mid.r*.5+wide.b*.5));
 				c = mix(c,street,laid);
 			}
 			c = mix(c,vec3(.262,.204,.143)*burnt*(.80+.4*e.a),blown*.62);

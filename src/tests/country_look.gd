@@ -78,6 +78,8 @@ func run() -> void:
 	check(look.inside and day.environment!=sky,"the open road has a sky of its own")
 	check(world.look.shared_sky()==sky,"while the shared sky is kept")
 	check("gate_road" in world.terrain.material.shader_override.code and "vec3 tx_bare" in world.terrain.material.shader_override.code,"and ground of its own, with the streets told apart from the soil")
+	var walls: ShaderMaterial = world.cities.kit.material
+	check(walls.shader==preload("res://world/look/facade.gdshader") and walls.get_shader_parameter("brick")!=null and walls.get_shader_parameter("plaster_n")!=null,"the cities wear their walls for full light")
 	check(not look.ribbons.is_empty() and look.ribbons.keys().all(func(strip): return strip.material_override.shader==preload("res://world/look/road.gdshader")),"the highway wears the old asphalt (%d lengths)" % look.ribbons.size())
 	var moved := 0
 	for part in were:
@@ -115,6 +117,7 @@ func run() -> void:
 	var clock: float = day.current_time
 	day.current_time = 20.
 	await tick(world,at,2)
+	check(walls.shader==preload("res://world/cities/masonry.gdshader") and walls.get_shader_parameter("daylight")==0.,"at night the cities are drawn as before")
 	check(not look.inside and day.environment==sky and look.ribbons.is_empty() and world.terrain.material.shader_override==soil,"when the story makes it night, all of it steps aside")
 	day.current_time = clock
 	await tick(world,at,3)

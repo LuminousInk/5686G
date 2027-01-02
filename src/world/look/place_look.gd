@@ -747,7 +747,7 @@ func picture(from: Environment) -> Environment:
 
 
 func skyline(day: float) -> void:
-	world.cities.kit.material.set_shader_parameter("daylight",day)
+	world.look.skyline(day)
 
 
 # ---- ground

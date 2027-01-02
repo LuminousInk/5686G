@@ -6,6 +6,9 @@ const Country = preload("res://world/look/country_look.gd")
 var world
 var places := {}
 var country: Node	# the open road, wherever no place is showing
+var fronts := {}	# the walls of the cities by day: world/look/facade.gdshader and its maps
+var lit := 0.
+var by_night: Shader
 var last := {}	# the sky that showed a moment ago
 
 
@@ -58,6 +61,37 @@ func update(at: Vector3) -> void:
 	for id: String in places:
 		taken = taken or places[id].inside
 	country.tend(at,not dark,not taken)
+	if lit>0. and by_night==null:
+		skyline(lit)
+
+
+# By day the cities wear the shader that shows them in full light. Its maps are read the first time they are wanted.
+func skyline(day: float) -> void:
+	lit = day
+	var walls: ShaderMaterial = world.cities.kit.material
+	walls.set_shader_parameter("daylight",day)
+	if day<=0.:
+		if by_night!=null:
+			walls.shader = by_night
+			by_night = null
+		return
+	if by_night!=null or not ProjectSettings.get_setting("lone_star/look/cities",true):
+		return
+	var at := "res://world/look/maps/"+("phone/" if Picture.simple() else "")
+	if fronts.is_empty():
+		for id in ["brick_a","brick_n","plaster_a","plaster_n"]:
+			fronts[id] = null
+			ResourceLoader.load_threaded_request(at+id+".webp","Texture2D")
+	for id: String in fronts:
+		if fronts[id]==null:
+			if ResourceLoader.load_threaded_get_status(at+id+".webp")==ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				return
+			fronts[id] = ResourceLoader.load_threaded_get(at+id+".webp")
+	by_night = walls.shader
+	walls.shader = preload("res://world/look/facade.gdshader")
+	for id: String in fronts:
+		walls.set_shader_parameter(id.trim_suffix("_a"),fronts[id])
+	walls.set_shader_parameter("grime",preload("res://world/look/maps/grime.png"))
 
 
 func leave() -> void:
