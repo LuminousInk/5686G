@@ -215,6 +215,39 @@ func event(id: String) -> void:
 				game.watch.cue("log")
 			elif able("paper"):
 				bank.play("paper")
+	faction_reward(id)
+
+
+# A real accepted quest edge has already applied the authored standing delta.
+# Use the existing caption/news queue and one original short interface cue,
+# never another reward, a fake voiced faction, or a save-time replay.
+func faction_reward(event: String) -> void:
+	if not event.begins_with("quest:") or not is_instance_valid(game.story) or not is_instance_valid(game.news):
+		return
+	var id := event.trim_prefix("quest:")
+	if not game.story.owners.has(id) or game.story.order.is_empty() or game.story.order.back()!=id:
+		return
+	var quest: String = game.story.owners[id]
+	var edge: Dictionary = game.story.quests[quest].transitions[id]
+	var changes: Dictionary = edge.reward.reputation
+	var rows := PackedStringArray()
+	var gained := false
+	for faction: String in changes:
+		var amount := int(changes[faction])
+		if amount==0:
+			continue
+		gained = gained or amount>0
+		rows.append("%s %s%d" % [StoryWords.FAITH.get(faction,faction.capitalize()),"+" if amount>0 else "−",absi(amount)])
+	if rows.is_empty():
+		return
+	game.news.say("Standing"," · ".join(rows))
+	if is_instance_valid(game.watch) and game.convoy.active():
+		# These existing Watch cues honor the player's Off/Soft/Full setting.
+		game.watch.cue("diagnostic" if gained else "discover")
+	else:
+		var sound := "ui.confirm" if gained else "ui.tick"
+		if able(sound):
+			bank.play(sound)
 
 
 func _physics_process(delta: float) -> void:
