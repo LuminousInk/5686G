@@ -77,7 +77,7 @@ func opening() -> void:
 	await process_frame
 	check(not paused and root.get_camera_3d()==game.player.camera,"Get up returns the player's camera")
 	check(yard.historical_owns_sky()==Historical.full_render() and hours.yard.dome.visible!=Historical.full_render(),"one night sky owner")
-	switch_preset(watch)
+	switch_preset(watch,"-")
 	await process_frame
 	await process_frame
 	var authored: float = game.data("zones/roundhouse_greybox").sun.energy
@@ -114,7 +114,7 @@ func opening() -> void:
 	await process_frame
 	check(game.visual_preset==1 and not GameSettings.visual_pending and Weather.sight==1.,"calm applies pending choice")
 	check(night_grade(rig.env,hours,false),"queued Afterstorm restores the original night grade")
-	switch_preset(watch)
+	switch_preset(watch,"-")
 	await process_frame
 	await process_frame
 	var after := look(rig)
@@ -137,10 +137,10 @@ func night_grade(env: Environment, hours: Hours, lifted: bool) -> bool:
 	return lut.gradient.sample(.065).is_equal_approx(expected)
 
 
-func switch_preset(watch) -> void:
+func switch_preset(watch, way := "+") -> void:
 	watch.take_break()
 	watch.pause.activate("settings")
-	watch.pause.options.activate("+visual_preset")
+	watch.pause.options.activate(way+"visual_preset")
 	watch.pause.options.activate("back")
 	watch.pause.activate("resume")
 

@@ -137,7 +137,7 @@ func cast() -> void:
 	# the lamps warm, but let the key and the horizon cool together.
 	var night := smoothstep(.24,.95,now[8])
 	light.sun.light_color = colour.lerp(Color("cad7ed"),night)*now[4]
-	if game.visual_preset==0 and game.storm.phase==Weather.Phase.CALM:
+	if game.visual_preset!=1 and game.storm.phase==Weather.Phase.CALM:
 		light.env.fog_light_color = daylight_haze.lerp(Color("8499b5"),night)
 		# The color-only preset can hand back a daylight snapshot even if
 		# the clock hasn't moved enough for fill() to update the probes.
@@ -160,7 +160,7 @@ func cast() -> void:
 # Preserve the lamps, black point and midtones while separating the shaded
 # freight cars from the stalls. Only the Claude yard uses this night curve.
 func night_shadows() -> float:
-	if game.visual_preset!=0 or game.corridor.daylight!=null:
+	if game.visual_preset==1 or game.corridor.daylight!=null:
 		return 0.
 	return .028*smoothstep(.45,1.,now[8])
 

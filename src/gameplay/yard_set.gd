@@ -323,7 +323,7 @@ func request_visual_preset(preset: int) -> bool:
 	if game.visual_preset==preset:
 		GameSettings.visual_pending = false
 		return true
-	if preset not in [0,1]:
+	if preset<0 or preset>=GameSettings.VISUAL_PRESETS.size():
 		return unavailable_preset()
 	if is_instance_valid(game.storm) and game.storm.phase!=Weather.Phase.CALM:
 		GameSettings.visual_pending = true
@@ -348,6 +348,9 @@ func request_visual_preset(preset: int) -> bool:
 		if lenses.size()==2:
 			apply_lens(lenses[0])
 		restore_current_hour()
+		# Claude classic is the same lens with none of the look's own sky, light or ground.
+		if preset==2 and is_instance_valid(game.corridor) and is_instance_valid(game.corridor.look):
+			game.corridor.look.suspend_visual_ownership()
 	if is_instance_valid(game.corridor) and is_instance_valid(game.corridor.daylight):
 		preload("res://world/garden.gd").visual_preset(game.corridor.daylight,preset)
 	game.visual_preset = preset

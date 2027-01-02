@@ -226,7 +226,10 @@ func update(at: Vector3, nearest := true) -> void:
 		seen["afar"] = true
 		shapes = outline()
 	if inside:
-		ground()
+		if world.look.ground_allowed():
+			ground()
+		elif soil!=null:
+			unground()
 		if road and seen.has("all") and not world.look.country.on:
 			wayside()
 		if seen.has("all") and not seen.has("held"):
@@ -437,6 +440,8 @@ var stops := {}
 
 func wayside() -> void:
 	for mile: Node3D in world.chunks.values():
+		if not world.look.ground_allowed():
+			break
 		for strip: MeshInstance3D in pavement_of(mile):
 			if strip.material_override is ShaderMaterial and strip.material_override.shader==preload("res://world/pavement.gdshader") and not ribbons.has(strip.get_instance_id()):
 				if Originals.road_deck(strip.material_override.get_shader_parameter("road_deck")):
@@ -821,6 +826,11 @@ func leave() -> void:
 		return
 	inside = false
 	light_down()
+	unground()
+
+
+# The ground and the asphalt go back to what the game came with. What stands on them stays.
+func unground() -> void:
 	for id: int in ribbons:
 		if is_instance_valid(ribbons[id][0]):
 			ribbons[id][0].material_override = ribbons[id][1]

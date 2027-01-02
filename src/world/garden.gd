@@ -71,7 +71,7 @@ static func exterior(sky: Sky3D, preset := 0) -> void:
 static func visual_preset(sky: Sky3D, preset: int) -> void:
 	if not is_instance_valid(sky) or not sky.has_meta("visual_preset_common"):
 		return
-	var lens: Array = [.48,.12,.82,1.65] if preset==0 else sky.get_meta("visual_preset_common")
+	var lens: Array = [.48,.12,.82,1.65] if preset!=1 else sky.get_meta("visual_preset_common")
 	sky.environment.volumetric_fog_anisotropy = lens[0]
 	sky.environment.volumetric_fog_ambient_inject = lens[1]
 	sky.environment.volumetric_fog_temporal_reprojection_amount = lens[2]
