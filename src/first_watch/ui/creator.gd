@@ -202,6 +202,10 @@ func _compact_creator() -> void:
 	var picture: Rect2
 	if portrait:
 		var high := clampf(body.size.y*.24,122.,178.)
+		# Explicit body inspection merits a larger viewport; keep the existing
+		# scrolling form, face mode and the other registration pages intact.
+		if page in [0,3] and not near_view:
+			high = maxf(high,minf(360.,minf(body.size.y*.52,body.size.y-224.)))
 		picture = Rect2(body.position,Vector2(body.size.x,high))
 		compact_area = Rect2(body.position+Vector2(0,high+8.),Vector2(body.size.x,body.size.y-high-8.))
 	else:

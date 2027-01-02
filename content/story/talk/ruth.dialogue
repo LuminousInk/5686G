@@ -12,6 +12,7 @@ else
 - Your father sold us to them. You should hear it from somebody. [if not story.has("ruth_knows") and not story.has("brazos_report_public")] => knows
 - What was the Tallyman like? => boss
 - I'm looking for Inez Rios from my convoy. Did you see anyone sent north? [if story.can("inez_prisoner_record")] => inez_witness
+- Where should I look for the Dallas transfer record? [if story.can_choose_inez_dallas_receiver()] => inez_receiver_offer
 - Take care. => END
 
 ~ holding
@@ -52,4 +53,18 @@ Ruth: After the road was clear, they were sending the stronger prisoners to Dall
 ~ inez_record
 do story.apply("inez_prisoner_record")
 Ruth: Start with the records. Don't make the same mistake they did and turn her name into a number.
+- Where should I look? [if story.can_choose_inez_dallas_receiver()] => inez_receiver_offer
+- I'll come back later. => END
+
+~ inez_receiver_offer
+Ruth: There was an old dispatch point for the last coach, near Dealey. I don't know what survived. If there's a record, read it before you draw any conclusions.
+- I'll look at the Last Coach receiver. => inez_receiver_accept
+- Not yet. => END
+
+~ inez_receiver_accept
+do story.choose_inez_dallas_receiver()
+if story.at("side_inez_dallas_receiver","receiver")
+	Ruth: Read the names, if there are any. Don't put Inez on a list she isn't on.
+else
+	Ruth: We don't have another confirmed record to follow just now.
 => END

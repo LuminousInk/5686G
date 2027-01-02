@@ -1987,6 +1987,71 @@
      "summary": "After the actual Milepost 9 prisoners reached home, Ruth reported the already-established Dallas transfer of stronger prisoners. She did not identify Inez among the freed people."
     }
    ]
+  },
+  {
+   "id": "side_inez_dallas_receiver",
+   "title": "Inez Rios — The Last Coach",
+   "giver": "ruth",
+   "initial_stage": "locked",
+   "terminal_stages": [
+    "record"
+   ],
+   "stages": [
+    {
+     "id": "locked",
+     "objective": "Ask Ruth after the actual Milepost 9 prisoner transfer lead.",
+     "at": []
+    },
+    {
+     "id": "receiver",
+     "objective": "Find the Last Coach dispatch receiver in Dallas, at Dealey, and read the retained paper strip. It may give another lead, not an address for Inez.",
+     "at": []
+    },
+    {
+     "id": "record",
+     "objective": "The Last Coach strip counts people but names none. Nothing confirms Inez was in the shipment.",
+     "at": []
+    }
+   ],
+   "transitions": [
+    {
+     "id": "inez_dallas_receiver_offer",
+     "from": "locked",
+     "to": "receiver",
+     "requires": [],
+     "needs": [
+      "first_watch",
+      "inez_dallas_lead"
+     ],
+     "set_flags": [
+      "inez_dallas_receiver_assigned"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Ruth’s Dallas transfer lead made the old Last Coach dispatch receiver a real place to look for additional records."
+    },
+    {
+     "id": "inez_dallas_receiver_read",
+     "from": "receiver",
+     "to": "record",
+     "requires": [
+      "inez_dallas_receiver_assigned"
+     ],
+     "needs": [
+      "inez_dallas_lead"
+     ],
+     "set_flags": [
+      "inez_dallas_receiver_read"
+     ],
+     "reward": {
+      "caps": 0,
+      "reputation": {}
+     },
+     "summary": "Read the retained Last Coach dispatch strip in Dealey. It counts iron and people but the name column is cut away. Inez remains missing."
+    }
+   ]
   }
  ]
 }

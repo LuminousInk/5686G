@@ -109,7 +109,7 @@ void fragment() {
 	float fan = 1.-smoothstep(-.52,1.13,margin-spread);
 	float dune = smoothstep(.65,.9,broad.r*.42+silt.r*.42+grit.r*.23);
 	float dust = max(fan,dune*.7)*(1.-.72*polished);
-	vec2 soil_uv = graded_verge ? ground*.157 : turn*.214;
+	vec2 soil_uv = graded_verge ? ground*.318 : turn*.214;
 	vec3 shoulder = texture(earth,soil_uv).rgb*vec3(.56,.6,.66);
 	shoulder *= .58+.43*grit.b+.37*silt.g;
 	float flecks = smoothstep(.7,.97,grit.b)*detail;
