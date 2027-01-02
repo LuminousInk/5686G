@@ -32,6 +32,17 @@
     ]
    }
   ],
+  "raid_prologue": [
+   {
+    "who": "Deacon",
+    "say": "Three ghouls beyond the front gate. Hold the line, leader!"
+   },
+   {
+    "who": "Quartermaster",
+    "say": "Watch their shoulders. Side-step when they spring, and cover each other.",
+    "wait": 2
+   }
+  ],
   "raid_prologue_after": [
    {
     "who": "Deacon",
@@ -266,11 +277,16 @@
  },
  "raids": {
   "raid_prologue": {
-   "title": "Something at the front gate",
+   "title": "Defend the front gate · 3 ghouls",
    "groups": [
     {
      "enemy_id": "ghoul",
-     "count": 3
+     "count": 2
+    },
+    {
+     "enemy_id": "ghoul",
+     "count": 1,
+     "delay": 2
     }
    ],
    "lanes": [

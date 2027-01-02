@@ -131,9 +131,18 @@ func cue(kind: String) -> void:
 		return
 	# When installed, use the existing source recording for these actual
 	# medical/ward actions, not the same menu click for every movement.
-	var recording: String = {"cloth":"gear.cloth","breath":"breath.slow"}.get(kind,"")
+	var recording: String = {"cloth":"gear.cloth","breath":"breath.slow","tray":"impact.metal",
+		"power":"speaker.click","radio":"speaker.click","seal":"paper","log":"paper"}.get(kind,"")
 	if not recording.is_empty() and is_instance_valid(host.game) and is_instance_valid(host.game.score) and host.game.score.able(recording):
-		host.game.score.bank.play(recording,-6.0 if Prefs.options.cues==1 else 0.0)
+		# A small bullet on the tray is quieter than a normal metal impact.
+		var gain := (-6.0 if Prefs.options.cues==1 else 0.0) - (8.0 if kind=="tray" else 0.0)
+		host.game.score.bank.play(recording,gain)
+		return
+	# The extraction, contact and stitch poses have no authenticated
+	# dedicated recordings in the current bank. A UI click is not a
+	# surgical sound. Let the physical action and caption stand on their
+	# own; Watch still owns the existing lift haptic.
+	if kind in ["touch","lift","stitch"]:
 		return
 	# Recorded transaction feedback is owned by Watch. When unavailable,
 	# its accepted action still deserves the already existing success tick.

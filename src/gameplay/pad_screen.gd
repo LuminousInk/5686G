@@ -11,6 +11,8 @@ var base := 0
 var hush := 0.0
 var said := ""
 var parting := 0.0
+# Actual visible ordinary conversation hit targets, not an unpainted next line.
+var touch_talk_painted: Dictionary = {}
 var wrist_layout := preload("res://gameplay/pad_layout.gd").new()
 
 func _ready() -> void:
@@ -163,6 +165,7 @@ func choices() -> PackedStringArray:
 
 
 func _draw() -> void:
+	touch_talk_painted.clear()
 	spots.clear()
 	if kind=="pad":
 		if game.pad.tab>=0 and (base or not game.wrist.up()):
@@ -174,6 +177,8 @@ func _draw() -> void:
 	small = base if base else (14 if compact else (roundi((26 if Front.touch else 21)*maxf(1,size.y/720)) if size.y>=700 else 17))
 	if kind=="talk" or parting>0:
 		draw_talk()
+		if Front.touch and kind=="talk" and parting<=0. and game.conversation.active and is_instance_valid(game.conversation.speaker) and not game.conversation.replies.is_empty() and not game.modal.is_empty():
+			touch_talk_painted = {"generation":game.conversation.generation,"revision":game.conversation.line_revision,"speaker":game.conversation.speaker.get_instance_id(),"modal":game.modal,"replies":game.conversation.replies.duplicate(),"size":size,"spots":spots.duplicate(true),"advance":choices().is_empty()}
 		return
 	draw_rect(Rect2(Vector2.ZERO,size),Color("0f0a03f2"))
 	for y in range(0,int(size.y),4):

@@ -268,6 +268,9 @@ func _input(event: InputEvent) -> void:
 		sync_context()
 	elif event is InputEventScreenDrag:
 		get_viewport().set_input_as_handled()
+		if mode=="page":
+			gestures.page_touch(game,event)
+			return
 		drag(event.index,event.position,event.relative)
 
 

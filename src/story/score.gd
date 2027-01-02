@@ -3,6 +3,7 @@ extends Node
 
 # What the yard sounds like: recorded cues for the game's own events, voices for the hostiles, feet on the ground,
 # and music that follows the act. Everything here is optional. Without the recordings the synthesised cues still play.
+const WatchPrefs = preload("res://first_watch/ui/preferences.gd")
 const GUNS := {"ember":"shot.laser","rattler":"shot.rifle","sundog":"shot.shotgun","arcwell":"shot.laser_small","zenith":"shot.heavy"}
 const CUES := {"combat.enemy_shot":"shot.rifle","combat.turret_spinup":"robot.servo","trade.cap":"caps","build.snap":"work.hammer","locomotive.no6.steam_hiss":"steam.hiss","combat.reload":"gun.reload"}
 const FEEL := {"steel":"impact.sheet","blast":"explosion.small","dry":"gun.empty","mag":"gun.reload","metal":"impact.metal","tin":"impact.sheet","dirt":"impact.dirt","stone":"impact.brick","brick":"impact.brick",
@@ -190,12 +191,78 @@ func call_out(actor: Node3D, kind: String) -> void:
 func event(id: String) -> void:
 	match id:
 		"bell":
+			# Defense.begin already invokes Arrival.herald on every accepted
+			# raid, including the prologue and free-play. That owns the one
+			# real siren. A story bell adds only the distinct bell and duck.
 			bank.play("bell.big")
-			if game.director.label!="raid_prologue":
-				bank.play("siren.raid",-6)
 			bank.duck(9,3)
 		"wendell_relieved": bank.play("bell.hand",-2)
 		"raid_410": bank.play("bell.big")
+		"quest:triage_case":
+			# Only the accepted story edge, never the raw fixture-use event.
+			# Reuse the ordinary pickup cue and active Watch's audio preference.
+			if is_instance_valid(game.watch) and game.convoy.active():
+				game.watch.cue("salvage")
+			elif able("pickup"):
+				bank.play("pickup")
+		"quest:air_mast":
+			dead_air_contact()
+		"quest:inez_radio_record","quest:inez_relay_record":
+			# Written clues are logged only after their real story edges commit.
+			if is_instance_valid(game.watch) and game.convoy.active():
+				game.watch.cue("log")
+			elif able("paper"):
+				bank.play("paper")
+	faction_reward(id)
+
+
+# The accepted Dead Air repair fires before Fixtures' deferred refresh
+# removes the used crystal box. Put the original mechanical switch at
+# that actual body, not at an invented transmitter coordinate or the ear.
+func dead_air_contact() -> void:
+	var watch_active: bool = is_instance_valid(game.watch) and game.convoy.active()
+	if watch_active and not WatchPrefs.options.cues:
+		return
+	var mast: Node3D = game.fixtures.here.get("radio_mast") if is_instance_valid(game.fixtures) else null
+	if able("speaker.click") and is_instance_valid(mast) and mast.is_inside_tree() and mast.get_meta("fixture","")=="radio_mast" and mast.global_position.is_finite():
+		var gain := -6.0 if watch_active and WatchPrefs.options.cues==1 else 0.0
+		bank.at("speaker.click",mast.global_position+Vector3.UP*.75,gain)
+	elif watch_active:
+		game.watch.cue("radio")
+	elif able("speaker.click"):
+		bank.play("speaker.click")
+
+
+# A real accepted quest edge has already applied the authored standing delta.
+# Use the existing caption/news queue and one original short interface cue,
+# never another reward, a fake voiced faction, or a save-time replay.
+func faction_reward(event: String) -> void:
+	if not event.begins_with("quest:") or not is_instance_valid(game.story) or not is_instance_valid(game.news):
+		return
+	var id := event.trim_prefix("quest:")
+	if not game.story.owners.has(id) or game.story.order.is_empty() or game.story.order.back()!=id:
+		return
+	var quest: String = game.story.owners[id]
+	var edge: Dictionary = game.story.quests[quest].transitions[id]
+	var changes: Dictionary = edge.reward.reputation
+	var rows := PackedStringArray()
+	var gained := false
+	for faction: String in changes:
+		var amount := int(changes[faction])
+		if amount==0:
+			continue
+		gained = gained or amount>0
+		rows.append("%s %s%d" % [StoryWords.FAITH.get(faction,faction.capitalize()),"+" if amount>0 else "−",absi(amount)])
+	if rows.is_empty():
+		return
+	game.news.say("Standing"," · ".join(rows))
+	if is_instance_valid(game.watch) and game.convoy.active():
+		# These existing Watch cues honor the player's Off/Soft/Full setting.
+		game.watch.cue("diagnostic" if gained else "discover")
+	else:
+		var sound := "ui.confirm" if gained else "ui.tick"
+		if able(sound):
+			bank.play(sound)
 
 
 func _physics_process(delta: float) -> void:
@@ -293,11 +360,49 @@ func _process(delta: float) -> void:
 	ambience(game.director.hours.goal in ["night","small"])
 
 
+# Only the actual exterior Hollow region and fully published Eden sector.
+# Match the same location and region function used by Corridor itself;
+# a nearby prefetched sector never changes the listener's environment.
+func eden_ambience() -> bool:
+	var world = game.corridor
+	if not is_instance_valid(world) or not world.active or not is_instance_valid(world.daylight) or not world.sectors.loaded.has("eden") or world.sectors.building.has("eden"):
+		return false
+	var sector: Node3D = world.sectors.loaded.eden
+	if not is_instance_valid(sector) or not sector.is_inside_tree():
+		return false
+	var at: Vector3 = game.car.position if game.car.driving else game.player.position
+	return world.director.region(at)=="hollow"
+
+
 func ambience(night: bool) -> void:
 	if convoy_cinematic_audio_active:
 		return
+	# A real storm wind bed (original or exact recorded fallback) owns
+	# the atmosphere until the front clears. No duplicated wind or night
+	# crickets under the actual haboob.
+	var storm_wind := false
+	if is_instance_valid(game.storm) and game.storm.phase not in [Weather.Phase.CALM,Weather.Phase.WASHED]:
+		for part in game.storm.parts:
+			if is_instance_valid(part) and part is StormSound and part.beds.has("wind"):
+				storm_wind = is_instance_valid(part.beds.wind) and part.beds.wind.playing
+				break
+	var eden := eden_ambience()
+	var dedicated := false
+	if is_instance_valid(game.corridor) and is_instance_valid(game.corridor.director) and game.corridor.director.current=="hollow":
+		var local_bed: AudioStreamPlayer = game.corridor.director.ambient
+		dedicated = is_instance_valid(local_bed) and (local_bed.playing or local_bed.stream_paused) and local_bed.stream!=null and local_bed.stream.resource_path=="res://archive/ambient/hollow.ogg"
+		# A real storm owns the air, including over a restored dedicated
+		# Hollow stem. This particular player belongs to BiomeDirector.
+		if dedicated:
+			local_bed.stream_paused = storm_wind
 	var id := ""
-	if night and able("ambience.night"):
+	if storm_wind or dedicated:
+		pass # The actual region/storm owns the single atmospheric bed.
+	elif eden and able("ambience.night"):
+		# Eden's insects are a genuine existing CC0 recording. Keep this
+		# distinct quiet bed in the woods, not a second loop over wind.
+		id = "ambience.night"
+	elif night and able("ambience.night"):
 		id = "ambience.night"
 	elif able("wind.yard"):
 		id = "wind.yard"
@@ -313,4 +418,4 @@ func ambience(night: bool) -> void:
 		var wind := game.watch.host.get("wind") as AudioStreamPlayer
 		if wind:
 			wind.bus = "Air"
-			wind.stream_paused = not id.is_empty()
+			wind.stream_paused = storm_wind or dedicated or not id.is_empty()

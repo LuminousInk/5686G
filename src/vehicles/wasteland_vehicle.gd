@@ -95,6 +95,7 @@ func enter_vehicle() -> bool:
 	settle()
 	space.seat_driver()
 	view.start()
+	sound.door() # Only after actual boarding succeeded.
 	if hp==0:
 		game.notify("Hull wrecked   ·   Repair to drive")
 	return true
@@ -111,6 +112,7 @@ func exit_vehicle() -> bool:
 		game.notify("Both doors blocked   ·   Move the truck")
 		return false
 	leave(spot)
+	sound.door() # A real successful exit, not a blocked or forced leave.
 	return true
 
 
