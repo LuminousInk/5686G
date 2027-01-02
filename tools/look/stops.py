@@ -15,6 +15,7 @@ CREAM = ["c4b795", "b8aa88", "cdc1a1"]
 TEAL = ["4e7a73", "446b66", "5a857c"]
 POUR = ["8b857a", "7e786d", "969084"]
 LIME = ["a39a84", "968c75", "ada48e", "8b826d"]
+FIELD = ["7a7058", "6c634e", "857a60", "62594a"]
 TIMBER = ["6b5842", "5c4b38", "77634a", "64523d"]
 STEEL = ["7a766c", "6a675f", "5b564d"]
 SHEETS = ["8a5a3a", "6f7470", "7b3f2c", "776d59", "846545", "5d4636"]
@@ -387,7 +388,7 @@ def rest(seed):
         p.bar((10.35, .17, .04), TIMBER[2], WOOD, (0, 3.24, s * 3.06), rot(Z, r.normal() * .002), .008)
     # the sign hangs on two chains from the eave
     for i in range(3):
-        p.bar((8.02, .29, .06), TIMBER[(i + 2) % 4], WOOD, (r.normal() * .02, 2.62 + .17 + i * .30 - .15 + .02, 3.13), rot(Z, r.normal() * .002), .012)
+        p.bar((8.02, .29, .06), "2f332f", PAINT, (r.normal() * .02, 2.62 + .17 + i * .30 - .15 + .02, 3.13), rot(Z, r.normal() * .002), .012)
     # the windbreak: split boards between the back piers, some missing
     for i in range(8):
         y = .78 + i * .27
