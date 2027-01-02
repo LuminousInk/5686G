@@ -86,7 +86,9 @@ func run() -> void:
 
 	Look.on = true
 	var longest := 0
-	for i in 1500:
+	# The maps load on threads, in real time, however fast the ticks run.
+	var until := Time.get_ticks_msec()+40000
+	while Time.get_ticks_msec()<until:
 		await physics_frame
 		var from := Time.get_ticks_usec()
 		look.update(at)
@@ -94,6 +96,10 @@ func run() -> void:
 		if look.dressed:
 			break
 	check(look.inside and look.dressed!=null,"it comes on near the gate")
+	if look.dressed==null:
+		print("LOOK stuck: inside=",look.inside," maps=",look.maps.size()," mounted=",look.mounted," seen=",look.seen.size()," building=",world.sectors.building.keys()," pending=",world.sectors.pending," steps=",world.sectors.steps.size()," paused=",paused)
+		quit(1)
+		return
 	print("LOOK grass=%d stones=%d groups=%d longest_tick_ms=%.1f" % [look.cards.size(),look.stones.size(),look.seen.size()-1,longest/1000.])
 	check(world.daylight.environment!=sky[0],"with a sky of its own")
 	check(look.shared_sky()==sky[0],"while the shared sky is kept for everywhere else")

@@ -1,6 +1,6 @@
 extends SceneTree
 # Pictures of the Stockyards gate from one camera, with the new look off and then on.
-# godot --path src --rendering-method forward_plus|gl_compatibility -s ../tools/look/gate_shot.gd   (OUT=folder, VIEWS=gate,wall,post)
+# godot --path src --rendering-method forward_plus|gl_compatibility -s ../tools/look/gate_shot.gd   (OUT=folder, VIEWS=gate,wall,post, NATIVE=1)
 const Look = preload("res://world/look/gate_look.gd")
 const VIEWS := {
 	"gate":[Vector3(-2611,-9.7,-5898),Vector3(-2614,-5.7,-5923),45.],
@@ -63,6 +63,9 @@ func run() -> void:
 		layer.visible = false
 	root.add_child(camera)
 	camera.make_current()
+	if OS.get_environment("NATIVE")=="1":
+		# Full-size frames instead of the game's default FSR 2 at 70%.
+		zone.garden.apply_quality(false)
 	world.set_physics_process(false)
 	var at: Vector3 = VIEWS.gate[0]
 	camera.position = at

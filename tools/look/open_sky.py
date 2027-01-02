@@ -1,5 +1,5 @@
 """A late-afternoon Texas sky with real air and real cloud volumes, baked once. numpy, numba, Pillow.
-python tools/open_sky.py out.webp width
+python3 tools/look/open_sky.py out.webp width
 The map is the upper half of the sky: x is heading, y is elevation from 90 degrees down to -4.
 Stored as log2(1+16 v)/5.6 so 8 bits hold the bright edge of a cloud and the blue behind it.
 """
