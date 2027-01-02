@@ -65,6 +65,9 @@ var shapes: Node3D
 var seen := {}
 var lamps: Array[Light3D] = []
 var inside := false
+var turn := 1.	# how far the sky has come round from the one before; see from_before()
+var was := {}
+var air: ShaderMaterial
 var shared: Environment
 var before := {}
 var soil: Object
@@ -144,16 +147,19 @@ func update(at: Vector3, nearest := true) -> void:
 	if world.sectors.loaded.has(sector):
 		mount(world.sectors.loaded[sector])
 	if not inside and nearest and far<enter_at and is_instance_valid(world.daylight) and is_instance_valid(mounted):
+		world.look.country.leave()
 		enter()
 	elif inside and far>leave_at:
 		leave()
+	if turn<1.:
+		ease_in()
 	# From the next place along, the big shapes already stand here in place of their plain blocks.
 	if afar>0. and far<afar and not inside and seen.has("all") and not seen.has("held") and not seen.has("afar"):
 		seen["afar"] = true
 		shapes = outline()
 	if inside:
 		ground()
-		if road and seen.has("all"):
+		if road and seen.has("all") and not world.look.country.on:
 			wayside()
 		if seen.has("all") and not seen.has("held"):
 			seen["held"] = true
@@ -575,6 +581,53 @@ func enter() -> void:
 			dim(lamp,true)
 	skyline(1.)
 	GameSettings.grade_exterior(world.game)
+	from_before()
+
+
+# Driving from one sky into the next, the light comes round in a few seconds instead of in one frame.
+func from_before() -> void:
+	was = world.look.last
+	world.look.last = {}
+	turn = 1.
+	if was.is_empty() or Time.get_ticks_msec()-was.time>500:
+		return
+	turn = 0.
+	var e: Environment = world.daylight.environment
+	var light: DirectionalLight3D = world.daylight.sun
+	was["to"] = {"fog_light_color":e.fog_light_color,"fog_density":e.fog_density,"fog_light_energy":e.fog_light_energy,"tonemap_exposure":e.tonemap_exposure,"adjustment_saturation":e.adjustment_saturation}
+	was["to_sun"] = [light.light_color,light.light_energy,light.global_basis.get_rotation_quaternion()]
+	air.set_shader_parameter("was_sky",was.sky)
+	air.set_shader_parameter("was_cast",was.cast)
+	air.set_shader_parameter("was_under",was.under)
+	ease_in()
+
+
+func ease_in() -> void:
+	if not inside or not is_instance_valid(world.daylight):
+		turn = 1.
+		return
+	var step := 1./(150. if not phone else 120.)
+	var before_now := floori(turn*(20. if not phone else 6.))
+	turn = minf(1.,turn+step)
+	var t := smoothstep(0.,1.,turn)
+	var e: Environment = world.daylight.environment
+	for key: String in was.to:
+		e.set(key,lerp(was.air[key],was.to[key],t))
+	var light: DirectionalLight3D = world.daylight.sun
+	light.light_color = was.sun[0].lerp(was.to_sun[0],t)
+	light.light_energy = lerpf(was.sun[1],was.to_sun[1],t)
+	light.global_basis = Basis(was.sun[2].slerp(was.to_sun[2],t))
+	# Each new sky is filtered for its light again, so it moves in steps.
+	if turn>=1. or floori(turn*(20. if not phone else 6.))!=before_now or turn<=step*1.5:
+		air.set_shader_parameter("turn",t)
+
+
+# What the next sky starts from.
+func remember() -> Dictionary:
+	var e: Environment = world.daylight.environment
+	var light: DirectionalLight3D = world.daylight.sun
+	return {"time":Time.get_ticks_msec(),"sky":maps[sky_map],"cast":cast,"under":under,"sun":[light.light_color,light.light_energy,light.global_basis.get_rotation_quaternion()],
+		"air":{"fog_light_color":e.fog_light_color,"fog_density":e.fog_density,"fog_light_energy":e.fog_light_energy,"tonemap_exposure":e.tonemap_exposure,"adjustment_saturation":e.adjustment_saturation}}
 
 
 # Ash on the wind: soft round flecks, where the shared ones are small squares.
@@ -605,6 +658,7 @@ func leave() -> void:
 	if not inside:
 		return
 	inside = false
+	world.look.last = remember()
 	for strip in ribbons:
 		if is_instance_valid(strip):
 			strip.material_override = ribbons[strip]
@@ -623,14 +677,17 @@ func leave() -> void:
 			dim(lamp,false)
 	skyline(0.)
 	if is_instance_valid(soil):
-		soil.shader_override = soil_code
+		if soil_code!=null:
+			soil.shader_override = soil_code
+		else:
+			soil.set_shader_param("gate_area",Vector4(middle.x,middle.y,-2.,-1.))
 	soil = null
 	GameSettings.grade_exterior(world.game)
 
 
 func picture(from: Environment) -> Environment:
 	var e: Environment = from.duplicate()
-	var air := ShaderMaterial.new()
+	air = ShaderMaterial.new()
 	air.shader = preload("res://world/look/air.gdshader")
 	air.set_shader_parameter("open_sky",maps[sky_map])
 	air.set_shader_parameter("sun_colour",sun)
@@ -699,11 +756,10 @@ func ground() -> void:
 	if not is_instance_valid(world.terrain) or world.terrain.material==soil:
 		return
 	soil = world.terrain.material
-	soil_code = soil.shader_override
-	var piece := (preload("res://world/look/ground.gdshaderinc") as ShaderInclude).code.split("//---")
-	var made := Shader.new()
-	made.code = soil_code.code.replace("void vertex() {",piece[0]+"\nvoid vertex() {").replace("// Repack final normal",piece[1]+"\n// Repack final normal")
-	soil.shader_override = made
+	# Open country may have laid its own ground already, and the place's goes on top of that.
+	soil_code = null if "gate_road" in soil.shader_override.code else soil.shader_override
+	if soil_code!=null:
+		soil.shader_override = earth_shader(soil_code)
 	for pair in [["gate_road",way[0]+"_a"],["gate_road_n",way[0]+"_n"],["gate_soil","earth_a"],["gate_soil_n","earth_n"]]:
 		soil.set_shader_param(pair[0],maps[pair[1]])
 	soil.set_shader_param("gate_area",Vector4(middle.x,middle.y,spread.x,spread.y))
@@ -712,6 +768,13 @@ func ground() -> void:
 	soil.set_shader_param("gate_burn",burn)
 	soil.set_shader_param("gate_cars",way[2])
 	soil.set_shader_param("gate_grime",preload("res://world/look/maps/grime.png"))
+
+
+static func earth_shader(from: Shader) -> Shader:
+	var piece := (preload("res://world/look/ground.gdshaderinc") as ShaderInclude).code.split("//---")
+	var made := Shader.new()
+	made.code = from.code.replace("void vertex() {",piece[0]+"\nvoid vertex() {").replace("	SPECULAR = .28+.20*damp;","	vec3 tx_bare = ALBEDO;\n	SPECULAR = .28+.20*damp;").replace("// Repack final normal",piece[1]+"\n// Repack final normal")
+	return made
 
 
 # Dry grass and small stones where wheels and feet do not go. A few hundred tries a tick.
