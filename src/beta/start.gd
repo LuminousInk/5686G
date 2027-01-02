@@ -397,6 +397,13 @@ func launch(index):
 	p.velocity=Vector3.ZERO
 	p.rotation=Vector3.ZERO
 	p.camera.rotation=Vector3(.03 if index==0 else .25 if index==5 else .11,0,0)
+	if FirstFrames.wanted():
+		await FirstFrames.warm(game,func(line):
+			menu.stage = line
+			menu.queue_redraw())
+		if menu.cancelled:
+			halt("Travel cancelled")
+			return
 	current=index
 	guide.track=0
 	# The sandbox practice raider is not part of the authored convoy attack.
