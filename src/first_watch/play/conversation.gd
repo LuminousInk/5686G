@@ -64,6 +64,10 @@ func _next() -> void:
 	if person=="deacon" and w.game.convoy.first_night() and w.book.leads[person].has("defense_ask"):
 		if line=="defense_needed" and "defense" not in w.game.convoy.fixed:
 			answers.track_defense = "Show me the barricade site"
+			# The actual appointed deputy can take the exact existing work
+			# order. The quote is still the current shared ledger's quote.
+			if w.game.convoy.profile.deputy=="deacon" and w.ledger.requirement("defense").is_empty():
+				answers.delegate_defense = "Order Deacon to build it"
 		elif line not in ["defense_needed","defense_ready"] and (not w.game.story.has("raid_prologue") or line=="gate_report"):
 			answers.prepare = w.book.leads[person].defense_ask
 	if person=="ticket":
@@ -108,6 +112,18 @@ func advance(id: String) -> void:
 				w.notice("Tracking   /   South barricade")
 			else:
 				close()
+			return
+		"delegate_defense":
+			# Close the dialogue before invoking the real existing paid build
+			# path. Never charge or complete it here; Field owns that transaction.
+			var appointed: bool = person=="deacon" and w.game.convoy.first_night() and w.game.convoy.profile.deputy=="deacon"
+			var built: bool = "defense" in w.game.convoy.fixed
+			var ready: bool = appointed and not built and w.ledger.requirement("defense").is_empty()
+			close()
+			if ready:
+				w.field.fix("defense")
+			elif appointed and not built:
+				w.field.project("defense")
 			return
 		"plan":
 			if w.game.convoy.route==person:
