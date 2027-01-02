@@ -16,6 +16,18 @@ const TRADES := {
 	"metal_scrap":{"caps":-4,"metal_scrap":6},
 	"wood_scrap":{"caps":-3,"wood_scrap":6}
 }
+# One paid extra lot for the actual visited route, not another dawn delivery.
+# Every route keeps its ordinary shop, signed convoy order and deputy bonus.
+const ROUTE_LOT := "faction_supply"
+const ROUTE_LOTS := {
+	"ticket":{"caps":-7,"rubber":2,"metal_scrap":6},
+	"vance":{"caps":-9,"water":7,"food":7},
+	"pilar":{"caps":-9,"fuel":4,"rubber":2},
+	"deacon":{"caps":-9,"ammo":12,"wood_scrap":6},
+	"lyle":{"caps":-8,"circuitry":2,"metal_scrap":6},
+	"nettie":{"caps":-7,"food":7,"wood_scrap":6}
+}
+const ROUTE_LABELS := {"ticket":"Stockyards lot","vance":"Mission provisions","pilar":"Comanche spares","deacon":"Ranger ammunition","lyle":"Wattz components","nettie":"Eden provisions"}
 const NAMES := {"caps":"caps","fuel":"L fuel","ammo":"rounds","wood_scrap":"wood",
 	"metal_scrap":"metal","circuitry":"circuitry","rubber":"rubber","food":"food","water":"water"}
 var record: ConvoyState
@@ -73,17 +85,32 @@ func take(id: String) -> bool:
 	return true
 
 
+func faction_lot_ready() -> bool:
+	return record.active() and record.day>1 and record.visited and record.route in ROUTE_LOTS
+
+
+func faction_lot_label() -> String:
+	return ROUTE_LABELS.get(record.route,"") if faction_lot_ready() else ""
+
+
 func quote(id: String) -> Dictionary:
-	if id not in TRADES:
+	var trade: Dictionary
+	if id==ROUTE_LOT:
+		if not faction_lot_ready():
+			return {}
+		trade = ROUTE_LOTS[record.route].duplicate()
+	elif id in TRADES:
+		trade = TRADES[id].duplicate()
+	else:
 		return {}
-	var trade: Dictionary = TRADES[id].duplicate()
 	if record.profile.get("deputy")=="ticket":
 		trade.caps += 1
 	return trade
 
 
 func buy(id: String) -> bool:
-	return record.active() and id in TRADES and exchange(quote(id))
+	var price := quote(id)
+	return record.active() and not price.is_empty() and exchange(price)
 
 
 func requirement(id: String) -> String:

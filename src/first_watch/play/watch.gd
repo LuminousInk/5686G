@@ -310,7 +310,11 @@ func _arrival() -> void:
 	freeze()
 	cue("discover")
 	var data: Array = Cast.CLAIMS[route]
-	note.open("arrival",data[0],data[3],book.leads[route].arrival,data[1],{"back":"Record in the log"})
+	var discovery: String = book.leads[route].arrival
+	var supply: String = ledger.faction_lot_label()
+	if not supply.is_empty():
+		discovery += "\n\nNew supply lot at the yard store: "+supply+"."
+	note.open("arrival",data[0],data[3],discovery,data[1],{"back":"Record in the log"})
 	checkpoint()
 
 
