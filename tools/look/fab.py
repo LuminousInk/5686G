@@ -535,7 +535,7 @@ def crawler(p, w, d, h=.34, tone=DARK, wide=.17):
         for a, b in zip(loop, np.roll(loop, -1, 0)):
             e = b - a
             if np.linalg.norm(e) > .01:
-                p.bar((wide, np.linalg.norm(e) * .86, .035), tone, RUBBER, (a + b) / 2, aim(e, X), .006)
+                p.bar((.035, np.linalg.norm(e) * .86, wide), tone, RUBBER, (a + b) / 2, aim(e, X), .006)
         for z in (-d * .30, 0, d * .30):
             p.lathe([(0, -wide * .42), (.10, -wide * .42), (.10, wide * .42), (0, wide * .42)], GREY[1], PAINT, 12, (x, h / 2, z), rot(Z, math.pi / 2))
 
