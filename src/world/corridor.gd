@@ -9,6 +9,7 @@ var resolver
 var director := preload("res://world/biome_director.gd").new()
 var cities := preload("res://world/cities/districts.gd").new()
 var sectors := preload("res://world/corridor_streamer.gd").new()
+var look := preload("res://world/look/looks.gd").new()
 var game
 var relief
 var plan: Dictionary
@@ -47,6 +48,8 @@ func _ready() -> void:
 	preload("res://world/taylor/company_town.gd").bind_site(self)
 	add_child(director)
 	director.setup(self)
+	add_child(look)
+	look.setup(self)
 	for id in ["i35","sh130","access","rail_south","rail_north","nw","chalk","se","sw"]:
 		var road = preload("res://world/railway.gd").new() if id.begins_with("rail") else Highway.new()
 		if id=="rail_north":
@@ -140,6 +143,7 @@ func sky_outside(outside: bool) -> void:
 		daylight.environment.fog_sky_affect = .08
 		GameSettings.grade_exterior(game)
 	elif not outside and daylight:
+		look.leave()
 		GameSettings.full.erase(daylight.environment)
 		remove_child(daylight)
 		daylight.queue_free()
@@ -262,6 +266,7 @@ func shutdown() -> void:
 func _physics_process(_delta: float) -> void:
 	var at: Vector3 = game.car.position if game.car.driving else game.player.position
 	refresh(at)
+	look.update(at)
 	director.update(at,_delta)
 	if active:
 		encounters.update(at,_delta)

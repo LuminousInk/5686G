@@ -34,7 +34,9 @@ Gameplay gates follow [the masterplan](docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md) an
 | Light rig and G inspector | `src/rendering/lighting.gd`, `src/rendering/inspect.gdshader` |
 | Camera views and real Vulkan captures | `src/rendering/bookmarks.gd`, `tools/capture_bookmarks.gd`, `tools/render_qa.sh` |
 | Rendering regression checks | `src/tests/render_checks.gd` |
-| Steam Loco conversion and materials | `tools/prepare_loco.py`, `tools/steam_loco.py`, `README.md` |
+| Building controls, plots and Temple notes | `docs/BUILDING.md` |
+| Asset credits, licences and local model preparation | `docs/ASSET_CREDITS.md` |
+| Steam Loco conversion and materials | `tools/prepare_loco.py`, `tools/steam_loco.py` |
 | Offline build-time mesh authoring only | [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta) |
 | Offline build-time Blender automation only | [ifBars/blender-agent-studio](https://github.com/ifBars/blender-agent-studio) |
 | Valve, bracket and door geometry | `assets/props/ironwork.py`, `tools/roundhouse.py` |
@@ -46,7 +48,7 @@ Gameplay gates follow [the masterplan](docs/GAMEPLAY_AND_WORLD_MASTERPLAN.md) an
 | Desert ground, rocks and scrub | `assets/props/wastes.py`, `src/rendering/shaders/roundhouse_hybrid_gi.gdshader` |
 | Layout and eye-level views | `artifacts/yard/yard_overview.png`, `artifacts/yard/gi_comparison_sheet.png` |
 | Combat, inventory and HUD | `src/gameplay/session.gd`, `src/core/inventory_state.gd`, `src/gameplay/hud.gd` |
-| Quartermaster, quests and stock | `src/gameplay/ticket.gd`, `content/dialogue/ticket.json`, `content/quests/act1_quests.json` |
+| Quartermaster's trade, quests and everybody's lines | `src/gameplay/ticket.gd`, `content/story/quests.json`, `content/story/talk/` (`content/dialogue/` and `content/quests/` are early drafts the game does not load) |
 | Defenses and waves | `src/gameplay/settlement.gd`, `src/gameplay/defense.gd`, `content/enemies/roundhouse_waves.json` |
 | Persistence and content schema | `src/gameplay/persistence.gd`, `src/core/save_manager.gd`, `tools/schemas/save_state.v1.schema.json` |
 | Sound triggers and exit preview | `src/gameplay/audio_hooks.gd`, `content/audio/sfx_manifest.json`, `content/zones/i20_corridor.json` |
