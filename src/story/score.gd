@@ -191,9 +191,10 @@ func call_out(actor: Node3D, kind: String) -> void:
 func event(id: String) -> void:
 	match id:
 		"bell":
+			# Defense.begin already invokes Arrival.herald on every accepted
+			# raid, including the prologue and free-play. That owns the one
+			# real siren. A story bell adds only the distinct bell and duck.
 			bank.play("bell.big")
-			if game.director.label!="raid_prologue":
-				bank.play("siren.raid",-6)
 			bank.duck(9,3)
 		"wendell_relieved": bank.play("bell.hand",-2)
 		"raid_410": bank.play("bell.big")
