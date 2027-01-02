@@ -15,7 +15,7 @@ func _init() -> void:
 	bare = true
 	lush = 1.5
 	soot = .8
-	burn = Vector3(1.10,.98,.84)
+	burn = Vector3(1.04,.97,.88)
 	if phone:
 		haze = [Color(.74,.64,.50),.0010]
 		phone_sun = [Color(1.,.90,.74),.64]
