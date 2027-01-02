@@ -36,9 +36,16 @@ func _ready() -> void:
 
 
 func bed(id: String) -> void:
-	if muted or not ResourceLoader.exists(HALL % id,"AudioStream"):
+	if muted:
 		return
-	var source := load(HALL % id) as AudioStream
+	var source: AudioStream
+	if ResourceLoader.exists(HALL % id,"AudioStream"):
+		source = load(HALL % id) as AudioStream
+	elif id=="wind":
+		# The owner build has an original strong wind take even when the
+		# dedicated archive storm stem is absent. Use it on the actual storm
+		# clock, gust and shelter curve, not a new synthetic sound.
+		source = game.score.bank.recording("ambience.wind")
 	if not source or source.get_length()<=0:
 		return
 	var node: Node = AudioStreamPlayer3D.new() if id=="roar" else AudioStreamPlayer.new()

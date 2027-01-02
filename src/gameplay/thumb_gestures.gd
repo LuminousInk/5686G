@@ -11,6 +11,7 @@ var repeat_wait := 0
 var firing_weapon := ""
 var page_down: InputEventScreenTouch
 var page_index := -1
+var page_dragged := false
 var title_owner := -1
 var title_action := ""
 
@@ -21,18 +22,30 @@ func reset() -> void:
 	first_shot = 0
 	repeat_wait = 0
 	page_down = null
+	page_dragged = false
 	title_owner = -1
 
 
-func page_touch(game, event: InputEventScreenTouch) -> void:
+# A reading page retains one touch owner. A drag is not a page turn,
+# even if that same finger returns to its original point before lifting.
+func page_touch(game, event: InputEvent) -> void:
+	var slop := clampf(game.get_viewport().get_visible_rect().size.y/720.*24.,12.,48.)
+	if event is InputEventScreenDrag:
+		if page_down and event.index==page_down.index and (not event.position.is_finite() or event.position.distance_to(page_down.position)>slop):
+			page_dragged = true
+		return
+	if not event is InputEventScreenTouch:
+		return
 	if event.pressed and not event.canceled:
-		if not page_down:
+		if not page_down and event.position.is_finite():
 			page_down = event.duplicate()
 			page_index = game.news.page
+			page_dragged = false
 	elif page_down and event.index==page_down.index:
-		if not event.canceled and game.news.page==page_index:
+		if not event.canceled and not page_dragged and event.position.is_finite() and event.position.distance_to(page_down.position)<=slop and game.news.page==page_index:
 			Layout.page_touch(game,page_down)
 		page_down = null
+		page_dragged = false
 
 
 # After canceling a stock load, Thumbs still owns raw touch and mouse

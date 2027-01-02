@@ -11,7 +11,9 @@ const ALLOWED := [
 	# Original CC0 short metal recording already inside the exact owner bank.
 	"impact.metal","siren.raid","bell.big",
 	# Existing original mechanical switch and robot contact recordings.
-	"speaker.click","robot.step"
+	"speaker.click","robot.step",
+	# Original owner vehicle contact recordings; not the sedan engine start.
+	"vehicle.door","vehicle.crash"
 ]
 static var checked := false
 static var recordings := {}

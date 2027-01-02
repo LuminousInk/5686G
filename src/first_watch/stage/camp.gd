@@ -26,6 +26,10 @@ var packed := false
 var industrial := -1
 var record: ConvoyState
 var intro := true
+var pantry_amount_labels: Array[Label3D] = []
+var pantry_day_labels: Array[Label3D] = []
+var pantry_readout_key := Vector3i(-1,-1,-1)
+var pantry_readout_wait := 0.0
 
 
 func pitch(session, layout: Dictionary, data: ConvoyState) -> void:
@@ -45,6 +49,7 @@ func pitch(session, layout: Dictionary, data: ConvoyState) -> void:
 	pool.build(k,self)
 	add_child(shop)
 	shop.build(k,self)
+	bind_pantry_readout()
 	for id in ConvoyState.CREW:
 		_member(id)
 	furnishings.lay_out(k,self)
@@ -63,6 +68,65 @@ func pitch(session, layout: Dictionary, data: ConvoyState) -> void:
 		game.people.refresh()
 		game.people.pause = 5.
 	sync(data)
+
+
+# Existing pantry shelf rails already frame the water can, grits and jerky.
+# Attach text only to that actual housing, never create another board,
+# geometry, collider or an available ration item.
+func bind_pantry_readout() -> void:
+	if not is_instance_valid(game):
+		return
+	var chest: Node3D = game.get_parent().get_node_or_null("SupplyLocker/RationChest") as Node3D
+	if not chest:
+		return
+	for side: float in [-1.0,1.0]:
+		var face_yaw := PI if side<0.0 else 0.0
+		var amounts := k.words(chest,Vector3(0,.84,side*.289),"",.045,"e1dbc0",face_yaw)
+		var days := k.words(chest,Vector3(0,-.405,side*.289),"",.045,"e1dbc0",face_yaw)
+		amounts.name = "CrewStockRear" if side<0.0 else "CrewStockFront"
+		days.name = "CrewDawnsRear" if side<0.0 else "CrewDawnsFront"
+		for label: Label3D in [amounts,days]:
+			label.double_sided = false
+			label.visibility_range_end = 9.0
+			label.hide()
+		pantry_amount_labels.append(amounts)
+		pantry_day_labels.append(days)
+
+
+func refresh_pantry_readout() -> void:
+	if pantry_amount_labels.is_empty() or not is_instance_valid(game) or not is_instance_valid(game.bag):
+		return
+	var active: bool = record!=null and record.active()
+	var water: int = game.bag.count("water") if active else 0
+	var food: int = game.bag.count("food") if active else 0
+	# Full seven-person dawn meals from current stock only, not a promise
+	# about future harvests, raids or deliveries.
+	var full_dawns := floori(float(mini(water,food))/float(ConvoyState.SIZE))
+	var key := Vector3i(water,food,full_dawns) if active else Vector3i(-1,-1,-1)
+	if key==pantry_readout_key:
+		return
+	pantry_readout_key = key
+	for label: Label3D in pantry_amount_labels:
+		if not is_instance_valid(label):
+			continue
+		label.visible = active
+		label.text = "WATER %d   FOOD %d"%[water,food]
+	for label: Label3D in pantry_day_labels:
+		if not is_instance_valid(label):
+			continue
+		label.visible = active
+		label.text = "%d CREW   %d FULL DAWNS"%[ConvoyState.SIZE,full_dawns]
+		label.modulate = Color("df9171") if full_dawns==0 else Color("e1dbc0")
+
+
+func _exit_tree() -> void:
+	# The original locker belongs to the host, not this camp node.
+	# Leave its existing geometry and other labels untouched.
+	for label: Label3D in pantry_amount_labels+pantry_day_labels:
+		if is_instance_valid(label):
+			label.queue_free()
+	pantry_amount_labels.clear()
+	pantry_day_labels.clear()
 
 
 func xy(id: String) -> Vector3:
@@ -192,6 +256,7 @@ func sync(data: ConvoyState, signed_now := false) -> void:
 		game.plots.apply()
 		game.people.refresh()
 	fire.brightness = 1. if data.day==1 else .52
+	refresh_pantry_readout()
 
 
 func tend(id: String, speaking: bool) -> void:
@@ -230,6 +295,11 @@ func _process(delta: float) -> void:
 		return
 	footprint()
 	var at: Vector3 = game.player.global_position
+	pantry_readout_wait -= delta
+	if pantry_readout_wait<=0.0:
+		pantry_readout_wait = .5
+		if not pantry_amount_labels.is_empty() and is_instance_valid(pantry_amount_labels[0]) and pantry_amount_labels[0].global_position.distance_squared_to(at)<144.0:
+			refresh_pantry_readout()
 	for id in actors:
 		var actor: Node3D = actors[id]
 		if not actor.visible or (id=="vance" and treating):
