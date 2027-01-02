@@ -63,8 +63,23 @@ func thump(amount: float) -> void:
 		play(thud,"thump",amount,randf_range(.85,1.1))
 
 
+# One real recorded contact at the current cab. If the old optional
+# source is missing, the established synthesized collision fallback stays.
+func recorded_contact(id: String, amount := 1.0, pitch := 1.0) -> bool:
+	if not is_instance_valid(car) or not is_instance_valid(car.game.score) or not car.game.score.able(id):
+		return false
+	car.game.score.bank.at(id,global_position,linear_to_db(clampf(amount,.03,1.3)),pitch)
+	return true
+
+
+func door() -> void:
+	recorded_contact("vehicle.door")
+
+
 func crash(amount: float) -> void:
-	play(hits,"crash",amount,randf_range(.8,1.15))
+	var pitch := randf_range(.8,1.15)
+	if not recorded_contact("vehicle.crash",amount,pitch):
+		play(hits,"crash",amount,pitch)
 
 
 func mix(id: String, volume: float, pitch: float) -> void:

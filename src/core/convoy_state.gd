@@ -94,6 +94,21 @@ func first_night() -> bool:
 	return active() and day == 1
 
 
+# A second faction destination is an independent exploration bearing, not
+# another signed hauling contract. Keep the old route and its actual visit.
+static func other_lead_id(marker: String) -> String:
+	var id := marker.trim_prefix("lead:") if marker.begins_with("lead:") else ""
+	return id if id in CREW else ""
+
+
+static func other_lead_marker(id: String) -> String:
+	return "lead:"+id if id in CREW else ""
+
+
+func can_follow_other_lead(id: String) -> bool:
+	return active() and day>1 and visited and route in CREW and id in CREW and id!=route
+
+
 static func legal_name(label, max_size: int) -> bool:
 	if not label is String or label.is_empty() or label.length()>max_size or label.strip_edges()!=label:
 		return false
@@ -132,7 +147,11 @@ static func valid(record, number) -> bool:
 		return false
 	if not record.route is String or not record.visited is bool or not record.memorial is bool:
 		return false
-	if not record.tracked is String or not (record.tracked=="" or record.tracked in CREW or record.tracked in COSTS or record.tracked in FINDS or record.tracked in ["fire","chair"]):
+	if not record.tracked is String:
+		return false
+	var other := other_lead_id(record.tracked)
+	var other_ok: bool = not other.is_empty() and number>1 and record.visited and record.route in CREW and other!=record.route
+	if not (record.tracked=="" or record.tracked in CREW or record.tracked in COSTS or record.tracked in FINDS or record.tracked in ["fire","chair"] or other_ok):
 		return false
 	if not record.route.is_empty() and record.route not in record.heard:
 		return false

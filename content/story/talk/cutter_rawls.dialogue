@@ -1,0 +1,62 @@
+~ start
+if not story.has("met_cutter_rawls")
+	do story.mark("met_cutter_rawls")
+	Cutter: Cutter Rawls. Asphalt Comanches. You came a long way to stand on my forecourt.
+else
+	Cutter: Still standing. How's your rig?
+=> hub
+
+~ hub
+- Who are the Asphalt Comanches? => faction
+- Pilar sent me. She recognized your tow chain. [if story.has("met_pilar") and not story.has("cutter_chain_contact")] => chain
+- What did you tell me about the chain? [if story.has("cutter_chain_contact")] => recap
+- We're short of repair parts. => repairs
+- We're looking for missing convoy survivors. Hollis heard a northern station. [if story.can("inez_comanche_contact")] => inez_search
+- Have your riders heard anything about our convoy? [if story.has("inez_comanche_contacted")] => inez_recap
+- Who would have records of prisoners on the northern road? [if story.can("inez_prisoner_offer")] => prisoner_offer
+- I'll leave you to it. => END
+
+~ faction
+Cutter: We keep the packs rolling from here. Dutch Harlan speaks for us away from our forecourt. You want friends on the highway, start by keeping your word.
+=> hub
+
+~ chain
+do story.mark("cutter_chain_contact")
+Cutter: Then she's got a reason to remember it. Look at the chop shops beyond the pumps. That's where our crews sort their hitch hardware. Ask Dutch when he comes through your yard.
+Cutter: I can't tell you who cut that chain. I won't ask her to trust a guess, either.
+=> hub
+
+~ recap
+Cutter: The chop shops beyond the pumps. Dutch can speak for our riders when he comes through your yard. The chain alone doesn't tell you who cut it.
+=> hub
+
+~ repairs
+Cutter: There's loose rubber out on the forecourt side, away from the chop shops. Check what hasn't already been stripped. Your crew's supply order is a different thing. I won't promise you a second load.
+=> hub
+
+
+~ inez_search
+Cutter: My riders travel this road. I won't tell you we've seen someone we haven't. I'll ask what they remember of the convoy.
+- Please keep an ear out. => inez_search_record
+- Not yet. => hub
+
+~ inez_search_record
+do story.apply("inez_comanche_contact")
+Cutter: If someone brings a true lead, we'll pass it on. Until then, keep your people alive.
+=> END
+
+~ inez_recap
+Cutter: I've asked the riders. Nothing I can call a real lead yet.
+=> hub
+
+
+~ prisoner_offer
+Cutter: Palo Pinto's scout, Jo Baca, has been watching the northern road. She'll know more than my riders about the people moving up it. Ask her when she reaches your yard.
+Cutter: Don't go asking with a name until you know who's doing the counting.
+- I'll follow Jo's prisoner records. => prisoner_accept
+- Let's leave it for now. => hub
+
+~ prisoner_accept
+do story.apply("inez_prisoner_offer")
+Cutter: Find the scout. If you've already brought the prisoners home, ask one of the survivors. That's a better lead than a road rumor.
+=> END
