@@ -1,6 +1,6 @@
 # The looks
 
-A near-photoreal pass, one place at a time: the Fort Worth Stockyards gate, held by the Syndicate, the New Austin Capitol, held by the Rangers, Mission San José, kept by the Order of the Ashen Rose, Dealey Crater, the Ironhide Horde's foundry, and Nuk-ee's Atomic Travel Plaza, the road gang's war-rig yard. Every map here is drawn by the scripts in this folder. Nothing is downloaded, and no model that stood there is moved or changed. The raider stronghold round the gate is added on top.
+A near-photoreal pass, one place at a time: the Fort Worth Stockyards gate, held by the Syndicate, the New Austin Capitol, held by the Rangers, Mission San José, kept by the Order of the Ashen Rose, Dealey Crater, the Ironhide Horde's foundry, Nuk-ee's Atomic Travel Plaza, the road gang's war-rig yard, and the RobCo arena, where the Horde casts iron and builds its rigs. Every map here is drawn by the scripts in this folder. Nothing is downloaded, and no model that stood there is moved or changed. The raider stronghold round the gate is added on top.
 
 | File | What it makes |
 | --- | --- |
@@ -12,6 +12,7 @@ A near-photoreal pass, one place at a time: the Fort Worth Stockyards gate, held
 | `scrap.py <convent.glb> convent` | the Order's pieces: fitted stone walls, cots, awnings, banners, candles, and Mother Superia |
 | `scrap.py <horde.glb> horde` | the Horde's pieces: plate walls, furnace mouths, ladles, slag, hoists, totems, the guards and the Overlord |
 | `scrap.py <road.glb> road` | the road gang's pieces: fuel pumps, the beaver, canopies, rigs, motors, the arena's stands and tyre walls, shop fronts, and Cutter Rawls |
+| `dome.py <dome.glb>` | the RobCo arena: broken stands by height, blast furnaces, war rigs, rig bays, the sign, the scoreboard, the fallen show robot, roof ribs and slabs |
 | `things.py <props.glb>` | small things that stand about everywhere. Each is named for the size in centimetres of the plain block it is shown instead of; `place_look.gd` `unbox()` shows it up close, and the block keeps its collision and its use |
 | `crude_paint.py <out.png>` | the hand-daubed signs and splashes |
 | `grass.py`, `mk_grime.py <out.png>` | the plant cards and the soft noise that breaks up repeats |
@@ -22,11 +23,11 @@ The game side is in `src/world/look`:
 
 - `looks.gd` holds the places and lets at most one show at a time.
 - `place_look.gd` does the work: light, sky, surfaces and ground.
-- `gate_look.gd`, `capitol_look.gd`, `mission_look.gd`, `dealey_look.gd` and `nukees_look.gd` fill in the values for one place each.
-- `works.gd` puts up what people have built, and `raider_gate.gd`, `ranger_fort.gd`, `ashen_mission.gd`, `iron_citadel.gd` and `war_rig_yard.gd` say what goes where.
+- `gate_look.gd`, `capitol_look.gd`, `mission_look.gd`, `dealey_look.gd`, `nukees_look.gd` and `robco_look.gd` fill in the values for one place each.
+- `works.gd` puts up what people have built, and `raider_gate.gd`, `ranger_fort.gd`, `ashen_mission.gd`, `iron_citadel.gd`, `war_rig_yard.gd` and `rig_pit.gd` say what goes where. A place can take pieces from a second kit with `also_kit`.
 
 To add a place, copy `capitol_look.gd` and its works, and add it to the list in `looks.gd`. Turn one off with the project setting `lone_star/look/<sector> = false`.
 
-Test: `godot --headless --path src -s res://tests/gate_look.gd`, and again with `LOOK_PLACE=capitol`, `mission`, `dealey` and `nukees`.
+Test: `godot --headless --path src -s res://tests/gate_look.gd`, and again with `LOOK_PLACE=capitol`, `mission`, `dealey`, `nukees` and `robco`.
 
 If the sun in `open_sky.py` moves, change `sun_at` and `sun` in the place's script to match, or shadows will not agree with the clouds.

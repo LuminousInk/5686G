@@ -14,6 +14,7 @@ uniform sampler2D grime : repeat_enable, filter_linear_mipmap;
 uniform sampler2D atlas : source_color, filter_linear;
 uniform bool wreck;
 uniform float rust = 1.;
+uniform float streaks = 0.;
 uniform float ruddy = 1.;	// how bright fresh rust is here
 uniform float floor_y = -12.;
 varying vec3 world;
@@ -158,6 +159,12 @@ void fragment() {
 		vec4 sn = texture(stone_n,uv/stone_metres);
 		s.rgb = real(s.rgb);
 		colour = mix(paint,s.rgb,.35)*(.62+.35*drift.g+.25*s.a);
+		if (streaks>0.) {
+			// Years of rain and furnace smoke down a tall face.
+			float run = texture(grime,vec2((world.x+world.z)*.34,world.y*.02)).r*.65+broad.g*.5;
+			float reek = smoothstep(.40,.72,run)*(.55+.45*smoothstep(2.,14.,world.y-floor_y));
+			colour *= mix(vec3(1.),vec3(.50,.45,.39),reek*streaks);
+		}
 		bump = (sn.rg-.5)*2.4;
 		rough = .93;
 	}

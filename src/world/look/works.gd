@@ -17,6 +17,7 @@ var fires := []	# x, z, height, size, smoke, sparks
 var glows := []	# light with no flame of its own: x, z, height, reach, strength
 var smoke := []	# far columns: x, z, width, height
 var rust := 1.
+var streaks := 0.	# rain and smoke down tall concrete
 var ruddy := 1.	# how bright fresh rust is
 var stone := "plaster"	# the map its stones are cut from
 var stone_metres := 1.11
@@ -29,7 +30,7 @@ var flames: Array[OmniLight3D] = []
 var clock := 0.
 
 
-func build(relief: Callable, maps: Dictionary, packed: PackedScene) -> void:
+func build(relief: Callable, maps: Dictionary, packed: PackedScene, also: PackedScene = null) -> void:
 	name = "Works"
 	scrap = coat(maps)
 	wreck = coat(maps)
@@ -37,10 +38,13 @@ func build(relief: Callable, maps: Dictionary, packed: PackedScene) -> void:
 	wreck.set_shader_parameter("rust",rust)
 	for mat in [scrap,wreck]:
 		mat.set_shader_parameter("ruddy",ruddy)
+		mat.set_shader_parameter("streaks",streaks)
 	var ground := func(x: float, z: float) -> float: return relief.call(origin.x+x,origin.z+z)
 	scrap.set_shader_parameter("floor_y",ground.call(level.x,level.y))
 	wreck.set_shader_parameter("floor_y",ground.call(level.x,level.y))
 	var kit: Node = packed.instantiate()
+	if also!=null:
+		kit.add_child(also.instantiate())
 	for id: String in pieces:
 		var rows: Array[Transform3D] = []
 		for spot: Array in pieces[id]:

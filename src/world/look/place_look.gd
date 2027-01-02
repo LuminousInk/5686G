@@ -44,6 +44,7 @@ var bare := false	# models with flat paint and no map of their own get surfaces 
 var burn := Vector3.ONE	# what fire has done to the soil
 var wash := 1.	# how bright the way is beside the map it is laid with
 var works_kit := "res://world/look/maps/scrap.glb"
+var also_kit := ""	# a second kit, for a place whose people have built elsewhere too
 # Ground: map for the way through, half its width, and whether cars use it.
 var way := ["asphalt",9.,1.]
 var lane := Vector2(0,5)	# the way that must stay open: metres east of the middle, and half its width
@@ -67,6 +68,7 @@ var soil_code: Shader
 var dressed: Node3D
 var held: Node3D
 var kit: PackedScene
+var also: PackedScene
 var things := {}
 var sowing := 0
 var spray_ball: ArrayMesh
@@ -113,6 +115,8 @@ func update(at: Vector3) -> void:
 			ResourceLoader.load_threaded_request(path(id),"Texture2D")
 		ResourceLoader.load_threaded_request(works_kit,"PackedScene")
 		ResourceLoader.load_threaded_request(THINGS,"PackedScene")
+		if not also_kit.is_empty():
+			ResourceLoader.load_threaded_request(also_kit,"PackedScene")
 	if not asked or not ready_maps():
 		return
 	if world.sectors.loaded.has(sector):
@@ -150,13 +154,15 @@ func ready_maps() -> bool:
 			push_error("Missing look map "+path(id))
 			on = false
 			return false
-	for id: String in [works_kit,THINGS]:
-		if ResourceLoader.load_threaded_get_status(id)==ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+	for id: String in [works_kit,THINGS,also_kit]:
+		if not id.is_empty() and ResourceLoader.load_threaded_get_status(id)==ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			return false
 	var shelf: Node = ResourceLoader.load_threaded_get(THINGS).instantiate()
 	for thing: MeshInstance3D in shelf.find_children("*","MeshInstance3D",true,false):
 		things[String(thing.name)] = thing.mesh
 	shelf.free()
+	if not also_kit.is_empty():
+		also = ResourceLoader.load_threaded_get(also_kit)
 	kit = ResourceLoader.load_threaded_get(works_kit)
 	return true
 

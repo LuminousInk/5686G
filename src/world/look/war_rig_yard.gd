@@ -52,8 +52,8 @@ func _init() -> void:
 	flat = ["rubble_b"]
 
 
-func build(relief: Callable, maps: Dictionary, packed: PackedScene) -> void:
-	super(relief,maps,packed)
+func build(relief: Callable, maps: Dictionary, packed: PackedScene, also: PackedScene = null) -> void:
+	super(relief,maps,packed,also)
 	# A roof stands on two posts, and you walk under the rest.
 	for id in ["canopy_a","canopy_b"]:
 		for spot: Array in SET[id]:
