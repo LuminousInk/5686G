@@ -6,7 +6,7 @@ import sys
 import numpy as np
 
 from dome import plain
-from scrap import (BONE, CLOTH, IRON, PAINT, RUBBER, STONE, WIRE, WOOD, X, Y, Z, aim, blend, carve, cow, ell, limb, rag, rot, save, tyre, words)
+from scrap import (BONE, CLOTH, IRON, PAINT, RUBBER, SACK, STONE, WIRE, WOOD, X, Y, Z, aim, blend, carve, cow, ell, limb, rag, rot, save, tyre, words)
 from span import flat
 from things import Piece, box
 
@@ -304,7 +304,7 @@ def wagon(seed):
         sag = .10 * abs(math.sin((z + .0) * 2.45))
         for j in range(ny + 1):
             a = math.pi * j / ny
-            V.append(at((1.04 - sag * .6) * math.cos(a), 1.58 + (1.30 - sag) * math.sin(a), z + .02 * math.sin(j))); T.append((i * .17, j * .22))
+            V.append(at((1.04 - sag * .6) * math.cos(a), 1.58 + (1.30 - sag) * math.sin(a), z + .02 * math.sin(j))); T.append((i * .17, 1.1 - abs(j / ny - .5) * 1.6))
     for i in range(24):
         for j in range(ny):
             if (8 < i < 13 and 3 < j < 8) or r.random() < .03:
@@ -313,7 +313,7 @@ def wagon(seed):
     p.add(V, F, T, "b5aa8e", CLOTH)
     p.tube([at(0, .7, 2.1), at(.1, .5, 3.4), at(.15, .1, 4.3)], .05, RAW[0], WOOD, 7)
     for i in range(6):
-        box(p, r.uniform(.3, .6), r.uniform(.25, .45), r.uniform(.3, .5), ["6b5640", "8f8672", "5a4230"][i % 3], WOOD if i % 3 else CLOTH, (-1.7 + r.normal() * .5, 0, -1.6 + i * .6), rot(Y, r.random() * 3) @ rot(Z, r.normal() * .1), .03)
+        box(p, r.uniform(.3, .6), r.uniform(.25, .45), r.uniform(.3, .5), ["6b5640", "8f8672", "5a4230"][i % 3], WOOD if i % 3 else SACK, (-1.7 + r.normal() * .5, 0, -1.6 + i * .6), rot(Y, r.random() * 3) @ rot(Z, r.normal() * .1), .03)
     return p
 
 
