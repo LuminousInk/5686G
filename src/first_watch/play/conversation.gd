@@ -58,6 +58,14 @@ func _next() -> void:
 	# attempt. This remains optional and respects the existing route choice.
 	if person=="deacon" and line!="gate_report" and w.game.convoy.first_night() and w.game.story.has("raid_prologue") and w.book.leads[person].has("gate_report"):
 		answers.gate = w.book.leads[person].gate_report_ask
+	# Before the gate fight, ask how to prepare. After the fight this is
+	# offered from Deacon's existing gate report so the phone never gains
+	# a sixth choice. The built/unbuilt reply reads the real crew ledger.
+	if person=="deacon" and w.game.convoy.first_night() and w.book.leads[person].has("defense_ask"):
+		if line=="defense_needed" and "defense" not in w.game.convoy.fixed:
+			answers.track_defense = "Show me the barricade site"
+		elif line not in ["defense_needed","defense_ready"] and (not w.game.story.has("raid_prologue") or line=="gate_report"):
+			answers.prepare = w.book.leads[person].defense_ask
 	if person=="ticket":
 		answers.trade = "What do we have to trade?"
 	answers.bye = "I’ll be back."
@@ -89,6 +97,18 @@ func advance(id: String) -> void:
 		"ask": queue = ["answer"]
 		"reason": queue = ["motive"]
 		"gate": queue = ["gate_report"]
+		"prepare":
+			queue = ["defense_ready" if "defense" in w.game.convoy.fixed else "defense_needed"]
+		"track_defense":
+			# Explicit player choice, same existing real work-order pin.
+			# No automatic building, payment, route or day change.
+			if "defense" not in w.game.convoy.fixed:
+				w.game.convoy.tracked = "defense"
+				close()
+				w.notice("Tracking   /   South barricade")
+			else:
+				close()
+			return
 		"plan":
 			if w.game.convoy.route==person:
 				close()
