@@ -27,6 +27,8 @@ jobs:
           - {name: paluxy-look, script: 'gate_look', watch: '0', touch: '', args: '', place: 'paluxy'}
           - {name: cota-look, script: 'gate_look', watch: '0', touch: '', args: '', place: 'cota'}
           - {name: gruene-look, script: 'gate_look', watch: '0', touch: '', args: '', place: 'gruene'}
+          - {name: cavern-look, script: 'gate_look', watch: '0', touch: '', args: '', place: 'cavern'}
+          - {name: carswell-look, script: 'gate_look', watch: '0', touch: '', args: '', place: 'carswell'}
           - {name: touch-watch, script: 'touch_play', watch: '1', touch: '1', args: ''}
     name: ${{ matrix.name }}
     steps:
