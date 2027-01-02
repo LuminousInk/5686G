@@ -136,7 +136,12 @@ func update_info(game, turn := -1) -> void:
 	art.heat = float(art.drive[2]) if driving and not art.drive.is_empty() else -1.0
 	if alert.is_empty() and seen and game.targets.has(seen):
 		var record: Dictionary = game.enemies[seen.get_meta("enemy")]
-		alert = "SIDESTEP - LUNGE" if not driving and imminent_ghoul_lunge(game,seen) else record.name
+		alert = record.name
+		if not driving:
+			if imminent_ghoul_lunge(game,seen):
+				alert = "SIDESTEP - LUNGE"
+			elif exposed_ghoul_lunge(game,seen):
+				alert = "EXPOSED - FIRE"
 		art.foe = float(seen.get_meta("hp"))/record.max_hp
 	# A target reads in red between the brackets; assault status stays above the view.
 	var low: bool = art.foe>=0 and not compact
@@ -258,6 +263,22 @@ static func imminent_ghoul_lunge(game, seen: Node3D) -> bool:
 		return false
 	# Ghoul.COIL is phase 0, before SPRING or SPRAWL. Other ploys are excluded.
 	return brain.ploy.step==0 and brain.ploy.left>0 and brain.stagger==0 and not brain.legs.airborne() and brain.eyes.sees and brain.eyes.prey==game.player
+
+
+# A real landed lunge exposes its actual damage multiplier for the
+# existing SPRAWL phase. Reuse the aimed status row: no new reticle,
+# marker, hidden enemy detection, damage rule or altered attack timing.
+static func exposed_ghoul_lunge(game, seen: Node3D) -> bool:
+	if game.watch==null or not game.convoy.active() or game.convoy.day>2 or game.hp<=0:
+		return false
+	if not game.targets.has(seen) or seen.get_meta("enemy","") not in ["ghoul","ghoul_hardened"] or seen.position.distance_squared_to(game.player.position)>49.0:
+		return false
+	var brain = seen.get_node_or_null("Brain")
+	if not is_instance_valid(brain) or not brain.ploy or not brain.legs:
+		return false
+	# Ghoul.SPRAWL is phase 2, after actual physical landing.
+	# Brain.expose/open_left controls real Session damage, not a timer guess.
+	return brain.ploy.step==2 and brain.ploy.left>0 and brain.open_left>0 and brain.open>1.0 and brain.stagger==0 and not brain.legs.airborne()
 
 
 # Preserve the current top status row and every actual touch hit target.

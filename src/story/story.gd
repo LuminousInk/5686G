@@ -339,6 +339,89 @@ func pilot_randy_supply() -> Dictionary:
 	return {"id":"randy","objective":"Randy: %d/%d circuitry. Check his work order for supplies; repair him before inspecting No. 6." % [held,required]}
 
 
+# The Dallas receiver is an existing authored world instance, not a new
+# actor, body, broadcast or simulated rescue. Source row is resolved once
+# and the actual streamed collider owns interaction.
+const INEZ_RECEIVER_ID := "dealey_last_coach_radio"
+const INEZ_RECEIVER_TEXT := "LAST COACH DISPATCH  /  Retained paper strip\n\nInbound: iron / people. Count received. Name column: cut away.\nHandwritten: Names don't travel with the load.\n\nThe strip has no prisoner names. Nothing here confirms Inez was in this shipment."
+var _inez_receiver_scanned := false
+var _inez_receiver_offset: Array = []
+
+
+func inez_dallas_receiver_location() -> Variant:
+	if not _inez_receiver_scanned:
+		_inez_receiver_scanned = true
+		var source: Dictionary = game.data("zones/dealey")
+		if source.get("id","")=="dealey":
+			for row in source.get("objects",[]):
+				if row.get("id","")=="last_coach_radio" and row.get("instance_id","")==INEZ_RECEIVER_ID and row.get("asset_tag","")=="salvage.circuitry" and row.get("collision","")=="static_box" and row.get("fallback_greybox",{}).get("label","")=="Last coach dispatch receiver":
+					var pos: Array = row.get("transform",{}).get("pos",[])
+					var size: Array = row.fallback_greybox.get("size",[])
+					if pos.size()==3 and size.size()==3:
+						_inez_receiver_offset = [float(pos[0]),float(pos[1])+float(size[1])*.5,float(pos[2])]
+					break
+	if _inez_receiver_offset.is_empty() or not is_instance_valid(game.corridor) or not is_instance_valid(game.corridor.sectors):
+		return null
+	var stream = game.corridor.sectors
+	if not stream.catalog.has("dealey") or not stream.centers.has("dealey"):
+		return null
+	var point: Vector3 = stream.location("dealey",_inez_receiver_offset)
+	return point if point.is_finite() else null
+
+
+func inez_dallas_receiver_salvaged() -> bool:
+	if INEZ_RECEIVER_ID in game.progress.salvaged:
+		return true
+	return is_instance_valid(game.saves) and game.saves.deltas.sectors.get("dealey",{}).get(INEZ_RECEIVER_ID,{}).get("kind","")=="looted"
+
+
+func can_choose_inez_dallas_receiver() -> bool:
+	return can("inez_dallas_receiver_offer") and not inez_dallas_receiver_salvaged() and inez_dallas_receiver_location()!=null
+
+
+func choose_inez_dallas_receiver() -> bool:
+	if not can_choose_inez_dallas_receiver():
+		return false
+	if not apply("inez_dallas_receiver_offer"):
+		return false
+	tracked = "side_inez_dallas_receiver"
+	game.news.quest(specs[tracked].title,objective(tracked),false)
+	return true
+
+
+func is_inez_dallas_receiver(body: Variant) -> bool:
+	if not is_instance_valid(body) or not body is StaticBody3D or not body.is_inside_tree():
+		return false
+	if body.get_meta("instance_id","")!=INEZ_RECEIVER_ID or body.get_meta("sector_id","")!="dealey" or body.get_meta("asset_tag","")!="salvage.circuitry" or body.get_meta("label","")!="Last coach dispatch receiver":
+		return false
+	if not is_instance_valid(game.corridor) or not is_instance_valid(game.corridor.sectors):
+		return false
+	var stream = game.corridor.sectors
+	return stream.loaded.has("dealey") and not stream.building.has("dealey") and body.get_parent()==stream.loaded.dealey
+
+
+func inez_dallas_receiver_hint(body: Variant) -> String:
+	if not game.convoy.active() or game.get_parent().get_meta("debug_world",false) or not is_inez_dallas_receiver(body):
+		return ""
+	# Before the accepted read, this actual receiver's normal E is the paper.
+	# After the one read, ordinary pre-existing circuitry salvage is available.
+	return "Read Last Coach dispatch" if can("inez_dallas_receiver_read") and not inez_dallas_receiver_salvaged() else ""
+
+
+func read_inez_dallas_receiver(body: Variant) -> bool:
+	if game.car.driving or game.hp<=0 or game.modal or game.yard.selected>=0 or game.yard.defense.active or game.director.fighting or (game.watch and game.watch.busy()) or game.aim(3.5)!=body or inez_dallas_receiver_hint(body).is_empty():
+		return false
+	if can("inez_dallas_receiver_read"):
+		if not apply("inez_dallas_receiver_read"):
+			return false
+		# Same normal signed campaign checkpoint as other actual discoveries.
+		# If persistence refuses, existing UI reports unchanged checkpoint.
+		if is_instance_valid(game.watch):
+			game.watch.checkpoint()
+	game.modal = INEZ_RECEIVER_TEXT
+	return true
+
+
 # The prisoner search cannot reach Jo until the real main watch has
 # unlocked him. Keep Inez selected, but give the actual next required work
 # instead of a distant 9:15 instruction with no bearing.
@@ -362,6 +445,8 @@ func inez_prisoner_prerequisite() -> Dictionary:
 
 
 func objective(quest: String) -> String:
+	if quest=="side_inez_dallas_receiver" and at(quest,"receiver") and inez_dallas_receiver_salvaged():
+		return "The Last Coach receiver was salvaged before the strip could be read. No dispatch record recovered."
 	if quest=="side_inez_prisoner_records" and at(quest,"witness"):
 		if has("gang_freed"):
 			return "Find Ruth Teel in the yard and ask about Inez." if has("convoy_home") else "Leave the freed Milepost 9 gang to walk home, then find Ruth Teel in the yard."
@@ -444,6 +529,8 @@ func active_guidance() -> Dictionary:
 		var supply := inez_relay_supply()
 		if not supply.is_empty():
 			now.at = [supply.id] if not String(supply.id).is_empty() else []
+	if next=="side_inez_dallas_receiver" and now.stage=="receiver" and not inez_dallas_receiver_salvaged() and inez_dallas_receiver_location()!=null:
+		now.at = ["inez_dallas_receiver"]
 	if next=="side_inez_prisoner_records" and now.stage=="witness":
 		if has("gang_freed"):
 			now.at = ["ruth"] if has("convoy_home") else ["gate"]
@@ -487,6 +574,8 @@ func locate(id: String):
 	if parts.size()>1 and has(parts[1]):
 		return null
 	id = parts[0]
+	if id=="inez_dallas_receiver" and at("side_inez_dallas_receiver","receiver"):
+		return inez_dallas_receiver_location()
 	if id.begins_with("pilot_randy_supply_"):
 		var supply := pilot_randy_supply()
 		if supply.get("id","")!=id:

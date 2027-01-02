@@ -4,6 +4,16 @@ extends "res://first_watch/ui/survey.gd"
 # choosing a faction and a provisional destination stays editable until dawn.
 const PAGES := ["Yard","Leads","Repairs","Supplies","Manifest"]
 const CheckinPrefs := preload("res://first_watch/ui/preferences.gd")
+# Short versions of the actual spoken pitches and motives, not extra
+# promises or cargo. Keep the destination and real forecast separate.
+const COMPACT_HEARD_LEADS := {
+	"ticket":"Seek rubber, metal & fuel. Trace the ledger.",
+	"vance":"Seek water, food & caps. Trace the blood list.",
+	"pilar":"Seek fuel, tires & metal. Trace the tow chain.",
+	"deacon":"Seek rounds, wood & metal. Trace the patrol.",
+	"lyle":"Seek circuitry, metal & rubber. Trace the signal.",
+	"nettie":"Seek food, water & wood. Ask about the girl."
+}
 var tab := 0
 var entries := []
 var list_offset := 0
@@ -462,6 +472,17 @@ func _compact_lead_detail(r: Rect2,p: Vector2,width: float) -> void:
 	var body_y := p.y+body_offset
 	var available := maxf(0.,footer_y-body_y-4.)
 	var copy_px := 16 if two_rows else (20 if available>=100. else 18)
+	# Display.paragraph wraps but does not clip vertically. On a short
+	# compact view, keep an already-heard actionable lead above its cargo,
+	# without replacing an actual later arrival report or revealing an
+	# unheard conversation. The full authored dialogue remains unchanged.
+	if heard and not (state.visited and state.route==selected):
+		if _stock_lines(copy,width,copy_px)*copy_px*1.19>available:
+			copy = COMPACT_HEARD_LEADS[selected]
+			while copy_px>14 and _stock_lines(copy,width,copy_px)*copy_px*1.19>available:
+				copy_px -= 1
+			if _stock_lines(copy,width,copy_px)*copy_px*1.19>available:
+				return
 	paragraph(Rect2(p.x,body_y,width,available),copy,BODY,copy_px,BONE)
 
 
