@@ -228,6 +228,48 @@ func can_ask_inez_teel() -> bool:
 	return has("inez_radio_lead") and has("knows_teel") and not has("inez_teel_checked")
 
 
+# The real visited Mission route supports the camp water still. Doc offers
+# a deliberate local priority, not a change of faction, free supplies,
+# or a fictitious patient transfer to a road not yet in the game.
+func mission_clinic_plan_ready() -> bool:
+	return is_instance_valid(game.watch) and game.convoy.active() and game.convoy.day>1 and game.convoy.route=="vance" and game.convoy.visited
+
+
+func mission_clinic_case_available() -> bool:
+	return mission_clinic_plan_ready() and (can("triage_accept") or live("side_triage"))
+
+
+func mission_clinic_water_available() -> bool:
+	return mission_clinic_plan_ready() and is_instance_valid(game.watch.ledger) and game.watch.ledger.supported_job()=="still" and not "still" in game.convoy.fixed and is_instance_valid(game.watch.camp) and game.watch.camp.usable("still")
+
+
+func mission_clinic_plan_offer() -> bool:
+	return mission_clinic_case_available() or mission_clinic_water_available()
+
+
+func choose_mission_clinic_case() -> void:
+	if not mission_clinic_case_available():
+		return
+	if can("triage_accept") and not apply("triage_accept"):
+		return
+	if not live("side_triage"):
+		return
+	# Explicit new priority: ordinary Triage controls the same real arena,
+	# medical case, clinic/courier branches, XP and reputation as before.
+	tracked = "side_triage"
+	game.convoy.tracked = ""
+	game.news.quest(specs[tracked].title,objective(tracked),false)
+
+
+func choose_mission_clinic_water() -> void:
+	if not mission_clinic_water_available():
+		return
+	# The player still has to reach and approve the ordinary work order;
+	# the real ledger charges the actual aided recipe once.
+	game.convoy.tracked = "still"
+	game.watch.notice("Tracking   /   Water still")
+
+
 func inez_relay_supply() -> Dictionary:
 	if not at("side_inez_relay","relay") or has("has_crystal") or has("mast_live"):
 		return {}

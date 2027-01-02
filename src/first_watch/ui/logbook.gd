@@ -3,6 +3,7 @@ extends "res://first_watch/ui/survey.gd"
 # The record is also the route selector. A marker can be moved without
 # choosing a faction and a provisional destination stays editable until dawn.
 const PAGES := ["Yard","Leads","Repairs","Supplies","Manifest"]
+const CheckinPrefs := preload("res://first_watch/ui/preferences.gd")
 var tab := 0
 var entries := []
 var list_offset := 0
@@ -80,6 +81,9 @@ func _pick(id: String) -> void:
 		return
 	if id!="commit":
 		return
+	if tab==4:
+		crew_checkin()
+		return
 	if not selected:
 		return
 	if tab==1 and selected in state.heard and state.first_night():
@@ -98,6 +102,36 @@ func _pick(id: String) -> void:
 		w.cue("step")
 		return
 	w.back_out()
+
+
+# Explicit TX-77 read, never a simulated live radio call. The same signed
+# manifest, shared stock, work flags and radio clue state are already
+# maintained by the campaign even while the player is away.
+func crew_checkin() -> void:
+	if not state.active():
+		return
+	var deputy: String = Crew[state.profile.deputy].name
+	var gate := "barricade ready" if "defense" in state.fixed else "barricade unfinished"
+	var route := "No route marked"
+	if Cast.CLAIMS.has(state.route):
+		route = Cast.CLAIMS[state.route][1]+(" / reached" if state.visited else " / planned")
+	var radio := "Radio: no relay"
+	if w.game.story.has("mast_live"):
+		radio = "Radio: yard mast live"
+	elif w.game.story.has("has_crystal"):
+		radio = "Radio: crystal ready"
+	if w.game.story.has("inez_hillsboro_lead"):
+		radio += " / Inez lead logged"
+	elif w.game.story.has("inez_radio_lead"):
+		radio += " / Inez clue logged"
+	var body := "%s · %s. Local record, not a live call."%[deputy,gate]
+	var numbers := "Day %d / %s\nWater %d · food %d · fuel %d L\n%s"%[state.day,route,ledger.count("water"),ledger.count("food"),state.fuel,radio]
+	# This is the receiver switch only, never speech/static/music. Honor
+	# actual receiver preference plus ordinary cue volume; no fallback beep.
+	if CheckinPrefs.options.cues and float(GameSettings.book.get("radio_receiver",1.0))>0.0 and GameSettings.value("radio")>0.0 and is_instance_valid(w.game.score) and w.game.score.able("speaker.click"):
+		w.game.score.bank.play("speaker.click",-6.0 if CheckinPrefs.options.cues==1 else 0.0)
+	hide()
+	w.note.open("crew_checkin","TX-77 / Local crew record","Crew check-in",body,numbers,{"back":"Close record"})
 
 
 func handle(event: InputEvent) -> void:
@@ -196,7 +230,7 @@ func _entries(r: Rect2) -> void:
 
 func _action() -> String:
 	if tab==4:
-		return ""
+		return "Crew check-in" if state.active() else ""
 	if tab==1 and selected in state.heard:
 		if state.first_night():
 			return "Mark this route" if selected!=state.route else "Go to fire"
@@ -275,7 +309,7 @@ func _compact_logbook() -> void:
 	button("field",Rect2(18.+third,footer,third,48.),"Gear")
 	var action := _action()
 	if action:
-		var label := "Clear" if selected==marked else "Locate" if _truck_marker_action() else "Track"
+		var label := "Check-in" if tab==4 else "Clear" if selected==marked else "Locate" if _truck_marker_action() else "Track"
 		if tab==1:
 			if selected in state.heard and state.first_night():
 				label = "Mark fire" if selected==state.route else "Mark route"
