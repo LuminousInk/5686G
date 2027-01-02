@@ -19,6 +19,8 @@ func _init() -> void:
 	soot = 1.2
 	lush = .30
 	if phone:
+		exposure = 2.75
+		wash = 2.
 		phone_sun = [Color(1.,.97,.82),.56]
 	way = ["asphalt",38.,.8]
 	lane = Vector2(-7,4)
