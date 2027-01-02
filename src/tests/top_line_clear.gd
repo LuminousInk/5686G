@@ -59,6 +59,7 @@ func at_size(glass: Vector2i) -> void:
 		var raider: Node3D = null
 		if state.begins_with("target"):
 			raider = game.spawn_enemy("raider",game.player.position-game.player.global_basis.z*8)
+			raider.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
 			raider.process_mode = Node.PROCESS_MODE_DISABLED
 		await wait(12)
 		if raider:

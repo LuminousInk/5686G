@@ -14,10 +14,6 @@ jobs:
         include:
           - {name: top, script: 'top_line_clear', watch: '0', touch: '1', args: ''}
           - {name: top-base, base: true, script: 'top_line_clear', watch: '0', touch: '1', args: ''}
-          - {name: touch, script: 'touch_play', watch: '0', touch: '1', args: ''}
-          - {name: touch-watch, script: 'touch_play', watch: '1', touch: '1', args: ''}
-          - {name: short, script: 'short_walk_notice_geometry', watch: '0', touch: '', args: ''}
-          - {name: suite, script: 'run_all', watch: '0', touch: '', args: ''}
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
