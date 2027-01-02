@@ -15,6 +15,8 @@ const BARK := Color("594a38")
 var rng := RandomNumberGenerator.new()
 var mesh := SurfaceTool.new()
 var trunks := PackedVector3Array()
+# Foot, radius and height of every crown, for a look that draws them as leaves.
+var crowns := PackedFloat32Array()
 static var coverage: ImageTexture
 var rushes := Batch.new()
 var patches: Dictionary[Vector2i,Batch] = {}
@@ -70,6 +72,7 @@ func build(site, parent: Node3D, cell: int, span: float) -> void:
 		coverage = preload("res://world/brush_mask.gd").new().generate()
 	mat.set_shader_parameter("foliage",coverage)
 	wood.material_override = mat
+	wood.set_meta("crowns",crowns)
 	parent.add_child(wood)
 	rushes.publish(parent,"Reeds",mat)
 	var straw := mat.duplicate() as ShaderMaterial
@@ -248,6 +251,8 @@ func limb(a: Vector3, b: Vector3, width: float, solid: bool) -> void:
 func crown(at: Vector3, radius: float, depth: float, tint: Color, clipped := false) -> void:
 	# Intersected planes keep the scrub legible from both ground and aerial cameras.
 	var phase := rng.randf_range(0,TAU)
+	if not clipped:
+		crowns.append_array([at.x,at.y,at.z,radius,depth])
 	for i in 4:
 		var w := Vector3.RIGHT.rotated(Vector3.UP,phase+PI*i/4)*radius
 		var tip := at+Vector3.UP*depth*rng.randf_range(.82,1.17)+w.cross(Vector3.UP)*.21

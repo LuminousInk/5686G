@@ -100,6 +100,9 @@ func setup(profile) -> void:
 	strata += Survey.streets(profile.urban,Roads.city()!=null)
 	strata += preload("res://world/pullout.gd").paint(profile)
 	shader.code = code.replace("// Repack final normal",strata+"// Repack final normal")
+	# The open road's own ground goes in now and sleeps until it is wanted: laid later, all of this is compiled a second time.
+	if ProjectSettings.get_setting("lone_star/look/country",true):
+		shader = preload("res://world/look/place_look.gd").earth_shader(shader)
 	material.shader_override = shader
 	material.shader_override_enabled = true
 	assets = Terrain3DAssets.new()
@@ -130,6 +133,7 @@ func _ready() -> void:
 	if Roads.city():
 		material.set_shader_param("road_city",Roads.city())
 	material.set_shader_param("region_blend",.98)
+	material.set_shader_param("gate_area",preload("res://world/look/place_look.gd").NOWHERE)
 
 
 func generate(tile: Vector2i) -> void:

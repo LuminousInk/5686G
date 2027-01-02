@@ -333,6 +333,9 @@ func request_visual_preset(preset: int) -> bool:
 	if preset==1:
 		if not historical_ready():
 			return unavailable_preset()
+		# Restore the shared exterior before Hyperrealism takes its lens.
+		if is_instance_valid(game.corridor) and is_instance_valid(game.corridor.look):
+			game.corridor.look.suspend_visual_ownership()
 		if lenses.size()==2:
 			apply_lens(lenses[1])
 		if not historical_sky.set_selected(true):

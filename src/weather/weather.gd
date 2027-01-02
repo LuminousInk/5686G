@@ -124,6 +124,9 @@ func begin_service() -> bool:
 func _start_front(lead: float, with_raiders: bool, standalone: bool) -> bool:
 	if phase!=Phase.CALM or game.corridor.active:
 		return false
+	# Give back Claude exterior light before StormSky measures its loan.
+	if is_instance_valid(game.corridor.look):
+		game.corridor.look.suspend_visual_ownership()
 	service_only = standalone
 	clock = -maxf(lead,1)
 	raiders = with_raiders
