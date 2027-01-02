@@ -1,0 +1,1294 @@
+{
+  "status": "ACTUAL_OFFICIAL_FAILED_EXTRA_GUARD_SOURCE_PARENT_AUDIT",
+  "run_id": 53252688866,
+  "job_id": 164913377068,
+  "evidence_head": "46a8a4088d88ca06e8b63d446632cf8552c912a8",
+  "verified_union_tree": "112990713ecc9c22c3ec712484b487547638b01c",
+  "workflow_only_path": ".github/workflows/pr239-pr240-combined-phase3-evidence.yml",
+  "failed_extra_count": 213,
+  "uid_count": 196,
+  "import_count": 17,
+  "all_source_parents_verified": true,
+  "source_digest_blob_sha": "c81948706baedfe69be091e2aa85fa09506e3cd4",
+  "sidecar_byte_baseline_available": false,
+  "rows": [
+    {
+      "sidecar": "src/afterstorm/audio/grid_breaker_1.ogg.import",
+      "source": "src/afterstorm/audio/grid_breaker_1.ogg",
+      "sha": "1ed9253ed6fb023daa07f1993ebac19777ef64c7",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/audio/grid_breaker_2.ogg.import",
+      "source": "src/afterstorm/audio/grid_breaker_2.ogg",
+      "sha": "aaac04cabd5fc1f6104e14c031112ebac9325337",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/audio/grid_breaker_3.ogg.import",
+      "source": "src/afterstorm/audio/grid_breaker_3.ogg",
+      "sha": "b8e7c42917930e5bf2cfd513e850d636eeb71833",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/audio/grid_effects_current.gd.uid",
+      "source": "src/afterstorm/audio/grid_effects_current.gd",
+      "sha": "80766d1d36806fb54cf34b4987bcea91b6e10ffb",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/audio/grid_relay_1.ogg.import",
+      "source": "src/afterstorm/audio/grid_relay_1.ogg",
+      "sha": "edc70575c62f49e91199ed8d7d92f43fb2693dd3",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/audio/grid_relay_2.ogg.import",
+      "source": "src/afterstorm/audio/grid_relay_2.ogg",
+      "sha": "2dc1453820a2b3fd8b57cb3b06699fd0eba0cc16",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/audio/grid_toggle_1.ogg.import",
+      "source": "src/afterstorm/audio/grid_toggle_1.ogg",
+      "sha": "fcf1a419c77973f7ea0087bc0115a32b08118357",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/audio/grid_toggle_2.ogg.import",
+      "source": "src/afterstorm/audio/grid_toggle_2.ogg",
+      "sha": "01f036f5906fcbf45ef85bd4af1ec76c4ab2f921",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/current_gameplay_grid.gd.uid",
+      "source": "src/afterstorm/current_gameplay_grid.gd",
+      "sha": "12c95fd18be31c466003f260dbd05397676f1442",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/current_gameplay_service_access.gd.uid",
+      "source": "src/afterstorm/current_gameplay_service_access.gd",
+      "sha": "f3f311c3ae059bd3f1baeb8ae3518802ff46eb29",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/current_gameplay_service_bridge.gd.uid",
+      "source": "src/afterstorm/current_gameplay_service_bridge.gd",
+      "sha": "80cfba6dff57e6ccb36d68c9d7cde6dc5008ef4a",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/current_service_access.gd.uid",
+      "source": "src/afterstorm/current_service_access.gd",
+      "sha": "a0696191eb022fdf0d598d6a51caea4d4bd47108",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/current_service_bridge.gd.uid",
+      "source": "src/afterstorm/current_service_bridge.gd",
+      "sha": "d44f813802c8bbe492d3b949492fc3b4bd7035f9",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/gameplay_service_profile.gd.uid",
+      "source": "src/afterstorm/gameplay_service_profile.gd",
+      "sha": "632f318e5393f14e6b88e28c01a54d6c457c6d6f",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/power/catenary.gd.uid",
+      "source": "src/afterstorm/power/catenary.gd",
+      "sha": "f64a9c37d05d6b2f835cfa09e7dd0ad892f699c9",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/power/expansion.gdshader.uid",
+      "source": "src/afterstorm/power/expansion.gdshader",
+      "sha": "73957d2e8ac2c826182afa353e9879310b6a59a2",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/power/filament.gdshader.uid",
+      "source": "src/afterstorm/power/filament.gdshader",
+      "sha": "a560b68c476472715d5e9e1f2bc9305faae37990",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/power/fresnel.gdshader.uid",
+      "source": "src/afterstorm/power/fresnel.gdshader",
+      "sha": "6b8f8ec22ee9e68b1dead0f43dbc35885b8032db",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/power/plaques.gd.uid",
+      "source": "src/afterstorm/power/plaques.gd",
+      "sha": "87e838bcb1c89f58960e6c4677821636b4d79942",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/power/service_current.gd.uid",
+      "source": "src/afterstorm/power/service_current.gd",
+      "sha": "2613708790861cc8ab2a7e2307340950291313ee",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/power/stand.gd.uid",
+      "source": "src/afterstorm/power/stand.gd",
+      "sha": "026d8860c151c4fd3ab9111f9a5581a2f6b5132d",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/power/watch_current.gd.uid",
+      "source": "src/afterstorm/power/watch_current.gd",
+      "sha": "67e973d04ec1b4ce0e401082962e07c9feca17d6",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/power/watch.gd.uid",
+      "source": "src/afterstorm/power/watch.gd",
+      "sha": "7d94883046b1fc85bc592ab63ed5999ffe993cde",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/power/whistle.gd.uid",
+      "source": "src/afterstorm/power/whistle.gd",
+      "sha": "914ee5acbf0816cfd3598c53d6db506e71fde665",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/public_source_closure.gd.uid",
+      "source": "src/afterstorm/public_source_closure.gd",
+      "sha": "e8eb04d36144664b0c7404129cd60193dd325197",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/weather/outflow.png.import",
+      "source": "src/afterstorm/weather/outflow.png",
+      "sha": "eca5b2680ac463883295f19fcbf0c36bb6244489",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/workshop/alloy_base.png.import",
+      "source": "src/afterstorm/workshop/alloy_base.png",
+      "sha": "23f69840d537b3e9076a80be5d50ab047d6303b5",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/workshop/alloy_normal.png.import",
+      "source": "src/afterstorm/workshop/alloy_normal.png",
+      "sha": "edcd9c1c269b1ef05c56edcd182d95974d821f26",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/workshop/alloy_orm.png.import",
+      "source": "src/afterstorm/workshop/alloy_orm.png",
+      "sha": "1de3bdcd9111a0155c37deb702d4daeea2515f75",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/workshop/arrester.gltf.import",
+      "source": "src/afterstorm/workshop/arrester.gltf",
+      "sha": "334e10763b7b81010ae02ce895e285f7739eab6d",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/workshop/bell.gltf.import",
+      "source": "src/afterstorm/workshop/bell.gltf",
+      "sha": "246ec38f97641d745013cd01a63b273560fd6351",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/workshop/breaker.gltf.import",
+      "source": "src/afterstorm/workshop/breaker.gltf",
+      "sha": "17a3b4ece9a95be7705f1a982713390cc35bdcc7",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/workshop/plates.png.import",
+      "source": "src/afterstorm/workshop/plates.png",
+      "sha": "ef0e8cd5d8448d7ecf4e847e2455561b7a07a547",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/workshop/semaphore.gltf.import",
+      "source": "src/afterstorm/workshop/semaphore.gltf",
+      "sha": "fd5d5b785d3dd52416bf2c56d277169d80f72c02",
+      "error": null
+    },
+    {
+      "sidecar": "src/afterstorm/workshop/whistle.gltf.import",
+      "source": "src/afterstorm/workshop/whistle.gltf",
+      "sha": "39551a5fd8bc7c9047f943fd82b0d97d2dd2125a",
+      "error": null
+    },
+    {
+      "sidecar": "src/first_watch/actors/stance_retarget.gd.uid",
+      "source": "src/first_watch/actors/stance_retarget.gd",
+      "sha": "fc77856a5d6432b0eac6a682f018c5c3246e00f6",
+      "error": null
+    },
+    {
+      "sidecar": "src/first_watch/play/convoy_intro.gd.uid",
+      "source": "src/first_watch/play/convoy_intro.gd",
+      "sha": "8b19938dce0c35216e0167133796c9b51b9dd402",
+      "error": null
+    },
+    {
+      "sidecar": "src/first_watch/ui/convoy_registration.gd.uid",
+      "source": "src/first_watch/ui/convoy_registration.gd",
+      "sha": "dc8cee788ab57c542f925fc729857add7caae4d1",
+      "error": null
+    },
+    {
+      "sidecar": "src/first_watch/ui/identity.gd.uid",
+      "source": "src/first_watch/ui/identity.gd",
+      "sha": "895ac0b2aa51c1ea7e01da67efecfb0d2e6d0a96",
+      "error": null
+    },
+    {
+      "sidecar": "src/first_watch/ui/wayfinding_layout.gd.uid",
+      "source": "src/first_watch/ui/wayfinding_layout.gd",
+      "sha": "10ab39bbd10507485b5abc262df64bd29f2cf0d6",
+      "error": null
+    },
+    {
+      "sidecar": "src/gameplay/owner_recorded_audio.gd.uid",
+      "source": "src/gameplay/owner_recorded_audio.gd",
+      "sha": "e51e5cbad6ea6248e3e198e3140dbb8d5e609f89",
+      "error": null
+    },
+    {
+      "sidecar": "src/gameplay/pad_layout.gd.uid",
+      "source": "src/gameplay/pad_layout.gd",
+      "sha": "87ba3521e831e25fa645600f0d02d3182faf5b73",
+      "error": null
+    },
+    {
+      "sidecar": "src/gameplay/sound_mix.gd.uid",
+      "source": "src/gameplay/sound_mix.gd",
+      "sha": "bdaa7614324efb4703e5cedfdac7fafa37b29a2f",
+      "error": null
+    },
+    {
+      "sidecar": "src/gameplay/thumb_gestures.gd.uid",
+      "source": "src/gameplay/thumb_gestures.gd",
+      "sha": "acf231385f8790a1eddbf52f83680697ca4e8c7c",
+      "error": null
+    },
+    {
+      "sidecar": "src/private_preview/authentic_baked_containers.gd.uid",
+      "source": "src/private_preview/authentic_baked_containers.gd",
+      "sha": "370a62aba624679633396559b84857c8037f6e6f",
+      "error": null
+    },
+    {
+      "sidecar": "src/private_preview/authentic_container_visual.gd.uid",
+      "source": "src/private_preview/authentic_container_visual.gd",
+      "sha": "55ef19950545e331c827d30c05115ad01d3a022a",
+      "error": null
+    },
+    {
+      "sidecar": "src/private_preview/handcraft_wrist_pack.gd.uid",
+      "source": "src/private_preview/handcraft_wrist_pack.gd",
+      "sha": "18cbf2b75b23bf7bdd91fd7cafbc8a1f46ce7969",
+      "error": null
+    },
+    {
+      "sidecar": "src/private_preview/optional_rail_visuals.gd.uid",
+      "source": "src/private_preview/optional_rail_visuals.gd",
+      "sha": "42f22cede0f9814b1a8f3b4369dfab5bbc8db463",
+      "error": null
+    },
+    {
+      "sidecar": "src/private_preview/owner_derived_yard.gd.uid",
+      "source": "src/private_preview/owner_derived_yard.gd",
+      "sha": "15b10a643508ad48e0f4a9b9b7c7f93434456f11",
+      "error": null
+    },
+    {
+      "sidecar": "src/private_preview/owner_landscape_resources.gd.uid",
+      "source": "src/private_preview/owner_landscape_resources.gd",
+      "sha": "6081f0129cdec844eaad0c1d5bcbc92664f968a1",
+      "error": null
+    },
+    {
+      "sidecar": "src/private_preview/owner_original_pilar_civilian_idle.gd.uid",
+      "source": "src/private_preview/owner_original_pilar_civilian_idle.gd",
+      "sha": "9e9208c54888363f60097cc50f3f115d679cecf8",
+      "error": null
+    },
+    {
+      "sidecar": "src/private_preview/owner_original_pilar.gd.uid",
+      "source": "src/private_preview/owner_original_pilar.gd",
+      "sha": "5b613dce82cf2ccc65a4474dec835cc01389d185",
+      "error": null
+    },
+    {
+      "sidecar": "src/private_preview/owner_original_vance.gd.uid",
+      "source": "src/private_preview/owner_original_vance.gd",
+      "sha": "841a97a7ee9261bbadba5b52e93c82bed033aed8",
+      "error": null
+    },
+    {
+      "sidecar": "src/private_preview/owner_regional_data_binding.gd.uid",
+      "source": "src/private_preview/owner_regional_data_binding.gd",
+      "sha": "7b9a4b55d2e2209296499fd4d95fd069500c076b",
+      "error": null
+    },
+    {
+      "sidecar": "src/private_preview/owner_regional_data_guard.gd.uid",
+      "source": "src/private_preview/owner_regional_data_guard.gd",
+      "sha": "54e153b4a99f15dce591e2535eb14cd072db2dbb",
+      "error": null
+    },
+    {
+      "sidecar": "src/private_preview/stock_original_native_pins.gd.uid",
+      "source": "src/private_preview/stock_original_native_pins.gd",
+      "sha": "bfd395b9588385e182fbb2fbb78dec3009476026",
+      "error": null
+    },
+    {
+      "sidecar": "src/rendering/compat_terrain_maps.gd.uid",
+      "source": "src/rendering/compat_terrain_maps.gd",
+      "sha": "539b2a1bcbd940efae9883f3980f92931bf95a38",
+      "error": null
+    },
+    {
+      "sidecar": "src/rendering/hyperrealism_preset.gd.uid",
+      "source": "src/rendering/hyperrealism_preset.gd",
+      "sha": "fd83f15157c74d7eaf19efed110745602d3e6709",
+      "error": null
+    },
+    {
+      "sidecar": "src/rendering/shaders/roundhouse_compat_atlas_plain.gdshader.uid",
+      "source": "src/rendering/shaders/roundhouse_compat_atlas_plain.gdshader",
+      "sha": "8e1b4c75190ec3ff3abe9695475ce7bd438b366b",
+      "error": null
+    },
+    {
+      "sidecar": "src/rendering/shaders/roundhouse_compat_atlas_plate.gdshader.uid",
+      "source": "src/rendering/shaders/roundhouse_compat_atlas_plate.gdshader",
+      "sha": "71f80362f52ce6a3a3a94692823f00a044ce70c0",
+      "error": null
+    },
+    {
+      "sidecar": "src/rendering/shaders/roundhouse_compat_atlas_soil.gdshader.uid",
+      "source": "src/rendering/shaders/roundhouse_compat_atlas_soil.gdshader",
+      "sha": "960e6dfb1ad69b82d6cbd51738ef6439cae1f81a",
+      "error": null
+    },
+    {
+      "sidecar": "src/rendering/shaders/roundhouse_compat_ground_arrays.gdshaderinc.uid",
+      "source": "src/rendering/shaders/roundhouse_compat_ground_arrays.gdshaderinc",
+      "sha": "fdaf38efdf8f3c5a592bcbbb35d68a25cf73b7f0",
+      "error": null
+    },
+    {
+      "sidecar": "src/rendering/shaders/roundhouse_compat_probe_plain.gdshader.uid",
+      "source": "src/rendering/shaders/roundhouse_compat_probe_plain.gdshader",
+      "sha": "5c14fc862ad3b255a9eb65b6275f4057de03d2f6",
+      "error": null
+    },
+    {
+      "sidecar": "src/rendering/shaders/roundhouse_compat_probe_plate.gdshader.uid",
+      "source": "src/rendering/shaders/roundhouse_compat_probe_plate.gdshader",
+      "sha": "ef791bb7f7c6a398edc0afd7082e28a26faba18c",
+      "error": null
+    },
+    {
+      "sidecar": "src/rendering/shaders/roundhouse_compat_probe_soil.gdshader.uid",
+      "source": "src/rendering/shaders/roundhouse_compat_probe_soil.gdshader",
+      "sha": "f5a74433d99c42af8e732c8f73608940aa6af0ba",
+      "error": null
+    },
+    {
+      "sidecar": "src/rendering/shaders/roundhouse_hybrid_compat_object.gdshaderinc.uid",
+      "source": "src/rendering/shaders/roundhouse_hybrid_compat_object.gdshaderinc",
+      "sha": "d6da402ab44a317b89f1bf8e9403849df27df5cd",
+      "error": null
+    },
+    {
+      "sidecar": "src/rendering/shaders/roundhouse_hybrid_compat_terrain.gdshaderinc.uid",
+      "source": "src/rendering/shaders/roundhouse_hybrid_compat_terrain.gdshaderinc",
+      "sha": "c7fd1a9138c921a1bd8af1e4d80dda16b3ca0f76",
+      "error": null
+    },
+    {
+      "sidecar": "src/rendering/shaders/yard_ground_compat.gdshaderinc.uid",
+      "source": "src/rendering/shaders/yard_ground_compat.gdshaderinc",
+      "sha": "4b7a50c1d663620a52dad37de0cf48c8fb0dc5f5",
+      "error": null
+    },
+    {
+      "sidecar": "src/rendering/shaders/yard_ground_mobile.gdshaderinc.uid",
+      "source": "src/rendering/shaders/yard_ground_mobile.gdshaderinc",
+      "sha": "84adfa78fa7d54b79dfed5f4f3a9168a11f11053",
+      "error": null
+    },
+    {
+      "sidecar": "src/rendering/shaders/yard_soil_compat.gdshaderinc.uid",
+      "source": "src/rendering/shaders/yard_soil_compat.gdshaderinc",
+      "sha": "3190cf42348b0e63e46b63b93a8b0a507b3d8828",
+      "error": null
+    },
+    {
+      "sidecar": "src/rendering/shaders/yard_soil_mobile.gdshader.uid",
+      "source": "src/rendering/shaders/yard_soil_mobile.gdshader",
+      "sha": "566ecb82b04a7496618a9fa86fe57b785457d596",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/actor_gait_displacement.gd.uid",
+      "source": "src/tests/actor_gait_displacement.gd",
+      "sha": "c06a7721edcb926ffb38f151e2c428b5fd64229c",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/afterstorm_service_invariant.gd.uid",
+      "source": "src/tests/afterstorm_service_invariant.gd",
+      "sha": "482b6d2e1d1debb39ffff6f98c00ca02cab99bee",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/afterstorm_service_profile_checks.gd.uid",
+      "source": "src/tests/afterstorm_service_profile_checks.gd",
+      "sha": "a18a9c9c2737651626a630b612b6e5ffb7d0eeee",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/antone_walk_v2.gd.uid",
+      "source": "src/tests/antone_walk_v2.gd",
+      "sha": "acb002cf0e9822bd8bd41c4ab27ad0b37f40e2a3",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/arrival_audio.gd.uid",
+      "source": "src/tests/arrival_audio.gd",
+      "sha": "e557af667a4dcac73ff208152cac4d5392e070da",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/audio_mixer_checks.gd.uid",
+      "source": "src/tests/audio_mixer_checks.gd",
+      "sha": "02ca165ae2e9c986c7a74e80aa7a584f197d6953",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/audio_route_playback.gd.uid",
+      "source": "src/tests/audio_route_playback.gd",
+      "sha": "dd7aee2344a7ebef3204fa50d2e3024a95f6a64c",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/audio_shelter_return.gd.uid",
+      "source": "src/tests/audio_shelter_return.gd",
+      "sha": "e7a014333aed4a44e1e19890ae97a0025c9c9880",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/build_audio.gd.uid",
+      "source": "src/tests/build_audio.gd",
+      "sha": "c8146ddcaed6ebae6869b763716f1e1dfc79a82f",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/campaign_upgrade_limits.gd.uid",
+      "source": "src/tests/campaign_upgrade_limits.gd",
+      "sha": "83dfa707eb5241b0b10e662d2626046ade406320",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/cc0_optional_foley_checks.gd.uid",
+      "source": "src/tests/cc0_optional_foley_checks.gd",
+      "sha": "a10bfb16d23bbe3b5be939bc93f416bc294d1a16",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/charge_ai_checks.gd.uid",
+      "source": "src/tests/charge_ai_checks.gd",
+      "sha": "91964b6d2321641af9b9e7fc345ead151acd9945",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/checkpoint_on_foot_native.gd.uid",
+      "source": "src/tests/checkpoint_on_foot_native.gd",
+      "sha": "2878054e5afa324b0df9de465bd7f2cdea456186",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/congress_traffic_adapter.gd.uid",
+      "source": "src/tests/congress_traffic_adapter.gd",
+      "sha": "01f4800530a2e6e97f8c047e2183f17a4512db75",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/convoy_audio_gate.gd.uid",
+      "source": "src/tests/convoy_audio_gate.gd",
+      "sha": "6e34be50d605c94aa3e690c72626920a301a70c7",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/convoy_handheld.gd.uid",
+      "source": "src/tests/convoy_handheld.gd",
+      "sha": "a770b180ac1d31b9a3c091b675e1741a67ac3c24",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/convoy_intro_source.gd.uid",
+      "source": "src/tests/convoy_intro_source.gd",
+      "sha": "6226ad5c48db630aab9d4313810d1b86e9f88800",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/convoy_registration.gd.uid",
+      "source": "src/tests/convoy_registration.gd",
+      "sha": "04ca8d6bdc6466dd4b8e9eb54230a1e22af5064d",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/creator_handheld.gd.uid",
+      "source": "src/tests/creator_handheld.gd",
+      "sha": "28352227d4291f4b7c840a2b6750f3b5dc448e6c",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/director_neighbor_current_building_native.gd.uid",
+      "source": "src/tests/director_neighbor_current_building_native.gd",
+      "sha": "7bee883aa0c0950e1bae0d03f91c8beaaf55d57d",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/first_watch_cargo.gd.uid",
+      "source": "src/tests/first_watch_cargo.gd",
+      "sha": "0af06bd489202afabaa857bcc8f6ec11574fb169",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/first_watch_checkpoint.gd.uid",
+      "source": "src/tests/first_watch_checkpoint.gd",
+      "sha": "75bfe083d63f17f30cce8cb7dfcd2610add405a7",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/first_watch_creator.gd.uid",
+      "source": "src/tests/first_watch_creator.gd",
+      "sha": "17090eba993e724b129c73ad0e7b85966e5d8087",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/first_watch_hud_entry.gd.uid",
+      "source": "src/tests/first_watch_hud_entry.gd",
+      "sha": "8bbec9ae3a6bdecc08d5503c2131984674868dd2",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/first_watch_hud_geometry.gd.uid",
+      "source": "src/tests/first_watch_hud_geometry.gd",
+      "sha": "59d806832552a60247b0f0f0c3e9541652c51713",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/first_watch_hud_repair.gd.uid",
+      "source": "src/tests/first_watch_hud_repair.gd",
+      "sha": "b346782233f68108798a4c0eb8c578163d705db5",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/first_watch_inez_temple_radio.gd.uid",
+      "source": "src/tests/first_watch_inez_temple_radio.gd",
+      "sha": "6869b8a6ddd95ad96d6b4f0860db4c5e294312e4",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/first_watch_scouts.gd.uid",
+      "source": "src/tests/first_watch_scouts.gd",
+      "sha": "3dd36844e478c42d277d09787b030bd17ece90a2",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/first_watch_vehicle_bearing.gd.uid",
+      "source": "src/tests/first_watch_vehicle_bearing.gd",
+      "sha": "1d9e7c6b30802a8b42dd8e4a23541472789011c7",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/first_watch_yard_priority.gd.uid",
+      "source": "src/tests/first_watch_yard_priority.gd",
+      "sha": "f53c4d6c5a376e82eef19835dd29c0eddab62ac8",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/flores_exact_page_subset_review.gd.uid",
+      "source": "src/tests/flores_exact_page_subset_review.gd",
+      "sha": "6fed7998d6bc7c46c52b02d4e7e4c017de09e028",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/footpath_cache_microstep_native.gd.uid",
+      "source": "src/tests/footpath_cache_microstep_native.gd",
+      "sha": "e2a09829fdaa1280a15c2b490da57f9dc6140cca",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/footpath_initial_contact.gd.uid",
+      "source": "src/tests/footpath_initial_contact.gd",
+      "sha": "bd0fe1f99ec5953ae0bce2b4be2e43d73ac591d1",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/front_blank_touch_native_checks.gd.uid",
+      "source": "src/tests/front_blank_touch_native_checks.gd",
+      "sha": "241642e1cb6bf2ed2d89ba55112523b8fe513fe7",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/fsr_status.gd.uid",
+      "source": "src/tests/fsr_status.gd",
+      "sha": "73cd9f3e98c86501a2caf2d0f7729dcc2d415d75",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/impact_vfx_checks.gd.uid",
+      "source": "src/tests/impact_vfx_checks.gd",
+      "sha": "421da71a4eac7caec0de08641055bf5790d9707b",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/inez_auto_expedition_priority_native.gd.uid",
+      "source": "src/tests/inez_auto_expedition_priority_native.gd",
+      "sha": "cbdd11b5f45f6953636d5ebb93c9393d4d1543dd",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/lead_cue.gd.uid",
+      "source": "src/tests/lead_cue.gd",
+      "sha": "0658ed677d8b4d7d48ea2fa3e1298a2c4b050739",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/mobile_depot_compat_native.gd.uid",
+      "source": "src/tests/mobile_depot_compat_native.gd",
+      "sha": "645f0eddaa9ebb841fb44e3913c8a84c78fcde9d",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/mobile_graphics_failure_shell.gd.uid",
+      "source": "src/tests/mobile_graphics_failure_shell.gd",
+      "sha": "eac4f14b66260ae2d8825c84d1b7ddf8e7441f37",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/mobile_graphics_failure_title.gd.uid",
+      "source": "src/tests/mobile_graphics_failure_title.gd",
+      "sha": "bd1a7233a57a57953d3db5aa940293fecf0d0287",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/north_atlas_labels.gd.uid",
+      "source": "src/tests/north_atlas_labels.gd",
+      "sha": "a6dbca844a9182a3d3a3488d9d8e3e6ff5f62f78",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/north_batch_visibility_range.gd.uid",
+      "source": "src/tests/north_batch_visibility_range.gd",
+      "sha": "5cf25a2839542259926cfa16414e14b1159d7d78",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/north_suburbs_native.gd.uid",
+      "source": "src/tests/north_suburbs_native.gd",
+      "sha": "2dc144d10fba5697659cc219e1cb4d5563f84ea5",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/north_suburbs_visit.gd.uid",
+      "source": "src/tests/north_suburbs_visit.gd",
+      "sha": "01149107069870a9e579eaa08c352d425e6a4268",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/north_suburbs_witness.gd.uid",
+      "source": "src/tests/north_suburbs_witness.gd",
+      "sha": "10089a41eff01d12722aa8cf5f52cd573f28de99",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/optional_rail_visuals.gd.uid",
+      "source": "src/tests/optional_rail_visuals.gd",
+      "sha": "5fac77a8e244c012c538353148a5c73cdb8150c7",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/owner_recorded_audio_checks.gd.uid",
+      "source": "src/tests/owner_recorded_audio_checks.gd",
+      "sha": "3638185b628cf6b17f697b822c570dd20956a4ef",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/owner_regional_data_guard_native.gd.uid",
+      "source": "src/tests/owner_regional_data_guard_native.gd",
+      "sha": "d8ebcdb32378a28f9533ff611e320bbb2be23b24",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/person_authored_aim_loop.gd.uid",
+      "source": "src/tests/person_authored_aim_loop.gd",
+      "sha": "808255a1e0e103e99063cc81d9839b675b9f5993",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/person_walk_visibility.gd.uid",
+      "source": "src/tests/person_walk_visibility.gd",
+      "sha": "d638a2be7ce8d9e37f3df87cec86d68c445bd239",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/picture_resize.gd.uid",
+      "source": "src/tests/picture_resize.gd",
+      "sha": "63b4fa5573e0745099a96ea89154d1d8ad855bc9",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/picture_shadow_only.gd.uid",
+      "source": "src/tests/picture_shadow_only.gd",
+      "sha": "c5e7e73d79149d4a911fcfa1e57db50091f2b6ba",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/plot_foley.gd.uid",
+      "source": "src/tests/plot_foley.gd",
+      "sha": "01ca411696f4436a0d44dafa171ffec9d752c03d",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/randy_diagnostic_foley.gd.uid",
+      "source": "src/tests/randy_diagnostic_foley.gd",
+      "sha": "39d27263e31b61f64fb20ecb5de285c5f310840d",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/ranged_ai_checks.gd.uid",
+      "source": "src/tests/ranged_ai_checks.gd",
+      "sha": "d898351fcbebee56d79edc786dac11618111b320",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/ranged_ai_fixture.gd.uid",
+      "source": "src/tests/ranged_ai_fixture.gd",
+      "sha": "7ccb534252f07ba2fcbee3a001abce0c621f1b98",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/red_rocket_original_slot.gd.uid",
+      "source": "src/tests/red_rocket_original_slot.gd",
+      "sha": "122f0d7774f1c51360092d094ec605907a58eb61",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/route_bunchgrass.gd.uid",
+      "source": "src/tests/route_bunchgrass.gd",
+      "sha": "9d8c35b16307527b527c5bac075299f15e79c90c",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/san_antonio_v2_readiness.gd.uid",
+      "source": "src/tests/san_antonio_v2_readiness.gd",
+      "sha": "cbd747d892e50d90ec72fde27bdfa696aca22e66",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/san_antonio_v2_stream.gd.uid",
+      "source": "src/tests/san_antonio_v2_stream.gd",
+      "sha": "40e27887380786f9c1d71ac435796870ad9fb8a3",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/san_antonio_v2.gd.uid",
+      "source": "src/tests/san_antonio_v2.gd",
+      "sha": "cc9b21142a4090f2b47b82fcbdf19c064083d7c1",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/short_walk_caption_geometry.gd.uid",
+      "source": "src/tests/short_walk_caption_geometry.gd",
+      "sha": "c6fdad6343e596a293ac8a7925878535bd2a0a44",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/short_walk_notice_geometry.gd.uid",
+      "source": "src/tests/short_walk_notice_geometry.gd",
+      "sha": "a827b6ebae3452fd57f57b84ee10b3f293c01659",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/south_suburbs_houses.gd.uid",
+      "source": "src/tests/south_suburbs_houses.gd",
+      "sha": "bc4f0a6aa2e921cf24ab2f5726f2de06dac4c5fa",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/south_suburbs.gd.uid",
+      "source": "src/tests/south_suburbs.gd",
+      "sha": "00af153f0fba267f9eca9a7bd73048fead4d5fac",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/stance_retarget_native.gd.uid",
+      "source": "src/tests/stance_retarget_native.gd",
+      "sha": "da6ba64ee24fce2dc2dcfd12c4af084cf702bf4c",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/storm_air_budget.gd.uid",
+      "source": "src/tests/storm_air_budget.gd",
+      "sha": "b3a328611c6ac42a30c2799be08652326dc529eb",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/storm_bounce.gd.uid",
+      "source": "src/tests/storm_bounce.gd",
+      "sha": "d64c2cae65c2e9aae5bff115b334aa90f7000ecc",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/storm_dust_restore.gd.uid",
+      "source": "src/tests/storm_dust_restore.gd",
+      "sha": "5d45f248c06ae6720aa3f090ef078584b3f39581",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/storm_tin_early_impact.gd.uid",
+      "source": "src/tests/storm_tin_early_impact.gd",
+      "sha": "2b7d1cf55c28f6a3d9f73b08f65f3baf2a5b3881",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/storm_tin_landing_checks.gd.uid",
+      "source": "src/tests/storm_tin_landing_checks.gd",
+      "sha": "37d6cddff052136ad95e9f7970f75e24f167c098",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/supply_locker.gd.uid",
+      "source": "src/tests/supply_locker.gd",
+      "sha": "524a4c4a12ba10f503d8cb2b2ddfda8e293a8b6b",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/temple_hub_dialogue.gd.uid",
+      "source": "src/tests/temple_hub_dialogue.gd",
+      "sha": "1e48f75e946daadaf498b0be3eabd8031438d8e2",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/terrain_apron_native.gd.uid",
+      "source": "src/tests/terrain_apron_native.gd",
+      "sha": "ddeb976e18b33757ea814c1a4969ffbf3cfffb9b",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/terrain_horizon_native.gd.uid",
+      "source": "src/tests/terrain_horizon_native.gd",
+      "sha": "351204bba43ffdd445099fe74085e706e5b62762",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/terrain_verge_native.gd.uid",
+      "source": "src/tests/terrain_verge_native.gd",
+      "sha": "d06c230b35db92984182ef203032b9849ad4ef75",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/touch_drive.gd.uid",
+      "source": "src/tests/touch_drive.gd",
+      "sha": "bb318c2ee82c6c55f4c78e0277a5b264e9550552",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/touch_focus_layout.gd.uid",
+      "source": "src/tests/touch_focus_layout.gd",
+      "sha": "41471aa4604659a237501f236f3c2af3551ad1b7",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/touch_play.gd.uid",
+      "source": "src/tests/touch_play.gd",
+      "sha": "ba0a127b33135eac43e7c845248de3b18cd50079",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/touch_target_baseline.gd.uid",
+      "source": "src/tests/touch_target_baseline.gd",
+      "sha": "15fac6128245167738db4aa96cc50fbbf6712d79",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/touch_words.gd.uid",
+      "source": "src/tests/touch_words.gd",
+      "sha": "3c85ed39d578b769d42d7d3d496c7919d3f7d050",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/town_optional_props_native.gd.uid",
+      "source": "src/tests/town_optional_props_native.gd",
+      "sha": "b34bb7dbe22aa03a70a75de8887663cbf396268e",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/transaction_foley.gd.uid",
+      "source": "src/tests/transaction_foley.gd",
+      "sha": "5f73ac12c78802f38c475788789639d2d0bb878e",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/travel_arrival_failure.gd.uid",
+      "source": "src/tests/travel_arrival_failure.gd",
+      "sha": "bf0d539ea96226880eb8abea0c8cdb0d68902138",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/travel_streaming.gd.uid",
+      "source": "src/tests/travel_streaming.gd",
+      "sha": "fca94193dc5db4d5313d6cc46dcbee84c3940664",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/truck_audio.gd.uid",
+      "source": "src/tests/truck_audio.gd",
+      "sha": "9ce3ad9c45302d5287fc57ae42ac2cd9f8b53c2f",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/vehicle_camera_clearance.gd.uid",
+      "source": "src/tests/vehicle_camera_clearance.gd",
+      "sha": "a334fabb2b06a9aceffae17b1e109a1fdac3003b",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/vehicle_controller.gd.uid",
+      "source": "src/tests/vehicle_controller.gd",
+      "sha": "2746f3730a6ce505e87c53c726f37d7d51efc7c3",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/vehicle_dismount.gd.uid",
+      "source": "src/tests/vehicle_dismount.gd",
+      "sha": "70a961bc768f49932f162c170ae0b0d353e6758f",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/vehicle_first_watch.gd.uid",
+      "source": "src/tests/vehicle_first_watch.gd",
+      "sha": "395f953cc675af687e5754419adbe72699a7618f",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/vehicle_mobile_bay.gd.uid",
+      "source": "src/tests/vehicle_mobile_bay.gd",
+      "sha": "2f82a93e69e01cf070bed249b8ba3ba6233583fd",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/vehicle_pursuit.gd.uid",
+      "source": "src/tests/vehicle_pursuit.gd",
+      "sha": "8939cb9e652cc40cce29838a5cc470613020a449",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/vehicle_repair_vfx.gd.uid",
+      "source": "src/tests/vehicle_repair_vfx.gd",
+      "sha": "b8bf6004955712377d0fdc47cd32273c343fb013",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/weapon_equip_route.gd.uid",
+      "source": "src/tests/weapon_equip_route.gd",
+      "sha": "05105d3d9d4f5b884afc453f7d74f3bad3be107a",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/work_vfx_witness.gd.uid",
+      "source": "src/tests/work_vfx_witness.gd",
+      "sha": "144c6d19d998fa1ba6a74fab85e6525e09e033ca",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/wrist_inventory.gd.uid",
+      "source": "src/tests/wrist_inventory.gd",
+      "sha": "89a56e1d101fcd758b23e9582829744466c7a594",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/wrist_start.gd.uid",
+      "source": "src/tests/wrist_start.gd",
+      "sha": "d3da8f6ac5e6103fb26ea3dd73464bb3f8573772",
+      "error": null
+    },
+    {
+      "sidecar": "src/tests/yard_atmosphere.gd.uid",
+      "source": "src/tests/yard_atmosphere.gd",
+      "sha": "e9caff6a67ad1a5ab97f021a25d116740807eddb",
+      "error": null
+    },
+    {
+      "sidecar": "src/vehicles/owner_fleet_assets.gd.uid",
+      "source": "src/vehicles/owner_fleet_assets.gd",
+      "sha": "df5c52dcb60cf39e4c246a664fffe014c92dcce8",
+      "error": null
+    },
+    {
+      "sidecar": "src/vehicles/owner_fleet_choice.gd.uid",
+      "source": "src/vehicles/owner_fleet_choice.gd",
+      "sha": "593550b38f3465f83a3fb6febe8b81a870c17b4b",
+      "error": null
+    },
+    {
+      "sidecar": "src/vehicles/owner_fleet_fit.gd.uid",
+      "source": "src/vehicles/owner_fleet_fit.gd",
+      "sha": "f4034dd47933b80470eecdd69e47aa0db7d98048",
+      "error": null
+    },
+    {
+      "sidecar": "src/vehicles/vehicle_touch_actions.gd.uid",
+      "source": "src/vehicles/vehicle_touch_actions.gd",
+      "sha": "3a2d9bfb179164dc9d4805e5561b934bd416a4f9",
+      "error": null
+    },
+    {
+      "sidecar": "src/weather/storm_tin_landing.gd.uid",
+      "source": "src/weather/storm_tin_landing.gd",
+      "sha": "7425898d5dd25817905842efebcc865209c39465",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/north/suburbs/houses.gd.uid",
+      "source": "src/world/north/suburbs/houses.gd",
+      "sha": "d19df1aaa6fdaae1dca016a60eb58067fed7a5f0",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/north/suburbs/lanes.gd.uid",
+      "source": "src/world/north/suburbs/lanes.gd",
+      "sha": "1f60536488e22edf95ea4026e3be3eb6232a42d3",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/north/suburbs/plan.gd.uid",
+      "source": "src/world/north/suburbs/plan.gd",
+      "sha": "3a7afc08cbd05c9cd98d525b14d97ea79102a95c",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/north/suburbs/provider.gd.uid",
+      "source": "src/world/north/suburbs/provider.gd",
+      "sha": "2029b40aaaa464d095551b6721c34269716b7683",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/owner_regional_cache_uid.gd.uid",
+      "source": "src/world/owner_regional_cache_uid.gd",
+      "sha": "c42910328d21b0db305af8de3abe3aa4d92cbda6",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/antone/review/flores_district.gd.uid",
+      "source": "src/world/south/antone/review/flores_district.gd",
+      "sha": "723811e5352d6a5ff4b0f1f722b40737dd7d3a83",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/antone/review/flores_exact_pages.gd.uid",
+      "source": "src/world/south/antone/review/flores_exact_pages.gd",
+      "sha": "33f91b4260b22f733e01cdce03e114e8f225513d",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/antone/review/flores_terrain.gd.uid",
+      "source": "src/world/south/antone/review/flores_terrain.gd",
+      "sha": "84d3033c04506b5503560e464487c22c9e87e336",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/antone/v2/counters.gd.uid",
+      "source": "src/world/south/antone/v2/counters.gd",
+      "sha": "3cfcc92de763706822ffc224f0fc060e5733062f",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/antone/v2/depot.gd.uid",
+      "source": "src/world/south/antone/v2/depot.gd",
+      "sha": "c7daf928fec5cc4916effa07f7a8d45ceb870049",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/antone/v2/downtown.gd.uid",
+      "source": "src/world/south/antone/v2/downtown.gd",
+      "sha": "4c49c6eebd1b2765f5ad02bc721f8febea740c9e",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/antone/v2/grade.gd.uid",
+      "source": "src/world/south/antone/v2/grade.gd",
+      "sha": "1840541415e9ac671ab2a0d2aece63756b83d229",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/antone/v2/imports.gd.uid",
+      "source": "src/world/south/antone/v2/imports.gd",
+      "sha": "3a88905c70914a85a510f3d7301a78fd73cdd00a",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/antone/v2/neighbours.gd.uid",
+      "source": "src/world/south/antone/v2/neighbours.gd",
+      "sha": "5621d83311a70848692425501a48240bf3465b34",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/antone/v2/pavements.gd.uid",
+      "source": "src/world/south/antone/v2/pavements.gd",
+      "sha": "1663ec51ec94587ef00d207cd64aba1aca893910",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/antone/v2/publisher.gd.uid",
+      "source": "src/world/south/antone/v2/publisher.gd",
+      "sha": "43450c8fb35c596794482eae37a42f98654dab0d",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/antone/v2/regular.gd.uid",
+      "source": "src/world/south/antone/v2/regular.gd",
+      "sha": "19df9606d204add55d54ff49e200de11287f6c4c",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/antone/v2/review_gate.gd.uid",
+      "source": "src/world/south/antone/v2/review_gate.gd",
+      "sha": "4af9a18e7e1e706862d72a2dbf344c710cea0700",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/antone/v2/review_models_stock.gd.uid",
+      "source": "src/world/south/antone/v2/review_models_stock.gd",
+      "sha": "06869edc653b472f3319aebab438452b8873affb",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/antone/v2/rose.gd.uid",
+      "source": "src/world/south/antone/v2/rose.gd",
+      "sha": "21769bc3ff8b81bbce96b6df8ed1a8bf6eb19cf4",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/antone/v2/shops.gd.uid",
+      "source": "src/world/south/antone/v2/shops.gd",
+      "sha": "767392d18f049cd1dafb7431f23a65552b1699b3",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/antone/v2/skyline.gd.uid",
+      "source": "src/world/south/antone/v2/skyline.gd",
+      "sha": "4f35bcffc70f4ce2e56cea9cf4e6b6bd1d80ac24",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/antone/v2/stations.gd.uid",
+      "source": "src/world/south/antone/v2/stations.gd",
+      "sha": "88a7223798740e041dd2d041f5160b8ce7a60376",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/antone/v2/stockyards.gd.uid",
+      "source": "src/world/south/antone/v2/stockyards.gd",
+      "sha": "385a4779c55bd16f596eb96be2ff165e0dd06bb7",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/antone/v2/streets.gd.uid",
+      "source": "src/world/south/antone/v2/streets.gd",
+      "sha": "891a262bd6784765ec88e140de6e1caf3c63e521",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/antone/v2/ward.gd.uid",
+      "source": "src/world/south/antone/v2/ward.gd",
+      "sha": "d20415e56c9cb2f41d67a067b4a9d39b9b0f131c",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/antone/v2/weather.gd.uid",
+      "source": "src/world/south/antone/v2/weather.gd",
+      "sha": "cd9405d5d79b575980a60cbd5cea2479c23c1882",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/suburbs/blocks.gd.uid",
+      "source": "src/world/south/suburbs/blocks.gd",
+      "sha": "50ef1a60f3f8021c14338c33a7820bfadd810e7d",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/suburbs/houses.gd.uid",
+      "source": "src/world/south/suburbs/houses.gd",
+      "sha": "022022e216e2d823e7e0afe2d0e06cd6750dbe4b",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/suburbs/native.gd.uid",
+      "source": "src/world/south/suburbs/native.gd",
+      "sha": "2530a9c0fb7d09d7105fe16977eb965697c747f3",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/south/suburbs/provider.gd.uid",
+      "source": "src/world/south/suburbs/provider.gd",
+      "sha": "e28ff1ff6ce5538e82bfcf982ebf9ee33513c877",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/taylor/company_town.gd.uid",
+      "source": "src/world/taylor/company_town.gd",
+      "sha": "01bc6dccb38b28f10519b387a124d83e1c2ed1dd",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/taylor/plat.gd.uid",
+      "source": "src/world/taylor/plat.gd",
+      "sha": "0ff768540a1c6c5201e8f2403992857d35a6bccf",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/taylor/stock.gd.uid",
+      "source": "src/world/taylor/stock.gd",
+      "sha": "8a520f638ca505a6b1dbd88d8d4a97d0f7067e60",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/taylor/store.gd.uid",
+      "source": "src/world/taylor/store.gd",
+      "sha": "2f93c3c57d76bc3f0500d52534efe575814a1657",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/taylor/streets.gd.uid",
+      "source": "src/world/taylor/streets.gd",
+      "sha": "26c5e574ce73a796a3a28234fa18ea8c83265dce",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/terrain_aprons.gd.uid",
+      "source": "src/world/terrain_aprons.gd",
+      "sha": "2d40610fac71cf788059f4594fc4abb092751048",
+      "error": null
+    },
+    {
+      "sidecar": "src/world/travel_tiles.gd.uid",
+      "source": "src/world/travel_tiles.gd",
+      "sha": "5dee33c46ba5a695375097bca98495014d62ec51",
+      "error": null
+    }
+  ]
+}
