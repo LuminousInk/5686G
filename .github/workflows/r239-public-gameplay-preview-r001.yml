@@ -1,0 +1,137 @@
+name: Current public-art ordinary graphical gameplay preview (held)
+on:
+  push:
+    branches: [review/r239-public-gameplay-preview-r001]
+    paths: [.github/workflows/r239-public-gameplay-preview-r001.yml]
+permissions:
+  contents: read
+jobs:
+  ordinary-public:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: qa
+      - uses: actions/checkout@v4
+        with:
+          ref: 843ea5b569e87475744e9730ea06d08d71360231
+          fetch-depth: 2
+          persist-credentials: false
+          path: source
+      - name: Admit exact published source and route
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C source rev-parse HEAD)" = 843ea5b569e87475744e9730ea06d08d71360231
+          test "$(git -C source rev-parse HEAD^)" = 3f37f39a12148bf4490853085b16ffa0324d8ee3
+          test "$(git -C source diff --name-only HEAD^ HEAD | tr "\n" " ")" = "src/first_watch/ui/pause.gd src/gameplay/persistence.gd src/gameplay/thumbs.gd "
+          test -z "$(git -C source status --porcelain --untracked-files=no)"
+          cd source
+          printf '%s\n' \
+            '6613fed98e38df03f39c4d8d8ad5a72b0214bdaa87768bafc68a171535a701d2  src/first_watch/ui/pause.gd' \
+            'ceead557ea1f2d3f4f6209cc698f84d7b960829a84728132065ac89b5f383d86  src/gameplay/persistence.gd' \
+            '52f43418558dddcab1fcb72973883f1c07d7c030731420797b18b8c9166fd607  src/gameplay/thumbs.gd' \
+            '276108ca0967a6c5546e5472733e0788b048072ffbef173bbe605006150db73a  src/first_watch/stage/workshop.gd' \
+            'bb0707bf78ef20a362391ee5c4815d1efe78f15d801c1ae5265a51fdceb1c62f  tools/first_watch/first_fifteen.gd' \
+            'a1f4361db764645fe18fae5d6d1917f0ad73119e8aca8d5c163079eab2a45712  tools/first_watch/observe.gd' | sha256sum -c -
+          test ! -e src/owner_preview/intro/afterworld-lone-star-director-cut.ogv
+          test ! -e src/owner_preview/intro/gemini-convoy-opening-20s-r001.ogv
+          cd "$GITHUB_WORKSPACE/qa/tools/qa/r239-public-gameplay-preview-r001"
+          echo '4ed63b1dd1d49954739cdee9a0a579cb824d938b066727fb50dea7dcb79a7f82  ordinary-public-route.gd' | sha256sum -c -
+      - name: Official hosted GL, capture tools and exact engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri mesa-utils fonts-dejavu-core ffmpeg
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip
+          echo 'a035258da32b77f966a5376f9fa29c30a6adde826a85ba918e1605bd1fc9823eba7d85f1dd5e748956bd2ba72827c0025ffa11bb82aec91128c407a2e723c99c  Godot_v4.6.3-stable_linux.x86_64.zip' | sha512sum -c -
+          unzip -p Godot_v4.6.3-stable_linux.x86_64.zip > godot
+          chmod +x godot
+          echo 'f64d4ed19fc9df9440321653fcc80df8c6e365ba7b6de0a29e2cfa9fa71bfeb3  godot' | sha256sum -c -
+      - name: Actual ordinary public game session on isolated display
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          LP_NUM_THREADS: '2'
+        run: |
+          set -euo pipefail
+          G="$RUNNER_TEMP/godot"
+          P="$GITHUB_WORKSPACE/source/src"
+          Q="$GITHUB_WORKSPACE/qa/tools/qa/r239-public-gameplay-preview-r001"
+          R="$RUNNER_TEMP/public-preview"
+          T="$P/tests/r239_public_preview"
+          mkdir -m700 "$R"
+          mkdir -p "$RUNNER_TEMP/preview-import/"{home,data,config,cache}
+          test ! -e "$T"
+          restore() {
+            rc=$?
+            trap - EXIT
+            if [[ -d "$T" ]]; then rm -f "$T/"{observe.gd,first_fifteen.gd,pantry.gd} ; rmdir "$T" || exit 9; fi
+            git -C source diff --exit-code HEAD -- || exit 9
+            exit "$rc"
+          }
+          trap restore EXIT
+          git -C source rev-parse HEAD HEAD^{tree} > "$R/source.txt"
+          HOME="$RUNNER_TEMP/preview-import/home" XDG_DATA_HOME="$RUNNER_TEMP/preview-import/data" XDG_CONFIG_HOME="$RUNNER_TEMP/preview-import/config" XDG_CACHE_HOME="$RUNNER_TEMP/preview-import/cache" timeout --kill-after=5s 300s "$G" --headless --audio-driver Dummy --rendering-method gl_compatibility --path "$P" --editor --import >"$R/import.log" 2>&1
+          git -C source diff --exit-code HEAD --
+          mkdir "$T"
+          cp source/tools/first_watch/{observe.gd,first_fifteen.gd} "$T"
+          cp "$Q/ordinary-public-route.gd" "$T/pantry.gd"
+          export WATCH_RUN="$R" WATCH_MODE=continuous HOME="$R/home" XDG_DATA_HOME="$R/data" XDG_CONFIG_HOME="$R/config" XDG_CACHE_HOME="$R/cache"
+          export LONESTAR_FRONT=1 LONESTAR_FIRST_WATCH=1 LONESTAR_CONVOY_INTRO=0 LONESTAR_GEMINI_CONVOY_INTRO=0 LONESTAR_PRIVATE_RECORDED_AUDIO=0
+          mkdir -p "$HOME" "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+          export G P R
+          timeout --kill-after=5s 60s "$G" --headless --audio-driver Dummy --rendering-method gl_compatibility --path "$P" --check-only --script res://tests/r239_public_preview/pantry.gd >"$R/parser.log" 2>&1
+          # Normal authenticated hosted Xvfb only; no external display or private data.
+          timeout --kill-after=10s 450s xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' bash -c '
+            set -euo pipefail
+            glxinfo -B >"$R/glx.log" 2>&1
+            grep -qi llvmpipe "$R/glx.log"
+            ffmpeg -nostdin -loglevel warning -f x11grab -framerate 6 -video_size 1280x720 -draw_mouse 0 -i "$DISPLAY"+0,0 -an -c:v libx264 -threads 1 -preset ultrafast -crf 23 -pix_fmt yuv420p "$R/capture-raw.mkv" >"$R/capture.log" 2>&1 &
+            recorder=$!
+            trap "kill -INT $recorder 2>/dev/null || true; wait $recorder || true" EXIT
+            timeout --kill-after=5s 420s "$G" --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --position 0,0 --resolution 1280x720 --path "$P" --script res://tests/r239_public_preview/pantry.gd >"$R/native.log" 2>&1
+            kill -INT "$recorder"
+            wait "$recorder" || test "$?" = 255
+            trap - EXIT
+          '
+          grep -qi llvmpipe "$R/native.log"
+          grep -F 'PANTRY_GRAPHIC_RESULT frames=2 scope=ordinary_public_input_route no_collection=true' "$R/native.log"
+          if grep -E 'SCRIPT ERROR|Parse Error|ERROR:|HELD ' "$R/"{import,parser,native}.log; then exit 1; fi
+          if grep -h 'WARNING:' "$R/"{import,parser,native}.log | grep -vFx -e 'WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.' -e 'WARNING: TAA is only available when using the Forward+ renderer.'; then exit 1; fi
+          ffmpeg -nostdin -v error -i "$R/capture-raw.mkv" -map 0:v:0 -c copy -movflags +faststart "$R/capture-pending.mp4"
+          ffprobe -v error -show_streams -show_format -of json "$R/capture-pending.mp4" > "$R/video-receipt.json"
+          # Decode actual capture and require changing, nontrivial image sequence.
+          ffmpeg -nostdin -v error -i "$R/capture-pending.mp4" -vf scale=160:90 -an -f framemd5 "$R/video-framemd5.txt"
+          python3 - "$R" <<'PYVIDEO'
+          import json,sys,pathlib
+          r=pathlib.Path(sys.argv[1])
+          v=json.loads((r/'video-receipt.json').read_text())
+          stream=v['streams'][0]
+          assert len(v['streams'])==1 and stream['codec_type']=='video'
+          assert (stream['width'],stream['height'])==(1280,720)
+          assert float(v['format']['duration'])>20
+          md5=[x.rsplit(',',1)[-1].strip() for x in (r/'video-framemd5.txt').read_text().splitlines() if not x.startswith('#')]
+          assert len(set(md5))>=30, 'capture not meaningfully changing'
+          with (r/'video-validation.txt').open('w') as f:
+              f.write(f"actual_decoded_frames={len(md5)} distinct_scaled_frame_hashes={len(set(md5))} duration={v['format']['duration']}\n")
+          PYVIDEO
+          test -s "$R/capture-pending.mp4"
+          mv "$R/capture-pending.mp4" "$R/ordinary-public-preview.mp4"
+          sha256sum "$R/ordinary-public-preview.mp4" > "$R/video.sha256"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r239-public-ordinary-preview-not-owner-apk
+          path: |
+            ${{ runner.temp }}/public-preview/*.log
+            ${{ runner.temp }}/public-preview/*.txt
+            ${{ runner.temp }}/public-preview/*.png
+            ${{ runner.temp }}/public-preview/ordinary-public-preview.mp4
+            ${{ runner.temp }}/public-preview/video-receipt.json
+            ${{ runner.temp }}/public-preview/video.sha256
+          retention-days: 7
