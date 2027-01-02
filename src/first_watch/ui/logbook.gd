@@ -3,6 +3,7 @@ extends "res://first_watch/ui/survey.gd"
 # The record is also the route selector. A marker can be moved without
 # choosing a faction and a provisional destination stays editable until dawn.
 const PAGES := ["Yard","Leads","Repairs","Supplies","Manifest"]
+const CheckinPrefs := preload("res://first_watch/ui/preferences.gd")
 var tab := 0
 var entries := []
 var list_offset := 0
@@ -46,7 +47,8 @@ func go(page: int) -> void:
 		return
 	selected = marked if marked in entries else entries[0]
 	if tab==1 and state.route:
-		selected = state.route
+		var other := ConvoyState.other_lead_id(marked)
+		selected = other if state.can_follow_other_lead(other) else state.route
 	reset(selected)
 
 
@@ -80,6 +82,9 @@ func _pick(id: String) -> void:
 		return
 	if id!="commit":
 		return
+	if tab==4:
+		crew_checkin()
+		return
 	if not selected:
 		return
 	if tab==1 and selected in state.heard and state.first_night():
@@ -87,6 +92,18 @@ func _pick(id: String) -> void:
 		w.notice("Tomorrow    /    "+Cast.CLAIMS[selected][1])
 		w.cue("plan")
 		w.checkpoint()
+	elif tab==1 and state.can_follow_other_lead(selected):
+		var marker := ConvoyState.other_lead_marker(selected)
+		if state.tracked==marker:
+			state.tracked = ""
+			w.notice("Marker cleared")
+		elif w.other_lead_destination(selected).is_finite():
+			state.tracked = marker
+			w.notice("Exploring   /   "+Cast.CLAIMS[selected][1])
+		else:
+			w.cue("step")
+			return
+		w.cue("click")
 	elif tab==1 and state.day>1 and selected==state.route:
 		state.tracked = selected
 		w.notice("On the road    /    "+Cast.CLAIMS[selected][1])
@@ -98,6 +115,36 @@ func _pick(id: String) -> void:
 		w.cue("step")
 		return
 	w.back_out()
+
+
+# Explicit TX-77 read, never a simulated live radio call. The same signed
+# manifest, shared stock, work flags and radio clue state are already
+# maintained by the campaign even while the player is away.
+func crew_checkin() -> void:
+	if not state.active():
+		return
+	var deputy: String = Crew[state.profile.deputy].name
+	var gate := "barricade ready" if "defense" in state.fixed else "barricade unfinished"
+	var route := "No route marked"
+	if Cast.CLAIMS.has(state.route):
+		route = Cast.CLAIMS[state.route][1]+(" / reached" if state.visited else " / planned")
+	var radio := "Radio: no relay"
+	if w.game.story.has("mast_live"):
+		radio = "Radio: yard mast live"
+	elif w.game.story.has("has_crystal"):
+		radio = "Radio: crystal ready"
+	if w.game.story.has("inez_hillsboro_lead"):
+		radio += " / Inez lead logged"
+	elif w.game.story.has("inez_radio_lead"):
+		radio += " / Inez clue logged"
+	var body := "%s · %s. Local record, not a live call."%[deputy,gate]
+	var numbers := "Day %d / %s\nWater %d · food %d · fuel %d L\n%s"%[state.day,route,ledger.count("water"),ledger.count("food"),state.fuel,radio]
+	# This is the receiver switch only, never speech/static/music. Honor
+	# actual receiver preference plus ordinary cue volume; no fallback beep.
+	if CheckinPrefs.options.cues and float(GameSettings.book.get("radio_receiver",1.0))>0.0 and GameSettings.value("radio")>0.0 and is_instance_valid(w.game.score) and w.game.score.able("speaker.click"):
+		w.game.score.bank.play("speaker.click",-6.0 if CheckinPrefs.options.cues==1 else 0.0)
+	hide()
+	w.note.open("crew_checkin","TX-77 / Local crew record","Crew check-in",body,numbers,{"back":"Close record"})
 
 
 func handle(event: InputEvent) -> void:
@@ -182,7 +229,9 @@ func _entries(r: Rect2) -> void:
 			tag = "Done" if id in state.fixed else "Ready" if not ledger.requirement(id) else ""
 		elif tab==3:
 			tag = "Taken" if id in state.found else ""
-		if id==marked:
+		if tab==1 and state.can_follow_other_lead(id):
+			tag = "Lead" if id in state.heard else "Unheard"
+		if id==marked or (tab==1 and marked==ConvoyState.other_lead_marker(id)):
 			tag = "Tracking"
 		target(id,row.grow(2))
 		var hot := selected==id
@@ -196,7 +245,11 @@ func _entries(r: Rect2) -> void:
 
 func _action() -> String:
 	if tab==4:
-		return ""
+		return "Crew check-in" if state.active() else ""
+	if tab==1 and state.can_follow_other_lead(selected):
+		if marked==ConvoyState.other_lead_marker(selected):
+			return "Clear lead marker"
+		return "Explore destination" if w.other_lead_destination(selected).is_finite() else ""
 	if tab==1 and selected in state.heard:
 		if state.first_night():
 			return "Mark this route" if selected!=state.route else "Go to fire"
@@ -275,10 +328,12 @@ func _compact_logbook() -> void:
 	button("field",Rect2(18.+third,footer,third,48.),"Gear")
 	var action := _action()
 	if action:
-		var label := "Clear" if selected==marked else "Locate" if _truck_marker_action() else "Track"
+		var label := "Check-in" if tab==4 else "Clear" if selected==marked else "Locate" if _truck_marker_action() else "Track"
 		if tab==1:
 			if selected in state.heard and state.first_night():
 				label = "Mark fire" if selected==state.route else "Mark route"
+			elif state.can_follow_other_lead(selected):
+				label = "Clear lead" if marked==ConvoyState.other_lead_marker(selected) else "Explore"
 			elif state.day>1 and selected==state.route:
 				label = "Track"
 			else:
@@ -290,7 +345,9 @@ func _compact_detail(r: Rect2) -> void:
 	var p := r.position+Vector2(12.,6.)
 	var width := r.size.x-24.
 	var title: String = Posts.label(selected) if selected else PAGES[tab]
-	if tab==1 and selected in state.heard:
+	if tab==1 and state.can_follow_other_lead(selected):
+		title += " / Other lead" if selected in state.heard else " / Unheard lead"
+	elif tab==1 and selected in state.heard:
 		title += " / Cargo"
 	ink(Rect2(p,Vector2(width,30.)),title,LABEL,22,lime)
 	if tab==0:
@@ -311,8 +368,11 @@ func _compact_detail(r: Rect2) -> void:
 				copy = _truck_location_copy()
 			else:
 				copy = Posts.JOBS[selected][2]+"\n"
-				for key in ConvoyState.COSTS[selected]:
-					copy += "%s: %d / %d\n"%[CampLedger.NAMES[key],ledger.count(key),ConvoyState.COSTS[selected][key]]
+				var quoted := ledger.cost_for(selected)
+				for key in quoted:
+					copy += "%s: %d / %d\n"%[CampLedger.NAMES[key],ledger.count(key),quoted[key]]
+				if not ledger.aid_savings(selected).is_empty() and selected not in state.fixed:
+					copy += "Faction material aid included.\n"
 				copy += ledger.requirement(selected)
 		3:
 			if size.x>=480. and size.x<=760. and size.y>=320. and size.y<430. and size.x>=size.y:
@@ -371,9 +431,12 @@ func _compact_cargo(copy: String,width: float) -> Dictionary:
 
 
 # Same survey/quote content; compact view keeps the actual projected cargo and
-# existing authored pitch/arrival. Unheard leads reveal neither location nor cargo.
+# existing authored pitch/arrival. Only after the chosen route is genuinely
+# visited can an unheard dossier reveal its other authored destination (no cargo).
 func _compact_lead_detail(r: Rect2,p: Vector2,width: float) -> void:
-	var known: bool = selected in state.heard
+	var heard: bool = selected in state.heard
+	var independent := state.can_follow_other_lead(selected)
+	var known := heard or independent
 	var note: Dictionary = w.book.leads[selected]
 	var clue: Array = Cast.CLAIMS[selected]
 	var cargo: Dictionary = _compact_cargo(_route_cargo(selected),width) if known else {}
@@ -388,7 +451,7 @@ func _compact_lead_detail(r: Rect2,p: Vector2,width: float) -> void:
 		if r.size.y>=230.:
 			ink(Rect2(p+Vector2(0.,54.),Vector2(width,22.)),clue[0]+" / "+clue[3],BODY,16,dim)
 			body_offset = 80.
-		copy = note.arrival if state.visited and state.route==selected else note.pitch
+		copy = note.arrival if state.visited and state.route==selected else note.pitch if heard else Cast.PITCH[selected]
 		var row_height := 22. if two_rows else 25.
 		for i in cargo.rows.size():
 			ink(Rect2(p.x,footer_y+i*row_height,width,row_height),cargo.rows[i],BODY,int(cargo.px),lime)

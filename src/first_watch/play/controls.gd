@@ -81,7 +81,10 @@ func dispatch(event: InputEvent) -> bool:
 				w.open_record(2)
 				return true
 			KEY_V:
-				w.notice("The watch changes at the fire.")
+				if game.director.first_watch_defense_due():
+					game.director.ring()
+				else:
+					w.notice("Choose a lead before calling the gate watch.")
 				return true
 			KEY_G,KEY_F3,KEY_F2:
 				w.open_record(0)

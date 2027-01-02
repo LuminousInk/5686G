@@ -11,6 +11,9 @@ const Budget = preload("res://world/publish_budget.gd")
 const Resolver = preload("res://world/asset_tag_resolver.gd")
 const Relief = preload("res://world/relief.gd")
 const SLICE_US := Budget.LIMIT_US
+const MOBILE_PREFETCH_PER_SECTOR := 2
+const MOBILE_PREFETCH_TOTAL := 4
+var mobile_prefetch := OS.has_feature("android") or OS.has_feature("ios")
 const AntoneDispatch = preload("res://world/south/antone/dispatch.gd")
 var southern = preload("res://world/south/antone/publisher.gd").new()
 var budget: Budget
@@ -122,6 +125,23 @@ func read_zone(id: String, output: Dictionary, prepare: Callable) -> void:
 	output.requests = paths.keys()
 	output.loading = []
 
+# Bound in-flight native scene loading on mobile, including rapid travel
+# across several sectors. Worker-owned output is only read after its task
+# has been joined by poll(); desktop retains its existing request cadence.
+func can_request_prefetch(data: Dictionary) -> bool:
+	if not mobile_prefetch:
+		return true
+	if data.loading.size()>=MOBILE_PREFETCH_PER_SECTOR:
+		return false
+	var in_flight := 0
+	for other: Dictionary in jobs.values():
+		if other.task==-1:
+			var loading: Array = other.output.get("loading",[])
+			in_flight += loading.size()
+			if in_flight>=MOBILE_PREFETCH_TOTAL:
+				return false
+	return true
+
 # Request or collect one unique model per publication unit.
 func poll(id: String, job: Dictionary) -> String:
 	if job.task!=-1:
@@ -130,7 +150,7 @@ func poll(id: String, job: Dictionary) -> String:
 		WorkerThreadPool.wait_for_task_completion(job.task)
 		job.task = -1
 	var data: Dictionary = job.output
-	if wanted.has(id) and not data.is_empty() and not data.requests.is_empty():
+	if wanted.has(id) and not data.is_empty() and not data.requests.is_empty() and can_request_prefetch(data):
 		var path: String = data.requests.pop_back()
 		if ResourceLoader.load_threaded_request(path,"PackedScene")==OK:
 			data.loading.append(path)
@@ -148,6 +168,10 @@ func poll(id: String, job: Dictionary) -> String:
 		else:
 			failed = true
 		return "prefetch"
+	# A wanted sector may be waiting for another sector's in-flight
+	# requests. Do not start it, erase the job, or drop its unread paths.
+	if wanted.has(id) and not data.is_empty() and not data.requests.is_empty():
+		return ""
 	jobs.erase(id)
 	if wanted.has(id):
 		if not data.is_empty():

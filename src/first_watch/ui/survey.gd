@@ -141,8 +141,9 @@ func quote(r: Rect2) -> void:
 	var note: Dictionary = w.book.leads[selected]
 	var clue: Array = Cast.CLAIMS[selected]
 	var found := selected in state.heard
-	header(p,wid,clue[0] if found else Crew[selected].name,lime)
-	if not found:
+	var independent := state.can_follow_other_lead(selected)
+	header(p,wid,clue[0] if found or independent else Crew[selected].name,lime)
+	if not found and not independent:
 		ink(Rect2(p+Vector2(0,60),Vector2(wid,44)),Crew[selected].role,LABEL,30,gold)
 		paragraph(Rect2(p+Vector2(0,112),Vector2(wid,108)),Cast.PITCH[selected],BODY,26,BONE)
 		var location := "Ask for their lead tonight." if state.first_night() else "This lead went cold at dawn."
@@ -150,14 +151,17 @@ func quote(r: Rect2) -> void:
 		return
 	ink(Rect2(p+Vector2(0,65),Vector2(wid,42)),clue[1],LABEL,31,gold)
 	ink(Rect2(p+Vector2(0,110),Vector2(wid,31)),clue[2].to_upper()+"    /    "+clue[3].to_upper(),TYPE,18,dim)
-	var copy: String = note.arrival if state.visited and state.route==selected else note.pitch
+	var copy: String = note.arrival if state.visited and state.route==selected else note.pitch if found else Cast.PITCH[selected]
 	paragraph(Rect2(p+Vector2(0,156),Vector2(wid,141)),copy,BODY,25,BONE)
-	var brief := "NEXT RUN CARGO" if selected==state.route else "PLANNED CARGO" if state.first_night() else "ROUTE NOT CHOSEN"
+	var brief := "INDEPENDENT LEAD / BEARING ONLY" if independent else "NEXT RUN CARGO" if selected==state.route else "PLANNED CARGO" if state.first_night() else "ROUTE NOT CHOSEN"
 	ink(Rect2(p+Vector2(0,326),Vector2(wid,33)),brief,TYPE,18,dim)
 	ink(Rect2(p+Vector2(0,360),Vector2(wid,42)),_route_cargo(selected),BODY,25,lime)
 
 
 func _route_cargo(id: String) -> String:
+	if state.can_follow_other_lead(id):
+		var place: String = Crew[id].place
+		return "Beacon recorded / No supply change" if place in w.game.progress.beacons else "Explore / No supply change"
 	if state.day>1 and id!=state.route:
 		return "Route not chosen at dawn."
 	var cargo := ledger.haul_for(id)
@@ -170,13 +174,16 @@ func order(r: Rect2) -> void:
 	header(p,wid,Posts.label(selected),lime)
 	paragraph(Rect2(p+Vector2(0,70),Vector2(wid,126)),Posts.JOBS[selected][2],BODY,24,BONE)
 	var at := 204.
-	for key in ConvoyState.COSTS[selected]:
+	var quoted := ledger.cost_for(selected)
+	for key in quoted:
 		var held := ledger.count(key)
-		var cost: int = ConvoyState.COSTS[selected][key]
+		var cost: int = quoted[key]
 		pair(p+Vector2(0,at),wid,CampLedger.NAMES[key].capitalize(),"%d / %d" % [held,cost],held<cost)
 		at += 42.
 	var need: String = ledger.requirement(selected)
 	var ready := "Ready to wake Randy on site" if selected=="randy" else "Ready to build on site"
+	if not ledger.aid_savings(selected).is_empty() and selected not in state.fixed:
+		ready = "Faction aid included · Ready on site"
 	ink(Rect2(p+Vector2(0,363),Vector2(wid,39)),need if need else ready,BODY,24,gold if need else lime)
 
 

@@ -16,7 +16,11 @@ var playing := ""
 var length := .0
 var at := .0
 var sounds := {}
-var caption_acting := OS.get_environment("LONESTAR_AFTERSTORM_CAPTION_ACTING")=="1"
+# Use the existing authored-caption facial expressions for unrecorded lines.
+# This is visible acting only, not synthesized speech or recorded lip sync.
+# An explicit diagnostic opt-out keeps the former behavior available.
+var caption_acting_override := OS.get_environment("LONESTAR_AFTERSTORM_CAPTION_ACTING")
+var caption_acting := false
 
 
 func _ready() -> void:
@@ -82,16 +86,21 @@ func _exit_tree() -> void:
 func say(character, filename: String, text: String) -> float:
 	stop()
 	actor = character
-	if caption_acting and is_instance_valid(actor) and actor.has_method("caption_line"):
-		actor.caption_line(text)
 	playing = filename
 	var file := AUDIO+filename+".ogg"
 	var clip := .0
-	if ResourceLoader.exists(file):
-		player.stream = load(file)
-		clip = player.stream.get_length()
-		if Prefs.options.speech:
-			player.play()
+	if ResourceLoader.exists(file,"AudioStream"):
+		player.stream = ResourceLoader.load(file,"AudioStream") as AudioStream
+		if player.stream:
+			clip = player.stream.get_length()
+			if Prefs.options.speech and clip>0.0:
+				player.play()
+	# Existing recorded clip timing remains authoritative. For caption-only
+	# lines, a question, loss, or reassurance now moves the existing face
+	# rather than leaving every line with identical expression.
+	caption_acting = caption_acting_override=="1" or (caption_acting_override!="0" and clip<=0.0)
+	if caption_acting and is_instance_valid(actor) and actor.has_method("caption_line"):
+		actor.caption_line(text)
 	_sync_ambience_duck()
 	length = clip if clip>.0 else .35+text.length()*.055
 	return maxf(length+.44, .86+text.length()*.052)
@@ -104,6 +113,7 @@ func stop() -> void:
 		if caption_acting and actor.has_method("clear_caption"):
 			actor.clear_caption()
 	actor = null
+	caption_acting = false
 	player.stop()
 	player.stream = null
 	_set_ambience_duck(false)

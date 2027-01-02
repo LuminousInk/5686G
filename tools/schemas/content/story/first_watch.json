@@ -352,6 +352,15 @@
     },
     "lead": {
       "type": "object",
+      "dependentRequired": {
+        "motive_ask": ["motive"],
+        "motive": ["motive_ask"],
+        "gate_report_ask": ["gate_report"],
+        "gate_report": ["gate_report_ask"],
+        "defense_ask": ["defense_needed", "defense_ready"],
+        "defense_needed": ["defense_ask", "defense_ready"],
+        "defense_ready": ["defense_ask", "defense_needed"]
+      },
       "required": [
         "deputy",
         "memory",
@@ -376,6 +385,27 @@
           "$ref": "#/$defs/speech"
         },
         "answer": {
+          "$ref": "#/$defs/speech"
+        },
+        "motive_ask": {
+          "$ref": "#/$defs/speech"
+        },
+        "motive": {
+          "$ref": "#/$defs/speech"
+        },
+        "gate_report_ask": {
+          "$ref": "#/$defs/speech"
+        },
+        "gate_report": {
+          "$ref": "#/$defs/speech"
+        },
+        "defense_ask": {
+          "$ref": "#/$defs/speech"
+        },
+        "defense_needed": {
+          "$ref": "#/$defs/speech"
+        },
+        "defense_ready": {
           "$ref": "#/$defs/speech"
         },
         "route": {
