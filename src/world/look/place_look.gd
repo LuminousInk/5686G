@@ -679,7 +679,7 @@ func leave() -> void:
 		if soil_code!=null:
 			soil.shader_override = soil_code
 		else:
-			soil.set_shader_param("gate_area",Vector4(middle.x,middle.y,-2.,-1.))
+			world.look.country.streets()
 	soil = null
 	GameSettings.grade_exterior(world.game)
 
