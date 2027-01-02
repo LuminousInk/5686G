@@ -293,6 +293,10 @@ func posture(want: Vector2, rate := .16) -> void:
 		look.scale = look.get_meta("size",Vector3.ONE)*Vector3(1+lean.y*.35,1-lean.y,1+lean.y*.35)
 	if bulk or melee:
 		look.rotation.x = lean.x
+	# Exact alternate model child only, after the unchanged stock visual
+	# posture. This never writes actor, collision, motion or animation state.
+	if spec.id=="ghoul" and not actor.has_meta("rag") and is_instance_valid(animator):
+		Rig.update_city_ghoul_ground(actor,animator,lean)
 
 
 func say(kind: String) -> void:

@@ -163,17 +163,45 @@ static func opening_ghoul_art_ready(spec: Dictionary) -> bool:
 	return not opening_ghoul_scene(spec).is_empty()
 
 
-static func is_city_ghoul_player(root: Node, player: AnimationPlayer) -> bool:
+static func city_ghoul_model(root: Node, player: AnimationPlayer) -> Node3D:
 	var actor: Node = root if root is CharacterBody3D else root.get_parent()
 	if actor==null or not actor is CharacterBody3D or actor.get_meta("enemy","")!="ghoul":
-		return false
+		return null
 	var visual := actor.get_node_or_null("VisualRoot")
 	if visual==null or (root!=actor and root!=visual):
-		return false
+		return null
 	for child in visual.get_children():
-		if child.scene_file_path==GHOUL_CITY and (child==player or child.is_ancestor_of(player)):
-			return true
-	return false
+		if child is Node3D and child.scene_file_path==GHOUL_CITY and (child==player or child.is_ancestor_of(player)):
+			return child as Node3D
+	return null
+
+
+static func is_city_ghoul_player(root: Node, player: AnimationPlayer) -> bool:
+	return city_ghoul_model(root,player)!=null
+
+
+# Exact source weighted sample envelope: neutral .213, coil .284, sprawl .160.
+# Only the original three source posture targets and their existing lerps are
+# used. This is a smooth posture-based visual fit, not a per-frame floor solve.
+# Native applied blends, floor contact and poses still require separate proof.
+const CITY_GROUND_NEUTRAL := .213
+const CITY_GROUND_COIL := .284
+const CITY_GROUND_SPRAWL := .160
+const CITY_SOURCE_ORIGIN := &"owner_city_ghoul_source_origin"
+
+
+static func city_ghoul_ground_height(lean: Vector2) -> float:
+	var coil := (.30*lean.y-.14*lean.x)/.0992
+	var sprawl := (.20*lean.x+.28*lean.y)/.0992
+	return CITY_GROUND_NEUTRAL+(CITY_GROUND_COIL-CITY_GROUND_NEUTRAL)*coil+(CITY_GROUND_SPRAWL-CITY_GROUND_NEUTRAL)*sprawl
+
+
+static func update_city_ghoul_ground(root: Node, player: AnimationPlayer, lean: Vector2) -> void:
+	var model := city_ghoul_model(root,player)
+	if model==null or not model.has_meta(CITY_SOURCE_ORIGIN):
+		return
+	var source_origin: Vector3 = model.get_meta(CITY_SOURCE_ORIGIN)
+	model.position=source_origin+Vector3.UP*city_ghoul_ground_height(lean)
 
 
 static func animate(root: Node, action: String, again := false, pace := 1.0) -> void:
@@ -242,6 +270,11 @@ static func setup(body: CharacterBody3D, spec: Dictionary, path: String) -> void
 			visual.add_child(hulk)
 		else:
 			mannequin(visual,Color("ab4229" if spec.archetype=="raider" else "74834e"))
+	# The selected exact alternate alone has a verified source local floor
+	# deficit. Preserve its source origin; move the visual child, not the body.
+	if model and selected_path==GHOUL_CITY and model.scene_file_path==GHOUL_CITY and spec.id=="ghoul" and ghoul_city_requested():
+		model.set_meta(CITY_SOURCE_ORIGIN,model.position)
+		model.position+=Vector3.UP*CITY_GROUND_NEUTRAL
 	if spec.id=="conductor":
 		Stance.lamp(visual,false)
 	var skeletons := visual.find_children("*","Skeleton3D",true,false)
